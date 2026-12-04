@@ -26,7 +26,7 @@ def _require(action: str) -> Callable[[Request], str]:
 class Declared(BaseModel):
     """Self-declared extras. Every field is optional; unknown values are rejected, not guessed."""
     model_config = ConfigDict(extra="forbid")
-    income_band: Optional[Literal["up_to_2_5l", "2_5l_to_8l", "above_8l"]] = None
+    income_band: Optional[Literal["up_to_2_5l", "2_5l_to_8l", "8l_to_12l", "above_12l"]] = None
     category: Optional[Literal["general", "obc", "sc", "st"]] = None
     gender: Optional[Literal["female", "male", "other"]] = None
     student: Optional[Literal["yes", "no"]] = None

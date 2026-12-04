@@ -45,7 +45,12 @@ def test_age_range_open_ended_and_hindi():
     r = rule(type="age_range", min=18, confidence="medium")
     assert ev(r, prof(age=17))["status"] == "fail"
     out = ev(r, prof(age=18), lang="hi")
-    assert out["status"] == "pass" and "18 या उससे अधिक" in out["text"] and out["approximate"] is True
+    assert out["status"] == "pass" and "न्यूनतम सीमा 18 वर्ष पूरी करती है" in out["text"] and out["approximate"] is True
+    assert "within" not in ev(r, prof(age=19))["text"] and ev(r, prof(age=19))["text"] == "Age 19 meets the minimum of 18: ok"   # reads naturally, not "within 18 or above"
+    assert ev(r, prof(age=17))["text"] == "Age 17 is below the minimum of 18: not met"
+    top = rule(type="age_range", max=30, confidence="medium")
+    assert ev(top, prof(age=30))["text"] == "Age 30 is within the maximum of 30: ok" and ev(top, prof(age=31))["text"] == "Age 31 is above the maximum of 30: not met"
+    assert "अधिकतम" in ev(top, prof(age=31), lang="hi")["text"]
 
 
 @pytest.mark.parametrize("edu,want", [("none", "fail"), ("class10", "pass"), ("class12", "pass"), ("graduate", "pass")])
@@ -71,7 +76,7 @@ def test_domicile_and_district():
     assert out["status"] == "unknown" and out["needs"] is None       # a profile fact, not a self-declared one
 
 
-@pytest.mark.parametrize("have,want", [("up_to_2_5l", "pass"), ("2_5l_to_8l", "pass"), ("above_8l", "fail")])
+@pytest.mark.parametrize("have,want", [("up_to_2_5l", "pass"), ("2_5l_to_8l", "pass"), ("8l_to_12l", "fail"), ("above_12l", "fail")])
 def test_income_band(have, want):
     out = ev(rule(type="income_max", band="2_5l_to_8l", confidence="medium"), declared={"income_band": have})
     assert out["status"] == want and "Income limit Rs 2.5 to 8 lakh" in out["text"]
@@ -149,13 +154,14 @@ def test_all_pass_is_eligible_and_answers_update_the_verdict():
     before = schemes.evaluate_scheme(s, prof(age=22), {})
     after = schemes.evaluate_scheme(s, prof(age=22), {"income_band": "2_5l_to_8l", "student": "no"})
     assert (before["verdict"], after["verdict"]) == ("need_info", "eligible")
-    assert schemes.evaluate_scheme(s, prof(age=22), {"income_band": "above_8l", "student": "no"})["verdict"] == "not_eligible"
+    assert schemes.evaluate_scheme(s, prof(age=22), {"income_band": "8l_to_12l", "student": "no"})["verdict"] == "eligible"    # the official cap is Rs 12 lakh
+    assert schemes.evaluate_scheme(s, prof(age=22), {"income_band": "above_12l", "student": "no"})["verdict"] == "not_eligible"
 
 
 def test_explanations_come_from_the_data():
     out = schemes.evaluate_scheme(scheme("mybharat-nyks"), prof(age=19), {})
     assert out["rules"][0]["text"] == "Age 19 is within 15 to 29: ok"
-    assert out["verdict"] == "eligible" and out["checked"] is False
+    assert out["verdict"] == "eligible" and out["checked"] is True and out["checked_on"] == "2026-12-05" and out["status_note"] is None
     assert out["source_url"] == "https://mybharat.gov.in"
     assert out["documents"] == scheme("mybharat-nyks")["documents"]["en"]
     hi = schemes.evaluate_scheme(scheme("mybharat-nyks"), prof(age=19), {}, "hi")
@@ -177,6 +183,44 @@ def test_check_groups_questions_and_counts():
     assert {x["field"] for x in answered["questions"]} == set(schemes.DECLARED_FIELDS) and all(x["needed_by"] == [] for x in answered["questions"])   # kept so an answer can be changed
 
 
+# What the official pages said on 2026-12-05 (see docs/SCHEMES-DATA.md). A change here must come with a re-read of the page.
+OFFICIAL_AGE = {"naps-apprenticeship": (14, None), "pmkvy-short-term": (15, 45), "pm-internship": (18, 25), "mybharat-nyks": (15, 29),
+                "up-skill-development-mission": (14, 35), "up-cm-yuva": (21, 40), "pm-mudra": (18, None), "standup-india": (18, None), "ddu-gky": (15, 35)}
+
+
+@pytest.mark.parametrize("sid,bounds", OFFICIAL_AGE.items())
+def test_age_bounds_pin_the_official_pages(sid, bounds):
+    r = next(r for r in scheme(sid)["rules"] if r["type"] == "age_range")
+    assert (r.get("min"), r.get("max")) == bounds
+
+
+def test_pm_internship_matches_the_current_candidate_faq():
+    s = scheme("pm-internship")
+    by = {r["type"]: r for r in s["rules"]}
+    assert by["income_max"]["band"] == "8l_to_12l" and by["education_min"]["level"] == "class10" and by["student_status"]["required"] == "not_student"
+    assert s["checked"] is True and "pminternship.mca.gov.in" in s["source_page"]
+    # a 19-year-old is now inside the age band, so the verdict waits on the two self-declared facts instead of failing
+    out = schemes.evaluate_scheme(s, prof(age=19), {})
+    assert out["verdict"] == "need_info" and out["missing_fields"] == ["income_band", "student"]
+    assert schemes.evaluate_scheme(s, prof(age=26), {})["verdict"] == "not_eligible" and schemes.evaluate_scheme(s, prof(age=17), {})["verdict"] == "not_eligible"
+
+
+def test_unconfirmed_rules_stay_unchecked_and_say_so():
+    unconfirmed = {(s["id"], r["type"]) for s in D["schemes"] for r in s["rules"] if not r["checked"]}
+    assert unconfirmed == {("nss-volunteering", "education_min"), ("up-skill-development-mission", "domicile"), ("up-cm-yuva", "domicile"),
+                           ("pm-mudra", "age_range"), ("ddu-gky", "income_max")}
+    for s in D["schemes"]:
+        assert s["checked"] == all(r["checked"] for r in s["rules"])
+        for r in s["rules"]:
+            assert r["checked"] or r["confidence"] != "high"        # nothing unconfirmed is shown as high confidence
+
+
+def test_standup_india_surfaces_the_closure_notice_and_dead_links_are_replaced():
+    out = schemes.evaluate_scheme(scheme("standup-india"), prof(), {})
+    assert "31.03.2025" in out["status_note"] and "आधिकारिक" in schemes.evaluate_scheme(scheme("standup-india"), prof(), {}, "hi")["status_note"]
+    urls = {s["source_url"] for s in D["schemes"]}
+    assert not urls & {"https://www.pmkvyofficial.org", "https://cmyuva.up.gov.in", "https://ddugky.gov.in"}      # these did not resolve on 2026-12-05
+
 def test_under_18_fails_the_age_rules_without_special_handling():
     out = schemes.check(prof(age=16), {})
     verdicts = {s["id"]: s["verdict"] for s in out["schemes"]}
@@ -188,7 +232,7 @@ def test_data_file_schema():
     schemes.validate(D)
     assert 8 <= len(D["schemes"]) <= 12
     for s in D["schemes"]:
-        assert s["checked"] is False and s["source_url"].startswith("https://")
+        assert isinstance(s["checked"], bool) and s["checked_on"] == "2026-12-05" and s["source_url"].startswith("https://") and s["source_page"].startswith("https://")
         assert s["name"]["en"] and s["name"]["hi"] and s["documents"]["en"]
         for r in s["rules"]:
             assert r["type"] in schemes.RULE_TYPES and r["confidence"] in schemes.CONFIDENCE
@@ -196,7 +240,12 @@ def test_data_file_schema():
 
 
 @pytest.mark.parametrize("mutate", [
-    lambda d: d["schemes"][0].update(checked=True),
+    lambda d: d["schemes"][0].update(checked=False),                       # NAPS has every rule checked: the flags must agree
+    lambda d: d["schemes"][3].update(checked=True),                        # NSS has an unconfirmed rule
+    lambda d: d["schemes"][0].pop("checked_on"),
+    lambda d: d["schemes"][0]["rules"][0].pop("checked"),
+    lambda d: d["schemes"][0]["rules"][0].update(note=""),
+    lambda d: d["schemes"][0].update(status_note={"en": "only english"}),
     lambda d: d["schemes"][0].pop("source_url"),
     lambda d: d["schemes"][0]["rules"][0].update(type="weather"),
     lambda d: d["schemes"][0]["rules"][0].pop("confidence"),
@@ -215,7 +264,9 @@ def test_docs_list_every_scheme():
     doc = (Path(__file__).resolve().parents[2] / "docs" / "SCHEMES-DATA.md").read_text(encoding="utf-8")
     for s in D["schemes"]:
         assert s["id"] in doc and s["source_url"] in doc
-    assert "not been verified" in doc
+    assert "Simplified demo rules, not an official eligibility decision." in doc
+    for s in D["schemes"]:
+        assert s["source_page"].split("?")[0] in doc or s["source_page"] in doc   # the verification table names the page that was read
 
 
 # ---------------------------------------------------------------- API: nothing stored, nothing shared
@@ -247,7 +298,7 @@ def test_endpoint_shape_and_groups(client):
     assert set(body) == {"youth_id", "lang", "disclaimer", "privacy", "counts", "schemes", "questions", "stored"}
     assert body["disclaimer"].startswith("Simplified demo rules")
     s0 = body["schemes"][0]
-    assert set(s0) == {"id", "name", "kind", "summary", "verdict", "rules", "missing_fields", "documents", "source_url", "checked"}
+    assert set(s0) == {"id", "name", "kind", "summary", "verdict", "rules", "missing_fields", "documents", "source_url", "source_page", "checked", "checked_on", "status_note"}
     assert set(s0["rules"][0]) == {"type", "status", "text", "confidence", "approximate", "note", "needs"}
     hi = client.post("/api/portal/schemes/check", json={"youth_id": "y1", "lang": "hi"}).json()
     assert "आधिकारिक" in hi["disclaimer"]

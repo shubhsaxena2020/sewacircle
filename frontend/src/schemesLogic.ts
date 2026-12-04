@@ -11,7 +11,7 @@ export type FieldKey = (typeof FIELDS)[number]
 export type Declared = Partial<Record<FieldKey, string>>
 
 export type RuleResult = { type: string; status: RuleStatus; text: string; confidence: 'high' | 'medium' | 'low'; approximate: boolean; note: string; needs: FieldKey | null }
-export type SchemeResult = { id: string; name: string; kind: string; summary: string; verdict: Verdict; rules: RuleResult[]; missing_fields: FieldKey[]; documents: string[]; source_url: string; checked: boolean }
+export type SchemeResult = { id: string; name: string; kind: string; summary: string; verdict: Verdict; rules: RuleResult[]; missing_fields: FieldKey[]; documents: string[]; source_url: string; source_page: string; checked: boolean; checked_on: string; status_note: string | null }
 export type Question = { field: FieldKey; label: string; options: { value: string; label: string }[]; needed_by: string[] }
 export type SchemeCheck = { youth_id: string; lang: Lang; disclaimer: string; privacy: string; counts: Record<Verdict, number>; schemes: SchemeResult[]; questions: Question[]; stored: false }
 
@@ -23,7 +23,7 @@ export const S = {
     noProfile: 'Add your profile first so we can check the rules.', toProfile: 'Go to My profile', loading: 'Checking…', err: 'Could not check schemes:',
     groups: { eligible: 'Look eligible', need_info: 'Need more information', not_eligible: 'Not eligible' } as Record<Verdict, string>,
     groupHint: { eligible: 'Every rule we check is met.', need_info: 'No rule failed, but a fact is missing. Answer a question below to settle it.', not_eligible: 'At least one rule is not met.' } as Record<Verdict, string>,
-    none: 'None right now.', rules: 'Rules checked', approx: 'approximate', docs: 'Keep these ready', site: 'Official website', unchecked: 'Not verified against official notifications',
+    none: 'None right now.', rules: 'Rules checked', approx: 'approximate', docs: 'Keep these ready', site: 'Official website', unchecked: 'Some rules not confirmed on the official page', checkedOn: (d: string) => `Rules read on the official page, ${d}`, pageLink: 'Page read',
     askH: 'Tell us more (only if you want a firmer answer)', askSub: 'These answers stay on this page for this visit. They are not saved to your profile, not used for matching and not shared with organisers.',
     clear: 'Clear my answers', status: { pass: 'ok', fail: 'not met', unknown: 'check' } as Record<RuleStatus, string>, forScheme: (n: number) => `helps settle ${n} scheme${n === 1 ? '' : 's'}`,
     count: (n: number) => `${n}`,
@@ -33,7 +33,7 @@ export const S = {
     noProfile: 'पहले अपनी प्रोफ़ाइल जोड़ें ताकि हम नियम जाँच सकें।', toProfile: 'मेरी प्रोफ़ाइल पर जाएँ', loading: 'जाँच हो रही है…', err: 'योजनाएँ नहीं जाँच सके:',
     groups: { eligible: 'पात्र लगते हैं', need_info: 'और जानकारी चाहिए', not_eligible: 'पात्र नहीं' } as Record<Verdict, string>,
     groupHint: { eligible: 'हमारे जाँचे गए सभी नियम पूरे हैं।', need_info: 'कोई नियम विफल नहीं हुआ, पर एक तथ्य नहीं पता। नीचे का सवाल भरकर तय करें।', not_eligible: 'कम से कम एक नियम पूरा नहीं है।' } as Record<Verdict, string>,
-    none: 'अभी कोई नहीं।', rules: 'जाँचे गए नियम', approx: 'अनुमानित', docs: 'ये तैयार रखें', site: 'आधिकारिक वेबसाइट', unchecked: 'आधिकारिक अधिसूचनाओं से सत्यापित नहीं',
+    none: 'अभी कोई नहीं।', rules: 'जाँचे गए नियम', approx: 'अनुमानित', docs: 'ये तैयार रखें', site: 'आधिकारिक वेबसाइट', unchecked: 'कुछ नियम आधिकारिक पेज पर पुष्ट नहीं हुए', checkedOn: (d: string) => `नियम आधिकारिक पेज पर पढ़े गए, ${d}`, pageLink: 'पढ़ा गया पेज',
     askH: 'थोड़ा और बताइए (केवल यदि पक्का उत्तर चाहिए)', askSub: 'ये उत्तर इस विज़िट में इसी पेज पर रहते हैं। ये आपकी प्रोफ़ाइल में सहेजे नहीं जाते, मैचिंग में इस्तेमाल नहीं होते और आयोजकों को नहीं दिखते।',
     clear: 'मेरे उत्तर हटाएँ', status: { pass: 'ठीक', fail: 'पूरा नहीं', unknown: 'जाँचें' } as Record<RuleStatus, string>, forScheme: (n: number) => `${n} योजना तय करने में मदद`,
     count: (n: number) => `${n}`,
@@ -54,12 +54,12 @@ export const cleanDeclared = (d: Declared): Declared => Object.fromEntries(Objec
 // ---- the same rules in TypeScript (mock mode and unit tests) ----
 type L2 = { en: string; hi: string }
 type Opt = { value: string; en: string; hi: string }
-export type SchemeRule = { type: string; confidence: 'high' | 'medium' | 'low'; note?: string; min?: number; max?: number; level?: string; state?: string; districts?: string[]; band?: string; categories?: string[]; or_gender?: string; required?: string | boolean }
+export type SchemeRule = { type: string; confidence: 'high' | 'medium' | 'low'; checked?: boolean; note?: string; min?: number; max?: number; level?: string; state?: string; districts?: string[]; band?: string; categories?: string[]; or_gender?: string; required?: string | boolean }
 export type SchemeData = {
   disclaimer: L2; privacy: L2; education: Record<string, L2>
   fields: Record<FieldKey, { label: L2; options: Opt[] }>
   templates: Record<string, Record<string, L2>>
-  schemes: { id: string; name: L2; kind: string; summary: L2; documents: { en: string[]; hi: string[] }; source_url: string; checked: boolean; rules: SchemeRule[] }[]
+  schemes: { id: string; name: L2; kind: string; summary: L2; documents: { en: string[]; hi: string[] }; source_url: string; source_page: string; checked: boolean; checked_on: string; status_note?: L2; rules: SchemeRule[] }[]
 }
 export type SchemeProfile = { youth_id: string; age: number; district: string; education: Education; domicile_up: boolean }
 const EDU: Education[] = ['none', 'class10', 'class12', 'ug_student', 'graduate']
@@ -74,8 +74,8 @@ export function evaluateRule(data: SchemeData, rule: SchemeRule, p: SchemeProfil
     case 'age_range': {
       const lo = rule.min, hi = rule.max
       status = (lo === undefined || p.age >= lo) && (hi === undefined || p.age <= hi) ? 'pass' : 'fail'
-      const range = fill(tpl[lo !== undefined && hi !== undefined ? 'range_both' : lo !== undefined ? 'range_min' : 'range_max'][lang], { min: lo, max: hi })
-      return rec(status, fill(tpl[status][lang], { age: p.age, range }))
+      if (lo !== undefined && hi !== undefined) return rec(status, fill(tpl[status][lang], { age: p.age, range: fill(tpl.range_both[lang], { min: lo, max: hi }) }))
+      return rec(status, fill(tpl[`${status}_${lo !== undefined ? 'min' : 'max'}`][lang], { age: p.age, min: lo, max: hi })) // open ended: "meets the minimum of 14"
     }
     case 'education_min': {
       status = EDU.indexOf(p.education) >= EDU.indexOf(rule.level as Education) ? 'pass' : 'fail'
@@ -128,7 +128,7 @@ export function evaluateAll(data: SchemeData, p: SchemeProfile, declared: Declar
     const rules = s.rules.map(r => evaluateRule(data, r, p, d, lang))
     const verdict: Verdict = rules.some(r => r.status === 'fail') ? 'not_eligible' : rules.some(r => r.status === 'unknown') ? 'need_info' : 'eligible'
     const missing = verdict !== 'need_info' ? [] : FIELDS.filter(f => rules.some(r => r.needs === f))
-    return { id: s.id, name: s.name[lang], kind: s.kind, summary: s.summary[lang], verdict, rules, missing_fields: missing, documents: [...s.documents[lang]], source_url: s.source_url, checked: s.checked }
+    return { id: s.id, name: s.name[lang], kind: s.kind, summary: s.summary[lang], verdict, rules, missing_fields: missing, documents: [...s.documents[lang]], source_url: s.source_url, source_page: s.source_page, checked: s.checked, checked_on: s.checked_on, status_note: s.status_note?.[lang] ?? null }
   })
   // asked: a still-undecided scheme waits for it; answered fields stay listed (needed_by empty) so the answer can be changed or cleared
   const used = new Set(data.schemes.flatMap(s => s.rules.flatMap(ruleFields)))

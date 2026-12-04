@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Simplified demo rules written from general public knowledge. NOT verified against official notifications (every scheme and rule has checked:false). See docs/SCHEMES-DATA.md.",
+  "note": "Simplified demo rules. On 2026-12-05 each scheme's official page was opened; a rule carries checked:true only if that page was read and states it, a scheme is checked:true only if every one of its rules is. See docs/SCHEMES-DATA.md for the table.",
   "disclaimer": {
     "en": "Simplified demo rules, not an official eligibility decision. Always confirm on the official site.",
     "hi": "सरल डेमो नियम हैं, यह कोई आधिकारिक पात्रता निर्णय नहीं है। हमेशा आधिकारिक वेबसाइट पर पुष्टि करें।"
@@ -22,7 +22,8 @@
       "options": [
         {"value": "up_to_2_5l", "en": "Up to Rs 2.5 lakh", "hi": "2.5 लाख रुपये तक"},
         {"value": "2_5l_to_8l", "en": "Rs 2.5 to 8 lakh", "hi": "2.5 से 8 लाख रुपये"},
-        {"value": "above_8l", "en": "Above Rs 8 lakh", "hi": "8 लाख रुपये से अधिक"}
+        {"value": "8l_to_12l", "en": "Rs 8 to 12 lakh", "hi": "8 से 12 लाख रुपये"},
+        {"value": "above_12l", "en": "Above Rs 12 lakh", "hi": "12 लाख रुपये से अधिक"}
       ]
     },
     "category": {
@@ -60,10 +61,12 @@
   "templates": {
     "age_range": {
       "range_both": {"en": "{min} to {max}", "hi": "{min} से {max}"},
-      "range_min": {"en": "{min} or above", "hi": "{min} या उससे अधिक"},
-      "range_max": {"en": "up to {max}", "hi": "{max} तक"},
       "pass": {"en": "Age {age} is within {range}: ok", "hi": "आयु {age} वर्ष, सीमा {range} के भीतर है: ठीक"},
-      "fail": {"en": "Age {age} is outside {range}: not met", "hi": "आयु {age} वर्ष, सीमा {range} से बाहर है: पूरी नहीं"}
+      "fail": {"en": "Age {age} is outside {range}: not met", "hi": "आयु {age} वर्ष, सीमा {range} से बाहर है: पूरी नहीं"},
+      "pass_min": {"en": "Age {age} meets the minimum of {min}: ok", "hi": "आयु {age} वर्ष, न्यूनतम सीमा {min} वर्ष पूरी करती है: ठीक"},
+      "fail_min": {"en": "Age {age} is below the minimum of {min}: not met", "hi": "आयु {age} वर्ष, न्यूनतम {min} वर्ष से कम है: पूरी नहीं"},
+      "pass_max": {"en": "Age {age} is within the maximum of {max}: ok", "hi": "आयु {age} वर्ष, अधिकतम सीमा {max} वर्ष के भीतर है: ठीक"},
+      "fail_max": {"en": "Age {age} is above the maximum of {max}: not met", "hi": "आयु {age} वर्ष, अधिकतम {max} वर्ष से अधिक है: पूरी नहीं"}
     },
     "education_min": {
       "pass": {"en": "Needs {need}: you have {have}: ok", "hi": "{need} चाहिए: आपके पास {have} है: ठीक"},
@@ -111,10 +114,13 @@
       "summary": {"en": "Paid on-the-job apprenticeship with an employer; the government shares part of the stipend.", "hi": "नियोक्ता के साथ वेतन-सहित कार्य-प्रशिक्षण; स्टाइपेंड का एक हिस्सा सरकार देती है।"},
       "documents": {"en": ["Aadhaar card", "Latest marksheet / certificate", "Bank passbook"], "hi": ["आधार कार्ड", "नवीनतम अंकपत्र / प्रमाणपत्र", "बैंक पासबुक"]},
       "source_url": "https://www.apprenticeshipindia.gov.in",
-      "checked": false,
+      "source_page": "https://www.msde.gov.in/static/uploads/2024/04/Guidelines-for-NAPS.pdf",
+      "checked": true,
+      "checked_on": "2026-12-05",
+      "status_note": {"en": "The portal's notice board lists an interim extension of NAPS-2 only up to 30 September 2026; what applies after that was not confirmed.", "hi": "पोर्टल की सूचना में NAPS-2 का अंतरिम विस्तार केवल 30 सितंबर 2026 तक दिखता है; उसके बाद क्या लागू है, यह पुष्ट नहीं हुआ।"},
       "rules": [
-        {"type": "age_range", "min": 14, "confidence": "medium", "note": "Apprentices Act minimum age is 14 (18 for hazardous trades); trade-wise education limits not modelled."},
-        {"type": "bank_account", "required": true, "confidence": "medium", "note": "Stipend is paid by direct bank transfer."}
+        {"type": "age_range", "min": 14, "confidence": "medium", "checked": true, "note": "NAPS guidelines (MSDE): an apprentice must have completed 14 years of age and meet the Apprentices Act requirements. 18 for hazardous trades comes from the Act itself (not on that page); trade-wise education and age limits are not modelled."},
+        {"type": "bank_account", "required": true, "confidence": "high", "checked": true, "note": "NAPS guidelines (MSDE): the stipend, including the government share, is paid through the apprentice's Aadhaar-linked bank account."}
       ]
     },
     {
@@ -123,10 +129,12 @@
       "kind": "skilling",
       "summary": {"en": "Short skilling courses with an assessment and a certificate.", "hi": "आकलन और प्रमाणपत्र के साथ छोटे कौशल पाठ्यक्रम।"},
       "documents": {"en": ["Aadhaar card", "Passport-size photo", "Bank passbook"], "hi": ["आधार कार्ड", "पासपोर्ट साइज फोटो", "बैंक पासबुक"]},
-      "source_url": "https://www.pmkvyofficial.org",
-      "checked": false,
+      "source_url": "https://www.myscheme.gov.in/schemes/pmkvy-stt",
+      "source_page": "https://www.myscheme.gov.in/schemes/pmkvy-stt",
+      "checked": true,
+      "checked_on": "2026-12-05",
       "rules": [
-        {"type": "age_range", "min": 15, "max": 45, "confidence": "medium", "note": "Commonly stated as 15 to 45; individual courses and training centres may differ."}
+        {"type": "age_range", "min": 15, "max": 45, "confidence": "high", "checked": true, "note": "MyScheme (Government of India) eligibility: Indian national aged 15-45, with other criteria set per job role. The same page also asks for an Aadhaar card and an Aadhaar-linked bank account (not modelled here); its text refers to PMKVY 3.0."}
       ]
     },
     {
@@ -136,12 +144,15 @@
       "summary": {"en": "A year-long paid internship at a company, for young people who are not in full-time study or a full-time job.", "hi": "कंपनी में एक वर्ष की वेतन-सहित इंटर्नशिप, उन युवाओं के लिए जो पूर्णकालिक पढ़ाई या नौकरी में नहीं हैं।"},
       "documents": {"en": ["Aadhaar card", "Class 10 / 12 or ITI / diploma marksheet", "Bank passbook linked to Aadhaar", "Family income proof"], "hi": ["आधार कार्ड", "कक्षा 10 / 12 या आईटीआई / डिप्लोमा अंकपत्र", "आधार से जुड़ी बैंक पासबुक", "पारिवारिक आय का प्रमाण"]},
       "source_url": "https://pminternship.mca.gov.in",
-      "checked": false,
+      "source_page": "https://pminternship.mca.gov.in/mca-api/files/get-file-by-path?path=M4z0b9373J3IkYFSd1CKSGRos2Ejiii05i1Zt9NOznZNJmyuFrkX0skEICuXqrSsT0h1Rg%2FsloKn6IegbUSwpcRYLDmTOh0Gl8W80LGy1NQld3w8kEKW%2FDAlCWr4Zwo%3D",
+      "checked": true,
+      "checked_on": "2026-12-05",
+      "status_note": {"en": "Earlier 2024 pilot material gave 21 to 24 years and a Rs 8 lakh income cap; the portal's current candidate FAQ says 18 to 25 years and Rs 12 lakh, which is what is used here.", "hi": "2024 की पायलट सामग्री में 21 से 24 वर्ष और 8 लाख रुपये की आय सीमा थी; पोर्टल की वर्तमान उम्मीदवार FAQ में 18 से 25 वर्ष और 12 लाख रुपये हैं, यहाँ वही उपयोग किए गए हैं।"},
       "rules": [
-        {"type": "age_range", "min": 21, "max": 24, "confidence": "medium", "note": "Stated as 21 to 24 in the scheme announcement."},
-        {"type": "education_min", "level": "class10", "confidence": "medium", "note": "Class 10 or higher (ITI, diploma, degree also count); exact list not modelled."},
-        {"type": "student_status", "required": "not_student", "confidence": "medium", "note": "Not in full-time education or a full-time job."},
-        {"type": "income_max", "band": "2_5l_to_8l", "confidence": "medium", "note": "Family income up to about Rs 8 lakh a year."}
+        {"type": "age_range", "min": 18, "max": 25, "confidence": "high", "checked": true, "note": "Candidate FAQ on the PMIS portal: aged 18-25 as on the date of application."},
+        {"type": "education_min", "level": "class10", "confidence": "high", "checked": true, "note": "Candidate FAQ: High School pass, Higher Secondary, ITI, polytechnic diploma, graduate or postgraduate; some qualifications (CA, MBBS, MBA, PhD and degrees from IITs, IIMs and similar) are excluded and not modelled."},
+        {"type": "student_status", "required": "not_student", "confidence": "medium", "checked": true, "note": "Candidate FAQ: not in full-time education (distance learners and final-year students are allowed) and not in full-time employment; the job part and the exceptions are not asked."},
+        {"type": "income_max", "band": "8l_to_12l", "confidence": "medium", "checked": true, "note": "Candidate FAQ: ineligible if the income of any family member (self, parents, spouse) exceeds Rs 12 lakh in the previous year. Also excluded: a permanent government employee in the family (not asked)."}
       ]
     },
     {
@@ -151,10 +162,12 @@
       "summary": {"en": "Community service through your school or college NSS unit, with camps and service hours.", "hi": "आपके स्कूल या कॉलेज की NSS इकाई के माध्यम से सामुदायिक सेवा, शिविर और सेवा-घंटों के साथ।"},
       "documents": {"en": ["College / school ID card", "Enrolment details"], "hi": ["कॉलेज / स्कूल पहचान पत्र", "नामांकन विवरण"]},
       "source_url": "https://nss.gov.in",
+      "source_page": "https://nss.gov.in/about/about-us",
       "checked": false,
+      "checked_on": "2026-12-05",
       "rules": [
-        {"type": "student_status", "required": "student", "confidence": "medium", "note": "NSS runs through colleges, universities and senior secondary schools."},
-        {"type": "education_min", "level": "class10", "confidence": "low", "note": "Class 11 and 12 students join school units; modelled as at least Class 10 completed."}
+        {"type": "student_status", "required": "student", "confidence": "high", "checked": true, "note": "NSS About Us: open to students of Class 11 and 12 (+2 level), technical institutions, and graduate and postgraduate students at colleges and universities."},
+        {"type": "education_min", "level": "class10", "confidence": "low", "checked": false, "note": "Not stated as such on the page; derived from Class 11 and 12 students joining school units (they have passed Class 10). Not a rule the page spells out."}
       ]
     },
     {
@@ -164,9 +177,11 @@
       "summary": {"en": "Register as a youth volunteer for community drives, camps and local events.", "hi": "सामुदायिक अभियानों, शिविरों और स्थानीय कार्यक्रमों के लिए युवा स्वयंसेवक के रूप में पंजीकरण।"},
       "documents": {"en": ["Aadhaar card or other ID", "Mobile number"], "hi": ["आधार कार्ड या अन्य पहचान", "मोबाइल नंबर"]},
       "source_url": "https://mybharat.gov.in",
-      "checked": false,
+      "source_page": "https://mybharat.gov.in",
+      "checked": true,
+      "checked_on": "2026-12-05",
       "rules": [
-        {"type": "age_range", "min": 15, "max": 29, "confidence": "high", "note": "The youth age band used by these programmes is 15 to 29."}
+        {"type": "age_range", "min": 15, "max": 29, "confidence": "medium", "checked": true, "note": "The MY Bharat home page describes its audience as youth aged 15-29, but only in the page's embedded metadata, not in visible text; the registration form's own age check was not opened."}
       ]
     },
     {
@@ -176,9 +191,12 @@
       "summary": {"en": "State-run skilling courses for Uttar Pradesh residents; age and education depend on the course.", "hi": "उत्तर प्रदेश के निवासियों के लिए राज्य के कौशल पाठ्यक्रम; आयु और शिक्षा पाठ्यक्रम पर निर्भर।"},
       "documents": {"en": ["Aadhaar card", "UP residence proof", "Latest marksheet"], "hi": ["आधार कार्ड", "उत्तर प्रदेश निवास प्रमाण", "नवीनतम अंकपत्र"]},
       "source_url": "https://upsdm.gov.in",
+      "source_page": "https://upsdm.gov.in/Home/Index",
       "checked": false,
+      "checked_on": "2026-12-05",
       "rules": [
-        {"type": "domicile", "state": "Uttar Pradesh", "confidence": "medium", "note": "Meant for UP residents; course-level age and education rules are not modelled."}
+        {"type": "domicile", "state": "Uttar Pradesh", "confidence": "medium", "checked": false, "note": "A state mission for UP, but the home page does not state a residency rule, so this is not confirmed."},
+        {"type": "age_range", "min": 14, "max": 35, "confidence": "medium", "checked": true, "note": "UPSDM home page: the mission aims to train eligible youth in the 14-35 age group; individual courses can set their own age and education limits (not modelled)."}
       ]
     },
     {
@@ -187,11 +205,14 @@
       "kind": "self_employment",
       "summary": {"en": "Training and interest-free loan support for young people starting their own business in Uttar Pradesh.", "hi": "उत्तर प्रदेश में अपना व्यवसाय शुरू करने वाले युवाओं के लिए प्रशिक्षण और ब्याज-मुक्त ऋण सहायता।"},
       "documents": {"en": ["Aadhaar card", "UP residence proof", "Education certificate", "Bank passbook", "Business idea / project note"], "hi": ["आधार कार्ड", "उत्तर प्रदेश निवास प्रमाण", "शैक्षिक प्रमाणपत्र", "बैंक पासबुक", "व्यवसाय का विचार / परियोजना नोट"]},
-      "source_url": "https://cmyuva.up.gov.in",
+      "source_url": "https://msme1connect.up.gov.in/Home/SchemesList/66",
+      "source_page": "https://msme1connect.up.gov.in/Home/SchemesList/66",
       "checked": false,
+      "checked_on": "2026-12-05",
+      "status_note": {"en": "The earlier link (cmyuva.up.gov.in) does not open; the scheme page on the UP MSME portal is used instead.", "hi": "पहले वाला लिंक (cmyuva.up.gov.in) खुलता नहीं; इसकी जगह UP MSME पोर्टल का योजना पेज इस्तेमाल किया गया है।"},
       "rules": [
-        {"type": "domicile", "state": "Uttar Pradesh", "confidence": "high", "note": "State scheme for UP residents."},
-        {"type": "age_range", "min": 21, "max": 40, "confidence": "medium", "note": "Commonly stated as 21 to 40."}
+        {"type": "domicile", "state": "Uttar Pradesh", "confidence": "medium", "checked": false, "note": "The page calls it a scheme for the youth of Uttar Pradesh but its eligibility list does not state a residency test, so this is not confirmed."},
+        {"type": "age_range", "min": 21, "max": 40, "confidence": "high", "checked": true, "note": "UP MSME portal eligibility: age 21 to 40 years. Also listed: Class 8 pass or a certified training, diploma or degree (not modelled)."}
       ]
     },
     {
@@ -201,9 +222,11 @@
       "summary": {"en": "Collateral-free small business loans (Shishu, Kishor, Tarun) from banks and lenders.", "hi": "बैंकों और ऋणदाताओं से बिना गारंटी के छोटे व्यवसाय ऋण (शिशु, किशोर, तरुण)।"},
       "documents": {"en": ["Aadhaar card", "PAN card", "Business plan or proof of business", "Bank statement"], "hi": ["आधार कार्ड", "पैन कार्ड", "व्यवसाय योजना या व्यवसाय का प्रमाण", "बैंक विवरण"]},
       "source_url": "https://www.mudra.org.in",
+      "source_page": "https://www.myscheme.gov.in/schemes/pmmy",
       "checked": false,
+      "checked_on": "2026-12-05",
       "rules": [
-        {"type": "age_range", "min": 18, "confidence": "medium", "note": "Adult borrowers; the lender decides the rest."}
+        {"type": "age_range", "min": 18, "confidence": "low", "checked": false, "note": "Neither the MUDRA offerings page nor the MyScheme eligibility text states a minimum age (they list eligible borrowers by legal form and ask for a satisfactory credit record); 18 is only an assumption that a borrower is an adult."}
       ]
     },
     {
@@ -213,10 +236,13 @@
       "summary": {"en": "Bank loans for a first new business, meant for SC / ST entrepreneurs and women.", "hi": "पहले नए व्यवसाय के लिए बैंक ऋण, अनुसूचित जाति / जनजाति के उद्यमियों और महिलाओं के लिए।"},
       "documents": {"en": ["Aadhaar card", "PAN card", "Caste certificate (SC / ST applicants)", "Business plan", "Bank statement"], "hi": ["आधार कार्ड", "पैन कार्ड", "जाति प्रमाणपत्र (अनुसूचित जाति / जनजाति आवेदक)", "व्यवसाय योजना", "बैंक विवरण"]},
       "source_url": "https://www.standupmitra.in",
-      "checked": false,
+      "source_page": "https://www.standupmitra.in",
+      "checked": true,
+      "checked_on": "2026-12-05",
+      "status_note": {"en": "Check before applying: the Stand-Up India portal still shows a notice that the scheme closed on 31.03.2025, and the Department of Financial Services page says it runs up to that date. Press reports of a later extension were not confirmed on an official page.", "hi": "आवेदन से पहले जाँचें: Stand-Up India पोर्टल पर अब भी सूचना है कि योजना 31.03.2025 को बंद हो गई, और वित्तीय सेवा विभाग का पेज भी इसी तारीख तक बताता है। बाद के विस्तार की समाचार रिपोर्टें किसी आधिकारिक पेज पर पुष्ट नहीं हुईं।"},
       "rules": [
-        {"type": "age_range", "min": 18, "confidence": "medium", "note": "Adult first-time entrepreneurs."},
-        {"type": "category_in", "categories": ["sc", "st"], "or_gender": "female", "confidence": "medium", "note": "Meant for SC / ST borrowers and women."}
+        {"type": "age_range", "min": 18, "confidence": "medium", "checked": true, "note": "Stand-Up India portal: loans to SC/ST and women entrepreneurs above 18 years (the Department of Financial Services page says 18 years of age or above). A first, new (greenfield) business is also required and not modelled."},
+        {"type": "category_in", "categories": ["sc", "st"], "or_gender": "female", "confidence": "high", "checked": true, "note": "Stand-Up India portal: SC/ST and women entrepreneurs; for a company, at least 51% held by an SC/ST or woman entrepreneur."}
       ]
     },
     {
@@ -225,11 +251,14 @@
       "kind": "skilling",
       "summary": {"en": "Free skilling and placement support for rural youth from poorer families.", "hi": "गरीब परिवारों के ग्रामीण युवाओं के लिए निःशुल्क कौशल प्रशिक्षण और नौकरी दिलाने में सहायता।"},
       "documents": {"en": ["Aadhaar card", "Rural / BPL household proof", "Age proof", "Bank passbook"], "hi": ["आधार कार्ड", "ग्रामीण / बीपीएल परिवार का प्रमाण", "आयु प्रमाण", "बैंक पासबुक"]},
-      "source_url": "https://ddugky.gov.in",
+      "source_url": "https://www.myscheme.gov.in/schemes/ddugku",
+      "source_page": "https://www.myscheme.gov.in/schemes/ddugku",
       "checked": false,
+      "checked_on": "2026-12-05",
+      "status_note": {"en": "The earlier link (ddugky.gov.in) does not open; the scheme page on MyScheme (Government of India) is used instead.", "hi": "पहले वाला लिंक (ddugky.gov.in) खुलता नहीं; इसकी जगह MyScheme (भारत सरकार) का योजना पेज इस्तेमाल किया गया है।"},
       "rules": [
-        {"type": "age_range", "min": 15, "max": 35, "confidence": "medium", "note": "Stated as 15 to 35; relaxations for some groups are not modelled."},
-        {"type": "income_max", "band": "up_to_2_5l", "confidence": "low", "note": "The real test is a poor rural household (BPL or similar), not an income figure; used here only as a rough stand-in."}
+        {"type": "age_range", "min": 15, "max": 35, "confidence": "high", "checked": true, "note": "MyScheme eligibility: poor rural youth aged 15-35; the upper limit is 45 for women, PVTG, persons with disabilities and other special groups (not modelled)."},
+        {"type": "income_max", "band": "up_to_2_5l", "confidence": "low", "checked": false, "note": "NOT an official rule. The page tests for a poor rural household (BPL, or MGNREGA, RSBY, Antyodaya or BPL ration card, or an NRLM self-help group household), not an income figure; used here only as a rough stand-in."}
       ]
     }
   ]

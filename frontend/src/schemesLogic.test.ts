@@ -9,12 +9,14 @@ const scheme = (id: string) => data.schemes.find(s => s.id === id)!
 const verdictOf = (id: string, p: SchemeProfile, d = {}) => evaluateAll({ ...data, schemes: [scheme(id)] }, p, d, 'en').schemes[0]
 
 describe('data file', () => {
-  it('every scheme is unverified, has an official https link and only known rule types', () => {
+  it('every scheme has a read date and page, a checked flag that agrees with its rules, an https link and only known rule types', () => {
     expect(data.schemes.length).toBeGreaterThanOrEqual(8)
     for (const s of data.schemes) {
-      expect(s.checked).toBe(false); expect(s.source_url).toMatch(/^https:\/\//); expect(s.name.hi).toBeTruthy()
-      for (const r of s.rules) { expect(data.templates[r.type]).toBeTruthy(); expect(['high', 'medium', 'low']).toContain(r.confidence) }
+      expect(s.checked).toBe(s.rules.every(r => r.checked === true)); expect(s.checked_on).toBe('2026-12-05'); expect(s.source_page).toMatch(/^https:\/\//)
+      expect(s.source_url).toMatch(/^https:\/\//); expect(s.name.hi).toBeTruthy()
+      for (const r of s.rules) { expect(data.templates[r.type]).toBeTruthy(); expect(['high', 'medium', 'low']).toContain(r.confidence); expect(r.checked || r.confidence !== 'high').toBe(true) }
     }
+    expect(data.schemes.filter(s => !s.checked).map(s => s.id)).toEqual(['nss-volunteering', 'up-skill-development-mission', 'up-cm-yuva', 'pm-mudra', 'ddu-gky'])
     expect(data.disclaimer.en).toBe('Simplified demo rules, not an official eligibility decision. Always confirm on the official site.')
     expect(data.disclaimer.hi).toMatch(/[ऀ-ॿ]/)
   })
@@ -26,7 +28,17 @@ describe('rule types', () => {
     expect([14, 15, 29, 30].map(age => run(r, me({ age })).status)).toEqual(['fail', 'pass', 'pass', 'fail'])
     expect(run(r, me({ age: 19 })).text).toBe('Age 19 is within 15 to 29: ok')
     expect(run({ type: 'age_range', min: 18, confidence: 'medium' }, me({ age: 17 })).status).toBe('fail')
-    expect(run({ type: 'age_range', min: 18, confidence: 'medium' }, me({ age: 18 }), {}, 'hi').text).toContain('18 या उससे अधिक')
+    expect(run({ type: 'age_range', min: 18, confidence: 'medium' }, me({ age: 18 }), {}, 'hi').text).toContain('न्यूनतम सीमा 18 वर्ष पूरी करती है')
+    expect(run({ type: 'age_range', min: 14, confidence: 'medium' }, me({ age: 19 })).text).toBe('Age 19 meets the minimum of 14: ok')
+    expect(run({ type: 'age_range', min: 18, confidence: 'medium' }, me({ age: 17 })).text).toBe('Age 17 is below the minimum of 18: not met')
+    expect(run({ type: 'age_range', max: 30, confidence: 'medium' }, me({ age: 31 })).text).toBe('Age 31 is above the maximum of 30: not met')
+  })
+  it('the age bounds are the ones read on the official pages (2026-12-05)', () => {
+    const b = Object.fromEntries(data.schemes.map(s => [s.id, s.rules.filter(r => r.type === 'age_range').map(r => [r.min, r.max])[0]]))
+    expect(b).toEqual({ 'naps-apprenticeship': [14, undefined], 'pmkvy-short-term': [15, 45], 'pm-internship': [18, 25], 'nss-volunteering': undefined, 'mybharat-nyks': [15, 29],
+      'up-skill-development-mission': [14, 35], 'up-cm-yuva': [21, 40], 'pm-mudra': [18, undefined], 'standup-india': [18, undefined], 'ddu-gky': [15, 35] })
+    expect(scheme('pm-internship').rules.find(r => r.type === 'income_max')!.band).toBe('8l_to_12l')
+    expect(verdictOf('standup-india', me()).status_note).toContain('31.03.2025')
   })
   it('education minimum names what you have', () => {
     const r: SchemeRule = { type: 'education_min', level: 'class10', confidence: 'medium' }
@@ -41,7 +53,7 @@ describe('rule types', () => {
   })
   it('income band: ordered bands, unknown when not given', () => {
     const r: SchemeRule = { type: 'income_max', band: '2_5l_to_8l', confidence: 'medium' }
-    expect(['up_to_2_5l', '2_5l_to_8l', 'above_8l'].map(income_band => run(r, me(), { income_band }).status)).toEqual(['pass', 'pass', 'fail'])
+    expect(['up_to_2_5l', '2_5l_to_8l', '8l_to_12l', 'above_12l'].map(income_band => run(r, me(), { income_band }).status)).toEqual(['pass', 'pass', 'fail', 'fail'])
     const u = run(r)
     expect(u.status).toBe('unknown'); expect(u.needs).toBe('income_band'); expect(u.text).toContain('not given yet')
   })
@@ -80,7 +92,8 @@ describe('roll-up', () => {
   })
   it('answering the questions settles the verdict', () => {
     expect(verdictOf('pm-internship', me({ age: 22 }), { income_band: '2_5l_to_8l', student: 'no' }).verdict).toBe('eligible')
-    expect(verdictOf('pm-internship', me({ age: 22 }), { income_band: 'above_8l', student: 'no' }).verdict).toBe('not_eligible')
+    expect(verdictOf('pm-internship', me({ age: 22 }), { income_band: 'above_12l', student: 'no' }).verdict).toBe('not_eligible')
+    expect(verdictOf('pm-internship', me({ age: 22 }), { income_band: '8l_to_12l', student: 'no' }).verdict).toBe('eligible')
   })
   it('whole check: groups add up, questions only for undecided schemes, nothing is stored', () => {
     const out = evaluateAll(data, me(), {}, 'en')
