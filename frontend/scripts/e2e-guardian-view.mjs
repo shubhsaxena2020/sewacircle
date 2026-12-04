@@ -142,7 +142,9 @@ try {
   const ok = await page.request.post(`${base}/api/agent/actions/${queued[0].action_id}/approve`, { data: { youth_id: MINOR } })
   expect(ok.ok(), 'approve after grant: ' + await ok.text())
   await go('/guardian')
-  expect((await page.getByTestId('guardian-item').evaluateAll(l => l.map(x => x.dataset.status))).includes('sent'), 'approved line shows as sent')
+  // go() only waits for the page heading; the summary fetch can land later on a slow machine, so wait for the lines themselves
+  const sent = await page.waitForFunction(() => [...document.querySelectorAll('[data-testid=guardian-item]')].some(x => x.dataset.status === 'sent'), null, { timeout: 15000 }).then(() => true, () => false)
+  expect(sent, 'approved line shows as sent: ' + await page.getByTestId('guardian-item').evaluateAll(l => l.map(x => x.dataset.status)))
   step('6 grant again restores one-tap approve')
 
   // 7. an 18+ profile: not applicable (404), and the page says so
