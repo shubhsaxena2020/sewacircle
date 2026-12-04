@@ -7,7 +7,8 @@ not a verdict: an organiser can release it from the Reports page with a written 
 Signals and weights (score is capped at 100; a posting is flagged at ``FLAG_AT`` = 40 or more):
 
 * ``fee``          60  asks the applicant for money: registration/security/refundable/processing/training/kit charges, "pay Rs N to
-                       confirm", Hindi and Hinglish variants, or ``pay.kind == "fee"`` on an internship, job or fellowship.
+                       confirm", "buy the kit/ID card/uniform ... for Rs N", an amount called refundable, "deposit of Rs N",
+                       Hindi and Hinglish variants, or ``pay.kind == "fee"`` on an internship, job or fellowship.
 * ``too_good``     40  pay far above the norm. Thresholds come from the demo seed (2026-12): internship stipends run Rs 3,000 to
                        6,000 a month and fellowships Rs 5,000 to 30,000, jobs Rs 12,000 to 20,000. Flag an internship above
                        ``INTERNSHIP_MAX_MONTH`` (Rs 50,000, over 8x the seed maximum), a fellowship above ``FELLOWSHIP_MAX_MONTH``
@@ -65,6 +66,13 @@ _FEE_PATTERNS = [
     re.compile(r"\b(?:panjikaran|registration|pariksha|prashikshan|training|kit)\s+(?:shulk|shulka|fees?|fee)\b"),
     re.compile(r"\b(?:jama|jamaa|suraksha|security)\s+(?:rashi|raashi|raasi)\b"),
     re.compile(r"\b(?:fees?|shulk)\s+(?:jama|bhejna|bhejein|dena|deni|dein)\b"),
+    # index 9: "must buy the training kit and ID card for Rs 2,500" (pay-for-the-kit scam; blind set 1 miss b09, 5 Dec)
+    re.compile(r"\b(?:buy|purchase|pay\s+for|take|collect)\b[^.!?\n]{0,40}?\b(?:kit|id\s*card|uniform|training\s+material|study\s+material|"
+               r"starter\s+pack|laptop|tablet|sim\s*card)s?\b[^.!?\n]{0,40}?(?:\brs\s*\d|\d+\s*(?:rs|rupees?|rupaye)\b)"),
+    # index 10: an amount described as refundable ("Rs 2,500, fully refundable after joining"); skipped for programmes/workshops
+    re.compile(r"\brs\s*\d+[^.!?\n]{0,40}?\b(?:fully\s+|100%\s+)?refundable\b|\brefundable\b[^.!?\n]{0,40}?\brs\s*\d"),
+    # index 11: "deposit of Rs 1000", "security amount Rs 500", "token money Rs 200"
+    re.compile(r"\b(?:deposit|security\s+amount|token\s+(?:money|amount))\s+(?:of\s+)?rs\s*\d"),
 ]
 _FEE_DEV = ("पंजीकरण शुल्क", "पंजीकरण फीस", "रजिस्ट्रेशन फीस", "रजिस्ट्रेशन शुल्क", "रजिस्ट्रेशन चार्ज", "जमा राशि", "सिक्योरिटी डिपॉज़िट",
             "सिक्योरिटी डिपॉजिट", "प्रशिक्षण शुल्क", "ट्रेनिंग फीस", "किट शुल्क", "किट चार्ज", "प्रोसेसिंग फीस")
@@ -112,12 +120,12 @@ def _negated(text: str, start: int, end: int) -> bool:
     return bool(_LATIN_NEG.search(around)) or any(w in around for w in _DEV_NEG)
 
 
-_PAID_PROGRAMME_OK = 3     # _FEE_PATTERNS index skipped for programmes and workshops (they may disclose a course fee)
+_PAID_PROGRAMME_OK = {3, 10}   # _FEE_PATTERNS indices skipped for programmes and workshops (they may disclose a course fee or refund policy)
 
 
 def _find_fee(text: str, typ: str = "") -> Optional[str]:
     for n, pat in enumerate(_FEE_PATTERNS):
-        if n == _PAID_PROGRAMME_OK and typ in ("program", "workshop", "volunteer_drive"):
+        if n in _PAID_PROGRAMME_OK and typ in ("program", "workshop", "volunteer_drive"):
             continue
         for m in pat.finditer(text):
             if not _negated(text, m.start(), m.end()):

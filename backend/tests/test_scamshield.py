@@ -27,6 +27,13 @@ def codes(**kw):
     "Registration fee Rs 499 to confirm", "Pay a refundable deposit of Rs 1000", "Security deposit is required", "Kit charges Rs 300 apply",
     "Pay Rs 500 to confirm your seat", "Processing fee: ₹250", "Training fee Rs 2000", "panjikaran shulk 500 rupaye", "जमा राशि 500 रुपये",
     "Pay today to book your seat",
+    # pay-for-the-kit and deposit phrasings (dev cases added after blind set 1; the spent blind set itself is not used here)
+    "Selected interns must purchase the starter kit and ID card for Rs 1,800 before joining",
+    "You have to buy the uniform and training material, cost Rs 950",
+    "A security amount Rs 700 is collected, fully refundable after 3 months",
+    "Deposit of Rs 1500 is required at the time of joining",
+    "Rs 2000 joining amount which is 100% refundable",
+    "Token money Rs 300 to hold your offer",
 ])
 def test_fee_fires(text):
     assert "fee" in codes(summary=text)
@@ -65,6 +72,8 @@ def test_urgency_fires():
     "No registration fee", "Registration is free", "There is no security deposit.", "Free of cost, no kit charges", "Fee: nil",
     "Training is free but bring a laptop", "कोई पंजीकरण शुल्क नहीं", "निःशुल्क पंजीकरण शुल्क", "We never ask for a refundable deposit",
     "Without any processing fee",
+    "No need to buy any kit, all material is provided",
+    "Take the free ID card from the reception on day one",
 ])
 def test_negation_and_free_do_not_fire(text):
     assert "fee" not in codes(summary=text)
@@ -190,3 +199,10 @@ def test_release_is_organiser_only_and_opens_it(client):
     ms = client.post("/api/portal/match", json={"youth_id": "youth-1"}).json()
     assert scam["id"] in {o["id"] for o in client.get("/api/portal/opportunities").json()}
     assert client.post(f"/api/drive/{scam['id']}/release", json={"resolution": "again"}).status_code in (404, 409)
+
+
+def test_paid_programme_may_state_a_refund_policy_but_an_internship_may_not():
+    text = "Course fee Rs 6,500, refundable within 7 days if you withdraw. Receipt issued."
+    assert "fee" not in codes(summary=text, type_="program")
+    assert "fee" not in codes(summary=text, type_="workshop")
+    assert "fee" in codes(summary="Stipend Rs 8000. Pay Rs 2,500, fully refundable after joining.", type_="internship")
