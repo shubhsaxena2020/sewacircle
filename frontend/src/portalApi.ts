@@ -2,9 +2,11 @@
 import { ApiError, MOCK } from './api'
 import { mockPortalHandler } from './mockPortal'
 import { buildOppQuery, toMatchFilters, type PathwayFilters } from './pathwayLogic'
-import type { AgentAction, Digest, Mandate, MatchFilters, NewOpportunity, OppMatch, Opportunity, Passport, Profile, ProfileUpdate, ResearchResult, ResumeUpload, TailoredResume, VerifiedRecord } from './portalTypes'
+import type { ApproveResult, Digest, Mandate, MatchFilters, NewOpportunity, OppMatch, Opportunity, Passport, Profile, ProfileUpdate, ResearchResult, ResumeUpload, RunResult, TailoredResume, VerifiedRecord } from './portalTypes'
 
 export { MOCK }
+/** The Application a portal apply returns (backend/app/applications.py); drive-only fields are null for other types. */
+export type PortalApplication = { id: string; youth_id: string; task_id: string; task_title: string; opportunity_id: string; type: string; status: string; status_label: string; percent: number; tailored_id: string | null; passport_id: string | null; submitted_by: string }
 const role = () => localStorage.getItem('sewa-role') || 'organiser'
 
 /** Demo identity (not authentication), stored in the browser. */
@@ -20,7 +22,10 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
   if (!response.ok) {
     let detail: unknown = response.statusText
     try { detail = (await response.json()).detail ?? detail } catch { /* plain text */ }
-    throw new ApiError(response.status, typeof detail === 'string' ? detail : JSON.stringify(detail))
+    // Apply guards answer {code, message}; field validation answers a list of {msg}.
+    const obj = detail !== null && typeof detail === 'object' && !Array.isArray(detail) ? detail as { code?: string; message?: string } : null
+    const text = obj?.message ?? (Array.isArray(detail) ? detail.map(d => (d as { msg?: string }).msg ?? JSON.stringify(d)).join('; ') : typeof detail === 'string' ? detail : JSON.stringify(detail))
+    throw new ApiError(response.status, text, obj?.code)
   }
   return response.json() as Promise<T>
 }
@@ -38,28 +43,38 @@ export const portal = {
   record: (youth_id: string) => call<VerifiedRecord>('GET', `/portal/record?youth_id=${enc(youth_id)}`),
   confirmRecord: (r: { youth_id: string; opportunity_id: string; hours: number; role: string; skills: string[] }) => call<VerifiedRecord>('POST', '/portal/record/confirm', r),
   reset: () => call<{ ok: boolean }>('POST', '/portal/reset'),
-  /** PLACEHOLDER (not in the agreed endpoint list): POST /api/portal/apply {youth_id, opportunity_id} for non-drive types. */
-  apply: (youth_id: string, opportunity_id: string) => call<Record<string, unknown>>('POST', '/portal/apply', { youth_id, opportunity_id }),
-  /** The existing drive apply loop (feat/nb-apply): POST /api/youth/apply {youth_id, profile, task_id, lang}. */
-  applyDrive: (p: Profile, task_id: string, lang: string) => call<Record<string, unknown>>('POST', '/youth/apply', {
-    youth_id: p.youth_id, task_id, lang,
-    profile: { age: p.age, lat: p.lat ?? 0, lon: p.lon ?? 0, district: p.district, skills: p.skills, interests: p.interests, available_slots: p.slots },
-  }),
+  /** POST /api/portal/apply handles every type, drives included (it maps profile skills to the taxonomy itself). */
+  apply: (youth_id: string, opportunity_id: string, lang: string) => call<PortalApplication>('POST', '/portal/apply', { youth_id, opportunity_id, lang }),
+  myApplications: (youth_id: string) => call<PortalApplication[]>('GET', `/youth/applications?youth_id=${enc(youth_id)}`),
 }
 
 export const agent = {
   putMandate: (m: Mandate) => call<Mandate>('PUT', '/agent/mandate', m),
   getMandate: (youth_id: string) => orNull(call<Mandate>('GET', `/agent/mandate?youth_id=${enc(youth_id)}`)),
   research: (youth_id: string) => call<ResearchResult>('POST', '/agent/research', { youth_id }),
-  run: (youth_id: string, now: string) => call<AgentAction[]>('POST', '/agent/run', { youth_id, now }),
-  digest: (youth_id: string) => call<Digest>('GET', `/agent/digest?youth_id=${enc(youth_id)}`),
-  withdraw: (id: string) => call<AgentAction>('POST', `/agent/actions/${enc(id)}/withdraw`, {}),
-  /** PLACEHOLDER (not in the agreed list): POST /api/agent/actions/{id}/approve, the one-tap approval of a queued action. */
-  approve: (id: string) => call<AgentAction>('POST', `/agent/actions/${enc(id)}/approve`, {}),
-  undo: (youth_id: string) => call<Record<string, unknown>>('POST', '/agent/undo', { youth_id }),
+  run: (youth_id: string, now: string, lang = 'en') => call<RunResult>('POST', '/agent/run', { youth_id, now, lang }),
+  digest: (youth_id: string, now?: string) => call<Digest>('GET', `/agent/digest?youth_id=${enc(youth_id)}${now ? '&now=' + enc(now) : ''}`),
+  withdraw: (id: string) => call<{ id: string; withdrawn: boolean }>('POST', `/agent/actions/${enc(id)}/withdraw`, {}),
+  /** One-tap approval of a queued action; returns the new applied/enrolled entry. */
+  approve: (id: string, youth_id: string, now?: string) => call<ApproveResult>('POST', `/agent/actions/${enc(id)}/approve`, { youth_id, now }),
+  undo: (youth_id: string) => call<{ withdrawn: { id: string }[] }>('POST', '/agent/undo', { youth_id }),
   tailored: (id: string) => call<TailoredResume>('GET', `/agent/tailored/${enc(id)}`),
-  issuePassport: (youth_id: string) => call<Passport>('POST', '/agent/passport/issue', { youth_id }),
-  verifyPassport: (passport: Passport) => call<{ valid: boolean; reason: string }>('POST', '/agent/passport/verify', { passport }),
+  /** Returns the passport plus its RAW JSON text. The signature covers canonical JSON where 8.0 differs from 8, and JSON.parse turns 8.0 into 8, so
+   *  the verify link and the verify call must carry the server's own text, never a re-serialised object. */
+  issuePassport: async (youth_id: string): Promise<{ passport: Passport; raw: string }> => {
+    if (MOCK) { const passport = await call<Passport>('POST', '/agent/passport/issue', { youth_id }); return { passport, raw: JSON.stringify(passport) } }
+    const response = await fetch('/api/agent/passport/issue', { method: 'POST', headers: { 'X-Demo-Role': role(), 'Content-Type': 'application/json' }, body: JSON.stringify({ youth_id }) })
+    if (!response.ok) { let d = response.statusText; try { d = (await response.json()).detail ?? d } catch { /* plain */ } throw new ApiError(response.status, typeof d === 'string' ? d : JSON.stringify(d)) }
+    const raw = await response.text()
+    return { passport: JSON.parse(raw) as Passport, raw }
+  },
+  /** `raw` is the passport JSON text exactly as issued (see issuePassport). */
+  verifyPassport: async (raw: string): Promise<{ valid: boolean; reason: string }> => {
+    if (MOCK) return call('POST', '/agent/passport/verify', JSON.parse(raw))
+    const response = await fetch('/api/agent/passport/verify', { method: 'POST', headers: { 'X-Demo-Role': role(), 'Content-Type': 'application/json' }, body: raw })
+    if (!response.ok) throw new ApiError(response.status, response.statusText)
+    return response.json()
+  },
 }
 
 export const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))

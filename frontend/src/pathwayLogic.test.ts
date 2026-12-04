@@ -24,16 +24,18 @@ describe('simulated clock', () => {
   })
 })
 describe('passport encoding', () => {
-  const p = { passport_id: 'SP-1', claims: { label: 'Youth 3F2A', hours: 14, note: 'सेवा' }, issued_at: '2026-12-08T09:00:00', signature: 'abc' }
+  const p = { passport_id: 'SP-1', claims: { label: 'Youth 3F2A', hours: 14, entries: [{ title: 'सेवा', role: null, hours: 14, skills: [], confirmed_at: '2026-12-08T09:00:00' }] }, issued_at: '2026-12-08T09:00:00', signature: 'abc' }
   it('base64url round trips unicode and has no padding or + /', () => {
     const e = b64urlEncode(JSON.stringify(p))
     expect(e).not.toMatch(/[+/=]/)
     expect(b64urlDecode(e)).toBe(JSON.stringify(p))
   })
   it('builds the verify url and parses it back; rejects junk', () => {
-    const url = passportUrl('http://x.test', p)
+    const raw = '{"passport_id":"SP-1","claims":{"hours":8.0},"signature":"abc"}'   // 8.0 must survive: the signature covers the server's own text
+    const url = passportUrl('http://x.test', p.passport_id, JSON.stringify(p))
     expect(url.startsWith('http://x.test/passport/SP-1#')).toBe(true)
-    expect(parsePassportHash(url.slice(url.indexOf('#')))).toEqual(p)
+    expect(parsePassportHash(url.slice(url.indexOf('#')))).toEqual({ passport: p, raw: JSON.stringify(p) })
+    expect(parsePassportHash(passportUrl('http://x.test', 'SP-1', raw).split('#')[1])?.raw).toBe(raw)
     expect(parsePassportHash('#!!!')).toBeNull()
     expect(parsePassportHash('')).toBeNull()
   })

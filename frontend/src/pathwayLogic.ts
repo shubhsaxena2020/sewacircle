@@ -40,11 +40,14 @@ export function b64urlDecode(text: string): string {
   const bin = atob(padded)
   return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)))
 }
-export const passportUrl = (origin: string, p: Passport) => `${origin}/passport/${p.passport_id}#${b64urlEncode(JSON.stringify(p))}`
-export function parsePassportHash(hash: string): Passport | null {
+/** `raw` is the passport JSON text exactly as the server issued it (see portalApi.issuePassport). */
+export const passportUrl = (origin: string, passportId: string, raw: string) => `${origin}/passport/${passportId}#${b64urlEncode(raw)}`
+/** Returns the raw JSON text and the parsed passport, or null when the hash is not a passport. */
+export function parsePassportHash(hash: string): { passport: Passport; raw: string } | null {
   try {
-    const obj = JSON.parse(b64urlDecode(hash.replace(/^#/, '')))
-    if (obj && typeof obj.passport_id === 'string' && typeof obj.signature === 'string' && obj.claims && typeof obj.claims === 'object') return obj as Passport
+    const raw = b64urlDecode(hash.replace(/^#/, ''))
+    const obj = JSON.parse(raw)
+    if (obj && typeof obj.passport_id === 'string' && typeof obj.signature === 'string' && obj.claims && typeof obj.claims === 'object') return { passport: obj as Passport, raw }
   } catch { /* not a passport */ }
   return null
 }

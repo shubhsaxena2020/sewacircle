@@ -21,13 +21,15 @@ export default function PassportVerify() {
   const [result, setResult] = useState<{ valid: boolean; reason: string } | null>(null)
   useEffect(() => {
     let live = true
-    const p = parsePassportHash(hash)
+    const parsed = parsePassportHash(hash)
+    const p = parsed?.passport ?? null
     setPass(p); setResult(null)
     if (!p) { setResult({ valid: false, reason: t.unreadable }); return }
-    agent.verifyPassport(p).then(r => { if (live) setResult(r) }).catch(e => { if (live) setResult({ valid: false, reason: errText(e) }) })
+    agent.verifyPassport(parsed!.raw).then(r => { if (live) setResult(r) }).catch(e => { if (live) setResult({ valid: false, reason: errText(e) }) })
     return () => { live = false }
   }, [hash, t.unreadable])
-  const claims = (pass?.claims ?? {}) as { label?: string; hours?: number; entries?: Entry[]; skills?: string[] }
+  const claims = (pass?.claims ?? {}) as { label?: string; hours?: number; entries?: (Entry & { skills?: string[] })[]; skills?: string[] }
+  const skills = claims.skills ?? [...new Set((claims.entries ?? []).flatMap(e => e.skills ?? []))]
   return <div className="page-shell passport-page">
     <div className="page-intro"><span className="kicker">{t.kicker}</span><h1>{t.title}</h1><p>{t.sub}</p></div>
     <div className="pv-wrap">
@@ -40,7 +42,7 @@ export default function PassportVerify() {
         {claims.hours != null && <div><dt>{t.hours}</dt><dd>{claims.hours}</dd></div>}
         <div><dt>{t.issued}</dt><dd>{String(pass.issued_at).slice(0, 10)}</dd></div>
         {claims.entries && claims.entries.length > 0 && <div><dt>{t.entries}</dt><dd><ul>{claims.entries.map((e, i) => <li key={i}>{e.title} · {e.role ?? 'Volunteer'} · {e.hours} h</li>)}</ul></dd></div>}
-        {claims.skills && claims.skills.length > 0 && <div><dt>{t.skills}</dt><dd>{claims.skills.join(', ')}</dd></div>}
+        {skills.length > 0 && <div><dt>{t.skills}</dt><dd>{skills.join(', ')}</dd></div>}
       </dl>}
       <p className="small-caveat">{t.demo}</p>
     </div>

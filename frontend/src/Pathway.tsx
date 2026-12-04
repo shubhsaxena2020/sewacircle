@@ -75,6 +75,7 @@ export default function Pathway() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [apply, setApply] = useState<Record<string, string>>({})
+  const [mine, setMine] = useState<Record<string, string>>({})
   const [notice, setNotice] = useState('')
 
   useEffect(() => { portal.opportunities(emptyFilters).then(setBase).catch(e => setError(errText(e))); portal.getProfile(youthId).then(setProfile).catch(e => { setProfile(null); setError(errText(e)) }) }, [youthId])
@@ -87,6 +88,7 @@ export default function Pathway() {
       const byId = new Map(opps.map(o => [o.id, o]))
       setRows(matches.map(m => ({ m, o: byId.get(m.opportunity_id) })))
       setHours(rec.hours)
+      portal.myApplications(youthId).then(l => setMine(Object.fromEntries(l.filter(a => a.status !== 'withdrawn').map(a => [a.opportunity_id || a.task_id, a.status_label])))).catch(() => undefined)
     } catch (e) { setError(errText(e)) } finally { setBusy(false) }
   }, [filters, profile, youthId, lang])
   useEffect(() => { load() }, [load])
@@ -99,7 +101,7 @@ export default function Pathway() {
     const id = r.m.opportunity_id
     setApply(a => ({ ...a, [id]: 'busy' }))
     try {
-      if (r.m.type === 'volunteer_drive') await portal.applyDrive(profile, id, lang); else await portal.apply(youthId, id)
+      await portal.apply(youthId, id, lang)
       setApply(a => ({ ...a, [id]: 'done' }))
     } catch (e) { setApply(a => ({ ...a, [id]: errText(e) })) }
   }
@@ -129,7 +131,7 @@ export default function Pathway() {
           {profile && !busy && rows.length === 0 && <p className="empty-state">{t.none}</p>}
           {profile && <p className="sr-only">{open} open, {rows.length - open} locked</p>}
         </div>
-        <div className="match-list">{rows.map((r, i) => <Card key={r.m.opportunity_id} row={r} rank={i + 1} t={t} lang={lang} kindLabel={TYPE_ONE[lang][r.m.type]} onApply={doApply} state={(apply[r.m.opportunity_id] ?? 'idle')} onUnlock={unlock} />)}</div>
+        <div className="match-list">{rows.map((r, i) => <Card key={r.m.opportunity_id} row={r} rank={i + 1} t={t} lang={lang} kindLabel={TYPE_ONE[lang][r.m.type]} onApply={doApply} state={apply[r.m.opportunity_id] ?? (mine[r.m.opportunity_id] ? 'done' : 'idle')} onUnlock={unlock} />)}</div>
       </section>
     </div>
   </div>

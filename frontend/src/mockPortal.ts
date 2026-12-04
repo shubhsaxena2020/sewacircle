@@ -1,7 +1,7 @@
 // In-memory mock of /api/portal/* and /api/agent/* (+ the placeholder endpoints). Used when api.ts MOCK is on (?mock=1).
 // State is kept in memory and mirrored to sessionStorage so a refresh in demo mode does not lose it. All shapes follow models.py.
 import { ApiError } from './api'
-import type { AgentAction, AgentActionKind, DigestAction, Fact, FactKind, Mandate, MatchPart, OppMatch, OppType, Opportunity, Org, Passport, Profile, ResearchResult, TailoredResume, VerifiedEntry } from './portalTypes'
+import type { AgentAction, AgentActionKind, DigestItem, Fact, FactKind, Mandate, MatchPart, OppMatch, OppType, Opportunity, Org, Passport, Profile, ResearchResult, TailoredResume, VerifiedEntry } from './portalTypes'
 import { EDUCATION_ORDER } from './portalTypes'
 import { permissionFor, SIM_BASE_DATE } from './pathwayLogic'
 
@@ -218,7 +218,7 @@ function runAgent(youth_id: string, now: string): AgentAction[] {
   const mine = () => S.actions.filter(a => a.youth_id === youth_id)
   const used = () => mine().filter(a => !a.withdrawn && DONE.includes(a.kind) && dateOf(a.at) === dateOf(now)).length
   const add = (o: Opportunity, kind: AgentActionKind, reason: string, trId: string | null = null) => {
-    const a: AgentAction = { id: nextId('act'), youth_id, at: now, opportunity_id: o.id, kind, reason, tailored_resume_id: trId, application_id: null, withdrawn: false }
+    const a: AgentAction = { id: nextId('act'), youth_id, at: now, opportunity_id: o.id, kind, reason, tailored_resume_id: trId, application_id: null, withdrawn: false, approved: false, approves: null }
     out.push(a); S.actions.push(a)
   }
   for (const o of allOpps()) {
@@ -252,19 +252,22 @@ function runAgent(youth_id: string, now: string): AgentAction[] {
   return out
 }
 
-function digestOf(youth_id: string) {
+function digestOf(youth_id: string, now?: string | null) {
   const acts = S.actions.filter(a => a.youth_id === youth_id)
-  const actions: DigestAction[] = acts.map(a => { const o = allOpps().find(x => x.id === a.opportunity_id); return { ...a, title: o?.title ?? a.opportunity_id, org_name: (o && orgOf(o)?.name) || '' } })
+  const items: DigestItem[] = acts.map(a => { const o = allOpps().find(x => x.id === a.opportunity_id); return { action_id: a.id, at: a.at, kind: a.kind, opportunity_id: a.opportunity_id, title: o?.title ?? a.opportunity_id, org: (o && orgOf(o)?.name) || '', reason: a.reason, tailored_resume_id: a.tailored_resume_id, application_id: a.application_id, withdrawn: a.withdrawn, approved: a.approved, approves: a.approves } })
   const counts: Record<string, number> = {}
   acts.filter(a => !a.withdrawn).forEach(a => { counts[a.kind] = (counts[a.kind] ?? 0) + 1 })
-  const latest = acts.reduce((mx, a) => (a.at > mx ? a.at : mx), '')
-  const used = latest ? acts.filter(a => !a.withdrawn && DONE.includes(a.kind) && dateOf(a.at) === dateOf(latest)).length : 0
+  const day = (now ?? acts.reduce((mx, a) => (a.at > mx ? a.at : mx), '')).slice(0, 10)
+  const used = day ? acts.filter(a => !a.withdrawn && !a.approves && DONE.includes(a.kind) && dateOf(a.at) === day).length : 0
   const mnd = S.mandates[youth_id]
-  return { actions, counts, caps: { used_today: used, max_per_day: mnd?.max_per_day ?? 5 }, mandate_expires_at: mnd?.expires_at ?? null }
+  const left = mnd ? Math.max(0, Math.floor((new Date(mnd.expires_at).getTime() - new Date(now ?? Date.now()).getTime()) / 86400000)) : 0
+  return { youth_id, items, counts, ...(mnd ? { caps: { max_per_day: mnd.max_per_day, used_today: used, remaining_today: Math.max(0, mnd.max_per_day - used), per_org_days: mnd.per_org_days }, mandate: { active: mnd.active, expires_at: mnd.expires_at, days_left: left, expires_soon: left <= 3, inactive_reason: null } } : {}) }
 }
 
 const stable = (v: unknown): string => Array.isArray(v) ? `[${v.map(stable).join(',')}]` : v && typeof v === 'object' ? `{${Object.keys(v as object).sort().map(k => `${JSON.stringify(k)}:${stable((v as Record<string, unknown>)[k])}`).join(',')}}` : JSON.stringify(v)
 const sign = (id: string, claims: unknown, at: string) => hashHex(`demo-key|${id}|${stable(claims)}|${at}`)
+
+const appOf = (youth_id: string, id: string) => { const o = allOpps().find(x => x.id === id); return { id: 'app-' + id, youth_id, task_id: id, opportunity_id: id, task_title: o?.title ?? id, type: o?.type ?? 'volunteer_drive', status: 'applied', status_label: 'Applied', percent: 0, submitted_by: 'youth', tailored_id: null, passport_id: null, timeline: [] } }
 
 // ---- router ----
 type Body = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -318,8 +321,13 @@ async function route(method: string, path: string, q: URLSearchParams, b: Body, 
     S.records[b.youth_id] = [...entries(b.youth_id), { opportunity_id: o.id, title: o.title, role: b.role || null, hours: b.hours, skills: b.skills ?? [], confirmed_by: 'host (demo role)', confirmed_at: new Date().toISOString() }]
     return delay(recordOut(b.youth_id))
   }
-  if (path === '/portal/apply') { if (!S.applied.includes(b.opportunity_id)) S.applied.push(b.opportunity_id); return delay({ ok: true, opportunity_id: b.opportunity_id, status: 'applied' }) }
-  if (path === '/youth/apply') { if (!S.applied.includes(b.task_id)) S.applied.push(b.task_id); return delay({ id: nextId('app'), youth_id: b.youth_id, task_id: b.task_id, status: 'applied' }) }
+  if (path === '/portal/apply' || path === '/youth/apply') {
+    const id = (b.opportunity_id ?? b.task_id) as string
+    if (S.applied.includes(id)) throw new ApiError(409, 'you already applied to this')
+    S.applied.push(id)
+    return delay(appOf(b.youth_id, id))
+  }
+  if (path === '/youth/applications') return delay(S.applied.map(id => appOf(q.get('youth_id') ?? '', id)))
   if (path === '/portal/reset') { S = fresh(); return { ok: true } }
   // ---- agent
   if (path === '/agent/mandate' && method === 'PUT') {
@@ -340,30 +348,34 @@ async function route(method: string, path: string, q: URLSearchParams, b: Body, 
       sources: [{ title: 'Skill India Digital Hub, courses', url: 'https://www.skillindiadigital.gov.in' }, { title: 'PM Internship Scheme', url: 'https://pminternship.mca.gov.in' }], provider: 'offline' }
     return delay(r, 600)
   }
-  if (path === '/agent/run') return delay(runAgent(b.youth_id, b.now), 500)
-  if (path === '/agent/digest') return delay(digestOf(q.get('youth_id') ?? ''))
+  if (path === '/agent/run') { const actions = runAgent(b.youth_id, b.now); return delay({ actions, digest: digestOf(b.youth_id, b.now) }, 500) }
+  if (path === '/agent/digest') return delay(digestOf(q.get('youth_id') ?? '', q.get('now')))
   if (/^\/agent\/actions\/[^/]+\/withdraw$/.test(path)) { const a = S.actions.find(x => x.id === path.split('/')[3]); if (!a) throw new ApiError(404, 'unknown action'); a.withdrawn = true; return delay(a) }
   if (/^\/agent\/actions\/[^/]+\/approve$/.test(path)) {
     const a = S.actions.find(x => x.id === path.split('/')[3]); if (!a) throw new ApiError(404, 'unknown action')
-    if (a.kind !== 'queued_for_approval') throw new ApiError(409, 'only queued actions can be approved')
-    a.kind = KIND_FOR[allOpps().find(x => x.id === a.opportunity_id)?.type ?? 'internship']; a.reason = 'Approved by you with one tap'; return delay(a)
+    if (a.kind !== 'queued_for_approval') throw new ApiError(409, 'only queued actions can be approved, this one is ' + a.kind)
+    const done = S.actions.find(x => x.approves === a.id); if (done) return delay({ action: done, approved_action_id: a.id })
+    a.approved = true
+    const nk = KIND_FOR[allOpps().find(x => x.id === a.opportunity_id)?.type ?? 'internship']
+    const n: AgentAction = { ...a, id: nextId('act'), kind: nk, reason: 'approved by you: ' + a.reason, approved: false, approves: a.id, at: b.now ?? a.at, withdrawn: false }
+    S.actions.push(n); return delay({ action: n, approved_action_id: a.id })
   }
   if (path === '/agent/undo') {
     const mine = S.actions.filter(a => a.youth_id === b.youth_id && !a.withdrawn)
     const last = mine.reduce((mx, a) => (a.at > mx ? a.at : mx), '')
-    const hit = mine.filter(a => a.at === last); hit.forEach(a => { a.withdrawn = true }); return delay({ undone: hit.length })
+    const hit = mine.filter(a => a.at === last); hit.forEach(a => { a.withdrawn = true }); return delay({ withdrawn: hit })
   }
   if (path.startsWith('/agent/tailored/')) { const t = S.tailored[path.split('/').pop() ?? '']; if (!t) throw new ApiError(404, 'unknown tailored resume'); return delay(t) }
   if (path === '/agent/passport/issue') {
     const p = S.profiles[b.youth_id]; if (!p) throw new ApiError(404, 'no profile for this youth_id: upload a resume first')
     const e = entries(b.youth_id)
-    const claims = { label: p.label, hours: hoursOf(b.youth_id), entries: e.map(x => ({ title: x.title, role: x.role, hours: x.hours })), skills: [...new Set(e.flatMap(x => x.skills))] }
+    const claims = { label: p.label, hours: hoursOf(b.youth_id), entries: e.map(x => ({ title: x.title, role: x.role, hours: x.hours, skills: x.skills, confirmed_at: x.confirmed_at })) }
     const issued_at = new Date().toISOString(), passport_id = 'SP-' + hashHex(b.youth_id + issued_at).slice(0, 8).toUpperCase()
     const pass: Passport = { passport_id, claims, issued_at, signature: sign(passport_id, claims, issued_at) }
     return delay(pass)
   }
   if (path === '/agent/passport/verify') {
-    const p = b.passport as Passport | undefined
+    const p = b as Passport | undefined
     if (!p || !p.passport_id || !p.signature || !p.claims) return { valid: false, reason: 'this is not a SevaSetu passport' }
     return delay(sign(p.passport_id, p.claims, p.issued_at) === p.signature ? { valid: true, reason: 'signature matches (demo key)' } : { valid: false, reason: 'signature does not match: the passport was changed after it was issued' })
   }

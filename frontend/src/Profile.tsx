@@ -96,10 +96,10 @@ export default function Profile() {
     setMsg(t.saved)
   })
   const issue = () => run('issue', async () => {
-    const p = await agent.issuePassport(youthId)
+    const { passport: p, raw } = await agent.issuePassport(youthId)
     setPassport(p)
-    const url = passportUrl(location.origin, p)
-    try { const QR = await import('qrcode'); setQr({ url, img: await QR.toDataURL(url, { width: 240, margin: 1 }) }) } catch { setQr({ url, img: null }) }
+    const url = passportUrl(location.origin, p.passport_id, raw)
+    try { const QR = await import('qrcode'); setQr({ url, img: await QR.toDataURL(url, { width: 240, margin: 1, errorCorrectionLevel: 'L' }) }) } catch { setQr({ url, img: null }) }
   })
 
   const lines = profile?.resume_lines ?? []
@@ -156,7 +156,7 @@ export default function Profile() {
         {passport && qr && <div className="passport-card" data-testid="passport-card" aria-live="polite">
           <div><span className="kicker">SevaSetu · {t.passport}</span>
             <p>{t.passportId}: <b data-testid="passport-id">{passport.passport_id}</b></p>
-            <p>{t.total}: <b>{String(passport.claims.hours ?? record?.hours ?? 0)}</b> · {String(passport.claims.label ?? profile?.label ?? '')}</p>
+            <p>{t.total}: <b>{passport.claims.hours ?? record?.hours ?? 0}</b> · {passport.claims.label ?? profile?.label ?? ''}</p>
             <p>{t.issued}: {passport.issued_at.slice(0, 10)}</p>
             <p className="pf-verify">{t.verifyLink}: <a href={qr.url} data-testid="verify-link">{qr.url.slice(0, 70)}…</a></p></div>
           {qr.img ? <img src={qr.img} width={240} height={240} alt={t.qrAlt} data-testid="passport-qr" /> : <p className="callout" role="status">{t.qrFail}<br /><code className="pf-url">{qr.url}</code></p>}

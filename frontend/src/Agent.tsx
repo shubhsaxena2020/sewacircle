@@ -4,7 +4,7 @@ import { useUi } from './ui-context'
 import { agent, errText, getYouthId, portal } from './portalApi'
 import { atsBar, clampDays, expiryFrom, groupByKind, MAX_MANDATE_DAYS, PERMISSION_TABLE, permissionFor, SIM_BASE_DATE, simNow, stepClock } from './pathwayLogic'
 import { KIND_LABEL, TYPE_LABEL, TYPE_ONE } from './pathwayShared'
-import { OPP_TYPES, type Digest, type DigestAction, type Fact, type Mandate, type OppType, type Profile, type ResearchResult, type TailoredResume } from './portalTypes'
+import { OPP_TYPES, type Digest, type DigestItem, type Fact, type Mandate, type OppType, type Profile, type ResearchResult, type TailoredResume } from './portalTypes'
 import './pathway.css'
 
 const L = {
@@ -91,7 +91,7 @@ export default function Agent() {
   const [msg, setMsg] = useState('')
   const [error, setError] = useState('')
 
-  const refresh = useCallback(async () => { setDigest(await agent.digest(youthId)) }, [youthId])
+  const refresh = useCallback(async (c?: number) => { const n = c ?? readCounter(); setDigest(await agent.digest(youthId, n > 0 ? simNow(n - 1) : undefined)) }, [youthId])
   useEffect(() => {
     let live = true
     portal.getProfile(youthId).then(p => { if (live) { setProfile(p); if (p) setFacts(m => new Map([...m, ...p.facts.map(f => [f.id, f] as const)])) } }).catch(e => { setProfile(null); setError(errText(e)) })
@@ -127,17 +127,17 @@ export default function Agent() {
   })
   const doResearch = () => run('research', async () => { setResearch(await agent.research(youthId)) })
   const runNight = () => run('run', async () => {
-    const out = await agent.run(youthId, simNow(counter))
+    const out = await agent.run(youthId, simNow(counter), lang)
     const next = stepClock(counter); setCounter(next); localStorage.setItem(COUNTER_KEY, String(next))
-    await refresh(); setMsg(out.length ? t.ranCount(out.length) : t.ranNone)
+    setDigest(out.digest); setMsg(out.actions.length ? t.ranCount(out.actions.length) : t.ranNone)
   })
-  const withdraw = (a: DigestAction) => run('w' + a.id, async () => { await agent.withdraw(a.id); await refresh() })
-  const approve = (a: DigestAction) => run('a' + a.id, async () => { await agent.approve(a.id); await refresh() })
+  const withdraw = (a: DigestItem) => run('w' + a.action_id, async () => { await agent.withdraw(a.action_id); await refresh() })
+  const approve = (a: DigestItem) => run('a' + a.action_id, async () => { await agent.approve(a.action_id, youthId, counter > 0 ? simNow(counter - 1) : undefined); await refresh() })
   const undo = () => run('undo', async () => { await agent.undo(youthId); await refresh() })
-  const view = (a: DigestAction) => run('v' + a.id, async () => { if (a.tailored_resume_id) setViewing({ tr: await agent.tailored(a.tailored_resume_id), title: a.title }) })
+  const view = (a: DigestItem) => run('v' + a.action_id, async () => { if (a.tailored_resume_id) setViewing({ tr: await agent.tailored(a.tailored_resume_id), title: a.title }) })
 
-  const groups = useMemo(() => groupByKind((digest?.actions ?? []).filter(a => !a.withdrawn)), [digest])
-  const withdrawnList = (digest?.actions ?? []).filter(a => a.withdrawn)
+  const groups = useMemo(() => groupByKind((digest?.items ?? []).filter(a => !a.withdrawn && !(a.kind === 'queued_for_approval' && a.approved))), [digest])
+  const withdrawnList = (digest?.items ?? []).filter(a => a.withdrawn)
   const caps = digest?.caps
   const permLabel = (p: 'auto' | 'one_tap' | 'suggest_only' | 'hidden') => t[p]
 
@@ -190,18 +190,18 @@ export default function Agent() {
       </section>
 
       <section className="work-panel ag-digest" aria-labelledby="ag-d">
-        <div className="ag-digest-head"><h2 id="ag-d">{t.digest}</h2><button type="button" className="btn ghost" onClick={undo} disabled={busy !== '' || !digest?.actions.some(a => !a.withdrawn)}>{t.undo}</button></div>
-        {caps && <p className="caps" data-testid="caps">{t.caps}: <b>{caps.used_today}</b> / {caps.max_per_day} {t.used}, <b>{Math.max(0, caps.max_per_day - caps.used_today)}</b> {t.left}{digest?.mandate_expires_at && <> · {t.expires}: {digest.mandate_expires_at.slice(0, 10)}</>}</p>}
+        <div className="ag-digest-head"><h2 id="ag-d">{t.digest}</h2><button type="button" className="btn ghost" onClick={undo} disabled={busy !== '' || !digest?.items.some(a => !a.withdrawn)}>{t.undo}</button></div>
+        {caps && <p className="caps" data-testid="caps">{t.caps}: <b>{caps.used_today}</b> / {caps.max_per_day} {t.used}, <b>{Math.max(0, caps.max_per_day - caps.used_today)}</b> {t.left}{digest?.mandate && <> · {t.expires}: {digest.mandate.expires_at.slice(0, 10)}</>}</p>}
         <div aria-live="polite">
           {groups.length === 0 && <p className="empty-state">{t.digestEmpty}</p>}
           {groups.map(g => <div key={g.kind} className={`dg dg-${g.kind}`} data-kind={g.kind}><h3>{KIND_LABEL[lang][g.kind]} <span>{g.items.length}</span></h3>
-            <ul>{g.items.map(a => <li key={a.id}><div><b>{a.title}</b><small>{a.org_name}</small><p>{a.reason}</p></div>
+            <ul>{g.items.map(a => <li key={a.action_id} data-opp={a.opportunity_id}><div><b>{a.title}</b><small>{a.org}</small><p>{a.reason}</p></div>
               <div className="dg-btns">
                 {a.tailored_resume_id && <button type="button" className="text-link" onClick={() => view(a)}>{t.view}</button>}
-                {a.kind === 'queued_for_approval' && <button type="button" className="btn" onClick={() => approve(a)} disabled={busy !== ''}>{t.approve}</button>}
+                {a.kind === 'queued_for_approval' && !a.approved && <button type="button" className="btn" onClick={() => approve(a)} disabled={busy !== ''}>{t.approve}</button>}
                 {['applied', 'enrolled', 'opted_in', 'queued_for_approval'].includes(a.kind) && <button type="button" className="btn ghost" onClick={() => withdraw(a)} disabled={busy !== ''}>{t.withdraw}</button>}
               </div></li>)}</ul></div>)}
-          {withdrawnList.length > 0 && <div className="dg dg-withdrawn"><h3>{t.withdrawn} <span>{withdrawnList.length}</span></h3><ul>{withdrawnList.map(a => <li key={a.id}><div><b>{a.title}</b><small>{a.org_name}</small></div></li>)}</ul></div>}
+          {withdrawnList.length > 0 && <div className="dg dg-withdrawn"><h3>{t.withdrawn} <span>{withdrawnList.length}</span></h3><ul>{withdrawnList.map(a => <li key={a.action_id}><div><b>{a.title}</b><small>{a.org}</small></div></li>)}</ul></div>}
         </div>
         {viewing && <Viewer tr={viewing.tr} title={viewing.title} facts={facts} t={t} onClose={() => setViewing(null)} />}
       </section>

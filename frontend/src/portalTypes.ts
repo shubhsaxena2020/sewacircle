@@ -35,11 +35,22 @@ export type TailoredResume = {
   keywords_hit: string[]; keywords_missing: string[]; gate: 'pass' | 'held'; model: string
 }
 export type AgentActionKind = 'applied' | 'enrolled' | 'opted_in' | 'queued_for_approval' | 'skipped' | 'held_by_truth_gate'
-export type AgentAction = { id: string; youth_id: string; at: string; opportunity_id: string; kind: AgentActionKind; reason: string; tailored_resume_id: string | null; application_id: string | null; withdrawn: boolean }
-export type DigestAction = AgentAction & { title: string; org_name: string }
-export type Digest = { actions: DigestAction[]; counts: Record<string, number>; caps: { used_today: number; max_per_day: number }; mandate_expires_at: string | null }
+export type AgentAction = { id: string; youth_id: string; at: string; opportunity_id: string; kind: AgentActionKind; reason: string; tailored_resume_id: string | null; application_id: string | null; withdrawn: boolean; approved: boolean; approves: string | null }
+// One row of GET /agent/digest (the Night Shift log). action_id is the AgentAction id; org is the organisation name.
+export type DigestItem = { action_id: string; at: string; kind: AgentActionKind; opportunity_id: string; title: string; org: string; reason: string; tailored_resume_id: string | null; application_id: string | null; withdrawn: boolean; approved: boolean; approves: string | null }
+export type Digest = {
+  youth_id: string; items: DigestItem[]; counts: Record<string, number>
+  caps?: { max_per_day: number; used_today: number; remaining_today: number; per_org_days: number }
+  mandate?: { active: boolean; expires_at: string; days_left: number; expires_soon: boolean; inactive_reason: string | null }
+}
+export type RunResult = { actions: AgentAction[]; digest: Digest }
+export type ApproveResult = { action: AgentAction; approved_action_id: string | null }
 export type ResearchResult = { summary: string; skill_gaps: { skill: string; why: string; sources: string[] }[]; roles: string[]; sources: { title: string; url: string }[]; provider: string }
-export type Passport = { passport_id: string; claims: Record<string, unknown>; issued_at: string; signature: string }
+export type PassportEntry = { title: string; role: string | null; hours: number; skills: string[]; confirmed_at: string }
+// passport.py: claims carry only the pseudonymous label, the total hours and the verified entries.
+export type Passport = { passport_id: string; claims: { label: string; hours: number; entries: PassportEntry[] }; issued_at: string; signature: string }
+// The passport as an organiser sees it on an applicant row (server-side verified).
+export type ApplicantPassport = { passport_id: string; valid: boolean; reason: string; hours: number; entries: { title: string; role: string | null; hours: number }[] }
 export type NewOpportunity = Partial<Omit<Opportunity, 'id' | 'posted_at' | 'org_id'>> & { type: OppType; title: string; org_name: string; org_kind?: Org['kind'] }
 export type ProfileUpdate = Partial<Pick<Profile, 'age' | 'district' | 'education' | 'skills' | 'interests' | 'slots' | 'target_roles' | 'guardian_consent'>> & { youth_id: string }
 export type ResumeUpload = { youth_id: string; filename: string; content_base64: string; age: number; district: string; education: Education; interests: string[]; slots: string[]; guardian_consent: boolean | null }
