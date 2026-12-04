@@ -137,3 +137,8 @@ a{overflow-wrap:anywhere}
 @media(max-width:1050px){.pf-grid,.ag-grid{grid-template-columns:1fr}.pf-facts,.pf-record,.pf-passport{grid-column:auto}.pf-split{grid-template-columns:1fr}}
 @media(max-width:860px){.pw-layout{grid-template-columns:1fr}.pw-filters{position:static}.pv-claims div{grid-template-columns:1fr}.post-row{grid-template-columns:1fr!important}}
 @media(max-width:520px){.pw-card .match-head{grid-template-columns:auto 1fr}.pw-card .match-ring,.pw-lock{grid-column:2;justify-self:start}.passport-card{justify-content:center}}
+
+/* Header: the three Pathway links (and Post for organisers) make the nav long; keep words whole and wrap the nav below the logo on narrower screens. */
+.site-header nav{gap:clamp(10px,1.4vw,22px)}
+.site-header nav a{white-space:nowrap}
+@media(max-width:1320px){.site-header{flex-wrap:wrap;gap:10px 20px}.site-header nav{order:3;width:100%;justify-content:center;margin:0;flex-wrap:wrap}.site-header .header-actions{margin-left:auto}}

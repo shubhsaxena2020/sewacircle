@@ -1,0 +1,32 @@
+Meera Test (synthetic sample)
+Phone: 98765 43210 | Email: meera.sample@example.com | Kanpur
+
+OBJECTIVE
+BCA student looking for a remote internship in software and data.
+
+EDUCATION
+BCA (pursuing), ABC College of Computer Studies, Kanpur - 2024 to 2027
+- CGPA 8.2 after 3 semesters
+Class 12, Sample Inter College, Kanpur Dehat - 2023, 86%
+
+PROJECTS
+Library Book Tracker (Python, SQLite) - Jan 2026
+- Built a command-line tool in Python and SQLite to track 250 books and due dates.
+- Added a report that lists overdue books using SQL queries.
+Portfolio Website - Oct 2025
+- Designed a 4-page site in HTML and CSS and hosted it on GitHub.
+
+EXPERIENCE
+Student Volunteer at Sample Digital Literacy Camp, Kanpur (Mar 2026)
+- Taught 15 villagers how to use UPI safely.
+
+SKILLS
+Languages: Python, SQL, HTML, CSS
+Tools: Git, GitHub, MS Excel
+Soft skills: communication, teamwork
+
+CERTIFICATIONS
+Python Basics course, Sample Online Academy - 2025
+
+LANGUAGES
+Hindi (native), English (fluent)
