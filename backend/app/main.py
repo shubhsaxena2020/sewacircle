@@ -43,7 +43,7 @@ from .llm.client import LLMError
 from .schemas import (Assignment, AttendanceRow, CapabilitySet, ContributionCard, Counterfactual, DropoutResult,
                       DriveShareSummary, DriveStatus, DriveStatusRow, EvalReport, ExtractionResult, Flag, LedgerEntry,
                       LedgerVerification, RosterOptions, RosterResult, ShareLink, SharedRoleCount, TaskSpec, Volunteer)
-from . import capabilities, demo_mode, i18n, share
+from . import capabilities, demo_mode, i18n, share, strength, trust
 from . import youth as youth_mod
 from .solver import api as solver
 from .taxonomy import DISCLAIMER, SKILLS
@@ -53,6 +53,7 @@ CARDS_PATH = DATA_DIR / "cards.json"
 _DISTRICTS_JSON = Path(__file__).resolve().parents[2] / "docs" / "research" / "up_districts.json"
 
 app = FastAPI(title="SewaCircle", version="0.1.0-idea-stage-prototype")
+app.include_router(trust.router)
 _origins = [o.strip() for o in os.environ.get("SEWA_CORS", "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000,http://127.0.0.1:8000").split(",") if o.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=_origins, allow_methods=["*"], allow_headers=["*"])
 
@@ -341,7 +342,18 @@ def youth_recommend(req: YouthReq) -> Any:
 
     Public on purpose (no demo-role gate): it reads only the person's own profile and the public project list.
     """
-    return _guard(lambda: youth_mod.recommend(req.profile, tasks(), req.lang))
+    return _guard(lambda: youth_mod.recommend(req.profile, tasks(), req.lang, held=trust.held_ids()))
+
+
+class StrengthReq(BaseModel):
+    profile: youth_mod.YouthProfile
+    lang: Literal["en", "hi"] = "en"
+
+
+@app.post("/api/youth/strength")
+def youth_strength(req: StrengthReq) -> Any:
+    """Profile strength 0-100 plus up to 3 honest "add this to unlock N projects" suggestions (see strength.py)."""
+    return _guard(lambda: strength.profile_strength(req.profile, tasks(), req.lang, held=trust.held_ids()))
 
 
 class ShareReq(BaseModel):
@@ -629,6 +641,7 @@ def demo_reset(demo_role: str = Depends(_require_demo("reset_demo"))) -> dict:
         S.share_snapshots = None
         S.latest_plan = None
         S.attendance_rows = None
+        trust.reset()
     return {"ok": True, "archived": archived}
 
 

@@ -28,6 +28,7 @@ MUTATING_ROUTES = {
     "export_credential": ("get", "/api/export/credential/{card}"),
     "share_drive": ("post", "/api/drive/share"),
     "reset_demo": ("post", "/api/demo/reset"),
+    "release_drive": ("post", "/api/drive/task-01/release"),
 }
 
 BODIES = {
@@ -42,6 +43,7 @@ BODIES = {
     "export_credential": None,
     "share_drive": {"task_id": "task-01"},
     "reset_demo": {},
+    "release_drive": {"resolution": "checked"},
 }
 
 
