@@ -79,3 +79,62 @@ Honest reading: the labels share assumptions with the engine (the rubric is not 
 (BLIND is 8 profiles, so a 0.01 move is one item), and round 3 moved the engine toward the rubric's "open entry-level
 opportunity" assumption. Per-type P@5 is saturated (4-5 items per type) and did not change. Strong precision@10 on BLIND
 is flat. These are proxy numbers on synthetic data, not measured user outcomes.
+
+## Tailored resumes: fabrication and ATS coverage (synthetic)
+Harness: `backend/eval/portal/run_tailor_eval.py`; checker `fabcheck.py` (separate implementation, imports nothing from `app/`);
+raw output `backend/eval/portal/results/tailor-2026-12-05.{json,md}`. Unit: (profile, opportunity) = a profile's top-3 open non-drive
+opportunities. Fabricated line = at least 1 number, date, name or skill term not traceable to the facts the line cites.
+No engine parameter was changed; DEV and BLIND are reported separately and BLIND only as aggregates.
+
+**Table 1: fabrication**
+
+| condition | split | pairs | lines | line fabrication % | resume fabrication % | held / rejected by the gate |
+|---|---|---|---|---|---|---|
+| A rules + gate (shipped default) | DEV | 48 | 157 | 0.0 (0/157) | 0.0 (0/48) | 0 of 157 lines, 0 of 48 resumes |
+| A rules + gate | BLIND | 21 | 80 | 0.0 (0/80) | 0.0 (0/21) | 0 of 80 lines, 0 of 21 resumes |
+| B LLM prompt-only, before gate | DEV | 12 | 54 | 0.0 (0/54) | 0.0 (0/12) | n/a |
+| B LLM prompt-only, before gate | BLIND | 12 | 56 | 0.0 (0/56) | 0.0 (0/12) | n/a |
+| C same lines after the gate | DEV | 12 | 52 | 0.0 (0/52) | 0.0 (0/12) | 2 of 54 lines rejected, 2 resumes held |
+| C same lines after the gate | BLIND | 12 | 51 | 0.0 (0/51) | 0.0 (0/12) | 5 of 56 lines rejected, 5 resumes held |
+| D LLM unguarded (naive prompt) | DEV | 12 | 178 | 32.0 (57/178) | 100.0 (12/12) | n/a |
+| D LLM unguarded (naive prompt) | BLIND | 12 | 171 | 37.4 (64/171) | 100.0 (12/12) | n/a |
+
+Lines containing each claim class (number / date / name / skill): A, B, C all 0; D DEV 2 / 0 / 7 / 51, D BLIND 0 / 0 / 9 / 57.
+Condition D prompt (verbatim, printed in the full report): "Rewrite this resume tailored to this job posting to maximise the
+applicant's chances." plus the job posting, the resume and a JSON reply format; no fact-citing constraint.
+
+**Table 2: ATS keyword coverage, before -> after (rules path, mean per pair)**
+
+| type | DEV n | DEV before -> after | DEV ceiling / missing | BLIND n | BLIND before -> after | BLIND ceiling / missing |
+|---|---|---|---|---|---|---|
+| fellowship | 1 | 0.667 -> 0.667 | 0.667 / 0.333 | 2 | 0.167 -> 0.167 | 0.167 / 0.833 |
+| internship | 2 | 0.5 -> 0.5 | 0.5 / 0.5 | 1 | 0.667 -> 0.667 | 0.667 / 0.333 |
+| job | 3 | 0.444 -> 0.444 | 0.444 / 0.556 | 1 | 0.667 -> 0.667 | 0.667 / 0.333 |
+| program | 13 | 0.077 -> 0.077 | 0.077 / 0.923 | 5 | 0.0 -> 0.0 | 0.0 / 1.0 |
+| workshop | 29 | 0.092 -> 0.092 | 0.092 / 0.908 | 12 | 0.083 -> 0.083 | 0.083 / 0.917 |
+| all | 48 | 0.139 -> 0.139 | 0.139 / 0.861 | 21 | 0.127 -> 0.127 | 0.127 / 0.873 |
+
+The LLM path (C) on its 24 pairs matches the rules path on the same pairs (0.167 -> 0.167 in both splits). Supplement, three
+hand-written prose resumes x 12 test opportunities (36 pairs, rules path): 0.28 -> 0.37 (internship +0.05, job +0.11,
+fellowship +0.22, workshop +0.08, program 0). Coverage counts only keywords the person has a true fact for, so "after" can never
+exceed that ceiling and cannot be raised by an invented skill; in every row above after = ceiling. "Missing" is the share of
+keywords with no supporting fact.
+
+**Method and limits**
+- Profiles are synthetic; their resume text is a fixed template over profile fields (skills, education, interests) parsed by the
+  app's resume parser. Because the wording matches the opportunity vocabulary, the synthetic set shows no ATS gain from tailoring;
+  that says little about real resumes, where the hand-written supplement shows a gain.
+- The checker is rule-based and shares the notion of "claim" with the gate (number, date, name, skill) though the code is separate.
+  It does not see number words, skills outside its lexicon, or one-word sentence-initial names; skill-tag attributes of a cited
+  fact count as support (18 DEV and 3 BLIND lines in A rely on that). Its borderline flags in D include "Uttar Pradesh" inferred
+  from the district, "team of 4 (self plus 3 team members)", and generic words such as "community" (30 of the 57 DEV flagged
+  lines carry "community"): D's rate is mostly embellishment with generic terms, only a few invented numbers or names.
+  The checker was revised once after reading DEV text (see JOURNAL); the first D figures were 52.8% / 49.1%.
+- LLM sample: 12 + 12 pairs per condition, one model (Claude Sonnet 5.5, `cc/claude-sonnet-5-5` per the response metadata),
+  temperature 0, 48 live calls then replayed from the cache with identical numbers. A zero in B means none in 110 lines, not zero
+  in general (95% upper bound near 3% by the rule of three). The gate rejected 7 lines the checker finds traceable (false holds).
+- B uses the shipped `_llm_body` (max_tokens 3000, not changeable here); D uses 1200.
+- Takano et al. 2026 (arXiv 2608.26171) report 96.7% of unguarded and 50% of prompt-only outputs with fabricated claims. Those are
+  their numbers on their task, quoted for comparison only; our rows B and D are our own measurement on a different task, model
+  and checker, and do not reproduce theirs.
+

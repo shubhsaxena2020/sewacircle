@@ -91,3 +91,23 @@ Each round changes only constants or one small sub-formula in `app/portal/match.
 - precision@10 cannot reach 1.0: most profiles have fewer than 10 relevant rows. The oracle ceiling row shows the cap.
 - Latency is about 15 ms median, 19-29 ms p95 for all 34 opportunities (single process; the round-1 spike is machine noise,
   the code change is arithmetic only).
+
+## Tailor eval (fabrication + ATS coverage), 2026-12-05
+Harness `run_tailor_eval.py`, independent checker `fabcheck.py` (imports nothing from `app/`; the project's own `_check_line` is
+never called by it). Full tables: `results/tailor-2026-12-05.md` and `.json`. No engine parameter was changed.
+- Units: each profile's top-3 open non-drive opportunities from `match_all` (DEV 48 pairs, BLIND 21 pairs; under-18 and locked
+  profiles have fewer than 3). Resume text for the synthetic profiles is a fixed template over the profile fields, parsed by the
+  app's own `resume.parse_resume`. LLM conditions B, C, D: 12 DEV + 12 BLIND pairs (DEV = rank-1 pair of the first 12 profiles;
+  BLIND = rank-1 of all 8 plus rank-2 of the first 4). 48 live calls through the project client in `record` mode, then re-read
+  from the cache in `replay` mode: the numbers are identical.
+- Checker revision, disclosed: the first version flagged template placeholders ("[Your Name]", "Phone"), ALL-CAPS section headings,
+  and skills named as something to learn ("I want to learn Canva") in condition D. It gave D line fabrication 52.8% (DEV) and
+  49.1% (BLIND). I fixed those three rules after reading DEV lines only, then re-scored from the cache: 32.0% / 37.4%. The BLIND
+  aggregate of the first version had already been printed before the fix; the fix was derived from DEV text, not from BLIND.
+  A, B and C were 0 before and after.
+- Gate vs checker: in C the gate held 2 (DEV) and 5 (BLIND) lines that the checker found fully traceable (for example
+  "Graduate of Lucknow Degree College, 2024", held as an organisation-like phrase). So on this sample the gate errs on the cautious
+  side (false holds), not on leaks. B (the project's constrained prompt, Claude Sonnet 5.5) produced no untraceable claim at all.
+- ATS: on the synthetic profiles before = after in every pair, because the resumes are written from the same skill words the
+  keywords use and the parser tags skills from the text, so tailoring has nothing to add. The gain only shows on hand-written prose
+  resumes (supplement table: 0.28 -> 0.37 on 36 test pairs). "after" equals the ceiling (supported keywords) in every row.
