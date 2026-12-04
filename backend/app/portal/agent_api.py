@@ -67,11 +67,11 @@ def put_mandate(m: Mandate) -> dict[str, Any]:
 
 
 @router.get("/mandate")
-def get_mandate(youth_id: str) -> dict[str, Any]:
+def get_mandate(youth_id: str, now: Optional[datetime] = None) -> dict[str, Any]:
     m = agent_mod.STORE.mandates.get(youth_id)
     if m is None:
         raise HTTPException(404, "no mandate")
-    return {**m.model_dump(mode="json"), "inactive_reason": agent_mod.mandate_inactive_reason(m, datetime.now())}
+    return {**m.model_dump(mode="json"), "inactive_reason": agent_mod.mandate_inactive_reason(m, agent_mod.agent_now(youth_id, now))}
 
 
 @router.post("/research")
@@ -85,7 +85,7 @@ def post_research(body: ResearchIn) -> dict[str, Any]:
 
 @router.post("/run")
 def post_run(body: RunIn) -> dict[str, Any]:
-    now = body.now or demo_now()
+    now = body.now or demo_now()   # a run without a time starts from the demo clock; later reads follow agent_now()
     acts = agent_mod.run_cycle(_need(), body.youth_id, now, body.lang)
     return {"actions": [a.model_dump(mode="json") for a in acts],
             "digest": agent_mod.digest(_need(), body.youth_id, now=now)}

@@ -272,10 +272,11 @@ function digestOf(youth_id: string, now?: string | null) {
   const items: DigestItem[] = acts.map(a => { const o = allOpps().find(x => x.id === a.opportunity_id); return { action_id: a.id, at: a.at, kind: a.kind, opportunity_id: a.opportunity_id, title: o?.title ?? a.opportunity_id, org: (o && orgOf(o)?.name) || '', reason: a.reason, tailored_resume_id: a.tailored_resume_id, application_id: a.application_id, withdrawn: a.withdrawn, approved: a.approved, approves: a.approves } })
   const counts: Record<string, number> = {}
   acts.filter(a => !a.withdrawn).forEach(a => { counts[a.kind] = (counts[a.kind] ?? 0) + 1 })
-  const day = (now ?? acts.reduce((mx, a) => (a.at > mx ? a.at : mx), '')).slice(0, 10)
+  const ref = now ?? (acts.reduce((mx, a) => (a.at > mx ? a.at : mx), '') || null)   // one clock: the given time, else the last simulated run, never the wall clock
+  const day = (ref ?? '').slice(0, 10)
   const used = day ? acts.filter(a => !a.withdrawn && !a.approves && DONE.includes(a.kind) && dateOf(a.at) === day).length : 0
   const mnd = S.mandates[youth_id]
-  const left = mnd ? Math.max(0, Math.floor((new Date(mnd.expires_at).getTime() - new Date(now ?? Date.now()).getTime()) / 86400000)) : 0
+  const left = mnd ? Math.max(0, Math.floor((new Date(mnd.expires_at).getTime() - new Date(ref ?? mnd.starts_at).getTime()) / 86400000)) : 0
   return { youth_id, items, counts, ...(mnd ? { caps: { max_per_day: mnd.max_per_day, used_today: used, remaining_today: Math.max(0, mnd.max_per_day - used), per_org_days: mnd.per_org_days }, mandate: { active: mnd.active, expires_at: mnd.expires_at, days_left: left, expires_soon: left <= 3, inactive_reason: null } } : {}) }
 }
 

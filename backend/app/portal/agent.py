@@ -14,7 +14,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Callable, Optional
 
 from . import passport as passport_mod
-from .config import simulated_today
+from .config import demo_now, simulated_today
 from .models import (AgentAction, AgentActionKind, Mandate, Opportunity, OppMatch, Profile, TailoredResume,
                      VerifiedRecord)
 from .tailor import _term_in_text, facts_from_record, tailor
@@ -74,7 +74,8 @@ class AgentStore:
     mandates: dict[str, Mandate] = field(default_factory=dict)
     actions: dict[str, list[AgentAction]] = field(default_factory=dict)       # youth_id -> actions in order
     tailored: dict[str, TailoredResume] = field(default_factory=dict)
-    last_run: dict[str, datetime] = field(default_factory=dict)
+    last_run: dict[str, datetime] = field(default_factory=dict)              # last run that processed postings
+    clock: dict[str, datetime] = field(default_factory=dict)                 # last run time of any outcome (agent_now)
     cycles: dict[str, list[list[str]]] = field(default_factory=dict)          # youth_id -> action ids per cycle
     undone: dict[str, int] = field(default_factory=dict)                      # youth_id -> number of cycles already undone
     retry: dict[str, dict[str, str]] = field(default_factory=dict)            # opps to re-evaluate: id -> last noted reason
@@ -106,6 +107,15 @@ def reset_store() -> AgentStore:
 def _n(dt: datetime) -> datetime:
     """Naive UTC, so aware and naive datetimes compare."""
     return dt.astimezone(timezone.utc).replace(tzinfo=None) if dt.tzinfo else dt
+
+
+def agent_now(youth_id: str, now: Optional[datetime] = None, store: Optional[AgentStore] = None) -> datetime:
+    """The one clock of the agent path (run, digest, mandate status, approve): an explicit time, else the time of this
+    youth's last (simulated) run, else the demo clock. Never the wall clock, so after a run at simulated time T the
+    digest and the inactive check read the same T on stage."""
+    if now is not None:
+        return now
+    return (store or STORE).clock.get(youth_id) or demo_now()
 
 
 def validate_mandate(m: Mandate) -> list[str]:
@@ -276,6 +286,7 @@ def run_cycle(deps: PortalDeps, youth_id: str, now: datetime, lang: str = "en",
               store: Optional[AgentStore] = None) -> list[AgentAction]:
     """The overnight run with a simulated clock. Returns the actions recorded this cycle (also stored).
     Eligibility, deadlines and the apply flow it triggers all use ``now.date()``, not the demo date."""
+    (store or STORE).clock[youth_id] = now        # even when the mandate is inactive, later reads use this same time
     with simulated_today(_n(now).date()):
         return _run_cycle(deps, youth_id, now, lang, store)
 
@@ -438,7 +449,7 @@ def digest(deps: PortalDeps, youth_id: str, since: Optional[datetime] = None, no
            store: Optional[AgentStore] = None) -> dict:
     """The 'Night Shift log'."""
     st = store or STORE
-    now = now or datetime.now()
+    now = agent_now(youth_id, now, st)
     opps = {o.id: o for o in deps.list_opportunities()}
     acts = [a for a in st.actions.get(youth_id, []) if since is None or _n(a.at) >= _n(since)]
     items, counts = [], {}
@@ -538,11 +549,13 @@ def approve(deps: PortalDeps, action_id: str, youth_id: str, now: Optional[datet
     if opp is None:
         raise ApprovalRefused(404, "this opportunity is no longer listed")
     kind = _APPROVE_KIND.get(opp.type, "applied")
+    now = agent_now(youth_id, now, st)
     try:
-        app_id = deps.submit(youth_id, opp.id, a.tailored_resume_id, kind)
+        with simulated_today(_n(now).date()):   # the apply flow checks deadlines against the same clock as the run
+            app_id = deps.submit(youth_id, opp.id, a.tailored_resume_id, kind)
     except SubmitRefused as e:
         raise ApprovalRefused(409, str(e)) from e
-    new = AgentAction(id=st.next_id(), youth_id=youth_id, at=now or datetime.now(), opportunity_id=opp.id, kind=kind,  # type: ignore[arg-type]
+    new = AgentAction(id=st.next_id(), youth_id=youth_id, at=now, opportunity_id=opp.id, kind=kind,  # type: ignore[arg-type]
                       reason=f"approved by you: {a.reason}", tailored_resume_id=a.tailored_resume_id, application_id=app_id,
                       approves=a.id)
     st.actions.setdefault(youth_id, []).append(new)
