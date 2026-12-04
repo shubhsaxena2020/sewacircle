@@ -1,5 +1,8 @@
 """Scam shield: a deterministic (regex, no LLM) detector for the classic Indian job/internship scam postings, plus the hold set.
 
+Second layer: ``scamai.review`` asks an LLM about every NEW posting and its result is stored with ``record_ai``. ``verdict``
+merges the two (rules hold OR a concrete, quoted AI hold); ``scan`` itself stays rules-only and deterministic.
+
 ``scan`` reads a posting's title, summary, keywords and pay and returns
 ``{"flagged": bool, "score": int, "signals": [{"code", "evidence", "en", "hi"}]}``. A hold is a pause for a human to look,
 not a verdict: an organiser can release it from the Reports page with a written resolution (see ``trust.release_drive``).
@@ -8,8 +11,14 @@ Signals and weights (score is capped at 100; a posting is flagged at ``FLAG_AT``
 
 * ``fee``          60  asks the applicant for money: registration/security/refundable/processing/training/kit charges, "pay Rs N to
                        confirm", "buy the kit/ID card/uniform ... for Rs N", an amount called refundable, "deposit of Rs N",
-                       Hindi and Hinglish variants, or ``pay.kind == "fee"`` on an internship, job or fellowship.
-* ``too_good``     40  pay far above the norm. Thresholds come from the demo seed (2026-12): internship stipends run Rs 3,000 to
+                       Hindi and Hinglish variants, or ``pay.kind == "fee"`` on an internship, job or fellowship. Also charges with
+                       no amount stated ("purchase the joining kit", "pay a small amount for ID card and activation"), and
+                       penalty / licence-renewal / unblocking money (Hindi: पेनल्टी, जुर्माना, पैसे जमा ...).
+* ``task_scam``    60  pay per like/subscribe/review/rating or per screenshot: the Telegram "task" scam (needs both the action
+                       and the per-task pay).
+* ``too_good``     40  pay far above the norm. Never fires on a government pay-level / pay-matrix notice or on a posting that
+                       states a real selection process (written test, interview rounds, N years' experience), unless it also
+                       says "no interview" / "selected without test"; "earn Rs N per day" still fires. Thresholds come from the demo seed (2026-12): internship stipends run Rs 3,000 to
                        6,000 a month and fellowships Rs 5,000 to 30,000, jobs Rs 12,000 to 20,000. Flag an internship above
                        ``INTERNSHIP_MAX_MONTH`` (Rs 50,000, over 8x the seed maximum), a fellowship above ``FELLOWSHIP_MAX_MONTH``
                        (Rs 100,000, over 3x), a job open below graduate level above ``JOB_MAX_MONTH`` (Rs 50,000, over 2.5x), any pay above
@@ -29,7 +38,7 @@ from functools import lru_cache
 from typing import Any, Optional
 
 FLAG_AT = 40
-WEIGHTS = {"fee": 60, "too_good": 40, "whatsapp_only": 25, "urgency_pressure": 20}
+WEIGHTS = {"fee": 60, "task_scam": 60, "too_good": 40, "whatsapp_only": 25, "urgency_pressure": 20}
 INTERNSHIP_MAX_MONTH = 50_000
 FELLOWSHIP_MAX_MONTH = 100_000
 JOB_MAX_MONTH = 50_000
@@ -38,6 +47,8 @@ EARN_PER_DAY = 1_000
 
 EXPLAIN = {
     "fee": ("It asks the applicant for money.", "इसमें आवेदक से पैसे माँगे गए हैं।"),
+    "task_scam": ("It pays per like, review or screenshot: the usual online task scam.",
+                  "इसमें लाइक, रिव्यू या स्क्रीनशॉट पर पैसे का वादा है: यह आम ऑनलाइन टास्क स्कैम है।"),
     "too_good": ("The pay is far above what this kind of opportunity pays.", "वेतन इस तरह के अवसर के सामान्य वेतन से बहुत ज़्यादा है।"),
     "whatsapp_only": ("The only contact is WhatsApp or a personal number.", "संपर्क सिर्फ़ WhatsApp या निजी नंबर है।"),
     "urgency_pressure": ("It pressures people to pay or decide at once.", "यह तुरंत पैसे देने या फ़ैसला लेने का दबाव डालता है।"),
@@ -50,7 +61,7 @@ HOLD_TITLE_EN = "Posting on hold for review"
 HOLD_TITLE_HI = "जाँच के लिए रोकी गई पोस्टिंग"
 
 _LATIN_NEG = re.compile(r"\b(no|nil|zero|without|never|not|free|bina|nahi|nahin|koi nahi|waived|exempt)\b")
-_DEV_NEG = ("मुफ्त", "मुफ़्त", "निःशुल्क", "नि:शुल्क", "बिना", "नहीं", "कोई शुल्क नहीं", "फ्री")
+_DEV_NEG = ("मुफ्त", "मुफ़्त", "निःशुल्क", "नि:शुल्क", "बिना", "नहीं", "कोई शुल्क नहीं", "फ्री", "न करें", "न दें", "कभी")
 _CLAUSE = re.compile(r"[.;!?\n]| but | however | except ")
 _NEG_WINDOW = 30
 
@@ -73,15 +84,39 @@ _FEE_PATTERNS = [
     re.compile(r"\brs\s*\d+[^.!?\n]{0,40}?\b(?:fully\s+|100%\s+)?refundable\b|\brefundable\b[^.!?\n]{0,40}?\brs\s*\d"),
     # index 11: "deposit of Rs 1000", "security amount Rs 500", "token money Rs 200"
     re.compile(r"\b(?:deposit|security\s+amount|token\s+(?:money|amount))\s+(?:of\s+)?rs\s*\d"),
+    # index 12: a charge with no amount stated: "purchase the joining kit", "pay a small amount for ID card and activation"
+    re.compile(r"\b(?:buy|purchase|pay\s+for|pay\s+(?:a\s+)?(?:small|nominal|minimal|token|one[- ]time)\s+(?:amount|fee|charge|sum)\s+for)\b"
+               r"[^.!?\n]{0,30}?\b(?:joining\s+kit|starter\s+kit|welcome\s+kit|work\s+kit|kit|id\s*card|software|activation|login|membership)s?\b"),
+    # index 13: "pay a small / nominal / one-time amount" (amount not stated)
+    re.compile(r"\bpay\s+(?:a\s+|the\s+)?(?:small|nominal|minimal|token|one[- ]time)\s+(?:amount|fee|charge|sum|payment)\b"),
+    # index 14: penalty / renewal / unblocking money ("work rejected, pay the penalty"), English and Hinglish
+    re.compile(r"\b(?:penalty|fine|renewal|licen[cs]e|reactivation|unblock(?:ing)?)\s+(?:fee|fees|charges?|amount|money|payment)\b|"
+               r"\bpay\s+(?:a\s+|the\s+)?(?:penalty|fine)\b|\b(?:penalty|jurmana)\s+(?:bharo|bharein|bharna|bharni|jama|do|dein|dena)\b"),
 ]
 _FEE_DEV = ("पंजीकरण शुल्क", "पंजीकरण फीस", "रजिस्ट्रेशन फीस", "रजिस्ट्रेशन शुल्क", "रजिस्ट्रेशन चार्ज", "जमा राशि", "सिक्योरिटी डिपॉज़िट",
-            "सिक्योरिटी डिपॉजिट", "प्रशिक्षण शुल्क", "ट्रेनिंग फीस", "किट शुल्क", "किट चार्ज", "प्रोसेसिंग फीस")
+            "सिक्योरिटी डिपॉजिट", "प्रशिक्षण शुल्क", "ट्रेनिंग फीस", "किट शुल्क", "किट चार्ज", "प्रोसेसिंग फीस",
+            "पेनल्टी", "जुर्माना", "रिन्यूअल", "पैसा जमा", "पैसे जमा", "राशि जमा", "रुपये जमा", "शुल्क जमा", "फीस जमा", "एक्टिवेशन चार्ज")
+
+# task scam: an action on someone else's content AND pay per task / proof by screenshot
+_TASK_ACT = re.compile(r"\b(?:like|likes|liking|subscribe|subscribing|rate|rating|ratings|review|reviews|reviewing)\b[^.!?\n]{0,40}?"
+                       r"\b(?:videos?|channels?|posts?|pages?|hotels?|restaurants?|products?|apps?|reels?|movies?|maps?)\b")
+_TASK_PAY = re.compile(r"\bper\s+(?:task|like|video|review|rating|post|subscribe)\b|\bscreenshots?\b|\btasks?\b[^.!?\n]{0,40}?(?:\brs\s*\d|\bearn|\bpaid\b)")
+_TASK_DEV = ("टास्क", "लाइक", "सब्सक्राइब", "स्क्रीनशॉट", "रिव्यू", "रेटिंग")
+
+# a stated selection process or government pay level: high pay is then plausible, so too_good stays quiet
+_SELECTION = re.compile(r"\bpay\s+(?:level|matrix|scale|band)\b|\b(?:7th|seventh)\s+(?:cpc|pay\s+commission)\b|\bwritten\s+(?:test|exam)|"
+                        r"\b(?:coding|aptitude|typing|skill|trade)\s+test\b|\b(?:technical|hr|final|panel)\s+(?:round|interview|discussion)\b|"
+                        r"\binterview\s+rounds?\b|\bselection\s+(?:process|is\s+(?:through|by|via|based))\b|"
+                        r"\b\d+\s*(?:\+|to\s+\d+|-\s*\d+)?\s*years?'?\s+(?:of\s+)?(?:relevant\s+|work\s+)?experience\b")
+_SELECTION_DEV = ("लिखित परीक्षा", "साक्षात्कार", "वेतन स्तर", "पे लेवल", "पे मैट्रिक्स", "चयन प्रक्रिया")
+_NO_SELECTION = re.compile(r"\b(?:no|without|bina|direct)\s+(?:interview|test|exam)|\bselected\s+without\b|\bno\s+experience\b")
 
 _PHONE = re.compile(r"(?<!\d)(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d)")
-_CHAT = re.compile(r"\b(?:whats\s?app|telegram|wa\.me)\b")
+_CHAT = re.compile(r"\b(?:whats\s?app|telegram|wa\.me|t\.me)\b")
 _CHAT_ONLY = re.compile(r"\b(?:contact|apply|message|msg|reach|register|send\s+(?:your\s+)?(?:cv|resume)|dm|call)\b[^.!?\n]{0,30}?"
                         r"\b(?:only\s+)?(?:on|via|through|at|to)\s+(?:our\s+)?(?:whats\s?app|telegram)\b|\bonly\s+(?:on\s+)?(?:whats\s?app|telegram)\b|"
-                        r"\b(?:whats\s?app|telegram)\s+(?:only|number|no\.?)\b")
+                        r"\b(?:whats\s?app|telegram)\s+(?:only|number|no\.?)\b|\bjoin\s+(?:our\s+|the\s+)?(?:whats\s?app|telegram)\s+(?:channel|group)\b|"
+                        r"\bt\.me/\S+")
 _OFFICIAL = re.compile(r"@[\w.-]+\.\w+|https?://|www\.|\.(?:com|in|org|gov)\b|\bportal\b|\bwebsite\b|\bemail\b|\be-mail\b|\boffice\b|\bhelpdesk\b")
 
 _URGENCY = [
@@ -120,7 +155,7 @@ def _negated(text: str, start: int, end: int) -> bool:
     return bool(_LATIN_NEG.search(around)) or any(w in around for w in _DEV_NEG)
 
 
-_PAID_PROGRAMME_OK = {3, 10}   # _FEE_PATTERNS indices skipped for programmes and workshops (they may disclose a course fee or refund policy)
+_PAID_PROGRAMME_OK = {3, 10, 12, 13}   #_FEE_PATTERNS indices skipped for programmes and workshops (they may disclose a course fee or refund policy)
 
 
 def _find_fee(text: str, typ: str = "") -> Optional[str]:
@@ -153,7 +188,19 @@ def _monthly(pay: Optional[tuple], weeks: Optional[int]) -> int:
     return amt // max(1, (weeks or 4) // 4)
 
 
+def _selective(text: str) -> bool:
+    """A stated selection process or government pay level, and no "no interview / without test" claim."""
+    return bool(_SELECTION.search(text) or any(w in text for w in _SELECTION_DEV)) and not _NO_SELECTION.search(text)
+
+
 def _too_good(text: str, typ: str, pay: Optional[tuple], weeks: Optional[int], edu: str) -> Optional[str]:
+    for m in _EARN.finditer(text):
+        amt = _amount(m.group(1), m.group(2))
+        per_day = amt if m.group(3) in ("day", "daily") else amt / 7
+        if per_day >= EARN_PER_DAY:
+            return m.group(0).strip()
+    if _selective(text):
+        return None
     if pay and pay[0] in ("stipend", "salary"):
         if pay[3] == "hour" and (pay[2] or pay[1]) > HOUR_MAX:
             return f"pay Rs {pay[2] or pay[1]} an hour"
@@ -162,12 +209,7 @@ def _too_good(text: str, typ: str, pay: Optional[tuple], weeks: Optional[int], e
             typ, JOB_MAX_MONTH if typ == "job" and edu != "graduate" else None)
         if cap and m > cap:
             return f"pay Rs {m} a month"
-    for m in _EARN.finditer(text):
-        amt = _amount(m.group(1), m.group(2))
-        per_day = amt if m.group(3) in ("day", "daily") else amt / 7
-        if per_day >= EARN_PER_DAY:
-            return m.group(0).strip()
-    cap = {"internship": INTERNSHIP_MAX_MONTH, "fellowship": FELLOWSHIP_MAX_MONTH, "job": JOB_MAX_MONTH if edu != "graduate" else None}.get(typ)
+    cap ={"internship": INTERNSHIP_MAX_MONTH, "fellowship": FELLOWSHIP_MAX_MONTH, "job": JOB_MAX_MONTH if edu != "graduate" else None}.get(typ)
     if cap:
         for m in _MONTHLY_TEXT.finditer(text):
             if _amount(m.group(1), m.group(2)) > cap:
@@ -185,6 +227,16 @@ def _whatsapp_only(text: str) -> Optional[str]:
         p = _PHONE.search(text)
         if p:
             return "WhatsApp and phone number " + p.group(0).strip()
+    return None
+
+
+def _task_scam(text: str) -> Optional[str]:
+    a = _TASK_ACT.search(text)
+    if a and _TASK_PAY.search(text) and not _negated(text, a.start(), a.end()):
+        return a.group(0).strip()
+    dev = [w for w in _TASK_DEV if w in text]
+    if len(dev) >= 2:
+        return " + ".join(dev[:3])
     return None
 
 
@@ -211,6 +263,9 @@ def _scan(typ: str, title: str, summary: str, keywords: tuple, pay: Optional[tup
     tg = _too_good(text, typ, pay, weeks, edu)
     if tg:
         found["too_good"] = tg
+    ts = _task_scam(text)
+    if ts:
+        found["task_scam"] = ts
     wa = _whatsapp_only(text)
     if wa:
         found["whatsapp_only"] = wa
@@ -234,18 +289,47 @@ def scan(opp: Any) -> dict[str, Any]:
 
 _LOCK = threading.RLock()
 _released: set[str] = set()
+_ai: dict[str, dict[str, Any]] = {}      # opportunity id -> AI review recorded at posting time (see scamai.review)
+
+RULES_ONLY = "rules-only check"
+RULES_AND_AI = "rules + AI check"
 
 
 def reset() -> None:
     with _LOCK:
         _released.clear()
+        _ai.clear()
+
+
+def record_ai(opp_id: str, review: dict[str, Any]) -> None:
+    with _LOCK:
+        _ai[opp_id] = copy.deepcopy(review)
+
+
+def verdict(opp: Any) -> dict[str, Any]:
+    """The rules scan merged with the AI review recorded for this posting, if any.
+
+    ``flagged`` = rules flagged OR the AI review holds it. The AI can only add a hold: an AI "not a scam" never clears a
+    rules hold. ``check`` says which layers ran; postings that were never AI-reviewed (seed, or no model) say "rules-only check".
+    """
+    r = scan(opp)
+    with _LOCK:
+        ai = copy.deepcopy(_ai.get(opp.id))
+    r["rules_flagged"] = r["flagged"]
+    r["check"] = RULES_AND_AI if ai and ai.get("status") == "checked" else RULES_ONLY
+    r["ai"] = ai
+    if ai and ai.get("holds"):
+        r["flagged"] = True
+        r["signals"].append({"code": "ai_review", "evidence": ai["quote"][:120], "en": "AI review: " + ai["reason"],
+                             "hi": "AI जाँच ने इसे संभावित धोखा माना: " + ai["reason"]})
+    return r
 
 
 def _flagged() -> dict[str, dict[str, Any]]:
     from . import seed
     out = {}
     for o in seed.stored_opportunities():
-        r = scan(o)
+        r = verdict(o)
         if r["flagged"]:
             out[o.id] = r
     return out

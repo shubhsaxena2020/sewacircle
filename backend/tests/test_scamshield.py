@@ -34,9 +34,65 @@ def codes(**kw):
     "Deposit of Rs 1500 is required at the time of joining",
     "Rs 2000 joining amount which is 100% refundable",
     "Token money Rs 300 to hold your offer",
+    # no amount stated, penalty / renewal money (dev cases written after blind set 2; the spent blind set is not used here)
+    "Purchase the welcome kit and start earning from home",
+    "Pay a nominal amount for login and software activation",
+    "You must pay a one-time charge before joining",
+    "Your account is blocked. Pay the penalty to keep getting work",
+    "Licence renewal fee must be paid to restore your ID",
+    "penalty bharo warna ID block ho jayega",
+    "काम रिजेक्ट होने पर पेनल्टी देनी होगी",
+    "आईडी चालू रखने के लिए पैसे जमा करें",
 ])
 def test_fee_fires(text):
-    assert "fee" in codes(summary=text)
+    assert "fee" in codes(summary=text, type_="job")
+
+
+@pytest.mark.parametrize("text,type_", [
+    ("किसी को भी पैसे जमा न करें, भर्ती पूरी तरह निःशुल्क है", "job"),
+    ("We never ask you to pay a penalty or any fee", "job"),
+    ("Buy your own kit from any local shop", "workshop"),
+    ("Pay a nominal fee for the certificate course; receipt given", "program"),
+])
+def test_new_fee_wording_respects_negation_and_paid_programmes(text, type_):
+    assert "fee" not in codes(summary=text, type_=type_)
+
+
+@pytest.mark.parametrize("text", [
+    "Like YouTube videos and earn Rs 50 per task",
+    "Rate hotels on maps, send a screenshot, get paid the same day",
+    "Subscribe to channels from your phone, Rs 30 per subscribe",
+    "वीडियो लाइक करें, स्क्रीनशॉट भेजें, हर टास्क पर पैसे",
+])
+def test_task_scam_fires_and_holds(text):
+    r = scamshield.scan(opp(summary=text, type_="job"))
+    assert "task_scam" in {s["code"] for s in r["signals"]} and r["flagged"]
+
+
+@pytest.mark.parametrize("text", [
+    "Social media intern: write posts and review analytics. Stipend Rs 5000",
+    "Restaurant review writer, paid per article, apply on the portal",
+    "Do not like or share our posts for money: we never pay per task",
+])
+def test_task_scam_quiet_on_ordinary_work(text):
+    assert "task_scam" not in codes(summary=text, type_="internship")
+
+
+def test_too_good_quiet_on_pay_levels_and_real_selection():
+    govt = {"kind": "salary", "amount_min": 35400, "amount_max": 112400, "period": "month"}
+    assert "too_good" not in codes(type_="job", pay=govt, summary="Pay level 6. Selection by written exam and document check.")
+    assert "too_good" not in codes(type_="job", pay=govt, summary="चयन लिखित परीक्षा और साक्षात्कार द्वारा होगा।")
+    senior = {"kind": "salary", "amount_min": 90000, "amount_max": 90000, "period": "month"}
+    assert "too_good" not in codes(type_="job", pay=senior, summary="Needs 3+ years of experience. Technical round and HR round.")
+    # a claim of no selection, or earn-per-day, still fires
+    assert "too_good" in codes(type_="job", pay=senior, summary="Selected without interview, 3 years experience not checked")
+    assert "too_good" in codes(type_="job", pay=senior, summary="No interview. Salary from day one.")
+    assert "too_good" in codes(type_="job", summary="Coding test first. Earn Rs 3,000 per day")
+
+
+def test_telegram_channel_join_is_chat_only():
+    assert "whatsapp_only" in codes(summary="Join our Telegram channel to get daily work")
+    assert "whatsapp_only" in codes(summary="Get work at t.me/example_desk")
 
 
 def test_fee_from_pay_kind_only_on_internship_job_fellowship():

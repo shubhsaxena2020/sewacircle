@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from ..taxonomy import SLOTS
-from . import profiles, record as record_mod, responsiveness, resume, scamshield, seed, state
+from . import profiles, record as record_mod, responsiveness, resume, scamai, scamshield, seed, state
 from .config import demo_now, demo_today
 from .match import OppFilters, match_all
 from .models import Education, Fact, OppMatch, Opportunity, Org, Profile, VerifiedEntry
@@ -70,6 +70,8 @@ class PostedOpportunity(Opportunity):
     hold_reason: Optional[str] = None
     scam_score: int = 0
     scam_signals: list[dict[str, str]] = Field(default_factory=list)
+    scam_check: str = scamshield.RULES_ONLY          # "rules + AI check" when the model answered, else "rules-only check"
+    ai_review: Optional[dict[str, Any]] = None       # the model's likelihood, reason and quote (organiser view)
 
 
 @router.post("/opportunities", response_model=PostedOpportunity)
@@ -94,9 +96,10 @@ def post_opportunity(body: NewOpportunity, demo_role: str = Depends(_require("po
         stored = seed.add_opportunity(Opportunity(**data), org)
     except ValueError as exc:
         raise HTTPException(409 if "exists" in str(exc) else 422, str(exc)) from exc
-    verdict = scamshield.scan(stored)       # a flagged posting is stored but held: derived from the same scan, see scamshield.held_ids
+    scamshield.record_ai(stored.id, scamai.review(stored))   # AI second opinion; only ever adds a hold
+    verdict = scamshield.verdict(stored)    # a flagged posting is stored but held: derived from the same verdict, see scamshield.held_ids
     return PostedOpportunity(**stored.model_dump(), held=verdict["flagged"], hold_reason=scamshield.HOLD_REASON_EN if verdict["flagged"] else None,
-                             scam_score=verdict["score"], scam_signals=verdict["signals"])
+                             scam_score=verdict["score"], scam_signals=verdict["signals"], scam_check=verdict["check"], ai_review=verdict["ai"])
 
 
 # ---------------------------------------------------------------- profile

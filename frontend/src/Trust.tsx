@@ -5,6 +5,8 @@ import { canDo } from './trustLogic'
 import { invalidateTrust } from './TrustBits'
 import './trust.css'
 
+const CHECK_HI: Record<string, string> = { 'rules + AI check': 'नियम + AI जाँच', 'rules-only check': 'सिर्फ़ नियमों से जाँच' }
+
 const L = {
   en: { kicker: 'Organiser · trust', title: 'Reports and held drives.', sub: 'A report holds a drive at once so it stops appearing for young people. A hold is a pause for a person to check, not a verdict. Release it with a written resolution.', only: 'This screen is for the organiser role (demo role switch, not authentication).',
     held: 'Held drives', scam: 'Postings held by the scam shield', scamNone: 'No posting is held by the scam shield.', scamSub: 'Auto-held because the text matches common job and internship scams. Young people see only a lock. Check it, then release with a written note.', sample: 'synthetic sample', none: 'No drive is on hold.', reports: 'Reports', noReports: 'No reports yet.', resolution: 'Resolution note (required)', release: 'Release', releasing: 'Releasing…', since: 'held since', count: 'reports', releases: 'Released', synthetic: 'Synthetic demo data · not affiliated with MY Bharat or any government body',
@@ -42,6 +44,7 @@ export default function Trust() {
       <section className="work-panel" aria-labelledby="ts" data-testid="scam-held"><h2 id="ts">{t.scam}</h2><p>{t.scamSub}</p>
         {!data || !data.scam_held?.length ? <p className="empty-state">{t.scamNone}</p> : <ul className="trust-list">{data.scam_held.map(h => <li key={h.opportunity_id} className="trust-item" data-opp={h.opportunity_id}>
           <div><b>{h.title}</b> <small>({h.opportunity_id}{h.synthetic_sample ? ` · ${t.sample}` : ''})</small></div>
+          {h.check && <p className="small-caveat" data-testid="scam-check">{lang === 'hi' ? (CHECK_HI[h.check] ?? h.check) : h.check}{h.ai?.model ? ` · ${h.ai.model}` : ''}{typeof h.ai?.scam_likelihood === 'number' ? ` · AI ${Math.round(h.ai.scam_likelihood * 100)}%` : ''}</p>}
           <ul className="scam-signals">{h.signals.map(s => <li key={s.code} data-code={s.code}>{lang === 'hi' ? s.hi : s.en} <small>({s.evidence})</small></li>)}</ul>
           <div className="release-row"><input type="text" aria-label={t.resolution} placeholder={t.resolution} value={notes[h.opportunity_id] ?? ''} maxLength={500} onChange={e => setNotes(n => ({ ...n, [h.opportunity_id]: e.target.value }))} />
             <button type="button" className="btn" data-testid="scam-release" disabled={busy === h.opportunity_id || !(notes[h.opportunity_id] ?? '').trim()} onClick={() => release(h.opportunity_id)}>{busy === h.opportunity_id ? t.releasing : t.release}</button></div>
