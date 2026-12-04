@@ -46,6 +46,19 @@ export const TL = {
 }
 
 const humanSkill = (s: string) => s.replace(/_/g, ' ')
+/** Hindi names for the skill ids team members carry (taxonomy labels of backend/app/i18n.py, plus the common portal skills); anything else keeps its English name. */
+const SKILL_HI: Record<string, string> = {
+  first_aid: 'प्राथमिक उपचार', health_education: 'स्वास्थ्य शिक्षा और जागरूकता', hygiene_promotion: 'स्वच्छता और साफ़-सफ़ाई का प्रचार', logistics_supplies: 'सामान, व्यवस्था और साइट सेटअप', driving_transport: 'गाड़ी चलाना / परिवहन',
+  hindi_fluent: 'धाराप्रवाह हिंदी', english_fluent: 'धाराप्रवाह अंग्रेज़ी', community_mobilisation: 'समुदाय जुटाना / घर-घर संपर्क', team_leadership: 'टीम का नेतृत्व', event_coordination: 'कार्यक्रम का समन्वय',
+  documentation_reporting: 'दस्तावेज़, उपस्थिति और रिपोर्टिंग', photography_video: 'फ़ोटोग्राफ़ी / वीडियो', graphic_design: 'पोस्टर और ग्राफ़िक डिज़ाइन', teaching_literacy: 'पढ़ाना / साक्षरता सहायता', counselling_support: 'परामर्श और मनोसामाजिक सहायता',
+  sports_coaching: 'खेल प्रशिक्षण', tech_digital_support: 'डिजिटल और तकनीकी सहायता', food_distribution: 'खाना बनाना और भोजन वितरण', tree_plantation: 'पौधारोपण / कृषि', disaster_response: 'आपदा प्रतिक्रिया और बचाव की बुनियादी जानकारी', fundraising_outreach: 'धन जुटाना और साझेदार संपर्क',
+  communication: 'संवाद कौशल', hindi: 'हिंदी', english: 'अंग्रेज़ी', excel: 'एक्सेल', 'ms excel': 'एमएस एक्सेल', python: 'पायथन', sql: 'एसक्यूएल', html: 'एचटीएमएल', css: 'सीएसएस', hygiene: 'स्वच्छता', 'first aid': 'प्राथमिक उपचार', canva: 'कैनवा',
+}
+/** A skill id as a person-readable label in the chosen language. */
+export const skillLabel = (s: string, lang: Lang) => lang === 'hi' ? SKILL_HI[s] ?? humanSkill(s) : humanSkill(s)
+const MODE_HI: Record<string, string> = { onsite: 'आमने-सामने', remote: 'ऑनलाइन', hybrid: 'हाइब्रिड' }
+/** The opportunity mode (onsite / remote / hybrid) as a label in the chosen language. */
+export const modeLabel = (mode: string, lang: Lang) => lang === 'hi' ? MODE_HI[mode] ?? mode : mode
 const listJoin = (items: string[], lang: Lang) => items.length <= 1 ? items.join('') : items.slice(0, -1).join(', ') + (lang === 'hi' ? ' और ' : ' and ') + items[items.length - 1]
 const g = (n: number) => String(Math.round(n * 100) / 100)
 
@@ -130,7 +143,9 @@ export function mockForm(members: PMember[], targets: string[], rule: TeamsView[
     const from = teams.findIndex(tm => tm.some(m => m.app_id === id))
     if (from < 0 || from === t) continue
     const mine = teams[from].find(m => m.app_id === id)!
-    const other = teams[t].find(m => locks[m.app_id] === undefined)
+    const free = teams[t].filter(m => locks[m.app_id] === undefined)
+    const keepsExp = (o: PMember) => (isExp(o) || teams[from].some(x => x !== mine && isExp(x))) && (isExp(mine) || teams[t].some(x => x !== o && isExp(x)))      // both teams still have an experienced member after the swap
+    const other = free.find(keepsExp) ?? free[0]
     if (!other) continue
     teams[from] = teams[from].map(m => m === mine ? other : m); teams[t] = teams[t].map(m => m === other ? mine : m)
   }
@@ -144,7 +159,7 @@ export function buildView(opp: { id: string; title: string; type: string; mode: 
     const have = new Set(tm.flatMap(m => m.skills))
     return {
       index: i + 1, covered: targets.filter(s => have.has(s)), uncovered: targets.filter(s => !have.has(s)), districts: [...new Set(tm.map(m => m.district).filter(Boolean))].sort(),
-      members: tm.map(m => { const rs = reasonsFor(m, tm, targets, rule); const f = (l: Lang) => `${m.label}: ` + rs.map(r => renderReason(r, l, s => labels[s]?.[l] ?? humanSkill(s))).join(', '); return { app_id: m.app_id, label: m.label, district: m.district, skills: m.skills, hours: m.hours, first_timer: !isExp(m), locked: locks[m.app_id] !== undefined, reasons: rs, explain: { en: f('en'), hi: f('hi') } } }),
+      members: tm.map(m => { const rs = reasonsFor(m, tm, targets, rule); const f = (l: Lang) => `${m.label}: ` + rs.map(r => renderReason(r, l, s => labels[s]?.[l] ?? skillLabel(s, l))).join(', '); return { app_id: m.app_id, label: m.label, district: m.district, skills: m.skills, hours: m.hours, first_timer: !isExp(m), locked: locks[m.app_id] !== undefined, reasons: rs, explain: { en: f('en'), hi: f('hi') } } }),
     }
   })
   return { opportunity_id: opp.id, title: opp.title, type: opp.type, mode: opp.mode, rule, rule_text: RULE_TEXT[rule], target_size: size, seed: 7, targets, target_labels: labels, experienced_hours: EXPERIENCED_HOURS, teams: teamsOut,
@@ -172,4 +187,4 @@ export function swapChoices(view: TeamsView, appId: string): { app_id: string; l
   return view.teams.filter(t => t.index !== mine).flatMap(t => t.members.map(m => ({ app_id: m.app_id, label: m.label, team: t.index })))
 }
 
-export const skillName = (view: TeamsView, s: string, lang: Lang) => view.target_labels[s]?.[lang] ?? humanSkill(s)
+export const skillName = (view: TeamsView, s: string, lang: Lang) => view.target_labels[s]?.[lang] ?? skillLabel(s, lang)

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { getYouthId } from './applyLogic'
 import { useUi } from './ui-context'
 import { teamsApi } from './teamsApi'
-import { TL, type TeamCard } from './teamsLogic'
+import { skillLabel, TL, type TeamCard } from './teamsLogic'
 import './teams.css'
 
 export default function YourTeam() {
@@ -23,7 +23,7 @@ export default function YourTeam() {
       <p className="teams-rule">{c.rule_text[lang]}</p>
       <h4>{t.mates}</h4>
       <ul data-testid="your-team-mates">{c.mates.map(m => <li key={m.label} data-testid="mate"><b>{m.label}</b> <span className={`tag ${m.first_timer ? 'new' : 'exp'}`}>{m.first_timer ? t.firstTimer : t.experienced}</span>
-        <small>{m.skills.map(s => s.replace(/_/g, ' ')).join(', ')}</small></li>)}</ul>
+        <small>{m.skills.map(s => skillLabel(s, lang)).join(', ')}</small></li>)}</ul>
     </article>)}
     <p className="small-caveat">{t.synthetic}</p>
   </section>

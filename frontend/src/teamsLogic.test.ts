@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildView, metricLines, mockForm, renderReason, swapChoices, teamCount, teamStats, type PMember } from './teamsLogic'
+import { buildView, metricLines, mockForm, modeLabel, renderReason, skillLabel, swapChoices, teamCount, teamStats, type PMember } from './teamsLogic'
 
 const T = ['documentation_reporting', 'event_coordination', 'photography_video']
 const SK = ['documentation_reporting', 'event_coordination', 'photography_video', 'graphic_design', 'first_aid', 'teaching_literacy']
@@ -66,5 +66,28 @@ describe('display helpers', () => {
   it('swap choices exclude the member own team', () => {
     const id = v.teams[0].members[0].app_id, ch = swapChoices(v, id)
     expect(ch.length).toBe(4); expect(ch.every(c => c.team !== 1)).toBe(true)
+  })
+})
+describe('Hindi labels for skills and modes', () => {
+  it('names taxonomy and portal skills in Hindi, English with spaces otherwise, unknown ids unchanged', () => {
+    expect(skillLabel('first_aid', 'hi')).toBe('प्राथमिक उपचार'); expect(skillLabel('communication', 'hi')).toBe('संवाद कौशल')
+    expect(skillLabel('first_aid', 'en')).toBe('first aid'); expect(skillLabel('some_new_skill', 'hi')).toBe('some new skill')
+  })
+  it('names the opportunity mode in Hindi', () => {
+    expect(['onsite', 'remote', 'hybrid'].map(m => modeLabel(m, 'hi'))).toEqual(['आमने-सामने', 'ऑनलाइन', 'हाइब्रिड']); expect(modeLabel('onsite', 'en')).toBe('onsite'); expect(modeLabel('odd', 'hi')).toBe('odd')
+  })
+  it('renders a covered skill in Hindi through the mock label table', () => {
+    const v = buildView({ id: 'o', title: 'T', type: 'workshop', mode: 'onsite' }, mockForm(pool(8), T, 'colocate', 4), T, 4, {}, [], false, Object.fromEntries(T.map(s => [s, { en: skillLabel(s, 'en'), hi: skillLabel(s, 'hi') }])))
+    expect(v.teams[0].members.map(m => m.explain.hi).join(' ')).not.toMatch(/documentation|event coordination|photography/)
+  })
+})
+describe('locks keep an experienced member in every team', () => {
+  it('moving a first-timer into a team does not eject that team\'s only experienced member', () => {
+    const base = mockForm(pool(12, 3), T, 'colocate', 4)
+    const who = base[0].find(m => m.hours < 8)!.app_id
+    const locked = mockForm(pool(12, 3), T, 'colocate', 4, { [who]: 2 })
+    expect(locked[2].some(m => m.app_id === who)).toBe(true)
+    expect(teamStats(locked, T).teams_without_experienced).toBe(0)
+    expect(locked.map(t => t.length).sort()).toEqual(base.map(t => t.length).sort())
   })
 })

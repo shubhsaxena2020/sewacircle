@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ApiError } from './api'
 import { useUi } from './ui-context'
 import { teamsApi } from './teamsApi'
-import { EXPERIENCED_HOURS, metricLines, skillName, swapChoices, TEAM_SIZES, TL, type TeamOpp, type TeamsView } from './teamsLogic'
+import { EXPERIENCED_HOURS, metricLines, modeLabel, skillName, swapChoices, TEAM_SIZES, TL, type TeamOpp, type TeamsView } from './teamsLogic'
 import './teams.css'
 
 export default function Teams({ opportunityId }: { opportunityId?: string }) {
@@ -50,7 +50,7 @@ export default function Teams({ opportunityId }: { opportunityId?: string }) {
     {cur && cur.applicants === 0 && <p className="empty-state">{t.none}</p>}
     {!view && cur && cur.applicants > 0 && <p className="empty-state">{t.notFormed}</p>}
     {view && <>
-      <p className="teams-rule" data-testid="teams-rule" data-rule={view.rule}><b>{t.rule}:</b> {view.rule_text[lang]} <small>({view.mode})</small></p>
+      <p className="teams-rule" data-testid="teams-rule" data-rule={view.rule}><b>{t.rule}:</b> {view.rule_text[lang]} <small>({modeLabel(view.mode, lang)})</small></p>
       <dl className="teams-metrics" data-testid="teams-metrics" aria-label={t.metrics}>{metricLines(view.metrics, lang).map(m => <div key={m.key} data-metric={m.key}><dt>{m.label}</dt><dd>{m.value}</dd></div>)}</dl>
       {view.notes.map(n => <p key={n} className="small-caveat">{n}</p>)}
       <div className="teams-grid">{view.teams.map(team => <article className="team-card" key={team.index} data-testid="team-card" data-team={team.index}>

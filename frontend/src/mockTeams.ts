@@ -1,7 +1,7 @@
 // Mock-mode (?mock=1) backend for /teams/*: 11 synthetic applicants plus the current demo identity, formed by teamsLogic.mockForm. Hooked from mockPortal.ts.
 import { ApiError } from './api'
 import type { Opportunity } from './portalTypes'
-import { buildView, DISTRICT_RULE, mockForm, TEAM_SIZES, type Excluded, type PMember, type TeamCard, type TeamsView } from './teamsLogic'
+import { buildView, DISTRICT_RULE, mockForm, skillLabel, TEAM_SIZES, type Excluded, type PMember, type TeamCard, type TeamsView } from './teamsLogic'
 
 const TYPES = ['volunteer_drive', 'workshop', 'fellowship']
 const SK = ['documentation_reporting', 'event_coordination', 'photography_video', 'graphic_design', 'teaching_literacy', 'first_aid']
@@ -12,7 +12,7 @@ type St = { size: number; locks: Record<string, number>; teams: PMember[][]; con
 const store: Record<string, St> = {}
 const meId = () => localStorage.getItem('sewa-youth-id') ?? 'youth-demo'
 const me = (): PMember => ({ app_id: 'app-me', label: 'You (demo)', district: 'Kanpur Dehat', skills: ['documentation_reporting'], hours: 0 })
-const labels = (opp: Opportunity) => Object.fromEntries([...opp.skills_required, ...opp.skills_nice].map(s => [s, { en: s.replace(/_/g, ' '), hi: s.replace(/_/g, ' ') }]))
+const labels = (opp: Opportunity) => Object.fromEntries([...opp.skills_required, ...opp.skills_nice].map(s => [s, { en: skillLabel(s, 'en'), hi: skillLabel(s, 'hi') }]))
 const targetsOf = (o: Opportunity) => [...(o.skills_required.length ? o.skills_required : o.skills_nice)].sort()
 const org = (role: string) => { if (role !== 'organiser') throw new ApiError(403, `the demo role '${role}' may not form_teams (demo role switch, not authentication)`) }
 

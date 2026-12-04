@@ -72,6 +72,15 @@ describe('mock stand-in', () => {
     for (const c of r.chips) expect(text.slice(c.start, c.end)).toBe(c.span)
     expect(mockVoiceExtract('hello there').chips).toEqual([])
   })
+  it('reads the Devanagari example the Hindi panel itself suggests, every span literal', () => {
+    const hi = 'मैंने 2 साल ट्यूशन पढ़ाया, मुझे एक्सेल और टैली आता है, मैं लखनऊ में रहता हूँ'
+    const r = mockVoiceExtract(hi, 'hi')
+    expect(r.chips.map(c => c.kind + ':' + c.value)).toEqual(expect.arrayContaining(['skill:ms excel', 'skill:tally', 'skill:tutoring', 'location:Lucknow']))
+    expect(r.chips.some(c => c.kind === 'experience' && c.duration === '2 साल')).toBe(true)
+    for (const c of r.chips) expect(hi.slice(c.start, c.end)).toBe(c.span)
+    expect(r.note).toContain('डेमो मोड')
+    expect(mockVoiceExtract('मैं कानपुर देहात में रहता हूँ').chips.map(c => c.value)).toEqual(['Kanpur Dehat'])
+  })
   it('merges only the chips given, as self-reported, never verified', () => {
     const chips = mockVoiceExtract(text).chips.filter(c => c.value !== 'ms excel')
     const p = mergeVoiceChips(profile, chips, 'voice')

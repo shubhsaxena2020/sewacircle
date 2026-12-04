@@ -1,0 +1,12 @@
+ok  1 mock profile created from the sample resume
+ok  2 schemes (en): 4/4/2, bank account yes moved one scheme to eligible
+ok  3 schemes (hi): Hindi labels, no stray English, answer no then clear
+ok  4 interview (en): 3 questions, weak 13 -> better 84
+ok  5 interview (hi): Hindi panel, a Hindi answer scored 57
+ok  5b ?practise= link and the agent digest link both open the interview panel
+ok  6 teams (en): 3 teams formed, locked, swapped (1<->2), confirmed
+ok  7 teams (hi): organiser panel in Hindi, unlock, re-confirm, no stray English
+ok  8 teams (youth): "Your team" with 3 teammates; skills en [event coordination, graphic design | graphic design, event coordination | photography video, first aid] hi [कार्यक्रम का समन्वय, पोस्टर और ग्राफ़िक डिज़ाइन | पोस्टर और ग्राफ़िक डिज़ाइन, कार्यक्रम का समन्वय | फ़ोटोग्राफ़ी / वीडियो, प्राथमिक उपचार]
+ok  9 voice (en): typed, read, removed the Excel chip, confirmed: facts show self-reported
+ok  10 voice (hi): Devanagari utterance read, one chip removed, confirmed: experience:ट्यूशन पढ़ाया | skill:tutoring | skill:ms excel | skill:tally | location:Lucknow
+PASSED
