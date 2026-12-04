@@ -4,6 +4,8 @@ import { useUi } from './ui-context'
 import { errText, getYouthId, portal } from './portalApi'
 import { emptyFilters, parseLocked, type PathwayFilters } from './pathwayLogic'
 import { fmtPay, PART_LABEL, Ring, TYPE_LABEL, TYPE_ONE } from './pathwayShared'
+import { MoneyPromise } from './TrustBits'
+import { isScamHold } from './scamLogic'
 import { OPP_TYPES, type OppMatch, type Opportunity, type OppType, type Profile } from './portalTypes'
 import './pathway.css'
 
@@ -33,17 +35,18 @@ type Row = { m: OppMatch; o: Opportunity | undefined }
 function Card({ row, rank, t, lang, onApply, state, onUnlock, kindLabel }: { row: Row; rank: number; t: typeof L.en; lang: 'en' | 'hi'; onApply: (r: Row) => void; state: 'idle' | 'busy' | 'done' | string; onUnlock: (need: number | null) => void; kindLabel: string }) {
   const { m, o } = row
   const locked = !!m.locked
+  const held = isScamHold(m.locked)
   const info = parseLocked(m.locked)
   const pay = fmtPay(o?.pay, lang === 'hi')
   const verb = m.type === 'volunteer_drive' ? t.optin : m.type === 'workshop' || m.type === 'program' ? t.enrol : t.apply
-  return <article className={`match-card pw-card ${locked ? 'is-locked' : ''}`} data-type={m.type}  data-opp={m.opportunity_id} data-locked={locked ? 'true' : 'false'} aria-label={m.title}>
+  return <article className={`match-card pw-card ${locked ? 'is-locked' : ''}`} data-type={m.type}  data-opp={m.opportunity_id} data-locked={locked ? 'true' : 'false'} aria-label={m.title} data-held={held ? 'true' : 'false'}>
     <div className="match-head">
       <span className="match-rank">{String(rank).padStart(2, '0')}</span>
       <div className="match-title"><span className="pw-type">{kindLabel}</span><h3>{m.title}</h3>
-        <p>{t.by} {m.org_name}{o && o.type !== 'volunteer_drive' && <> · <span className="pw-sample">{t.sample} · {o.modelled_on ? <>{t.modelled} <a href={o.modelled_on.url} target="_blank" rel="noreferrer noopener">{o.modelled_on.name}</a></> : t.samplePosted}</span></>}</p></div>
+        <p>{!held && <>{t.by} {m.org_name}</>}{o && o.type !== 'volunteer_drive' && <> · <span className="pw-sample">{t.sample} · {o.modelled_on ? <>{t.modelled} <a href={o.modelled_on.url} target="_blank" rel="noreferrer noopener">{o.modelled_on.name}</a></> : t.samplePosted}</span></>}</p></div>
       {locked ? <div className="pw-lock" aria-hidden="true">🔒</div> : <Ring value={m.percent} label={`${m.percent}% match`} />}
     </div>
-    {locked && <p className="pw-locked" role="note"><b>{t.locked}:</b> {m.locked}. <button type="button" className="text-link" onClick={() => onUnlock(info?.remaining ?? null)}>{t.unlock}</button></p>}
+    {locked && <p className="pw-locked" role="note"><b>{t.locked}:</b> {m.locked}{held ? '' : <>. <button type="button" className="text-link" onClick={() => onUnlock(info?.remaining ?? null)}>{t.unlock}</button></>}</p>}
     {!locked && <>
       <div className="match-bar" aria-hidden="true">{m.parts.map(p => <span key={p.key} className={`seg seg-${p.key}`} style={{ flexGrow: p.score || 0.0001 }} title={`${PART_LABEL[lang][p.key] ?? p.key} ${p.score}/${p.weight}`} />)}</div>
       <ul className="match-parts">{m.parts.map(p => <li key={p.key}><i className={`dot seg-${p.key}`} />{PART_LABEL[lang][p.key] ?? p.key} <b>{p.score}</b>/{p.weight}</li>)}</ul>
@@ -58,6 +61,7 @@ function Card({ row, rank, t, lang, onApply, state, onUnlock, kindLabel }: { row
       {o.deadline && <div><dt>{t.deadline}</dt><dd>{o.deadline}</dd></div>}
     </dl>}
     {!locked && <button type="button" className={`btn ${state === 'done' ? 'ghost' : ''}`} onClick={() => onApply(row)} disabled={state === 'busy' || state === 'done'}>{state === 'busy' ? t.working : state === 'done' ? t.applied : verb}</button>}
+    <MoneyPromise compact />
     {state && state !== 'idle' && state !== 'busy' && state !== 'done' && <p className="callout bad" role="alert">{state}</p>}
   </article>
 }
@@ -109,6 +113,7 @@ export default function Pathway() {
 
   return <div className="page-shell pathway-page">
     <div className="page-intro"><span className="kicker">{t.kicker}</span><h1>{t.title}</h1><p>{t.sub}</p></div>
+    <MoneyPromise />
     <div className="pw-layout">
       <section className="work-panel pw-filters" id="pw-filters" aria-label="Filters">
         <div className="pw-hours"><span>{t.hours}</span><b data-testid="verified-hours">{hours}</b></div>

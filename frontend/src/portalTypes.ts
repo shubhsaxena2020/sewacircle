@@ -51,6 +51,8 @@ export type PassportEntry = { title: string; role: string | null; hours: number;
 export type Passport = { passport_id: string; claims: { label: string; hours: number; entries: PassportEntry[] }; issued_at: string; signature: string }
 // The passport as an organiser sees it on an applicant row (server-side verified).
 export type ApplicantPassport = { passport_id: string; valid: boolean; reason: string; hours: number; entries: { title: string; role: string | null; hours: number }[] }
+/** What POST /api/portal/opportunities returns: the posting plus the scam-shield verdict (held postings are stored but never shown to youth). */
+export type PostedOpportunity = Opportunity & { held: boolean; hold_reason: string | null; scam_score: number; scam_signals: { code: string; evidence: string; en: string; hi: string }[] }
 export type NewOpportunity = Partial<Omit<Opportunity, 'id' | 'posted_at' | 'org_id'>> & { type: OppType; title: string; org_name: string; org_kind?: Org['kind'] }
 export type ProfileUpdate = Partial<Pick<Profile, 'age' | 'district' | 'education' | 'skills' | 'interests' | 'slots' | 'target_roles' | 'guardian_consent'>> & { youth_id: string }
 export type ResumeUpload = { youth_id: string; filename: string; content_base64: string; age: number; district: string; education: Education; interests: string[]; slots: string[]; guardian_consent: boolean | null }

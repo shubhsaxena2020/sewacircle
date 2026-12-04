@@ -5,6 +5,7 @@ import type {
 import recordedEval from './eval-report.recorded.json'
 import { mockApplyHandler } from './mockApply'
 import { strengthScore } from './trustLogic'
+import { mockScamHeld, mockScamRelease, mockScamRows } from './mockPortal'
 
 const roles = [
   ['role-01', 'Team lead', ['team_leadership', 'event_coordination']],
@@ -94,7 +95,7 @@ export const mockEval = recordedEval as unknown as EvalReport
 // Trust and strength fixtures (?mock=1): in-memory, cleared by /demo/reset. Strength suggestions here are illustrative only.
 const mockHeld = new Map<string, { since: string; reason: string }>()
 const mockReports: { task_id: string; category: string; note: string; lang: string; ts: string }[] = []
-const mockReleases: { task_id: string; resolution: string; ts: string; by: string }[] = []
+const mockReleases: { task_id: string; resolution: string; ts: string; by: string; kind?: string }[] = []
 const MOCK_HOLD = 'On hold: under review after a report'
 
 const delay = <T,>(v: T, ms = 350) => new Promise<T>((r) => setTimeout(() => r(v), ms))
@@ -168,10 +169,11 @@ export async function mockHandler(method: string, path: string, body: unknown): 
   if (rep && method === 'POST') {
     const ts = new Date().toISOString()
     if (rep[2] === 'report') { mockReports.push({ task_id: rep[1], category: b.category, note: String(b.note ?? '').slice(0, 500), lang: b.lang ?? 'en', ts }); mockHeld.set(rep[1], { since: ts, reason: MOCK_HOLD }); return { ok: true, held: true, hold_reason: MOCK_HOLD, message: 'Reported. This drive is on hold while it is reviewed.' } }
+    if (mockScamHeld().has(rep[1])) { mockScamRelease(rep[1]); mockReleases.push({ task_id: rep[1], resolution: String(b.resolution), ts, by: 'organiser', kind: 'scam_posting' }); return { ok: true, held: false } }
     if (!mockHeld.delete(rep[1])) throw new Error('mock: 409 this drive is not on hold')
     mockReleases.push({ task_id: rep[1], resolution: String(b.resolution), ts, by: 'organiser' }); return { ok: true, held: false }
   }
-  if (path === '/trust/reports') return { reports: [...mockReports], held: [...mockHeld].map(([task_id, h]) => ({ task_id, title: task_id === mockTask.id ? mockTask.title : task_id, since: h.since, reason: h.reason, report_count: mockReports.filter(r => r.task_id === task_id).length })), releases: [...mockReleases], synthetic: true }
+  if (path === '/trust/reports') return { reports: [...mockReports], held: [...mockHeld].map(([task_id, h]) => ({ task_id, title: task_id === mockTask.id ? mockTask.title : task_id, since: h.since, reason: h.reason, report_count: mockReports.filter(r => r.task_id === task_id).length })), scam_held: mockScamRows(), releases: [...mockReleases], synthetic: true }
   if (path === '/youth/strength') {
     const p = b.profile as { skills: string[]; interests: string[]; available_slots: string[]; district: string }
     const slot = ['sat_morning', 'sun_morning', 'sat_afternoon'].find(x => !p.available_slots.includes(x))

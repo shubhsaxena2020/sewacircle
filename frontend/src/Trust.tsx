@@ -7,10 +7,10 @@ import './trust.css'
 
 const L = {
   en: { kicker: 'Organiser · trust', title: 'Reports and held drives.', sub: 'A report holds a drive at once so it stops appearing for young people. A hold is a pause for a person to check, not a verdict. Release it with a written resolution.', only: 'This screen is for the organiser role (demo role switch, not authentication).',
-    held: 'Held drives', none: 'No drive is on hold.', reports: 'Reports', noReports: 'No reports yet.', resolution: 'Resolution note (required)', release: 'Release', releasing: 'Releasing…', since: 'held since', count: 'reports', releases: 'Released', synthetic: 'Synthetic demo data · not affiliated with MY Bharat or any government body',
+    held: 'Held drives', scam: 'Postings held by the scam shield', scamNone: 'No posting is held by the scam shield.', scamSub: 'Auto-held because the text matches common job and internship scams. Young people see only a lock. Check it, then release with a written note.', sample: 'synthetic sample', none: 'No drive is on hold.', reports: 'Reports', noReports: 'No reports yet.', resolution: 'Resolution note (required)', release: 'Release', releasing: 'Releasing…', since: 'held since', count: 'reports', releases: 'Released', synthetic: 'Synthetic demo data · not affiliated with MY Bharat or any government body',
     cat: { asks_money: 'Asks for money', fake_organiser: 'Fake organiser', unsafe: 'Unsafe', other: 'Something else' } as Record<string, string> },
   hi: { kicker: 'आयोजक · विश्वास', title: 'शिकायतें और रोके गए अभियान।', sub: 'शिकायत मिलते ही अभियान रुक जाता है और युवाओं को दिखना बंद हो जाता है। रोक एक विराम है, फ़ैसला नहीं। लिखित निष्कर्ष के साथ रोक हटाएँ।', only: 'यह स्क्रीन आयोजक भूमिका के लिए है (डेमो भूमिका, प्रमाणीकरण नहीं)।',
-    held: 'रोके गए अभियान', none: 'कोई अभियान रोक पर नहीं।', reports: 'शिकायतें', noReports: 'अभी कोई शिकायत नहीं।', resolution: 'निष्कर्ष (ज़रूरी)', release: 'रोक हटाएँ', releasing: 'हटा रहे हैं…', since: 'रोक की शुरुआत', count: 'शिकायतें', releases: 'हटाई गई रोकें', synthetic: 'काल्पनिक डेमो डेटा · MY Bharat या किसी सरकारी संस्था से संबद्ध नहीं',
+    held: 'रोके गए अभियान', scam: 'स्कैम-शील्ड द्वारा रोकी गई पोस्टिंग', scamNone: 'कोई पोस्टिंग स्कैम-शील्ड ने नहीं रोकी।', scamSub: 'पोस्टिंग का पाठ आम नौकरी और इंटर्नशिप ठगी जैसा दिखने से अपने-आप रोकी गई। युवाओं को सिर्फ़ ताला दिखता है। जाँचें, फिर लिखित टिप्पणी के साथ रोक हटाएँ।', sample: 'काल्पनिक नमूना', none: 'कोई अभियान रोक पर नहीं।', reports: 'शिकायतें', noReports: 'अभी कोई शिकायत नहीं।', resolution: 'निष्कर्ष (ज़रूरी)', release: 'रोक हटाएँ', releasing: 'हटा रहे हैं…', since: 'रोक की शुरुआत', count: 'शिकायतें', releases: 'हटाई गई रोकें', synthetic: 'काल्पनिक डेमो डेटा · MY Bharat या किसी सरकारी संस्था से संबद्ध नहीं',
     cat: { asks_money: 'पैसे माँगता है', fake_organiser: 'फ़र्ज़ी आयोजक', unsafe: 'असुरक्षित', other: 'कुछ और' } as Record<string, string> },
 }
 
@@ -37,6 +37,14 @@ export default function Trust() {
           <div><b>{h.title}</b> <small>({h.task_id}) · {t.since} {h.since} · {h.report_count} {t.count}</small></div>
           <div className="release-row"><input type="text" aria-label={t.resolution} placeholder={t.resolution} value={notes[h.task_id] ?? ''} maxLength={500} onChange={e => setNotes(n => ({ ...n, [h.task_id]: e.target.value }))} />
             <button type="button" className="btn" disabled={busy === h.task_id || !(notes[h.task_id] ?? '').trim()} onClick={() => release(h.task_id)}>{busy === h.task_id ? t.releasing : t.release}</button></div>
+        </li>)}</ul>}
+      </section>
+      <section className="work-panel" aria-labelledby="ts" data-testid="scam-held"><h2 id="ts">{t.scam}</h2><p>{t.scamSub}</p>
+        {!data || !data.scam_held?.length ? <p className="empty-state">{t.scamNone}</p> : <ul className="trust-list">{data.scam_held.map(h => <li key={h.opportunity_id} className="trust-item" data-opp={h.opportunity_id}>
+          <div><b>{h.title}</b> <small>({h.opportunity_id}{h.synthetic_sample ? ` · ${t.sample}` : ''})</small></div>
+          <ul className="scam-signals">{h.signals.map(s => <li key={s.code} data-code={s.code}>{lang === 'hi' ? s.hi : s.en} <small>({s.evidence})</small></li>)}</ul>
+          <div className="release-row"><input type="text" aria-label={t.resolution} placeholder={t.resolution} value={notes[h.opportunity_id] ?? ''} maxLength={500} onChange={e => setNotes(n => ({ ...n, [h.opportunity_id]: e.target.value }))} />
+            <button type="button" className="btn" data-testid="scam-release" disabled={busy === h.opportunity_id || !(notes[h.opportunity_id] ?? '').trim()} onClick={() => release(h.opportunity_id)}>{busy === h.opportunity_id ? t.releasing : t.release}</button></div>
         </li>)}</ul>}
       </section>
       <section className="work-panel" aria-labelledby="tr"><h2 id="tr">{t.reports}</h2>

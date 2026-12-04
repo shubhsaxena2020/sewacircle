@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { useUi } from './ui-context'
 import { errText, portal } from './portalApi'
 import { TYPE_ONE } from './pathwayShared'
-import { EDUCATION_ORDER, OPP_TYPES, type Education, type Mode, type NewOpportunity, type Opportunity, type OppType, type Org, type Pay } from './portalTypes'
+import { EDUCATION_ORDER, OPP_TYPES, type Education, type Mode, type NewOpportunity, type OppType, type PostedOpportunity, type Org, type Pay } from './portalTypes'
 import './pathway.css'
 
 const SLOTS = ['sat_morning', 'sun_morning', 'sat_afternoon', 'sun_afternoon', 'sat_evening', 'wed_evening']
@@ -13,6 +13,7 @@ const L = {
     only: 'Only organisers can post. Use the role switch at the top of the page to become an organiser (demo role, not authentication).', type: 'Type', title_: 'Title', org: 'Organisation name', orgKind: 'Organisation kind', district: 'District', mode: 'Mode', summary: 'Summary', skills: 'Skills required (comma separated)', keywords: 'ATS keywords (comma separated)',
     payKind: 'Pay type', payMin: 'Pay from (Rs)', payMax: 'Pay up to (Rs)', period: 'Per', duration: 'Duration (weeks)', start: 'Start date', end: 'End date', seats: 'Seats', deadline: 'Apply by', minAge: 'Minimum age', maxAge: 'Maximum age (optional)', education: 'Minimum education', domicile: 'UP domicile required', minHours: 'Minimum verified volunteer hours', hazardous: 'Hazardous work (hidden from under-18s)', slot: 'Time slot',
     post: 'Post it', posting: 'Posting…', posted: 'Posted', see: 'See it on the Pathway', another: 'Post another',
+    heldTitle: 'Held for review, not shown to young people', heldWhy: 'SevaSetu holds postings that look like common job and internship scams. These are the reasons. A person on the organiser Reports page can release it with a written note.', heldLink: 'Open the Reports page',
     kinds: { govt: 'Government', ngo: 'NGO', company: 'Company', institute: 'Institute', college: 'College' } as Record<string, string>,
     modes: { onsite: 'On-site', remote: 'Remote', hybrid: 'Hybrid' } as Record<string, string>,
     edu: { none: 'None', class10: 'Class 10', class12: 'Class 12', ug_student: 'Undergraduate student', graduate: 'Graduate' } as Record<string, string>,
@@ -24,6 +25,7 @@ const L = {
     only: 'केवल आयोजक पोस्ट कर सकते हैं। ऊपर भूमिका बदलकर आयोजक चुनें (डेमो भूमिका, प्रमाणीकरण नहीं)।', type: 'प्रकार', title_: 'शीर्षक', org: 'संस्था का नाम', orgKind: 'संस्था का प्रकार', district: 'ज़िला', mode: 'माध्यम', summary: 'सार', skills: 'आवश्यक कौशल (अल्पविराम से)', keywords: 'ATS कीवर्ड (अल्पविराम से)',
     payKind: 'भुगतान का प्रकार', payMin: 'भुगतान से (रु)', payMax: 'भुगतान तक (रु)', period: 'प्रति', duration: 'अवधि (सप्ताह)', start: 'आरंभ तिथि', end: 'समाप्ति तिथि', seats: 'सीटें', deadline: 'अंतिम तिथि', minAge: 'न्यूनतम आयु', maxAge: 'अधिकतम आयु (वैकल्पिक)', education: 'न्यूनतम शिक्षा', domicile: 'उत्तर प्रदेश का निवासी आवश्यक', minHours: 'न्यूनतम सत्यापित स्वयंसेवा घंटे', hazardous: 'जोखिम भरा कार्य (18 से कम से छिपा)', slot: 'समय खंड',
     post: 'पोस्ट करें', posting: 'पोस्ट हो रहा है…', posted: 'पोस्ट हो गया', see: 'पाथवे में देखें', another: 'एक और पोस्ट करें',
+    heldTitle: 'जाँच के लिए रोका गया, युवाओं को नहीं दिखेगा', heldWhy: 'सेवासेतु उन पोस्टिंग को रोकता है जो आम नौकरी और इंटर्नशिप ठगी जैसी दिखती हैं। ये कारण हैं। आयोजक की शिकायत वाली स्क्रीन पर कोई व्यक्ति लिखित टिप्पणी के साथ रोक हटा सकता है।', heldLink: 'शिकायत स्क्रीन खोलें',
     kinds: { govt: 'सरकारी', ngo: 'एनजीओ', company: 'कंपनी', institute: 'संस्थान', college: 'कॉलेज' } as Record<string, string>,
     modes: { onsite: 'मौके पर', remote: 'रिमोट', hybrid: 'हाइब्रिड' } as Record<string, string>,
     edu: { none: 'कोई नहीं', class10: 'कक्षा 10', class12: 'कक्षा 12', ug_student: 'स्नातक छात्र', graduate: 'स्नातक' } as Record<string, string>,
@@ -64,7 +66,7 @@ export default function PostOpportunity() {
   const [slot, setSlot] = useState('sat_morning')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [done, setDone] = useState<Opportunity | null>(null)
+  const [done, setDone] = useState<PostedOpportunity | null>(null)
   const drive = type === 'volunteer_drive'
 
   const submit = async (e: React.FormEvent) => {
@@ -85,7 +87,9 @@ export default function PostOpportunity() {
     <div className="page-intro"><span className="kicker">{t.kicker}</span><h1>{t.title}</h1><p>{t.sub}</p></div>
     <div aria-live="polite" className="post-live">
       {error && <div className="callout bad" role="alert">{error}</div>}
-      {done && <div className="callout ok" role="status" data-testid="posted"><b>{t.posted}</b>: {done.title}. <Link to="/pathway">{t.see}</Link> · <button type="button" className="text-link" onClick={() => { setDone(null); setTitle('') }}>{t.another}</button></div>}
+      {done?.held && <div className="callout bad" role="alert" data-testid="post-held"><b>{t.heldTitle}</b>: {done.title}. {t.heldWhy} <Link to="/trust">{t.heldLink}</Link>
+        <ul className="scam-signals" data-testid="post-signals">{done.scam_signals.map(s => <li key={s.code} data-code={s.code}>{lang === 'hi' ? s.hi : s.en} <small>({s.evidence})</small></li>)}</ul></div>}
+      {done && !done.held && <div className="callout ok" role="status" data-testid="posted"><b>{t.posted}</b>: {done.title}. <Link to="/pathway">{t.see}</Link> · <button type="button" className="text-link" onClick={() => { setDone(null); setTitle('') }}>{t.another}</button></div>}
     </div>
     <form className="work-panel post-form" onSubmit={submit}>
       <label className="field"><span>{t.type}</span><select value={type} onChange={e => setType(e.target.value as OppType)} data-testid="post-type">{OPP_TYPES.map(o => <option key={o} value={o}>{TYPE_ONE[lang][o]}</option>)}</select></label>

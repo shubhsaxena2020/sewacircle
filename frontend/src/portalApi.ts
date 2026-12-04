@@ -2,7 +2,7 @@
 import { ApiError, MOCK } from './api'
 import { mockPortalHandler } from './mockPortal'
 import { buildOppQuery, toMatchFilters, type PathwayFilters } from './pathwayLogic'
-import type { ApproveResult, Digest, Mandate, MatchFilters, NewOpportunity, OppMatch, Opportunity, Passport, Profile, ProfileUpdate, ResearchResult, ResumeUpload, RunResult, TailoredResume, VerifiedRecord } from './portalTypes'
+import type { ApproveResult, Digest, Mandate, MatchFilters, NewOpportunity, OppMatch, Opportunity, Passport, PostedOpportunity, Profile, ProfileUpdate, ResearchResult, ResumeUpload, RunResult, TailoredResume, VerifiedRecord } from './portalTypes'
 
 export { MOCK }
 /** The Application a portal apply returns (backend/app/applications.py); drive-only fields are null for other types. */
@@ -35,7 +35,7 @@ const orNull = async <T,>(p: Promise<T>): Promise<T | null> => { try { return aw
 export const portal = {
   opportunities: (f: PathwayFilters) => call<Opportunity[]>('GET', `/portal/opportunities${buildOppQuery(f) ? '?' + buildOppQuery(f) : ''}`),
   opportunity: (id: string) => call<Opportunity>('GET', `/portal/opportunities/${enc(id)}`),
-  postOpportunity: (o: NewOpportunity) => call<Opportunity>('POST', '/portal/opportunities', o),
+  postOpportunity: (o: NewOpportunity) => call<PostedOpportunity>('POST', '/portal/opportunities', o),
   uploadResume: (r: ResumeUpload) => call<Profile>('POST', '/portal/profile/resume', r),
   putProfile: (p: ProfileUpdate) => call<Profile>('PUT', '/portal/profile', p),
   getProfile: (youth_id: string) => orNull(call<Profile>('GET', `/portal/profile?youth_id=${enc(youth_id)}`)),
