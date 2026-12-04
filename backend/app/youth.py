@@ -16,6 +16,7 @@ from .solver.metrics import haversine_km
 from .taxonomy import SKILLS
 
 MIN_AGE = 16
+HELD_REASON_EN = "On hold: under review after a report"
 WEIGHTS = {"skills": 40, "availability": 25, "distance": 20, "interests": 15}
 
 # Interest chips -> words that appear in project titles and briefs (English and Hindi).
@@ -96,12 +97,17 @@ def _interest_fit(task: TaskSpec, interests: list[str]) -> tuple[float, str | No
     return 0.0, None
 
 
-def recommend(profile: YouthProfile, tasks: list[TaskSpec], lang: Literal["en", "hi"] = "en", top: int = 10) -> YouthResult:
+def recommend(profile: YouthProfile, tasks: list[TaskSpec], lang: Literal["en", "hi"] = "en", top: int = 10,
+              held: frozenset[str] | set[str] = frozenset()) -> YouthResult:
+    """``held``: ids of drives on hold after a report; they are never ranked and go to ``excluded`` with a reason."""
     hi = lang == "hi"
     skills = set(profile.skills)
     matches: list[ProjectMatch] = []
     excluded: list[Excluded] = []
     for t in tasks:
+        if t.id in held:
+            excluded.append(Excluded(task_id=t.id, title=t.title, reason="रोक पर: शिकायत के बाद जाँच जारी" if hi else HELD_REASON_EN))
+            continue
         # 1) mandatory eligibility, before any score
         if profile.age < MIN_AGE:
             excluded.append(Excluded(task_id=t.id, title=t.title, reason=f"न्यूनतम आयु {MIN_AGE} वर्ष" if hi else f"Minimum age is {MIN_AGE}"))

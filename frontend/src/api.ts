@@ -5,6 +5,11 @@ import type { TimelineEvent } from './applyLogic'
 export type YouthProfile = { age: number; lat: number; lon: number; district: string; skills: string[]; interests: string[]; available_slots: string[] }
 export type ProjectMatch = { task_id: string; title: string; district: string; block: string; slot: string; distance_km: number; percent: number; parts: Record<string, number>; best_role: string | null; host_check_needed: boolean; reasons: string[]; improve: string | null }
 export type YouthResult = { matches: ProjectMatch[]; excluded: { task_id: string; title: string; reason: string }[]; weights: Record<string, number>; synthetic: boolean }
+export type TrustDrive = { verified_by: string | null; held: boolean; hold_reason: string | null }
+export type DriveReport = { task_id: string; category: string; note: string; lang: string; ts: string }
+export type TrustReports = { reports: DriveReport[]; held: { task_id: string; title: string; since: string; reason: string; report_count: number }[]; releases: { task_id: string; resolution: string; ts: string; by: string }[]; synthetic: boolean }
+export type StrengthSuggestion = { kind: 'slot' | 'interest' | 'skill'; value: string; text: string; unlocks: number }
+export type StrengthResult = { score: number; parts: Record<string, number>; suggestions: StrengthSuggestion[]; synthetic: boolean }
 
 export type Application = { id: string; youth_id: string; youth_label: string; task_id: string; task_title: string; slot: string; district: string; profile: YouthProfile; match: ProjectMatch; status: string; reason: string; timeline: TimelineEvent[]; synthetic: boolean }
 export type Applicant = { id: string; label: string; age_band: string; district: string; skills: string[]; percent: number; parts: Record<string, number>; reasons: string[]; best_role: string | null; host_check_needed: boolean; status: string; reason: string; timeline: TimelineEvent[] }
@@ -64,5 +69,10 @@ export const api = {
   decideApplicant: (id: string, decision: 'in_crew' | 'standby' | 'not_needed', reason = '') => call<Application>('POST', `/applications/${id}/decide`, { decision, reason }),
   markAttended: (id: string) => call<Application>('POST', `/applications/${id}/attended`, {}),
   hostConfirmApplication: (id: string) => call<Application>('POST', `/applications/${id}/host_confirm`, {}),
+  youthStrength: (profile: YouthProfile, lang = 'en') => call<StrengthResult>('POST', '/youth/strength', { profile, lang }),
+  trustDrives: () => call<Record<string, TrustDrive>>('GET', '/trust/drives'),
+  reportDrive: (task_id: string, category: string, note: string, lang = 'en') => call<{ ok: boolean; held: boolean; message: string }>('POST', `/drive/${task_id}/report`, { category, note, lang }),
+  trustReports: () => call<TrustReports>('GET', '/trust/reports'),
+  releaseDrive: (task_id: string, resolution: string) => call<{ ok: boolean }>('POST', `/drive/${task_id}/release`, { resolution }),
   reset: () => call<{ ok: boolean }>('POST', '/demo/reset'),
 }
