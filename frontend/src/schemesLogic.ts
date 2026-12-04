@@ -81,7 +81,7 @@ export function evaluateRule(data: SchemeData, rule: SchemeRule, p: SchemeProfil
       status = EDU.indexOf(p.education) >= EDU.indexOf(rule.level as Education) ? 'pass' : 'fail'
       return rec(status, fill(tpl[status][lang], { need: data.education[rule.level as string][lang], have: data.education[p.education][lang] }))
     }
-    case 'domicile': status = p.domicile_up ? 'pass' : 'fail'; return rec(status, fill(tpl[status][lang], { state: rule.state }))
+    case 'domicile': status = p.domicile_up ? 'pass' : 'fail'; return rec(status, fill(tpl[status][lang], { state: lang === 'hi' && rule.state === 'Uttar Pradesh' ? 'उत्तर प्रदेश' : rule.state }))
     case 'district_in': {
       const dist = p.district.trim()
       status = !dist ? 'unknown' : (rule.districts ?? []).some(x => x.toLowerCase() === dist.toLowerCase()) ? 'pass' : 'fail'

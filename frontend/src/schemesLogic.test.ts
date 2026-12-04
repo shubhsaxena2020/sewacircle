@@ -35,6 +35,7 @@ describe('rule types', () => {
   })
   it('domicile and district', () => {
     expect(run({ type: 'domicile', state: 'Uttar Pradesh', confidence: 'high' }, me({ domicile_up: false })).status).toBe('fail')
+    expect(run({ type: 'domicile', state: 'Uttar Pradesh', confidence: 'high' }, me(), {}, 'hi').text).toContain('उत्तर प्रदेश')       // the state is named in Hindi on a Hindi screen
     const d: SchemeRule = { type: 'district_in', districts: ['Lucknow'], confidence: 'low' }
     expect([run(d, me({ district: 'lucknow' })).status, run(d, me({ district: 'Agra' })).status, run(d, me({ district: ' ' })).status]).toEqual(['pass', 'fail', 'unknown'])
   })

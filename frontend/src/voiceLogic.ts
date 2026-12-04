@@ -94,14 +94,14 @@ export function selfReportedLabel(f: Pick<Fact, 'source'>, lang: Lang): string |
 }
 
 // ---- ?mock=1 stand-in (a few fixed words; the real thing is voice.py)
-const MOCK_SKILLS: Record<string, string> = { excel: 'ms excel', tally: 'tally', python: 'python', typing: 'typing', photoshop: 'photoshop', canva: 'canva', tuition: 'tutoring' }
-const MOCK_PLACES: Record<string, string> = { 'kanpur dehat': 'Kanpur Dehat', kanpur: 'Kanpur Nagar', lucknow: 'Lucknow', varanasi: 'Varanasi', gorakhpur: 'Gorakhpur' }
+const MOCK_SKILLS: Record<string, string> = { excel: 'ms excel', tally: 'tally', python: 'python', typing: 'typing', photoshop: 'photoshop', canva: 'canva', tuition: 'tutoring', 'एक्सेल': 'ms excel', 'टैली': 'tally', 'टाइपिंग': 'typing', 'पायथन': 'python', 'कैनवा': 'canva', 'ट्यूशन': 'tutoring' }
+const MOCK_PLACES: Record<string, string> = { 'kanpur dehat': 'Kanpur Dehat', kanpur: 'Kanpur Nagar', lucknow: 'Lucknow', varanasi: 'Varanasi', gorakhpur: 'Gorakhpur', 'कानपुर देहात': 'Kanpur Dehat', 'कानपुर': 'Kanpur Nagar', 'लखनऊ': 'Lucknow', 'वाराणसी': 'Varanasi', 'गोरखपुर': 'Gorakhpur' }
 export function mockVoiceExtract(raw: string, lang: Lang = 'en'): VoiceExtract {
   const text = normalizeText(raw), chips: VoiceChip[] = []
   const add = (kind: VoiceChip['kind'], value: string, m: RegExpExecArray, extra: Partial<VoiceChip> = {}) => chips.push({ kind, value, canonical: null, span: m[0], start: m.index, end: m.index + m[0].length, ...extra })
-  for (const m of text.matchAll(/(\d+)\s*(saal|years?|months?|mahine)\s+([A-Za-z]+(?:\s+[A-Za-z]+)?)/gi)) add('experience', m[3], m as unknown as RegExpExecArray, { duration: `${m[1]} ${m[2]}` })
-  for (const [w, v] of Object.entries(MOCK_SKILLS)) for (const m of text.matchAll(new RegExp(`\\b${w}\\b`, 'gi'))) add('skill', v, m as unknown as RegExpExecArray)
-  for (const [w, v] of Object.entries(MOCK_PLACES)) for (const m of text.matchAll(new RegExp(`\\b${w}\\b(?:\\s+(?:mein|me|main))?(?:\\s+reh\\w+)?`, 'gi'))) if (/reh/i.test(m[0])) add('location', v, m as unknown as RegExpExecArray, { canonical: v })
+  for (const m of text.matchAll(/(\d+)\s*(saal|years?|months?|mahine|साल|महीने?)\s+([\p{L}\p{M}]+(?:\s+[\p{L}\p{M}]+)?)/giu)) add('experience', m[3], m as unknown as RegExpExecArray, { duration: `${m[1]} ${m[2]}` })
+  for (const [w, v] of Object.entries(MOCK_SKILLS)) for (const m of text.matchAll(new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${w}(?![\\p{L}\\p{M}\\p{N}])`, 'giu'))) add('skill', v, m as unknown as RegExpExecArray)
+  for (const [w, v] of Object.entries(MOCK_PLACES)) for (const m of text.matchAll(new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${w}(?![\\p{L}\\p{M}\\p{N}])(?:\\s+(?:mein|me|main|में|मे))?(?:\\s+(?:reh|रह)[\\p{L}\\p{M}]*)?`, 'giu'))) if (/reh|रह/i.test(m[0])) add('location', v, m as unknown as RegExpExecArray, { canonical: v })
   chips.sort((a, b) => a.start - b.start)
   const seen = new Set<string>()
   const uniq = chips.filter(c => { const k = c.kind + c.value; if (seen.has(k)) return false; seen.add(k); return true })
