@@ -1,0 +1,816 @@
+{"youth_id": "p01", "opp_id": "task-01", "type": "volunteer_drive", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 6}
+{"youth_id": "p01", "opp_id": "task-02", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p01", "opp_id": "task-03", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p01", "opp_id": "task-04", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p01", "opp_id": "task-05", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p01", "opp_id": "task-06", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p01", "opp_id": "task-07", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p01", "opp_id": "task-08", "type": "volunteer_drive", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": 4}
+{"youth_id": "p01", "opp_id": "task-09", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p01", "opp_id": "task-10", "type": "volunteer_drive", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": 7}
+{"youth_id": "p01", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": 0}
+{"youth_id": "p01", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p01", "opp_id": "opp-ws-health", "type": "workshop", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 350}
+{"youth_id": "p01", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "seats"}
+{"youth_id": "p01", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p01", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 325}
+{"youth_id": "p01", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p01", "opp_id": "opp-prog-chw", "type": "program", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p01", "opp_id": "opp-prog-english", "type": "program", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 113}
+{"youth_id": "p01", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p01", "opp_id": "opp-intern-pm", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p01", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p01", "opp_id": "opp-intern-data", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p01", "opp_id": "opp-intern-testing", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p01", "opp_id": "opp-intern-survey", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p01", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p01", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p01", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p01", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p01", "opp_id": "opp-job-data-entry", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p01", "opp_id": "opp-job-support", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p01", "opp_id": "opp-job-warehouse", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p01", "opp_id": "opp-job-field-coord", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p01", "opp_id": "opp-job-designer", "type": "job", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p02", "opp_id": "task-01", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p02", "opp_id": "task-02", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p02", "opp_id": "task-03", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p02", "opp_id": "task-04", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p02", "opp_id": "task-05", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p02", "opp_id": "task-06", "type": "volunteer_drive", "eligible": true, "grade": 1, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": 3}
+{"youth_id": "p02", "opp_id": "task-07", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p02", "opp_id": "task-08", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p02", "opp_id": "task-09", "type": "volunteer_drive", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 7}
+{"youth_id": "p02", "opp_id": "task-10", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p02", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 113}
+{"youth_id": "p02", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": null}
+{"youth_id": "p02", "opp_id": "opp-ws-health", "type": "workshop", "eligible": true, "grade": 0, "S": 2.0, "I": 1.0, "L": 0.0, "T": 1.0, "P": 4.0, "dist_km": 245}
+{"youth_id": "p02", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "seats"}
+{"youth_id": "p02", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p02", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 256}
+{"youth_id": "p02", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": null}
+{"youth_id": "p02", "opp_id": "opp-prog-chw", "type": "program", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p02", "opp_id": "opp-prog-english", "type": "program", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": 0}
+{"youth_id": "p02", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p02", "opp_id": "opp-intern-pm", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p02", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p02", "opp_id": "opp-intern-data", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p02", "opp_id": "opp-intern-testing", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p02", "opp_id": "opp-intern-survey", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p02", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p02", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p02", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p02", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p02", "opp_id": "opp-job-data-entry", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p02", "opp_id": "opp-job-support", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p02", "opp_id": "opp-job-warehouse", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p02", "opp_id": "opp-job-field-coord", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p02", "opp_id": "opp-job-designer", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p03", "opp_id": "task-01", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p03", "opp_id": "task-02", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p03", "opp_id": "task-03", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p03", "opp_id": "task-04", "type": "volunteer_drive", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 5}
+{"youth_id": "p03", "opp_id": "task-05", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p03", "opp_id": "task-06", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p03", "opp_id": "task-07", "type": "volunteer_drive", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 19}
+{"youth_id": "p03", "opp_id": "task-08", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p03", "opp_id": "task-09", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p03", "opp_id": "task-10", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p03", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": true, "grade": 0, "S": 2.0, "I": 1.0, "L": 0.0, "T": 1.0, "P": 4.0, "dist_km": 335}
+{"youth_id": "p03", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p03", "opp_id": "opp-ws-health", "type": "workshop", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 156}
+{"youth_id": "p03", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "seats"}
+{"youth_id": "p03", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p03", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": 11}
+{"youth_id": "p03", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p03", "opp_id": "opp-prog-chw", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 156}
+{"youth_id": "p03", "opp_id": "opp-prog-english", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 267}
+{"youth_id": "p03", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "deadline"}
+{"youth_id": "p03", "opp_id": "opp-intern-pm", "type": "internship", "eligible": true, "grade": 0, "S": 2.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 3.0, "dist_km": 267}
+{"youth_id": "p03", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p03", "opp_id": "opp-intern-data", "type": "internship", "eligible": false, "grade": 0, "why": "hours"}
+{"youth_id": "p03", "opp_id": "opp-intern-testing", "type": "internship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p03", "opp_id": "opp-intern-survey", "type": "internship", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 156}
+{"youth_id": "p03", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p03", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p03", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p03", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p03", "opp_id": "opp-job-data-entry", "type": "job", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 267}
+{"youth_id": "p03", "opp_id": "opp-job-support", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p03", "opp_id": "opp-job-warehouse", "type": "job", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 335}
+{"youth_id": "p03", "opp_id": "opp-job-field-coord", "type": "job", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p03", "opp_id": "opp-job-designer", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p04", "opp_id": "task-01", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p04", "opp_id": "task-02", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p04", "opp_id": "task-03", "type": "volunteer_drive", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": 6}
+{"youth_id": "p04", "opp_id": "task-04", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p04", "opp_id": "task-05", "type": "volunteer_drive", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": 7}
+{"youth_id": "p04", "opp_id": "task-06", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p04", "opp_id": "task-07", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p04", "opp_id": "task-08", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p04", "opp_id": "task-09", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p04", "opp_id": "task-10", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p04", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 351}
+{"youth_id": "p04", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p04", "opp_id": "opp-ws-health", "type": "workshop", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 9}
+{"youth_id": "p04", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "seats"}
+{"youth_id": "p04", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p04", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 160}
+{"youth_id": "p04", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p04", "opp_id": "opp-prog-chw", "type": "program", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 9}
+{"youth_id": "p04", "opp_id": "opp-prog-english", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 245}
+{"youth_id": "p04", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "deadline"}
+{"youth_id": "p04", "opp_id": "opp-intern-pm", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 245}
+{"youth_id": "p04", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": null}
+{"youth_id": "p04", "opp_id": "opp-intern-data", "type": "internship", "eligible": false, "grade": 0, "why": "hours"}
+{"youth_id": "p04", "opp_id": "opp-intern-testing", "type": "internship", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p04", "opp_id": "opp-intern-survey", "type": "internship", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 9}
+{"youth_id": "p04", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p04", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p04", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p04", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 0.5, "T": 1.0, "P": 3.5, "dist_km": 245}
+{"youth_id": "p04", "opp_id": "opp-job-data-entry", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 245}
+{"youth_id": "p04", "opp_id": "opp-job-support", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p04", "opp_id": "opp-job-warehouse", "type": "job", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 351}
+{"youth_id": "p04", "opp_id": "opp-job-field-coord", "type": "job", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p04", "opp_id": "opp-job-designer", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p05", "opp_id": "task-01", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p05", "opp_id": "task-02", "type": "volunteer_drive", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 5}
+{"youth_id": "p05", "opp_id": "task-03", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p05", "opp_id": "task-04", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p05", "opp_id": "task-05", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p05", "opp_id": "task-06", "type": "volunteer_drive", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 3}
+{"youth_id": "p05", "opp_id": "task-07", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p05", "opp_id": "task-08", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p05", "opp_id": "task-09", "type": "volunteer_drive", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": 7}
+{"youth_id": "p05", "opp_id": "task-10", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p05", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 0.5, "T": 1.0, "P": 3.5, "dist_km": 113}
+{"youth_id": "p05", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": null}
+{"youth_id": "p05", "opp_id": "opp-ws-health", "type": "workshop", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 245}
+{"youth_id": "p05", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "seats"}
+{"youth_id": "p05", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p05", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 256}
+{"youth_id": "p05", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": null}
+{"youth_id": "p05", "opp_id": "opp-prog-chw", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 245}
+{"youth_id": "p05", "opp_id": "opp-prog-english", "type": "program", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": 0}
+{"youth_id": "p05", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "deadline"}
+{"youth_id": "p05", "opp_id": "opp-intern-pm", "type": "internship", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 0}
+{"youth_id": "p05", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p05", "opp_id": "opp-intern-data", "type": "internship", "eligible": false, "grade": 0, "why": "hours"}
+{"youth_id": "p05", "opp_id": "opp-intern-testing", "type": "internship", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p05", "opp_id": "opp-intern-survey", "type": "internship", "eligible": true, "grade": 0, "S": 2.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 3.0, "dist_km": 245}
+{"youth_id": "p05", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p05", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p05", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p05", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": 0}
+{"youth_id": "p05", "opp_id": "opp-job-data-entry", "type": "job", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 0}
+{"youth_id": "p05", "opp_id": "opp-job-support", "type": "job", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p05", "opp_id": "opp-job-warehouse", "type": "job", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 113}
+{"youth_id": "p05", "opp_id": "opp-job-field-coord", "type": "job", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p05", "opp_id": "opp-job-designer", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p06", "opp_id": "task-01", "type": "volunteer_drive", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 43}
+{"youth_id": "p06", "opp_id": "task-02", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p06", "opp_id": "task-03", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p06", "opp_id": "task-04", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p06", "opp_id": "task-05", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p06", "opp_id": "task-06", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p06", "opp_id": "task-07", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p06", "opp_id": "task-08", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p06", "opp_id": "task-09", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p06", "opp_id": "task-10", "type": "volunteer_drive", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 1.5, "dist_km": 42}
+{"youth_id": "p06", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 47}
+{"youth_id": "p06", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p06", "opp_id": "opp-ws-health", "type": "workshop", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 303}
+{"youth_id": "p06", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "seats"}
+{"youth_id": "p06", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p06", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 0.0, "P": 1.0, "dist_km": 282}
+{"youth_id": "p06", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p06", "opp_id": "opp-prog-chw", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 0.0, "P": 1.0, "dist_km": 303}
+{"youth_id": "p06", "opp_id": "opp-prog-english", "type": "program", "eligible": true, "grade": 1, "S": 2.0, "I": 0.0, "L": 0.5, "T": 0.0, "P": 2.5, "dist_km": 72}
+{"youth_id": "p06", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "deadline"}
+{"youth_id": "p06", "opp_id": "opp-intern-pm", "type": "internship", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.5, "T": 0.0, "P": 1.5, "dist_km": 72}
+{"youth_id": "p06", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p06", "opp_id": "opp-intern-data", "type": "internship", "eligible": false, "grade": 0, "why": "hours"}
+{"youth_id": "p06", "opp_id": "opp-intern-testing", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p06", "opp_id": "opp-intern-survey", "type": "internship", "eligible": true, "grade": 0, "S": 2.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 3.0, "dist_km": 303}
+{"youth_id": "p06", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "hours"}
+{"youth_id": "p06", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 3.5, "dist_km": 72}
+{"youth_id": "p06", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": true, "grade": 0, "S": 2.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 3.0, "dist_km": 282}
+{"youth_id": "p06", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": 72}
+{"youth_id": "p06", "opp_id": "opp-job-data-entry", "type": "job", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 3.5, "dist_km": 72}
+{"youth_id": "p06", "opp_id": "opp-job-support", "type": "job", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p06", "opp_id": "opp-job-warehouse", "type": "job", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 47}
+{"youth_id": "p06", "opp_id": "opp-job-field-coord", "type": "job", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 303}
+{"youth_id": "p06", "opp_id": "opp-job-designer", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p07", "opp_id": "task-01", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p07", "opp_id": "task-02", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p07", "opp_id": "task-03", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p07", "opp_id": "task-04", "type": "volunteer_drive", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": 5}
+{"youth_id": "p07", "opp_id": "task-05", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p07", "opp_id": "task-06", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p07", "opp_id": "task-07", "type": "volunteer_drive", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": 19}
+{"youth_id": "p07", "opp_id": "task-08", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p07", "opp_id": "task-09", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p07", "opp_id": "task-10", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p07", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 335}
+{"youth_id": "p07", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p07", "opp_id": "opp-ws-health", "type": "workshop", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 156}
+{"youth_id": "p07", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "seats"}
+{"youth_id": "p07", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p07", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": 11}
+{"youth_id": "p07", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p07", "opp_id": "opp-prog-chw", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 156}
+{"youth_id": "p07", "opp_id": "opp-prog-english", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 267}
+{"youth_id": "p07", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "deadline"}
+{"youth_id": "p07", "opp_id": "opp-intern-pm", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 267}
+{"youth_id": "p07", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p07", "opp_id": "opp-intern-data", "type": "internship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p07", "opp_id": "opp-intern-testing", "type": "internship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p07", "opp_id": "opp-intern-survey", "type": "internship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p07", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p07", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p07", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p07", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p07", "opp_id": "opp-job-data-entry", "type": "job", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p07", "opp_id": "opp-job-support", "type": "job", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p07", "opp_id": "opp-job-warehouse", "type": "job", "eligible": true, "grade": 0, "S": 2.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 3.0, "dist_km": 335}
+{"youth_id": "p07", "opp_id": "opp-job-field-coord", "type": "job", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p07", "opp_id": "opp-job-designer", "type": "job", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p08", "opp_id": "task-01", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p08", "opp_id": "task-02", "type": "volunteer_drive", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 5}
+{"youth_id": "p08", "opp_id": "task-03", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p08", "opp_id": "task-04", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p08", "opp_id": "task-05", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p08", "opp_id": "task-06", "type": "volunteer_drive", "eligible": true, "grade": 1, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": 3}
+{"youth_id": "p08", "opp_id": "task-07", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p08", "opp_id": "task-08", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p08", "opp_id": "task-09", "type": "volunteer_drive", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": 7}
+{"youth_id": "p08", "opp_id": "task-10", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p08", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 113}
+{"youth_id": "p08", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": null}
+{"youth_id": "p08", "opp_id": "opp-ws-health", "type": "workshop", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 245}
+{"youth_id": "p08", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "seats"}
+{"youth_id": "p08", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p08", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 0.0, "P": 0.0, "dist_km": 256}
+{"youth_id": "p08", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": null}
+{"youth_id": "p08", "opp_id": "opp-prog-chw", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 0.0, "P": 1.0, "dist_km": 245}
+{"youth_id": "p08", "opp_id": "opp-prog-english", "type": "program", "eligible": true, "grade": 1, "S": 2.0, "I": 0.0, "L": 1.0, "T": 0.0, "P": 3.0, "dist_km": 0}
+{"youth_id": "p08", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "deadline"}
+{"youth_id": "p08", "opp_id": "opp-intern-pm", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 0.0, "P": 1.0, "dist_km": 0}
+{"youth_id": "p08", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p08", "opp_id": "opp-intern-data", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 113}
+{"youth_id": "p08", "opp_id": "opp-intern-testing", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p08", "opp_id": "opp-intern-survey", "type": "internship", "eligible": true, "grade": 0, "S": 2.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 3.0, "dist_km": 245}
+{"youth_id": "p08", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 0.5, "T": 1.0, "P": 3.5, "dist_km": 113}
+{"youth_id": "p08", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": 0}
+{"youth_id": "p08", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": true, "grade": 0, "S": 2.0, "I": 1.0, "L": 0.0, "T": 1.0, "P": 4.0, "dist_km": 256}
+{"youth_id": "p08", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": 0}
+{"youth_id": "p08", "opp_id": "opp-job-data-entry", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": 0}
+{"youth_id": "p08", "opp_id": "opp-job-support", "type": "job", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p08", "opp_id": "opp-job-warehouse", "type": "job", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 113}
+{"youth_id": "p08", "opp_id": "opp-job-field-coord", "type": "job", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 245}
+{"youth_id": "p08", "opp_id": "opp-job-designer", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p09", "opp_id": "task-01", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p09", "opp_id": "task-02", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p09", "opp_id": "task-03", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p09", "opp_id": "task-04", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p09", "opp_id": "task-05", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p09", "opp_id": "task-06", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p09", "opp_id": "task-07", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p09", "opp_id": "task-08", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p09", "opp_id": "task-09", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p09", "opp_id": "task-10", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p09", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 63}
+{"youth_id": "p09", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": null}
+{"youth_id": "p09", "opp_id": "opp-ws-health", "type": "workshop", "eligible": true, "grade": 0, "S": 1.0, "I": 1.0, "L": 0.0, "T": 1.0, "P": 3.0, "dist_km": 286}
+{"youth_id": "p09", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "seats"}
+{"youth_id": "p09", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p09", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 0.0, "P": 0.0, "dist_km": 273}
+{"youth_id": "p09", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": null}
+{"youth_id": "p09", "opp_id": "opp-prog-chw", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 1.0, "L": 0.0, "T": 0.0, "P": 2.0, "dist_km": 286}
+{"youth_id": "p09", "opp_id": "opp-prog-english", "type": "program", "eligible": true, "grade": 1, "S": 2.0, "I": 0.0, "L": 0.5, "T": 0.0, "P": 2.5, "dist_km": 53}
+{"youth_id": "p09", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "deadline"}
+{"youth_id": "p09", "opp_id": "opp-intern-pm", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.5, "T": 0.0, "P": 0.5, "dist_km": 53}
+{"youth_id": "p09", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p09", "opp_id": "opp-intern-data", "type": "internship", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 0.5, "T": 1.0, "P": 3.5, "dist_km": 63}
+{"youth_id": "p09", "opp_id": "opp-intern-testing", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p09", "opp_id": "opp-intern-survey", "type": "internship", "eligible": true, "grade": 0, "S": 2.0, "I": 1.0, "L": 0.0, "T": 1.0, "P": 4.0, "dist_km": 286}
+{"youth_id": "p09", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "hours"}
+{"youth_id": "p09", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": false, "grade": 0, "why": "max_age"}
+{"youth_id": "p09", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": true, "grade": 0, "S": 2.0, "I": 1.0, "L": 0.0, "T": 1.0, "P": 4.0, "dist_km": 273}
+{"youth_id": "p09", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": 53}
+{"youth_id": "p09", "opp_id": "opp-job-data-entry", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 1.5, "dist_km": 53}
+{"youth_id": "p09", "opp_id": "opp-job-support", "type": "job", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p09", "opp_id": "opp-job-warehouse", "type": "job", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 63}
+{"youth_id": "p09", "opp_id": "opp-job-field-coord", "type": "job", "eligible": true, "grade": 0, "S": 2.0, "I": 1.0, "L": 0.0, "T": 1.0, "P": 4.0, "dist_km": 286}
+{"youth_id": "p09", "opp_id": "opp-job-designer", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p10", "opp_id": "task-01", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p10", "opp_id": "task-02", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p10", "opp_id": "task-03", "type": "volunteer_drive", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": 6}
+{"youth_id": "p10", "opp_id": "task-04", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p10", "opp_id": "task-05", "type": "volunteer_drive", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": 7}
+{"youth_id": "p10", "opp_id": "task-06", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p10", "opp_id": "task-07", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p10", "opp_id": "task-08", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p10", "opp_id": "task-09", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p10", "opp_id": "task-10", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p10", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 351}
+{"youth_id": "p10", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p10", "opp_id": "opp-ws-health", "type": "workshop", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 9}
+{"youth_id": "p10", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "seats"}
+{"youth_id": "p10", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p10", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 160}
+{"youth_id": "p10", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p10", "opp_id": "opp-prog-chw", "type": "program", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 9}
+{"youth_id": "p10", "opp_id": "opp-prog-english", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 245}
+{"youth_id": "p10", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "deadline"}
+{"youth_id": "p10", "opp_id": "opp-intern-pm", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 245}
+{"youth_id": "p10", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p10", "opp_id": "opp-intern-data", "type": "internship", "eligible": false, "grade": 0, "why": "hours"}
+{"youth_id": "p10", "opp_id": "opp-intern-testing", "type": "internship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p10", "opp_id": "opp-intern-survey", "type": "internship", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 9}
+{"youth_id": "p10", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p10", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p10", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p10", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p10", "opp_id": "opp-job-data-entry", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 245}
+{"youth_id": "p10", "opp_id": "opp-job-support", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p10", "opp_id": "opp-job-warehouse", "type": "job", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 351}
+{"youth_id": "p10", "opp_id": "opp-job-field-coord", "type": "job", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p10", "opp_id": "opp-job-designer", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p11", "opp_id": "task-01", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p11", "opp_id": "task-02", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p11", "opp_id": "task-03", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p11", "opp_id": "task-04", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p11", "opp_id": "task-05", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p11", "opp_id": "task-06", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p11", "opp_id": "task-07", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p11", "opp_id": "task-08", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p11", "opp_id": "task-09", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p11", "opp_id": "task-10", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p11", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 228}
+{"youth_id": "p11", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p11", "opp_id": "opp-ws-health", "type": "workshop", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 205}
+{"youth_id": "p11", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "seats"}
+{"youth_id": "p11", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p11", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.5, "T": 0.0, "P": 1.5, "dist_km": 105}
+{"youth_id": "p11", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p11", "opp_id": "opp-prog-chw", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 0.0, "P": 1.0, "dist_km": 205}
+{"youth_id": "p11", "opp_id": "opp-prog-english", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 0.0, "P": 1.0, "dist_km": 182}
+{"youth_id": "p11", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "deadline"}
+{"youth_id": "p11", "opp_id": "opp-intern-pm", "type": "internship", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 0.0, "P": 1.0, "dist_km": 182}
+{"youth_id": "p11", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p11", "opp_id": "opp-intern-data", "type": "internship", "eligible": false, "grade": 0, "why": "hours"}
+{"youth_id": "p11", "opp_id": "opp-intern-testing", "type": "internship", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p11", "opp_id": "opp-intern-survey", "type": "internship", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 205}
+{"youth_id": "p11", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "hours"}
+{"youth_id": "p11", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 182}
+{"youth_id": "p11", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 105}
+{"youth_id": "p11", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 182}
+{"youth_id": "p11", "opp_id": "opp-job-data-entry", "type": "job", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 182}
+{"youth_id": "p11", "opp_id": "opp-job-support", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p11", "opp_id": "opp-job-warehouse", "type": "job", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 228}
+{"youth_id": "p11", "opp_id": "opp-job-field-coord", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 205}
+{"youth_id": "p11", "opp_id": "opp-job-designer", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p12", "opp_id": "task-01", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p12", "opp_id": "task-02", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p12", "opp_id": "task-03", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p12", "opp_id": "task-04", "type": "volunteer_drive", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 5}
+{"youth_id": "p12", "opp_id": "task-05", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p12", "opp_id": "task-06", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p12", "opp_id": "task-07", "type": "volunteer_drive", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 19}
+{"youth_id": "p12", "opp_id": "task-08", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p12", "opp_id": "task-09", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p12", "opp_id": "task-10", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p12", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 335}
+{"youth_id": "p12", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p12", "opp_id": "opp-ws-health", "type": "workshop", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 156}
+{"youth_id": "p12", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "seats"}
+{"youth_id": "p12", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": null}
+{"youth_id": "p12", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": 11}
+{"youth_id": "p12", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": null}
+{"youth_id": "p12", "opp_id": "opp-prog-chw", "type": "program", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p12", "opp_id": "opp-prog-english", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 267}
+{"youth_id": "p12", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p12", "opp_id": "opp-intern-pm", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p12", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p12", "opp_id": "opp-intern-data", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p12", "opp_id": "opp-intern-testing", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p12", "opp_id": "opp-intern-survey", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p12", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p12", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p12", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p12", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p12", "opp_id": "opp-job-data-entry", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p12", "opp_id": "opp-job-support", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p12", "opp_id": "opp-job-warehouse", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p12", "opp_id": "opp-job-field-coord", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p12", "opp_id": "opp-job-designer", "type": "job", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": null}
+{"youth_id": "p13", "opp_id": "task-01", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p13", "opp_id": "task-02", "type": "volunteer_drive", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 5}
+{"youth_id": "p13", "opp_id": "task-03", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p13", "opp_id": "task-04", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p13", "opp_id": "task-05", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p13", "opp_id": "task-06", "type": "volunteer_drive", "eligible": true, "grade": 1, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": 3}
+{"youth_id": "p13", "opp_id": "task-07", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p13", "opp_id": "task-08", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p13", "opp_id": "task-09", "type": "volunteer_drive", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 7}
+{"youth_id": "p13", "opp_id": "task-10", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p13", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 113}
+{"youth_id": "p13", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": null}
+{"youth_id": "p13", "opp_id": "opp-ws-health", "type": "workshop", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 245}
+{"youth_id": "p13", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "seats"}
+{"youth_id": "p13", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p13", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 0.0, "P": 0.0, "dist_km": 256}
+{"youth_id": "p13", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": null}
+{"youth_id": "p13", "opp_id": "opp-prog-chw", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 0.0, "P": 1.0, "dist_km": 245}
+{"youth_id": "p13", "opp_id": "opp-prog-english", "type": "program", "eligible": true, "grade": 1, "S": 2.0, "I": 0.0, "L": 1.0, "T": 0.0, "P": 3.0, "dist_km": 0}
+{"youth_id": "p13", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "deadline"}
+{"youth_id": "p13", "opp_id": "opp-intern-pm", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 0.0, "P": 1.0, "dist_km": 0}
+{"youth_id": "p13", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p13", "opp_id": "opp-intern-data", "type": "internship", "eligible": false, "grade": 0, "why": "hours"}
+{"youth_id": "p13", "opp_id": "opp-intern-testing", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p13", "opp_id": "opp-intern-survey", "type": "internship", "eligible": true, "grade": 0, "S": 2.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 3.0, "dist_km": 245}
+{"youth_id": "p13", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "hours"}
+{"youth_id": "p13", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": false, "grade": 0, "why": "max_age"}
+{"youth_id": "p13", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": true, "grade": 0, "S": 2.0, "I": 1.0, "L": 0.0, "T": 1.0, "P": 4.0, "dist_km": 256}
+{"youth_id": "p13", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": 0}
+{"youth_id": "p13", "opp_id": "opp-job-data-entry", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": 0}
+{"youth_id": "p13", "opp_id": "opp-job-support", "type": "job", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p13", "opp_id": "opp-job-warehouse", "type": "job", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 113}
+{"youth_id": "p13", "opp_id": "opp-job-field-coord", "type": "job", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 245}
+{"youth_id": "p13", "opp_id": "opp-job-designer", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p14", "opp_id": "task-01", "type": "volunteer_drive", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": 6}
+{"youth_id": "p14", "opp_id": "task-02", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p14", "opp_id": "task-03", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p14", "opp_id": "task-04", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p14", "opp_id": "task-05", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p14", "opp_id": "task-06", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p14", "opp_id": "task-07", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p14", "opp_id": "task-08", "type": "volunteer_drive", "eligible": true, "grade": 1, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": 4}
+{"youth_id": "p14", "opp_id": "task-09", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p14", "opp_id": "task-10", "type": "volunteer_drive", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": 7}
+{"youth_id": "p14", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": 0}
+{"youth_id": "p14", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p14", "opp_id": "opp-ws-health", "type": "workshop", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 350}
+{"youth_id": "p14", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "seats"}
+{"youth_id": "p14", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": null}
+{"youth_id": "p14", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 325}
+{"youth_id": "p14", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p14", "opp_id": "opp-prog-chw", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 350}
+{"youth_id": "p14", "opp_id": "opp-prog-english", "type": "program", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 113}
+{"youth_id": "p14", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "deadline"}
+{"youth_id": "p14", "opp_id": "opp-intern-pm", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 1.5, "dist_km": 113}
+{"youth_id": "p14", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p14", "opp_id": "opp-intern-data", "type": "internship", "eligible": false, "grade": 0, "why": "hours"}
+{"youth_id": "p14", "opp_id": "opp-intern-testing", "type": "internship", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p14", "opp_id": "opp-intern-survey", "type": "internship", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 350}
+{"youth_id": "p14", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p14", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p14", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p14", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": 113}
+{"youth_id": "p14", "opp_id": "opp-job-data-entry", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 1.5, "dist_km": 113}
+{"youth_id": "p14", "opp_id": "opp-job-support", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p14", "opp_id": "opp-job-warehouse", "type": "job", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 0}
+{"youth_id": "p14", "opp_id": "opp-job-field-coord", "type": "job", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p14", "opp_id": "opp-job-designer", "type": "job", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p15", "opp_id": "task-01", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p15", "opp_id": "task-02", "type": "volunteer_drive", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": 5}
+{"youth_id": "p15", "opp_id": "task-03", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p15", "opp_id": "task-04", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p15", "opp_id": "task-05", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p15", "opp_id": "task-06", "type": "volunteer_drive", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": 3}
+{"youth_id": "p15", "opp_id": "task-07", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p15", "opp_id": "task-08", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p15", "opp_id": "task-09", "type": "volunteer_drive", "eligible": true, "grade": 1, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": 7}
+{"youth_id": "p15", "opp_id": "task-10", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p15", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 0.5, "T": 1.0, "P": 4.5, "dist_km": 113}
+{"youth_id": "p15", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p15", "opp_id": "opp-ws-health", "type": "workshop", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 245}
+{"youth_id": "p15", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "seats"}
+{"youth_id": "p15", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p15", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 256}
+{"youth_id": "p15", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p15", "opp_id": "opp-prog-chw", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 245}
+{"youth_id": "p15", "opp_id": "opp-prog-english", "type": "program", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": 0}
+{"youth_id": "p15", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "deadline"}
+{"youth_id": "p15", "opp_id": "opp-intern-pm", "type": "internship", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": 0}
+{"youth_id": "p15", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p15", "opp_id": "opp-intern-data", "type": "internship", "eligible": false, "grade": 0, "why": "hours"}
+{"youth_id": "p15", "opp_id": "opp-intern-testing", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p15", "opp_id": "opp-intern-survey", "type": "internship", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 245}
+{"youth_id": "p15", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p15", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p15", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p15", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": 0}
+{"youth_id": "p15", "opp_id": "opp-job-data-entry", "type": "job", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 0}
+{"youth_id": "p15", "opp_id": "opp-job-support", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p15", "opp_id": "opp-job-warehouse", "type": "job", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 113}
+{"youth_id": "p15", "opp_id": "opp-job-field-coord", "type": "job", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p15", "opp_id": "opp-job-designer", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p16", "opp_id": "task-01", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p16", "opp_id": "task-02", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p16", "opp_id": "task-03", "type": "volunteer_drive", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 6}
+{"youth_id": "p16", "opp_id": "task-04", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p16", "opp_id": "task-05", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p16", "opp_id": "task-06", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p16", "opp_id": "task-07", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p16", "opp_id": "task-08", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p16", "opp_id": "task-09", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p16", "opp_id": "task-10", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p16", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 351}
+{"youth_id": "p16", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p16", "opp_id": "opp-ws-health", "type": "workshop", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 9}
+{"youth_id": "p16", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "seats"}
+{"youth_id": "p16", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p16", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 160}
+{"youth_id": "p16", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p16", "opp_id": "opp-prog-chw", "type": "program", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p16", "opp_id": "opp-prog-english", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 245}
+{"youth_id": "p16", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p16", "opp_id": "opp-intern-pm", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p16", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p16", "opp_id": "opp-intern-data", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p16", "opp_id": "opp-intern-testing", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p16", "opp_id": "opp-intern-survey", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p16", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p16", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p16", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p16", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p16", "opp_id": "opp-job-data-entry", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p16", "opp_id": "opp-job-support", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p16", "opp_id": "opp-job-warehouse", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p16", "opp_id": "opp-job-field-coord", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p16", "opp_id": "opp-job-designer", "type": "job", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p17", "opp_id": "task-01", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "task-02", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "task-03", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "task-04", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "task-05", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "task-06", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "task-07", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "task-08", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "task-09", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "task-10", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-ws-health", "type": "workshop", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-prog-chw", "type": "program", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-prog-english", "type": "program", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-intern-pm", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-intern-data", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-intern-testing", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-intern-survey", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-job-data-entry", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-job-support", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-job-warehouse", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-job-field-coord", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p17", "opp_id": "opp-job-designer", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p18", "opp_id": "task-01", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p18", "opp_id": "task-02", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p18", "opp_id": "task-03", "type": "volunteer_drive", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": 6}
+{"youth_id": "p18", "opp_id": "task-04", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p18", "opp_id": "task-05", "type": "volunteer_drive", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": 7}
+{"youth_id": "p18", "opp_id": "task-06", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p18", "opp_id": "task-07", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p18", "opp_id": "task-08", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p18", "opp_id": "task-09", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p18", "opp_id": "task-10", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p18", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 351}
+{"youth_id": "p18", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p18", "opp_id": "opp-ws-health", "type": "workshop", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": 9}
+{"youth_id": "p18", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "seats"}
+{"youth_id": "p18", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p18", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 0.0, "P": 0.0, "dist_km": 160}
+{"youth_id": "p18", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p18", "opp_id": "opp-prog-chw", "type": "program", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 0.0, "P": 4.0, "dist_km": 9}
+{"youth_id": "p18", "opp_id": "opp-prog-english", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 0.0, "P": 1.0, "dist_km": 245}
+{"youth_id": "p18", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "deadline"}
+{"youth_id": "p18", "opp_id": "opp-intern-pm", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 0.0, "P": 0.0, "dist_km": 245}
+{"youth_id": "p18", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p18", "opp_id": "opp-intern-data", "type": "internship", "eligible": false, "grade": 0, "why": "hours"}
+{"youth_id": "p18", "opp_id": "opp-intern-testing", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p18", "opp_id": "opp-intern-survey", "type": "internship", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": 9}
+{"youth_id": "p18", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "hours"}
+{"youth_id": "p18", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 245}
+{"youth_id": "p18", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 160}
+{"youth_id": "p18", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 245}
+{"youth_id": "p18", "opp_id": "opp-job-data-entry", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 245}
+{"youth_id": "p18", "opp_id": "opp-job-support", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p18", "opp_id": "opp-job-warehouse", "type": "job", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 351}
+{"youth_id": "p18", "opp_id": "opp-job-field-coord", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 9}
+{"youth_id": "p18", "opp_id": "opp-job-designer", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p19", "opp_id": "task-01", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p19", "opp_id": "task-02", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p19", "opp_id": "task-03", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p19", "opp_id": "task-04", "type": "volunteer_drive", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": 5}
+{"youth_id": "p19", "opp_id": "task-05", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p19", "opp_id": "task-06", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p19", "opp_id": "task-07", "type": "volunteer_drive", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": 19}
+{"youth_id": "p19", "opp_id": "task-08", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p19", "opp_id": "task-09", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p19", "opp_id": "task-10", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p19", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": true, "grade": 0, "S": 1.0, "I": 1.0, "L": 0.0, "T": 1.0, "P": 3.0, "dist_km": 335}
+{"youth_id": "p19", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p19", "opp_id": "opp-ws-health", "type": "workshop", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 156}
+{"youth_id": "p19", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "seats"}
+{"youth_id": "p19", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p19", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 11}
+{"youth_id": "p19", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p19", "opp_id": "opp-prog-chw", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 156}
+{"youth_id": "p19", "opp_id": "opp-prog-english", "type": "program", "eligible": true, "grade": 0, "S": 2.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 3.0, "dist_km": 267}
+{"youth_id": "p19", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "deadline"}
+{"youth_id": "p19", "opp_id": "opp-intern-pm", "type": "internship", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 267}
+{"youth_id": "p19", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p19", "opp_id": "opp-intern-data", "type": "internship", "eligible": false, "grade": 0, "why": "hours"}
+{"youth_id": "p19", "opp_id": "opp-intern-testing", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p19", "opp_id": "opp-intern-survey", "type": "internship", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 156}
+{"youth_id": "p19", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p19", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p19", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p19", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 0.5, "T": 1.0, "P": 4.5, "dist_km": 267}
+{"youth_id": "p19", "opp_id": "opp-job-data-entry", "type": "job", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 267}
+{"youth_id": "p19", "opp_id": "opp-job-support", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p19", "opp_id": "opp-job-warehouse", "type": "job", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 335}
+{"youth_id": "p19", "opp_id": "opp-job-field-coord", "type": "job", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p19", "opp_id": "opp-job-designer", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p20", "opp_id": "task-01", "type": "volunteer_drive", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 6}
+{"youth_id": "p20", "opp_id": "task-02", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p20", "opp_id": "task-03", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p20", "opp_id": "task-04", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p20", "opp_id": "task-05", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p20", "opp_id": "task-06", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p20", "opp_id": "task-07", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p20", "opp_id": "task-08", "type": "volunteer_drive", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": 4}
+{"youth_id": "p20", "opp_id": "task-09", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p20", "opp_id": "task-10", "type": "volunteer_drive", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 7}
+{"youth_id": "p20", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": 0}
+{"youth_id": "p20", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p20", "opp_id": "opp-ws-health", "type": "workshop", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 350}
+{"youth_id": "p20", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "seats"}
+{"youth_id": "p20", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p20", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 325}
+{"youth_id": "p20", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p20", "opp_id": "opp-prog-chw", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 350}
+{"youth_id": "p20", "opp_id": "opp-prog-english", "type": "program", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 113}
+{"youth_id": "p20", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "deadline"}
+{"youth_id": "p20", "opp_id": "opp-intern-pm", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 1.5, "dist_km": 113}
+{"youth_id": "p20", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p20", "opp_id": "opp-intern-data", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": 0}
+{"youth_id": "p20", "opp_id": "opp-intern-testing", "type": "internship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p20", "opp_id": "opp-intern-survey", "type": "internship", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 350}
+{"youth_id": "p20", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p20", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p20", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p20", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p20", "opp_id": "opp-job-data-entry", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 1.5, "dist_km": 113}
+{"youth_id": "p20", "opp_id": "opp-job-support", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p20", "opp_id": "opp-job-warehouse", "type": "job", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 0}
+{"youth_id": "p20", "opp_id": "opp-job-field-coord", "type": "job", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p20", "opp_id": "opp-job-designer", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p21", "opp_id": "task-01", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p21", "opp_id": "task-02", "type": "volunteer_drive", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": 5}
+{"youth_id": "p21", "opp_id": "task-03", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p21", "opp_id": "task-04", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p21", "opp_id": "task-05", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p21", "opp_id": "task-06", "type": "volunteer_drive", "eligible": true, "grade": 1, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": 3}
+{"youth_id": "p21", "opp_id": "task-07", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p21", "opp_id": "task-08", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p21", "opp_id": "task-09", "type": "volunteer_drive", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": 7}
+{"youth_id": "p21", "opp_id": "task-10", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p21", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 113}
+{"youth_id": "p21", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": null}
+{"youth_id": "p21", "opp_id": "opp-ws-health", "type": "workshop", "eligible": true, "grade": 0, "S": 2.0, "I": 1.0, "L": 0.0, "T": 1.0, "P": 4.0, "dist_km": 245}
+{"youth_id": "p21", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "seats"}
+{"youth_id": "p21", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p21", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 0.0, "P": 0.0, "dist_km": 256}
+{"youth_id": "p21", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": null}
+{"youth_id": "p21", "opp_id": "opp-prog-chw", "type": "program", "eligible": true, "grade": 0, "S": 2.0, "I": 1.0, "L": 0.0, "T": 0.0, "P": 3.0, "dist_km": 245}
+{"youth_id": "p21", "opp_id": "opp-prog-english", "type": "program", "eligible": true, "grade": 1, "S": 2.0, "I": 0.0, "L": 1.0, "T": 0.0, "P": 3.0, "dist_km": 0}
+{"youth_id": "p21", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "deadline"}
+{"youth_id": "p21", "opp_id": "opp-intern-pm", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 0.0, "P": 1.0, "dist_km": 0}
+{"youth_id": "p21", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p21", "opp_id": "opp-intern-data", "type": "internship", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 0.5, "T": 1.0, "P": 3.5, "dist_km": 113}
+{"youth_id": "p21", "opp_id": "opp-intern-testing", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p21", "opp_id": "opp-intern-survey", "type": "internship", "eligible": true, "grade": 0, "S": 2.0, "I": 1.0, "L": 0.0, "T": 1.0, "P": 4.0, "dist_km": 245}
+{"youth_id": "p21", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 0.5, "T": 1.0, "P": 4.5, "dist_km": 113}
+{"youth_id": "p21", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": 0}
+{"youth_id": "p21", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": true, "grade": 0, "S": 2.0, "I": 1.0, "L": 0.0, "T": 1.0, "P": 4.0, "dist_km": 256}
+{"youth_id": "p21", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": 0}
+{"youth_id": "p21", "opp_id": "opp-job-data-entry", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": 0}
+{"youth_id": "p21", "opp_id": "opp-job-support", "type": "job", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p21", "opp_id": "opp-job-warehouse", "type": "job", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 113}
+{"youth_id": "p21", "opp_id": "opp-job-field-coord", "type": "job", "eligible": true, "grade": 0, "S": 2.0, "I": 1.0, "L": 0.0, "T": 1.0, "P": 4.0, "dist_km": 245}
+{"youth_id": "p21", "opp_id": "opp-job-designer", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p22", "opp_id": "task-01", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p22", "opp_id": "task-02", "type": "volunteer_drive", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": 24}
+{"youth_id": "p22", "opp_id": "task-03", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p22", "opp_id": "task-04", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p22", "opp_id": "task-05", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p22", "opp_id": "task-06", "type": "volunteer_drive", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": 32}
+{"youth_id": "p22", "opp_id": "task-07", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p22", "opp_id": "task-08", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p22", "opp_id": "task-09", "type": "volunteer_drive", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": 23}
+{"youth_id": "p22", "opp_id": "task-10", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p22", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 142}
+{"youth_id": "p22", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p22", "opp_id": "opp-ws-health", "type": "workshop", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 218}
+{"youth_id": "p22", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "seats"}
+{"youth_id": "p22", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": null}
+{"youth_id": "p22", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 0.0, "P": 0.0, "dist_km": 241}
+{"youth_id": "p22", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p22", "opp_id": "opp-prog-chw", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 0.0, "P": 1.0, "dist_km": 218}
+{"youth_id": "p22", "opp_id": "opp-prog-english", "type": "program", "eligible": true, "grade": 1, "S": 2.0, "I": 0.0, "L": 1.0, "T": 0.0, "P": 3.0, "dist_km": 29}
+{"youth_id": "p22", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "deadline"}
+{"youth_id": "p22", "opp_id": "opp-intern-pm", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 0.0, "P": 1.0, "dist_km": 29}
+{"youth_id": "p22", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p22", "opp_id": "opp-intern-data", "type": "internship", "eligible": false, "grade": 0, "why": "hours"}
+{"youth_id": "p22", "opp_id": "opp-intern-testing", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p22", "opp_id": "opp-intern-survey", "type": "internship", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 218}
+{"youth_id": "p22", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "hours"}
+{"youth_id": "p22", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": 29}
+{"youth_id": "p22", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": true, "grade": 0, "S": 2.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 3.0, "dist_km": 241}
+{"youth_id": "p22", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 5.0, "dist_km": 29}
+{"youth_id": "p22", "opp_id": "opp-job-data-entry", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": 29}
+{"youth_id": "p22", "opp_id": "opp-job-support", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p22", "opp_id": "opp-job-warehouse", "type": "job", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 142}
+{"youth_id": "p22", "opp_id": "opp-job-field-coord", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 218}
+{"youth_id": "p22", "opp_id": "opp-job-designer", "type": "job", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p23", "opp_id": "task-01", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p23", "opp_id": "task-02", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p23", "opp_id": "task-03", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p23", "opp_id": "task-04", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p23", "opp_id": "task-05", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p23", "opp_id": "task-06", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p23", "opp_id": "task-07", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p23", "opp_id": "task-08", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p23", "opp_id": "task-09", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p23", "opp_id": "task-10", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p23", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": true, "grade": 0, "S": 2.0, "I": 1.0, "L": 0.0, "T": 1.0, "P": 4.0, "dist_km": 150}
+{"youth_id": "p23", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p23", "opp_id": "opp-ws-health", "type": "workshop", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 283}
+{"youth_id": "p23", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "seats"}
+{"youth_id": "p23", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": true, "grade": 2, "S": 1.0, "I": 1.0, "L": 1.0, "T": 1.0, "P": 4.0, "dist_km": null}
+{"youth_id": "p23", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": true, "grade": 0, "S": 2.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 3.0, "dist_km": 327}
+{"youth_id": "p23", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p23", "opp_id": "opp-prog-chw", "type": "program", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p23", "opp_id": "opp-prog-english", "type": "program", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 83}
+{"youth_id": "p23", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p23", "opp_id": "opp-intern-pm", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p23", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p23", "opp_id": "opp-intern-data", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p23", "opp_id": "opp-intern-testing", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p23", "opp_id": "opp-intern-survey", "type": "internship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p23", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p23", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p23", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p23", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p23", "opp_id": "opp-job-data-entry", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p23", "opp_id": "opp-job-support", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p23", "opp_id": "opp-job-warehouse", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p23", "opp_id": "opp-job-field-coord", "type": "job", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p23", "opp_id": "opp-job-designer", "type": "job", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p24", "opp_id": "task-01", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p24", "opp_id": "task-02", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p24", "opp_id": "task-03", "type": "volunteer_drive", "eligible": true, "grade": 2, "S": 2.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 3.5, "dist_km": 44}
+{"youth_id": "p24", "opp_id": "task-04", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p24", "opp_id": "task-05", "type": "volunteer_drive", "eligible": true, "grade": 2, "S": 2.0, "I": 1.0, "L": 0.5, "T": 1.0, "P": 4.5, "dist_km": 46}
+{"youth_id": "p24", "opp_id": "task-06", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p24", "opp_id": "task-07", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p24", "opp_id": "task-08", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p24", "opp_id": "task-09", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p24", "opp_id": "task-10", "type": "volunteer_drive", "eligible": false, "grade": 0, "why": "far"}
+{"youth_id": "p24", "opp_id": "opp-ws-digital", "type": "workshop", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 390}
+{"youth_id": "p24", "opp_id": "opp-ws-resume", "type": "workshop", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p24", "opp_id": "opp-ws-health", "type": "workshop", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 46}
+{"youth_id": "p24", "opp_id": "opp-ws-python", "type": "workshop", "eligible": false, "grade": 0, "why": "seats"}
+{"youth_id": "p24", "opp_id": "opp-ws-canva", "type": "workshop", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p24", "opp_id": "opp-prog-data-entry", "type": "program", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 152}
+{"youth_id": "p24", "opp_id": "opp-prog-digital-mkt", "type": "program", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 3.0, "dist_km": null}
+{"youth_id": "p24", "opp_id": "opp-prog-chw", "type": "program", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 46}
+{"youth_id": "p24", "opp_id": "opp-prog-english", "type": "program", "eligible": true, "grade": 0, "S": 1.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 2.0, "dist_km": 288}
+{"youth_id": "p24", "opp_id": "opp-prog-retail", "type": "program", "eligible": false, "grade": 0, "why": "deadline"}
+{"youth_id": "p24", "opp_id": "opp-intern-pm", "type": "internship", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 288}
+{"youth_id": "p24", "opp_id": "opp-intern-aicte-web", "type": "internship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p24", "opp_id": "opp-intern-data", "type": "internship", "eligible": false, "grade": 0, "why": "hours"}
+{"youth_id": "p24", "opp_id": "opp-intern-testing", "type": "internship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p24", "opp_id": "opp-intern-survey", "type": "internship", "eligible": true, "grade": 1, "S": 1.0, "I": 0.0, "L": 0.5, "T": 1.0, "P": 2.5, "dist_km": 46}
+{"youth_id": "p24", "opp_id": "opp-fellow-yfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "age"}
+{"youth_id": "p24", "opp_id": "opp-fellow-gandhi", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p24", "opp_id": "opp-fellow-tfi", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p24", "opp_id": "opp-fellow-civic", "type": "fellowship", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p24", "opp_id": "opp-job-data-entry", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 1.0, "dist_km": 288}
+{"youth_id": "p24", "opp_id": "opp-job-support", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}
+{"youth_id": "p24", "opp_id": "opp-job-warehouse", "type": "job", "eligible": true, "grade": 0, "S": 2.0, "I": 0.0, "L": 0.0, "T": 1.0, "P": 3.0, "dist_km": 390}
+{"youth_id": "p24", "opp_id": "opp-job-field-coord", "type": "job", "eligible": false, "grade": 0, "why": "education"}
+{"youth_id": "p24", "opp_id": "opp-job-designer", "type": "job", "eligible": true, "grade": 0, "S": 0.0, "I": 0.0, "L": 1.0, "T": 1.0, "P": 2.0, "dist_km": null}

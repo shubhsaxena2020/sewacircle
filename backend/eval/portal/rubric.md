@@ -38,4 +38,10 @@ Total P = S + I + L + T (maximum 5).
 - Grade 2: P >= 3.5 and L >= 0.5.
 - Grade 1: P >= 2.0.
 - Grade 0: otherwise.
-Caps: L = 0 caps the grade at 1. For drives, a drive slot that is not in the person's free slots caps the grade at 1.
+Caps and zero rules:
+- L = 0 (onsite and more than 120 km away) -> grade 0.
+- S = 0 where the opportunity lists required skills (for a drive: no role the person could take) -> grade 0.
+- For drives, a drive slot that is not in the person's free slots caps the grade at 1.
+
+Amendment log: the two zero rules above were added after the hand review of 20 random labels (see JOURNAL) and before any
+engine run. The first draft capped these cases at grade 1; four of the 20 reviewed labels were implausible under that draft.
