@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "note": "Simplified demo rules written from general public knowledge. NOT verified against official notifications (every scheme and rule has checked:false). See docs/SCHEMES-DATA.md.",
+  "disclaimer": {
+    "en": "Simplified demo rules, not an official eligibility decision. Always confirm on the official site.",
+    "hi": "सरल डेमो नियम हैं, यह कोई आधिकारिक पात्रता निर्णय नहीं है। हमेशा आधिकारिक वेबसाइट पर पुष्टि करें।"
+  },
+  "privacy": {
+    "en": "The extra answers you give here stay in this page's session only. They are not saved to your profile, not used for matching and not shared with organisers.",
+    "hi": "यहाँ दिए गए अतिरिक्त उत्तर केवल इस पेज के सत्र में रहते हैं। ये आपकी प्रोफ़ाइल में सहेजे नहीं जाते, मैचिंग में इस्तेमाल नहीं होते और आयोजकों को नहीं दिखते।"
+  },
+  "education": {
+    "none": {"en": "no formal schooling listed", "hi": "औपचारिक शिक्षा दर्ज नहीं"},
+    "class10": {"en": "Class 10", "hi": "कक्षा 10"},
+    "class12": {"en": "Class 12", "hi": "कक्षा 12"},
+    "ug_student": {"en": "an undergraduate course", "hi": "स्नातक की पढ़ाई"},
+    "graduate": {"en": "a degree", "hi": "स्नातक डिग्री"}
+  },
+  "fields": {
+    "income_band": {
+      "label": {"en": "Yearly family income", "hi": "परिवार की वार्षिक आय"},
+      "options": [
+        {"value": "up_to_2_5l", "en": "Up to Rs 2.5 lakh", "hi": "2.5 लाख रुपये तक"},
+        {"value": "2_5l_to_8l", "en": "Rs 2.5 to 8 lakh", "hi": "2.5 से 8 लाख रुपये"},
+        {"value": "above_8l", "en": "Above Rs 8 lakh", "hi": "8 लाख रुपये से अधिक"}
+      ]
+    },
+    "category": {
+      "label": {"en": "Category", "hi": "वर्ग"},
+      "options": [
+        {"value": "general", "en": "General", "hi": "सामान्य"},
+        {"value": "obc", "en": "OBC", "hi": "ओबीसी"},
+        {"value": "sc", "en": "SC", "hi": "अनुसूचित जाति"},
+        {"value": "st", "en": "ST", "hi": "अनुसूचित जनजाति"}
+      ]
+    },
+    "gender": {
+      "label": {"en": "Gender", "hi": "लिंग"},
+      "options": [
+        {"value": "female", "en": "Woman", "hi": "महिला"},
+        {"value": "male", "en": "Man", "hi": "पुरुष"},
+        {"value": "other", "en": "Other", "hi": "अन्य"}
+      ]
+    },
+    "student": {
+      "label": {"en": "Studying full time right now?", "hi": "क्या अभी पूर्णकालिक पढ़ाई कर रहे हैं?"},
+      "options": [
+        {"value": "yes", "en": "Yes", "hi": "हाँ"},
+        {"value": "no", "en": "No", "hi": "नहीं"}
+      ]
+    },
+    "bank_account": {
+      "label": {"en": "Do you have your own bank account?", "hi": "क्या आपका अपना बैंक खाता है?"},
+      "options": [
+        {"value": "yes", "en": "Yes", "hi": "हाँ"},
+        {"value": "no", "en": "No", "hi": "नहीं"}
+      ]
+    }
+  },
+  "templates": {
+    "age_range": {
+      "range_both": {"en": "{min} to {max}", "hi": "{min} से {max}"},
+      "range_min": {"en": "{min} or above", "hi": "{min} या उससे अधिक"},
+      "range_max": {"en": "up to {max}", "hi": "{max} तक"},
+      "pass": {"en": "Age {age} is within {range}: ok", "hi": "आयु {age} वर्ष, सीमा {range} के भीतर है: ठीक"},
+      "fail": {"en": "Age {age} is outside {range}: not met", "hi": "आयु {age} वर्ष, सीमा {range} से बाहर है: पूरी नहीं"}
+    },
+    "education_min": {
+      "pass": {"en": "Needs {need}: you have {have}: ok", "hi": "{need} चाहिए: आपके पास {have} है: ठीक"},
+      "fail": {"en": "Needs {need}: you have {have}: not met", "hi": "{need} चाहिए: आपके पास {have} है: पूरी नहीं"}
+    },
+    "domicile": {
+      "pass": {"en": "Needs a resident of {state}: your profile says {state}: ok", "hi": "{state} का निवासी होना चाहिए: आपकी प्रोफ़ाइल में {state} है: ठीक"},
+      "fail": {"en": "Needs a resident of {state}: your profile says you are not: not met", "hi": "{state} का निवासी होना चाहिए: आपकी प्रोफ़ाइल के अनुसार नहीं हैं: पूरी नहीं"}
+    },
+    "district_in": {
+      "pass": {"en": "Needs a district from {list}: you are in {district}: ok", "hi": "जिला {list} में से होना चाहिए: आप {district} में हैं: ठीक"},
+      "fail": {"en": "Needs a district from {list}: you are in {district}: not met", "hi": "जिला {list} में से होना चाहिए: आप {district} में हैं: पूरी नहीं"},
+      "unknown": {"en": "Needs a district from {list}: your profile has no district: add it to your profile", "hi": "जिला {list} में से होना चाहिए: प्रोफ़ाइल में जिला नहीं है: प्रोफ़ाइल में जोड़ें"}
+    },
+    "income_max": {
+      "pass": {"en": "Income limit {limit}: you said {have}: ok", "hi": "आय सीमा {limit}: आपने बताया {have}: ठीक"},
+      "fail": {"en": "Income limit {limit}: you said {have}: not met", "hi": "आय सीमा {limit}: आपने बताया {have}: पूरी नहीं"},
+      "unknown": {"en": "Income limit {limit}: not given yet: tell us to check", "hi": "आय सीमा {limit}: अभी नहीं बताई: जाँचने के लिए बताइए"}
+    },
+    "category_in": {
+      "pass": {"en": "Open to {list}: you said {have}: ok", "hi": "{list} के लिए खुली: आपने बताया {have}: ठीक"},
+      "fail": {"en": "Open to {list}: you said {have}: not met", "hi": "{list} के लिए खुली: आपने बताया {have}: पूरी नहीं"},
+      "unknown": {"en": "Open to {list}: not given yet: tell us to check", "hi": "{list} के लिए खुली: अभी नहीं बताया: जाँचने के लिए बताइए"},
+      "or_women": {"en": "women", "hi": "महिलाएँ"}
+    },
+    "student_status": {
+      "pass_student": {"en": "Needs a current student: you said you study: ok", "hi": "वर्तमान विद्यार्थी होना चाहिए: आपने बताया कि पढ़ रहे हैं: ठीक"},
+      "fail_student": {"en": "Needs a current student: you said you do not study: not met", "hi": "वर्तमान विद्यार्थी होना चाहिए: आपने बताया कि नहीं पढ़ रहे: पूरी नहीं"},
+      "pass_not_student": {"en": "Needs someone not in full-time study: you said you are not: ok", "hi": "पूर्णकालिक पढ़ाई में न होना चाहिए: आपने बताया कि नहीं हैं: ठीक"},
+      "fail_not_student": {"en": "Needs someone not in full-time study: you said you are studying: not met", "hi": "पूर्णकालिक पढ़ाई में न होना चाहिए: आपने बताया कि पढ़ रहे हैं: पूरी नहीं"},
+      "unknown_student": {"en": "Needs a current student: not given yet: tell us to check", "hi": "वर्तमान विद्यार्थी होना चाहिए: अभी नहीं बताया: जाँचने के लिए बताइए"},
+      "unknown_not_student": {"en": "Needs someone not in full-time study: not given yet: tell us to check", "hi": "पूर्णकालिक पढ़ाई में न होना चाहिए: अभी नहीं बताया: जाँचने के लिए बताइए"}
+    },
+    "bank_account": {
+      "pass": {"en": "Needs your own bank account: you said yes: ok", "hi": "अपना बैंक खाता चाहिए: आपने बताया हाँ: ठीक"},
+      "fail": {"en": "Needs your own bank account: you said no: not met (you can open one)", "hi": "अपना बैंक खाता चाहिए: आपने बताया नहीं: पूरी नहीं (आप खाता खुलवा सकते हैं)"},
+      "unknown": {"en": "Needs your own bank account: not given yet: tell us to check", "hi": "अपना बैंक खाता चाहिए: अभी नहीं बताया: जाँचने के लिए बताइए"}
+    }
+  },
+  "schemes": [
+    {
+      "id": "naps-apprenticeship",
+      "name": {"en": "National Apprenticeship Promotion Scheme (NAPS)", "hi": "राष्ट्रीय प्रशिक्षुता प्रोत्साहन योजना (NAPS)"},
+      "kind": "apprenticeship",
+      "summary": {"en": "Paid on-the-job apprenticeship with an employer; the government shares part of the stipend.", "hi": "नियोक्ता के साथ वेतन-सहित कार्य-प्रशिक्षण; स्टाइपेंड का एक हिस्सा सरकार देती है।"},
+      "documents": {"en": ["Aadhaar card", "Latest marksheet / certificate", "Bank passbook"], "hi": ["आधार कार्ड", "नवीनतम अंकपत्र / प्रमाणपत्र", "बैंक पासबुक"]},
+      "source_url": "https://www.apprenticeshipindia.gov.in",
+      "checked": false,
+      "rules": [
+        {"type": "age_range", "min": 14, "confidence": "medium", "note": "Apprentices Act minimum age is 14 (18 for hazardous trades); trade-wise education limits not modelled."},
+        {"type": "bank_account", "required": true, "confidence": "medium", "note": "Stipend is paid by direct bank transfer."}
+      ]
+    },
+    {
+      "id": "pmkvy-short-term",
+      "name": {"en": "Pradhan Mantri Kaushal Vikas Yojana (PMKVY) short-term training", "hi": "प्रधानमंत्री कौशल विकास योजना (PMKVY) अल्पकालिक प्रशिक्षण"},
+      "kind": "skilling",
+      "summary": {"en": "Short skilling courses with an assessment and a certificate.", "hi": "आकलन और प्रमाणपत्र के साथ छोटे कौशल पाठ्यक्रम।"},
+      "documents": {"en": ["Aadhaar card", "Passport-size photo", "Bank passbook"], "hi": ["आधार कार्ड", "पासपोर्ट साइज फोटो", "बैंक पासबुक"]},
+      "source_url": "https://www.pmkvyofficial.org",
+      "checked": false,
+      "rules": [
+        {"type": "age_range", "min": 15, "max": 45, "confidence": "medium", "note": "Commonly stated as 15 to 45; individual courses and training centres may differ."}
+      ]
+    },
+    {
+      "id": "pm-internship",
+      "name": {"en": "PM Internship Scheme", "hi": "प्रधानमंत्री इंटर्नशिप योजना"},
+      "kind": "internship",
+      "summary": {"en": "A year-long paid internship at a company, for young people who are not in full-time study or a full-time job.", "hi": "कंपनी में एक वर्ष की वेतन-सहित इंटर्नशिप, उन युवाओं के लिए जो पूर्णकालिक पढ़ाई या नौकरी में नहीं हैं।"},
+      "documents": {"en": ["Aadhaar card", "Class 10 / 12 or ITI / diploma marksheet", "Bank passbook linked to Aadhaar", "Family income proof"], "hi": ["आधार कार्ड", "कक्षा 10 / 12 या आईटीआई / डिप्लोमा अंकपत्र", "आधार से जुड़ी बैंक पासबुक", "पारिवारिक आय का प्रमाण"]},
+      "source_url": "https://pminternship.mca.gov.in",
+      "checked": false,
+      "rules": [
+        {"type": "age_range", "min": 21, "max": 24, "confidence": "medium", "note": "Stated as 21 to 24 in the scheme announcement."},
+        {"type": "education_min", "level": "class10", "confidence": "medium", "note": "Class 10 or higher (ITI, diploma, degree also count); exact list not modelled."},
+        {"type": "student_status", "required": "not_student", "confidence": "medium", "note": "Not in full-time education or a full-time job."},
+        {"type": "income_max", "band": "2_5l_to_8l", "confidence": "medium", "note": "Family income up to about Rs 8 lakh a year."}
+      ]
+    },
+    {
+      "id": "nss-volunteering",
+      "name": {"en": "National Service Scheme (NSS)", "hi": "राष्ट्रीय सेवा योजना (NSS)"},
+      "kind": "volunteering",
+      "summary": {"en": "Community service through your school or college NSS unit, with camps and service hours.", "hi": "आपके स्कूल या कॉलेज की NSS इकाई के माध्यम से सामुदायिक सेवा, शिविर और सेवा-घंटों के साथ।"},
+      "documents": {"en": ["College / school ID card", "Enrolment details"], "hi": ["कॉलेज / स्कूल पहचान पत्र", "नामांकन विवरण"]},
+      "source_url": "https://nss.gov.in",
+      "checked": false,
+      "rules": [
+        {"type": "student_status", "required": "student", "confidence": "medium", "note": "NSS runs through colleges, universities and senior secondary schools."},
+        {"type": "education_min", "level": "class10", "confidence": "low", "note": "Class 11 and 12 students join school units; modelled as at least Class 10 completed."}
+      ]
+    },
+    {
+      "id": "mybharat-nyks",
+      "name": {"en": "MY Bharat / Nehru Yuva Kendra (NYKS) youth volunteering", "hi": "मेरा युवा भारत (MY Bharat) / नेहरू युवा केंद्र (NYKS) युवा स्वयंसेवा"},
+      "kind": "volunteering",
+      "summary": {"en": "Register as a youth volunteer for community drives, camps and local events.", "hi": "सामुदायिक अभियानों, शिविरों और स्थानीय कार्यक्रमों के लिए युवा स्वयंसेवक के रूप में पंजीकरण।"},
+      "documents": {"en": ["Aadhaar card or other ID", "Mobile number"], "hi": ["आधार कार्ड या अन्य पहचान", "मोबाइल नंबर"]},
+      "source_url": "https://mybharat.gov.in",
+      "checked": false,
+      "rules": [
+        {"type": "age_range", "min": 15, "max": 29, "confidence": "high", "note": "The youth age band used by these programmes is 15 to 29."}
+      ]
+    },
+    {
+      "id": "up-skill-development-mission",
+      "name": {"en": "Uttar Pradesh Skill Development Mission courses", "hi": "उत्तर प्रदेश कौशल विकास मिशन पाठ्यक्रम"},
+      "kind": "state_skilling",
+      "summary": {"en": "State-run skilling courses for Uttar Pradesh residents; age and education depend on the course.", "hi": "उत्तर प्रदेश के निवासियों के लिए राज्य के कौशल पाठ्यक्रम; आयु और शिक्षा पाठ्यक्रम पर निर्भर।"},
+      "documents": {"en": ["Aadhaar card", "UP residence proof", "Latest marksheet"], "hi": ["आधार कार्ड", "उत्तर प्रदेश निवास प्रमाण", "नवीनतम अंकपत्र"]},
+      "source_url": "https://upsdm.gov.in",
+      "checked": false,
+      "rules": [
+        {"type": "domicile", "state": "Uttar Pradesh", "confidence": "medium", "note": "Meant for UP residents; course-level age and education rules are not modelled."}
+      ]
+    },
+    {
+      "id": "up-cm-yuva",
+      "name": {"en": "UP Mukhyamantri Yuva Udyami Vikas Abhiyan (CM YUVA)", "hi": "उत्तर प्रदेश मुख्यमंत्री युवा उद्यमी विकास अभियान (CM YUVA)"},
+      "kind": "self_employment",
+      "summary": {"en": "Training and interest-free loan support for young people starting their own business in Uttar Pradesh.", "hi": "उत्तर प्रदेश में अपना व्यवसाय शुरू करने वाले युवाओं के लिए प्रशिक्षण और ब्याज-मुक्त ऋण सहायता।"},
+      "documents": {"en": ["Aadhaar card", "UP residence proof", "Education certificate", "Bank passbook", "Business idea / project note"], "hi": ["आधार कार्ड", "उत्तर प्रदेश निवास प्रमाण", "शैक्षिक प्रमाणपत्र", "बैंक पासबुक", "व्यवसाय का विचार / परियोजना नोट"]},
+      "source_url": "https://cmyuva.up.gov.in",
+      "checked": false,
+      "rules": [
+        {"type": "domicile", "state": "Uttar Pradesh", "confidence": "high", "note": "State scheme for UP residents."},
+        {"type": "age_range", "min": 21, "max": 40, "confidence": "medium", "note": "Commonly stated as 21 to 40."}
+      ]
+    },
+    {
+      "id": "pm-mudra",
+      "name": {"en": "Pradhan Mantri MUDRA Yojana", "hi": "प्रधानमंत्री मुद्रा योजना"},
+      "kind": "self_employment",
+      "summary": {"en": "Collateral-free small business loans (Shishu, Kishor, Tarun) from banks and lenders.", "hi": "बैंकों और ऋणदाताओं से बिना गारंटी के छोटे व्यवसाय ऋण (शिशु, किशोर, तरुण)।"},
+      "documents": {"en": ["Aadhaar card", "PAN card", "Business plan or proof of business", "Bank statement"], "hi": ["आधार कार्ड", "पैन कार्ड", "व्यवसाय योजना या व्यवसाय का प्रमाण", "बैंक विवरण"]},
+      "source_url": "https://www.mudra.org.in",
+      "checked": false,
+      "rules": [
+        {"type": "age_range", "min": 18, "confidence": "medium", "note": "Adult borrowers; the lender decides the rest."}
+      ]
+    },
+    {
+      "id": "standup-india",
+      "name": {"en": "Stand-Up India", "hi": "स्टैंड-अप इंडिया"},
+      "kind": "self_employment",
+      "summary": {"en": "Bank loans for a first new business, meant for SC / ST entrepreneurs and women.", "hi": "पहले नए व्यवसाय के लिए बैंक ऋण, अनुसूचित जाति / जनजाति के उद्यमियों और महिलाओं के लिए।"},
+      "documents": {"en": ["Aadhaar card", "PAN card", "Caste certificate (SC / ST applicants)", "Business plan", "Bank statement"], "hi": ["आधार कार्ड", "पैन कार्ड", "जाति प्रमाणपत्र (अनुसूचित जाति / जनजाति आवेदक)", "व्यवसाय योजना", "बैंक विवरण"]},
+      "source_url": "https://www.standupmitra.in",
+      "checked": false,
+      "rules": [
+        {"type": "age_range", "min": 18, "confidence": "medium", "note": "Adult first-time entrepreneurs."},
+        {"type": "category_in", "categories": ["sc", "st"], "or_gender": "female", "confidence": "medium", "note": "Meant for SC / ST borrowers and women."}
+      ]
+    },
+    {
+      "id": "ddu-gky",
+      "name": {"en": "Deen Dayal Upadhyaya Grameen Kaushalya Yojana (DDU-GKY)", "hi": "दीन दयाल उपाध्याय ग्रामीण कौशल्य योजना (DDU-GKY)"},
+      "kind": "skilling",
+      "summary": {"en": "Free skilling and placement support for rural youth from poorer families.", "hi": "गरीब परिवारों के ग्रामीण युवाओं के लिए निःशुल्क कौशल प्रशिक्षण और नौकरी दिलाने में सहायता।"},
+      "documents": {"en": ["Aadhaar card", "Rural / BPL household proof", "Age proof", "Bank passbook"], "hi": ["आधार कार्ड", "ग्रामीण / बीपीएल परिवार का प्रमाण", "आयु प्रमाण", "बैंक पासबुक"]},
+      "source_url": "https://ddugky.gov.in",
+      "checked": false,
+      "rules": [
+        {"type": "age_range", "min": 15, "max": 35, "confidence": "medium", "note": "Stated as 15 to 35; relaxations for some groups are not modelled."},
+        {"type": "income_max", "band": "up_to_2_5l", "confidence": "low", "note": "The real test is a poor rural household (BPL or similar), not an income figure; used here only as a rough stand-in."}
+      ]
+    }
+  ]
+}

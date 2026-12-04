@@ -1,0 +1,9 @@
+ok  1 demo reset
+ok  2 sample resume uploaded and parsed
+ok  3 Schemes page: 4 eligible, 4 need info, 2 not eligible, with rule-by-rule reasons, documents, official links and the disclaimer
+ok  4 answering "bank account: yes" moved NAPS from need-info to eligible
+ok  4b answering "no" moves it to not eligible
+ok  4c clearing the answers puts it back in need-info
+ok  5 Hindi: heading, disclaimer, rule explanations and documents
+ok  6 profile identical before/after; a reload forgets the answers (session only)
+PASSED
