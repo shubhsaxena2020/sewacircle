@@ -810,6 +810,8 @@ app.include_router(portal_router)
 from .portal import agent_api, wiring  # noqa: E402
 agent_api.set_deps(wiring.build_deps())
 app.include_router(agent_api.router)
+from .portal import schemes_api  # noqa: E402
+app.include_router(schemes_api.router)
 
 
 # Serve the production frontend build (npm run build) when present: one command demo.
