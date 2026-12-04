@@ -1,4 +1,4 @@
-# Scam shield: blind test 2 (scored once). This is the CURRENT number.
+# Scam shield: blind test 2 (scored once). Superseded by BLIND3_RESULT.md; history only.
 
 **Set:** `blind2_cases.jsonl`, 30 synthetic postings (15 scam, 15 legit). They were written on 5 Dec 2026 by a fresh agent that was given no project files, so it never saw the detector, `cases.jsonl` or blind set 1.
 
