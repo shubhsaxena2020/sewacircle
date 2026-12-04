@@ -57,6 +57,9 @@ describe('IST display', () => {
     expect(formatIst('2026-12-05T02:31:00+05:30')).toBe('5 Dec 2026, 02:31 IST')
     expect(formatIstDate('2026-12-04T21:00:00+00:00')).toBe('5 Dec 2026')
     expect(formatIst('not a date')).toBe('not a date')
+    expect(formatIst('2026-12-04T21:00:00Z', 'hi')).toBe('5 दिसंबर 2026, 02:30 IST')
+    expect(formatIstDate('2026-12-04T21:00:00Z', 'hi')).toBe('5 दिसंबर 2026')
+    expect(formatIstDate('2026-02-10T00:00:00Z', 'hi')).toBe('10 फ़रवरी 2026')
   })
   it('labels the simulated night', () => {
     expect(formatIstDate(simNightDate(0))).toBe('8 Dec 2026')

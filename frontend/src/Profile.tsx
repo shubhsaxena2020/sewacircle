@@ -161,7 +161,7 @@ export default function Profile() {
           <div><span className="kicker">SevaSetu · {t.passport}</span>
             <p>{t.passportId}: <b data-testid="passport-id">{passport.passport_id}</b></p>
             <p>{t.total}: <b>{passport.claims.hours ?? record?.hours ?? 0}</b> · {passport.claims.label ?? profile?.label ?? ''}</p>
-            <p>{t.issued}: <span data-testid="passport-issued">{formatIst(passport.issued_at)}</span></p>
+            <p>{t.issued}: <span data-testid="passport-issued">{formatIst(passport.issued_at, lang)}</span></p>
             <p className="pf-verify">{t.verifyLink}: <a href={qr.url} data-testid="verify-link">{qr.url.slice(0, 70)}…</a></p></div>
           {qr.img ? <img src={qr.img} width={240} height={240} alt={t.qrAlt} data-testid="passport-qr" /> : <p className="callout" role="status">{t.qrFail}<br /><code className="pf-url">{qr.url}</code></p>}
         </div>}

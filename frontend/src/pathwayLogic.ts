@@ -106,21 +106,24 @@ export function expiryFrom(startIso: string, days: number): string {
 
 // ---- real-world times are shown in India time (IST), whatever the browser's own zone ----
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+// Hindi month names from the browser's own Intl data (hi-IN), e.g. दिसंबर
+const HI_MONTH = new Intl.DateTimeFormat('hi-IN', { month: 'long', timeZone: 'UTC' })
+const MONTHS_HI = MONTHS.map((_, m) => HI_MONTH.format(Date.UTC(2026, m, 15)))
 const IST_PARTS = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-function istParts(iso: string) {
+function istParts(iso: string, lang: 'en' | 'hi' = 'en') {
   // A timestamp without a zone is a server UTC value from an older build; treat it as UTC, never as the viewer's local time.
   const d = new Date(/(Z|[+-]\d\d:?\d\d)$/i.test(iso) ? iso : iso + 'Z')
   if (Number.isNaN(d.getTime())) return null
   const p = Object.fromEntries(IST_PARTS.formatToParts(d).map(x => [x.type, x.value])) as Record<string, string>
-  return { day: Number(p.day), month: MONTHS[Number(p.month) - 1], year: p.year, hour: p.hour, minute: p.minute }
+  return { day: Number(p.day), month: (lang === 'hi' ? MONTHS_HI : MONTHS)[Number(p.month) - 1], year: p.year, hour: p.hour, minute: p.minute }
 }
-/** "5 Dec 2026, 02:30 IST" */
-export function formatIst(iso: string): string {
-  const p = istParts(iso)
+/** "5 Dec 2026, 02:30 IST" ("5 दिसंबर 2026, 02:30 IST" in Hindi) */
+export function formatIst(iso: string, lang: 'en' | 'hi' = 'en'): string {
+  const p = istParts(iso, lang)
   return p ? `${p.day} ${p.month} ${p.year}, ${p.hour}:${p.minute} IST` : iso
 }
-/** "5 Dec 2026" (the IST calendar day) */
-export function formatIstDate(iso: string): string {
-  const p = istParts(iso)
+/** "5 Dec 2026" (the IST calendar day; "5 दिसंबर 2026" in Hindi) */
+export function formatIstDate(iso: string, lang: 'en' | 'hi' = 'en'): string {
+  const p = istParts(iso, lang)
   return p ? `${p.day} ${p.month} ${p.year}` : iso
 }

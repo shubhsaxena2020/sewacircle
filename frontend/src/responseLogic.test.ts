@@ -51,7 +51,7 @@ describe('expected reply line', () => {
   const exp: ExpectedReply = { state: 'expected', expected_by: '2026-12-10T00:00:00+05:30', days: 5, median_hours: 100, n: 40, basis: 'sample history' }
   it('expected: IST date and where it comes from, English and Hindi', () => {
     expect(expectedLine(exp, 'applied', 'en')).toEqual({ kind: 'expected', text: "Expected reply by 10 Dec 2026 (based on this organiser's history)" })
-    expect(expectedLine(exp, 'seen', 'hi')?.text).toBe('जवाब की अपेक्षित तिथि 10 Dec 2026 (इस आयोजक के पिछले इतिहास के आधार पर)')
+    expect(expectedLine(exp, 'seen', 'hi')?.text).toBe('जवाब की अपेक्षित तिथि 10 दिसंबर 2026 (इस आयोजक के पिछले इतिहास के आधार पर)')
   })
   it('overdue: says so and offers a gentle action', () => {
     const o: ExpectedReply = { ...exp, state: 'overdue' }

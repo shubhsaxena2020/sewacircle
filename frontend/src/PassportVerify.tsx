@@ -45,7 +45,7 @@ export default function PassportVerify() {
         <div><dt>{t.id}</dt><dd>{pass.passport_id || id}</dd></div>
         {claims.label && <div><dt>{t.label}</dt><dd>{claims.label}</dd></div>}
         {claims.hours != null && <div><dt>{t.hours}</dt><dd>{claims.hours}</dd></div>}
-        <div><dt>{t.issued}</dt><dd><span data-testid="passport-issued">{formatIst(String(pass.issued_at))}</span></dd></div>
+        <div><dt>{t.issued}</dt><dd><span data-testid="passport-issued">{formatIst(String(pass.issued_at), lang)}</span></dd></div>
         {claims.entries && claims.entries.length > 0 && <div><dt>{t.entries}</dt><dd><ul>{claims.entries.map((e, i) => <li key={i}>{e.title} · {e.role ?? 'Volunteer'} · {e.hours} h</li>)}</ul></dd></div>}
         {skills.length > 0 && <div><dt>{t.skills}</dt><dd>{skills.join(', ')}</dd></div>}
       </dl>}

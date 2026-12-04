@@ -53,7 +53,7 @@ export type ExpectedLine = { kind: 'expected' | 'overdue' | 'none'; text: string
 export function expectedLine(er: ExpectedReply | undefined | null, status: string, lang: Lang): ExpectedLine | null {
   if (!er || !['applied', 'seen'].includes(status)) return null
   const hi = lang === 'hi'
-  if (er.state === 'expected') return { kind: 'expected', text: hi ? `जवाब की अपेक्षित तिथि ${formatIstDate(er.expected_by)} (इस आयोजक के पिछले इतिहास के आधार पर)` : `Expected reply by ${formatIstDate(er.expected_by)} (based on this organiser's history)` }
+  if (er.state === 'expected') return { kind: 'expected', text: hi ? `जवाब की अपेक्षित तिथि ${formatIstDate(er.expected_by, 'hi')} (इस आयोजक के पिछले इतिहास के आधार पर)` : `Expected reply by ${formatIstDate(er.expected_by)} (based on this organiser's history)` }
   if (er.state === 'overdue') return { kind: 'overdue', text: hi ? 'देरी: इस आयोजक ने अभी तक जवाब नहीं दिया' : "Overdue: this organiser hasn't replied yet", action: hi ? 'मिलते-जुलते अवसर देखें' : 'Explore similar opportunities' }
   if (er.state === 'none') return { kind: 'none', text: hi ? 'अभी जवाब का इतिहास नहीं' : 'No reply history yet' }
   return null

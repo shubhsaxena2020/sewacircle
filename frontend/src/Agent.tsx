@@ -187,13 +187,13 @@ export default function Agent() {
 
       <section className="work-panel" aria-labelledby="ag-run">
         <h2 id="ag-run">{t.run}</h2><p className="small-caveat">{t.runSub}</p>
-        <p className="sim-clock">{t.simLabel}: <b data-testid="sim-time">{t.simNight} {formatIstDate(simNightDate(counter))} · {t.simSends} {formatIst(simNow(counter))} ({t.simTag})</b></p>
+        <p className="sim-clock">{t.simLabel}: <b data-testid="sim-time">{t.simNight} {formatIstDate(simNightDate(counter), lang)} · {t.simSends} {formatIst(simNow(counter), lang)} ({t.simTag})</b></p>
         <button type="button" className="btn" onClick={runNight} disabled={busy !== '' || !mandateSaved || !profile}>{busy === 'run' ? t.running : t.runBtn}</button>
       </section>
 
       <section className="work-panel ag-digest" aria-labelledby="ag-d">
-        <div className="ag-digest-head"><div><h2 id="ag-d">{t.digest}</h2><small className="small-caveat" data-testid="digest-real-time">{t.logAt}: {formatIst(logAt)}</small></div><button type="button" className="btn ghost" onClick={undo} disabled={busy !== '' || !digest?.items.some(a => !a.withdrawn)}>{t.undo}</button></div>
-        {caps && <p className="caps" data-testid="caps">{t.caps}: <b>{caps.used_today}</b> / {caps.max_per_day} {t.used}, <b>{Math.max(0, caps.max_per_day - caps.used_today)}</b> {t.left}{digest?.mandate && <> · {t.expires} ({t.simTag}): {formatIstDate(digest.mandate.expires_at)}</>}</p>}
+        <div className="ag-digest-head"><div><h2 id="ag-d">{t.digest}</h2><small className="small-caveat" data-testid="digest-real-time">{t.logAt}: {formatIst(logAt, lang)}</small></div><button type="button" className="btn ghost" onClick={undo} disabled={busy !== '' || !digest?.items.some(a => !a.withdrawn)}>{t.undo}</button></div>
+        {caps && <p className="caps" data-testid="caps">{t.caps}: <b>{caps.used_today}</b> / {caps.max_per_day} {t.used}, <b>{Math.max(0, caps.max_per_day - caps.used_today)}</b> {t.left}{digest?.mandate && <> · {t.expires} ({t.simTag}): {formatIstDate(digest.mandate.expires_at, lang)}</>}</p>}
         <div aria-live="polite">
           {groups.length === 0 && <p className="empty-state">{t.digestEmpty}</p>}
           {groups.map(g => <div key={g.kind} className={`dg dg-${g.kind}`} data-kind={g.kind}><h3>{KIND_LABEL[lang][g.kind]} <span>{g.items.length}</span></h3>
