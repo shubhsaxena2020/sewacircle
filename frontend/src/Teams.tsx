@@ -21,13 +21,14 @@ export default function Teams({ opportunityId }: { opportunityId?: string }) {
   // follow the page's own drive picker, but only when IT changes (a refreshed list must not undo the organiser's choice here)
   useEffect(() => { if (opportunityId && opportunityId !== lastProp.current && opps.some(o => o.id === opportunityId)) { lastProp.current = opportunityId; setOppId(opportunityId) } }, [opportunityId, opps])
   useEffect(() => { if (!oppId && opps.length) setOppId(opps[0].id) }, [oppId, opps])
+  const formed = opps.find(o => o.id === oppId)?.formed ?? false
   useEffect(() => {
     if (!oppId) return
+    if (!formed) { setView(null); setError(''); return }   // nothing formed yet: ask for no view, so no 404 on every Applicants page
     let live = true
-    setView(null); setError('')
     teamsApi.get(oppId).then(v => { if (live) { setView(v); setSize(v.target_size) } }).catch(e => { if (live && !(e instanceof ApiError && e.status === 404)) setError(e.message) })
     return () => { live = false }
-  }, [oppId])
+  }, [oppId, formed])
 
   const run = async (fn: () => Promise<TeamsView>) => {
     setBusy(true); setError('')
