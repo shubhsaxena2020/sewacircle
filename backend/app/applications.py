@@ -17,19 +17,31 @@ applied -> seen -> in_crew | standby | not_needed ; in_crew | standby -> confirm
 ``withdrawn`` is allowed from any state before ``attended``. Anything else is HTTP 409. AI drafts nothing here: the
 match numbers are the deterministic ones from ``youth.recommend``; people make every decision.
 
+One apply flow for every opportunity type
+-----------------------------------------
+Drives keep the original path (``task_id``, the ``youth.recommend`` snapshot, slot and MAX_ACTIVE guards). Every other type
+(workshop, program, internship, fellowship, job) goes through ``apply_opportunity``: the snapshot is the portal ``match_all``
+result, and the guards are duplicate 409, seats full 409, locked eligibility 422 (with the locked reason) and, for
+workshops/programs/drives that have dates, an overlapping commitment 409 ``slot_conflict``. MAX_ACTIVE is a drive-only cap.
+The same status machine is reused; ``status_label`` carries the wording per type: for non-drive types in_crew reads
+"Selected / Enrolled", standby "Waitlisted" and not_needed "Not selected this time".
+
 Single-process, in-memory (like the card store): one lock, cleared by the demo reset.
 """
 from __future__ import annotations
 
 import hashlib
 import threading
-from datetime import datetime, timezone
-from typing import Any, Callable, Literal
+from datetime import date, datetime, timedelta, timezone
+from typing import Any, Callable, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
 
 from . import youth as youth_mod
+from .portal import match as pmatch, passport as passport_mod, profiles as pprofiles, record as precord, seed as pseed
+from .portal.config import demo_today
+from .portal.models import OppMatch
 from .youth import ProjectMatch, YouthProfile
 
 MAX_ACTIVE = 3
@@ -58,20 +70,45 @@ class TimelineEvent(BaseModel):
     note: str = ""
 
 
+#: Wording per status. Drives keep the crew wording; other types read as selection / enrolment.
+LABELS_DRIVE = {"applied": "Applied", "seen": "Seen by organiser", "in_crew": "In the crew", "standby": "Standby",
+                "not_needed": "Not needed this time", "confirmed": "Confirmed", "attended": "Attended",
+                "host_confirmed": "Host confirmed", "withdrawn": "Withdrawn"}
+LABELS_OTHER = {**LABELS_DRIVE, "in_crew": "Selected / Enrolled", "standby": "Waitlisted", "not_needed": "Not selected this time"}
+#: Types whose applications carry a resume, so a Seva Passport is attached when the youth has verified hours.
+PASSPORT_TYPES = ("internship", "fellowship", "job")
+#: Default verified hours on host confirmation (drives 4, workshops 3, everything else 0 = no record entry).
+DEFAULT_HOURS = {"volunteer_drive": 4.0, "workshop": 3.0}
+
+
 class Application(BaseModel):
     id: str
     youth_id: str
     youth_label: str
-    task_id: str
+    task_id: str                                  # the opportunity id for every type (equals the task id for drives)
     task_title: str
     slot: str
     district: str
-    profile: YouthProfile
-    match: ProjectMatch
+    profile: Optional[YouthProfile] = None        # drives only
+    match: Optional[ProjectMatch] = None          # drives only
+    opportunity_id: str = ""
+    type: str = "volunteer_drive"
+    opp_match: Optional[OppMatch] = None          # non-drive types: the portal match snapshot
+    age: int = 0
+    skills: list[str] = Field(default_factory=list)
+    percent: int = 0
+    tailored_id: Optional[str] = None
+    passport_id: Optional[str] = None
+    submitted_by: str = "youth"
     status: str = "applied"
     reason: str = ""
     timeline: list[TimelineEvent] = Field(default_factory=list)
     synthetic: bool = True
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def status_label(self) -> str:
+        return (LABELS_DRIVE if self.type == "volunteer_drive" else LABELS_OTHER).get(self.status, self.status)
 
 
 class ApplyReq(BaseModel):
@@ -94,6 +131,19 @@ class NoteReq(BaseModel):
     note: str = ""
 
 
+class HostConfirmReq(NoteReq):
+    hours: Optional[float] = Field(default=None, ge=0, le=200, description="verified hours; 0 = no record entry")
+    role: Optional[str] = Field(default=None, max_length=80)
+    skills: Optional[list[str]] = None
+
+
+class PortalApplyReq(BaseModel):
+    youth_id: str = Field(min_length=4, max_length=64, description="demo identity chosen by the browser, NOT authentication")
+    opportunity_id: str
+    lang: Literal["en", "hi"] = "en"
+    tailored_id: Optional[str] = None
+
+
 def age_band(age: int) -> str:
     return "16-17" if age < 18 else "18-24" if age < 25 else "25+"
 
@@ -108,14 +158,17 @@ def _now() -> str:
 
 _LOCK = threading.RLock()
 _APPS: dict[str, Application] = {}
+_PASSPORTS: dict[str, dict[str, Any]] = {}      # passport_id -> issued passport (reused while the record is unchanged)
 _COUNTER = 0
+_GET_TASKS: Optional[Callable[[], list]] = None
 
 
 def reset() -> None:
-    """Clear the application store (called by the demo reset)."""
+    """Clear the application store and issued passports (called by the demo reset)."""
     global _COUNTER
     with _LOCK:
         _APPS.clear()
+        _PASSPORTS.clear()
         _COUNTER = 0
 
 
@@ -147,45 +200,194 @@ def _conflict_messages(lang: str, other_title: str, slot: str) -> str:
     return f"You already applied to '{other_title}' for {slot_label}. Withdraw that application first to apply here."
 
 
+def _tasks() -> list:
+    if _GET_TASKS is not None:
+        return _GET_TASKS()
+    from . import main
+    return main.tasks()
+
+
+def _new_app(**kw: Any) -> Application:
+    """Allocate an id, stamp the first timeline event, store it. Caller holds _LOCK."""
+    global _COUNTER
+    _COUNTER += 1
+    by_role = kw.pop("by_role", "youth")
+    note = kw.pop("note", "")
+    app = Application(id=f"app-{_COUNTER:04d}", **kw)
+    app.timeline.append(TimelineEvent(status="applied", at=_now(), by_role=by_role, note=note))
+    _APPS[app.id] = app
+    return app
+
+
+def _issue_passport(record: Any, label: str) -> str:
+    """Issue (or reuse) the Seva Passport for the current verified record and keep it for server-side verification."""
+    pid = passport_mod.passport_id_for(record, label)
+    if pid not in _PASSPORTS:
+        _PASSPORTS[pid] = passport_mod.issue(record, label)
+    return pid
+
+
+def _passport_view(a: Application) -> Optional[dict[str, Any]]:
+    p = _PASSPORTS.get(a.passport_id or "")
+    if p is None:
+        return None
+    v = passport_mod.verify(p)
+    return {"passport_id": p["passport_id"], "valid": v["valid"], "reason": v["reason"], "hours": p["claims"]["hours"],
+            "entries": [{"title": e["title"], "role": e["role"], "hours": e["hours"]} for e in p["claims"]["entries"]]}
+
+
+def _span(opp: Any) -> Optional[tuple[date, date]]:
+    """Dated span of an opportunity (None when not determinable)."""
+    if opp is None or opp.start_date is None:
+        return None
+    end = opp.end_date or (opp.start_date + timedelta(weeks=opp.duration_weeks) if opp.duration_weeks else opp.start_date)
+    return opp.start_date, max(end, opp.start_date)
+
+
+def _date_clash(mine: list[Application], opp: Any, lang: str) -> Optional[dict[str, Any]]:
+    """An active workshop/programme/drive application whose dates overlap ``opp`` (a programme and a drive never clash:
+    programmes run on weekdays and a 12-week span would otherwise block every weekend drive; two drives are governed by slot). None when not determinable."""
+    if opp.type not in ("workshop", "program", "volunteer_drive"):
+        return None
+    mine_span = _span(opp)
+    if mine_span is None:
+        return None
+    for a in mine:
+        if a.status in INACTIVE or a.type not in ("workshop", "program", "volunteer_drive") or a.opportunity_id == opp.id:
+            continue
+        if {a.type, opp.type} == {"program", "volunteer_drive"} or a.type == opp.type == "volunteer_drive":
+            continue                                    # drive vs drive is governed by the slot rule, not by date
+        other = pseed.get_opportunity(a.opportunity_id)
+        sp = _span(other)
+        if sp is None or sp[0] > mine_span[1] or mine_span[0] > sp[1]:
+            continue
+        msg = (f"आपने इसी समय के लिए पहले ही '{a.task_title}' में आवेदन किया है। पहले उसे वापस लें।" if lang == "hi"
+               else f"Your dates overlap with '{a.task_title}', which you already applied to. Withdraw it first to apply here.")
+        return {"code": "slot_conflict", "message": msg, "conflicting_task_id": a.task_id, "conflicting_opportunity_id": a.opportunity_id}
+    return None
+
+
+def apply_drive(youth_id: str, yprofile: YouthProfile, task_id: str, lang: str = "en", by_role: str = "youth",
+                tailored_id: Optional[str] = None, note: str = "") -> Application:
+    """The drive path (unchanged behaviour): youth.recommend snapshot, slot-conflict and MAX_ACTIVE guards.
+    MAX_ACTIVE counts drives only and is a youth-side cap: an agent opt-in (``by_role='agent'``) is governed by the
+    mandate's own daily and per-organisation caps instead."""
+    tasks = _tasks()
+    task = next((t for t in tasks if t.id == task_id), None)
+    if task is None:
+        raise HTTPException(404, f"unknown task {task_id!r}")
+    result = youth_mod.recommend(yprofile, tasks, lang, top=len(tasks))
+    bad = next((e for e in result.excluded if e.task_id == task_id), None)
+    if bad is not None:
+        raise HTTPException(422, bad.reason)
+    match = next((m for m in result.matches if m.task_id == task_id), None)
+    if match is None:  # pragma: no cover - recommend() either matches or excludes every task
+        raise HTTPException(422, "this drive is not open to this profile")
+    with _LOCK:
+        mine = [a for a in _APPS.values() if a.youth_id == youth_id]
+        if any(a.task_id == task_id and a.status != "withdrawn" for a in mine):
+            raise HTTPException(409, "you have already applied to this drive")
+        active = [a for a in mine if a.status not in INACTIVE]
+        clash = next((a for a in active if a.type == "volunteer_drive" and a.slot == task.slot), None)
+        if clash is not None:
+            raise HTTPException(409, {"code": "slot_conflict", "message": _conflict_messages(lang, clash.task_title, task.slot),
+                                      "conflicting_task_id": clash.task_id})
+        opp = pseed.get_opportunity(task_id)
+        dclash = _date_clash(mine, opp, lang) if opp is not None else None
+        if dclash is not None:
+            raise HTTPException(409, dclash)
+        drives = [a for a in active if a.type == "volunteer_drive"]
+        if by_role == "youth" and len(drives) >= MAX_ACTIVE:
+            msg = (f"आप एक समय में अधिकतम {MAX_ACTIVE} परियोजनाओं में सक्रिय आवेदन रख सकते हैं। पहले कोई आवेदन वापस लें।" if lang == "hi"
+                   else f"You can have at most {MAX_ACTIVE} active applications at once. Withdraw one before applying again.")
+            raise HTTPException(409, {"code": "too_many_active", "message": msg})
+        return _new_app(youth_id=youth_id, youth_label=youth_label(youth_id), task_id=task.id, task_title=task.title, slot=task.slot,
+                        district=task.district, profile=yprofile, match=match, opportunity_id=task.id, type="volunteer_drive",
+                        age=yprofile.age, skills=list(yprofile.skills), percent=match.percent, tailored_id=tailored_id,
+                        submitted_by=by_role, by_role=by_role, note=note)
+
+
+def _seat_holders(opp: Any) -> int:
+    """Applications that hold a seat: workshops/programmes are first-come (any active application), other types only once
+    the organiser has selected the person (in_crew or later)."""
+    first_come = opp.type in ("workshop", "program")
+    held = ("applied", "seen", "in_crew", "standby", "confirmed", "attended", "host_confirmed") if first_come else \
+        ("in_crew", "confirmed", "attended", "host_confirmed")
+    return sum(1 for a in _APPS.values() if a.opportunity_id == opp.id and a.status in held)
+
+
+def apply_opportunity(youth_id: str, opportunity_id: str, lang: str = "en", by_role: str = "youth",
+                      tailored_id: Optional[str] = None, note: str = "") -> Application:
+    """Apply to ANY opportunity type using the portal profile and verified record. Drives delegate to ``apply_drive``."""
+    opp = pseed.get_opportunity(opportunity_id)
+    if opp is None:
+        raise HTTPException(404, f"unknown opportunity {opportunity_id!r}")
+    profile = pprofiles.get_profile(youth_id)
+    if profile is None:
+        raise HTTPException(404, "no profile for this youth_id: upload a resume first")
+    record = precord.get_record(youth_id)
+    if opp.type == "volunteer_drive":
+        return apply_drive(youth_id, pmatch.profile_to_youth(profile, record), opp.id, lang, by_role, tailored_id, note)
+    with _LOCK:
+        mine = [a for a in _APPS.values() if a.youth_id == youth_id]
+        if any(a.opportunity_id == opp.id and a.status != "withdrawn" for a in mine):
+            raise HTTPException(409, "you have already applied to this opportunity")
+        if opp.seats is not None and opp.seats_taken + _seat_holders(opp) >= opp.seats:
+            raise HTTPException(409, {"code": "seats_full", "message": "All seats are taken" if lang == "en" else "सभी सीटें भर चुकी हैं"})
+        m = pmatch.match_all(profile, [opp], record, lang, demo_today())[0]
+        if m.locked:
+            raise HTTPException(422, m.locked)
+        clash = _date_clash(mine, opp, lang)
+        if clash is not None:
+            raise HTTPException(409, clash)
+        pid = _issue_passport(record, profile.label or youth_label(youth_id)) if opp.type in PASSPORT_TYPES and record.entries else None
+        return _new_app(youth_id=youth_id, youth_label=youth_label(youth_id), task_id=opp.id, task_title=opp.title, slot=opp.slot or "",
+                        district=opp.district or "", opportunity_id=opp.id, type=opp.type, opp_match=m, age=profile.age,
+                        skills=list(profile.skills), percent=m.percent, tailored_id=tailored_id, passport_id=pid,
+                        submitted_by=by_role, by_role=by_role, note=note)
+
+
+def _confirmed_skills(a: Application, opp: Any) -> list[str]:
+    from .portal.skilllex import canon
+    have = {canon(s) for s in a.skills}
+    p = pprofiles.get_profile(a.youth_id)
+    if p is not None:
+        have |= {canon(s) for s in p.skills} | {canon(s) for f in p.facts for s in f.skills}
+    have |= {canon(s) for e in precord.get_record(a.youth_id).entries for s in e.skills}
+    return [s for s in (opp.skills_required if opp else []) if canon(s) in have]
+
+
+def _applicant_rows(apps: list[Application]) -> list[dict[str, Any]]:
+    rows = []
+    for a in apps:
+        drive = a.match is not None
+        rows.append({"id": a.id, "label": a.youth_label, "age_band": age_band(a.age), "district": a.profile.district if a.profile else "",
+                     "skills": a.skills, "percent": a.percent,
+                     "parts": a.match.parts if drive else {p.key: p.score for p in a.opp_match.parts},
+                     "reasons": a.match.reasons if drive else a.opp_match.reasons,
+                     "best_role": a.match.best_role if drive else None,
+                     "host_check_needed": a.match.host_check_needed if drive else False,
+                     "status": a.status, "status_label": a.status_label, "reason": a.reason, "submitted_by": a.submitted_by,
+                     "tailored_id": a.tailored_id, "passport": _passport_view(a),
+                     "timeline": [e.model_dump() for e in a.timeline]})
+    return rows
+
+
 def make_router(require_demo: Callable[[str], Callable[[Request], str]], get_tasks: Callable[[], list]) -> APIRouter:
     """Build the router. ``require_demo`` and ``get_tasks`` come from main.py (avoids a circular import)."""
+    global _GET_TASKS
+    _GET_TASKS = get_tasks
     router = APIRouter()
 
     @router.post("/api/youth/apply", response_model=Application)
     def apply(req: ApplyReq) -> Application:
         """Apply to a drive. Open to every demo role, like /api/youth/recommend. ``youth_id`` is a demo identity, not auth."""
-        tasks = get_tasks()
-        task = next((t for t in tasks if t.id == req.task_id), None)
-        if task is None:
-            raise HTTPException(404, f"unknown task {req.task_id!r}")
-        result = youth_mod.recommend(req.profile, tasks, req.lang, top=len(tasks))
-        bad = next((e for e in result.excluded if e.task_id == req.task_id), None)
-        if bad is not None:
-            raise HTTPException(422, bad.reason)
-        match = next((m for m in result.matches if m.task_id == req.task_id), None)
-        if match is None:  # pragma: no cover - recommend() either matches or excludes every task
-            raise HTTPException(422, "this drive is not open to this profile")
-        with _LOCK:
-            mine = [a for a in _APPS.values() if a.youth_id == req.youth_id]
-            if any(a.task_id == req.task_id and a.status != "withdrawn" for a in mine):
-                raise HTTPException(409, "you have already applied to this drive")
-            active = [a for a in mine if a.status not in INACTIVE]
-            clash = next((a for a in active if a.slot == task.slot), None)
-            if clash is not None:
-                raise HTTPException(409, {"code": "slot_conflict", "message": _conflict_messages(req.lang, clash.task_title, task.slot),
-                                          "conflicting_task_id": clash.task_id})
-            if len(active) >= MAX_ACTIVE:
-                msg = (f"आप एक समय में अधिकतम {MAX_ACTIVE} परियोजनाओं में सक्रिय आवेदन रख सकते हैं। पहले कोई आवेदन वापस लें।" if req.lang == "hi"
-                       else f"You can have at most {MAX_ACTIVE} active applications at once. Withdraw one before applying again.")
-                raise HTTPException(409, {"code": "too_many_active", "message": msg})
-            global _COUNTER
-            _COUNTER += 1
-            app = Application(id=f"app-{_COUNTER:04d}", youth_id=req.youth_id, youth_label=youth_label(req.youth_id),
-                              task_id=task.id, task_title=task.title, slot=task.slot, district=task.district,
-                              profile=req.profile, match=match)
-            app.timeline.append(TimelineEvent(status="applied", at=_now(), by_role="youth"))
-            _APPS[app.id] = app
-            return app
+        return apply_drive(req.youth_id, req.profile, req.task_id, req.lang)
+
+    @router.post("/api/portal/apply", response_model=Application)
+    def portal_apply(req: PortalApplyReq) -> Application:
+        """Apply to any opportunity type from the portal profile (drives delegate to the drive path). Demo identity, not auth."""
+        return apply_opportunity(req.youth_id, req.opportunity_id, req.lang, tailored_id=req.tailored_id)
 
     @router.get("/api/youth/applications", response_model=list[Application])
     def my_applications(youth_id: str) -> list[Application]:
@@ -227,6 +429,25 @@ def make_router(require_demo: Callable[[str], Callable[[Request], str]], get_tas
         return {"task_id": task.id, "task_title": task.title, "slot": task.slot, "weights": youth_mod.WEIGHTS,
                 "applicants": items, "synthetic": True, "note": YOUTH_ID_NOTE}
 
+    @router.get("/api/opportunity/{opportunity_id}/applicants")
+    def opportunity_applicants(opportunity_id: str, demo_role: str = Depends(require_demo("read_applicants"))) -> dict[str, Any]:
+        """Ranked applicants for any opportunity type: same roles, B1 breakdown and seen-marking as the drive view, plus the
+        tailored resume id and the attached Seva Passport with its server-side verify result."""
+        opp = pseed.get_opportunity(opportunity_id)
+        if opp is None:
+            raise HTTPException(404, f"unknown opportunity {opportunity_id!r}")
+        with _LOCK:
+            apps = [a for a in _APPS.values() if a.opportunity_id == opportunity_id]
+            if demo_role == "organiser":
+                for a in apps:
+                    if a.status == "applied":
+                        _transition(a, "seen", "organiser")
+            apps.sort(key=lambda a: (-a.percent, a.id))
+            items = _applicant_rows(apps)
+        drive = opp.type == "volunteer_drive"
+        return {"opportunity_id": opp.id, "task_id": opp.id, "type": opp.type, "title": opp.title, "slot": opp.slot or "",
+                "weights": youth_mod.WEIGHTS if drive else pmatch.WEIGHTS, "applicants": items, "synthetic": True, "note": YOUTH_ID_NOTE}
+
     @router.post("/api/applications/{app_id}/decide", response_model=Application)
     def decide(app_id: str, req: DecideReq, demo_role: str = Depends(require_demo("decide_applicant"))) -> Application:
         reason = req.reason.strip()
@@ -246,10 +467,17 @@ def make_router(require_demo: Callable[[str], Callable[[Request], str]], get_tas
             return app
 
     @router.post("/api/applications/{app_id}/host_confirm", response_model=Application)
-    def host_confirm(app_id: str, req: NoteReq = NoteReq(), demo_role: str = Depends(require_demo("host_confirm_application"))) -> Application:
+    def host_confirm(app_id: str, req: HostConfirmReq = HostConfirmReq(), demo_role: str = Depends(require_demo("host_confirm_application"))) -> Application:
+        """Host confirms the work. Feeds the verified record: hours default to 4 (drive), 3 (workshop), 0 (anything else = no entry)."""
         with _LOCK:
             app = _get(app_id)
             _transition(app, "host_confirmed", demo_role, req.note.strip())
+            opp = pseed.get_opportunity(app.opportunity_id)
+            hours = req.hours if req.hours is not None else DEFAULT_HOURS.get(app.type, 0.0)
+            if hours > 0:
+                skills = req.skills if req.skills is not None else _confirmed_skills(app, opp)
+                role = req.role or (app.match.best_role if app.match else None)
+                precord.on_host_confirmed(app.youth_id, app.opportunity_id, hours, role, skills)
             return app
 
     return router
