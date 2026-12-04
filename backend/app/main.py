@@ -43,7 +43,7 @@ from .llm.client import LLMError
 from .schemas import (Assignment, AttendanceRow, CapabilitySet, ContributionCard, Counterfactual, DropoutResult,
                       DriveShareSummary, DriveStatus, DriveStatusRow, EvalReport, ExtractionResult, Flag, LedgerEntry,
                       LedgerVerification, RosterOptions, RosterResult, ShareLink, SharedRoleCount, TaskSpec, Volunteer)
-from . import capabilities, demo_mode, i18n, share
+from . import applications, capabilities, demo_mode, i18n, share
 from . import youth as youth_mod
 from .portal import state as portal_state
 from .solver import api as solver
@@ -345,6 +345,9 @@ def youth_recommend(req: YouthReq) -> Any:
     return _guard(lambda: youth_mod.recommend(req.profile, tasks(), req.lang))
 
 
+app.include_router(applications.make_router(_require_demo, tasks))  # apply loop (B1/B2/B4)
+
+
 class ShareReq(BaseModel):
     task_id: str
 
@@ -631,6 +634,7 @@ def demo_reset(demo_role: str = Depends(_require_demo("reset_demo"))) -> dict:
         S.latest_plan = None
         S.attendance_rows = None
         portal_state.reset_all()
+        applications.reset()
     return {"ok": True, "archived": archived}
 
 

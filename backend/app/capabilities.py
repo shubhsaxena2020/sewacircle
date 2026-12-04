@@ -58,12 +58,14 @@ CAPABILITIES: dict[str, dict[str, tuple[str, ...]]] = {
         "screens": ("roster", "evidence", "ledger", "evaluation", "drive_summary", "capabilities"),
         "actions": ("read_roster", "read_cards", "read_ledger", "read_eval", "read_drive_summary", "read_volunteers",
                     "draft_cards", "confirm_card", "correct_card", "reject_card", "request_revision",
-                    "export_credential", "share_drive", "reset_demo", "post_opportunity", "confirm_record"),
+                    "export_credential", "share_drive", "reset_demo", "post_opportunity", "confirm_record",
+                    "read_applicants", "decide_applicant", "mark_attended"),
     },
     "host": {
         "screens": ("evidence", "ledger", "evaluation", "drive_summary", "capabilities"),
         "actions": ("read_cards", "read_ledger", "read_eval", "read_drive_summary", "confirm_card", "correct_card",
-                    "reject_card", "request_revision", "export_credential", "confirm_record"),
+                    "reject_card", "request_revision", "export_credential", "confirm_record",
+                    "read_applicants", "mark_attended", "host_confirm_application"),
     },
     "volunteer": {
         "screens": ("drive_summary", "capabilities"),
@@ -75,6 +77,10 @@ CAPABILITIES: dict[str, dict[str, tuple[str, ...]]] = {
     },
 }
 
+#: The apply-loop actions (read_applicants, decide_applicant, mark_attended, host_confirm_application) are enforced
+#: by app/applications.py through the same ``require`` dependency and tested in tests/test_applications.py. They are
+#: deliberately not in MUTATING_ACTIONS: ``host_confirm_application`` is host-only (the organiser must not attest
+#: that someone showed up), which MUTATING_ACTIONS' "organiser may do everything" invariant cannot express.
 #: Actions that write something; these are the ones the API enforces on X-Demo-Role.
 #: ``reset_demo`` is included because it archives the card store and the ledger;
 #: ``read_roster`` and ``share_drive`` because they write the in-memory plan snapshot.

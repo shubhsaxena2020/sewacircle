@@ -1,0 +1,35 @@
+/* Apply loop (B1 applicants, B2 timeline, B4 guard). Reuses the ring palette tokens; nothing here restyles existing classes. */
+.apply-box{display:grid;gap:8px}
+.apply-callout{margin:0;padding:11px 14px;border:1px solid var(--accent);border-left-width:4px;background:rgba(242,169,59,.12);color:var(--text);font-size:13px;line-height:1.5}
+.apply-callout b{display:block;color:var(--accent-2);font:400 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px}
+.apps-panel{margin-top:22px}
+.apps-panel h2{margin:0 0 4px}
+.apps-list{display:grid;gap:14px;margin-top:14px}
+.app-item{border:1px solid var(--hairline);padding:16px 18px;background:var(--surface-2);display:grid;gap:12px}
+.app-item-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.app-item-head h3{margin:0;font-size:17px}
+.app-item-head small{color:var(--muted)}
+.app-pill{font:400 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border:1px solid var(--accent);color:var(--accent-2)}
+.app-pill.neg{border-color:var(--danger);color:var(--danger)}
+.app-pill.off{border-color:var(--hairline);color:var(--muted)}
+.tl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.tl li{position:relative;padding-top:20px;font-size:11.5px;line-height:1.35;color:var(--muted)}
+.tl li::before{content:'';position:absolute;top:5px;left:0;right:0;height:2px;background:var(--hairline)}
+.tl li::after{content:'';position:absolute;top:0;left:0;width:12px;height:12px;border-radius:50%;border:2px solid var(--hairline);background:var(--surface)}
+.tl li.done{color:var(--text)}.tl li.done::before{background:var(--accent)}.tl li.done::after{background:var(--accent);border-color:var(--accent)}
+.tl li.current{color:var(--accent-2)}.tl li.current::after{border-color:var(--accent);box-shadow:0 0 0 3px rgba(242,169,59,.25)}
+.tl li.negative{color:var(--danger)}.tl li.negative::before{background:var(--danger)}.tl li.negative::after{background:var(--danger);border-color:var(--danger)}
+.tl li.skipped{opacity:.4}
+.tl li b{display:block;font-weight:600}
+.tl li small{display:block;color:var(--muted);font-size:10.5px;overflow-wrap:anywhere}
+.app-actions{display:flex;gap:8px;flex-wrap:wrap}
+.applicant-list{display:grid;gap:14px;margin-top:14px}
+.applicant{border:1px solid var(--hairline);padding:16px 18px;background:var(--surface-2);display:grid;gap:10px}
+.applicant-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.applicant-head h3{margin:0}
+.applicant-head small{color:var(--muted)}
+.applicant .match-parts{margin:0}
+.applicant textarea,.applicant input[type=text]{width:100%;max-width:520px}
+.applicant-decide{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.drive-pick{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:6px 0 4px}
+@media(max-width:700px){.tl{grid-template-columns:1fr}.tl li{padding:0 0 0 22px}.tl li::before{top:0;bottom:0;left:5px;right:auto;width:2px;height:auto}.tl li::after{top:2px}}

@@ -1,19 +1,32 @@
 import type { AttendanceRow, ContributionCard, Counterfactual, DropoutResult, EvalReport, ExtractionResult, LedgerEntry, LedgerVerification, RosterBoth, RosterOptions, RosterResult, TaskSpec, Volunteer } from './types'
 import { mockHandler } from './mock'
+import type { TimelineEvent } from './applyLogic'
 
 export type YouthProfile = { age: number; lat: number; lon: number; district: string; skills: string[]; interests: string[]; available_slots: string[] }
 export type ProjectMatch = { task_id: string; title: string; district: string; block: string; slot: string; distance_km: number; percent: number; parts: Record<string, number>; best_role: string | null; host_check_needed: boolean; reasons: string[]; improve: string | null }
 export type YouthResult = { matches: ProjectMatch[]; excluded: { task_id: string; title: string; reason: string }[]; weights: Record<string, number>; synthetic: boolean }
 
+export type Application = { id: string; youth_id: string; youth_label: string; task_id: string; task_title: string; slot: string; district: string; profile: YouthProfile; match: ProjectMatch; status: string; reason: string; timeline: TimelineEvent[]; synthetic: boolean }
+export type Applicant = { id: string; label: string; age_band: string; district: string; skills: string[]; percent: number; parts: Record<string, number>; reasons: string[]; best_role: string | null; host_check_needed: boolean; status: string; reason: string; timeline: TimelineEvent[] }
+export type ApplicantsResult = { task_id: string; task_title: string; slot: string; weights: Record<string, number>; applicants: Applicant[]; synthetic: boolean; note: string }
+
 export const MOCK = ['true', '1'].includes(import.meta.env.VITE_MOCK ?? '') || new URLSearchParams(location.search).has('mock')
 let demoRole = localStorage.getItem('sewa-role') || 'organiser'
 export function setDemoRole(role: string) { demoRole = role }
-export class ApiError extends Error { status: number; constructor(status: number, message: string) { super(message); this.status = status } }
+export class ApiError extends Error { status: number; code?: string; constructor(status: number, message: string, code?: string) { super(message); this.status = status; this.code = code } }
+// The last profile sent to /youth/recommend: the Apply button posts the same profile so the match snapshot is the one the youth saw.
+let lastProfile: YouthProfile | null = null
+export const getLastProfile = () => lastProfile
 
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
   if (MOCK) return mockHandler(method, path, body) as Promise<T>
   const response = await fetch('/api' + path, { method, headers: { 'X-Demo-Role': demoRole, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) }, body: body === undefined ? undefined : JSON.stringify(body) })
-  if (!response.ok) { let detail = response.statusText; try { detail = (await response.json()).detail ?? detail } catch { /* API may return plain text */ } throw new ApiError(response.status, String(detail)) }
+  if (!response.ok) {
+    let detail: unknown = response.statusText; try { detail = (await response.json()).detail ?? detail } catch { /* API may return plain text */ }
+    // The over-commit guard answers 409 with {code, message}; show the message, keep the code.
+    const obj = detail !== null && typeof detail === 'object' && !Array.isArray(detail) ? detail as { code?: string; message?: string } : null
+    throw new ApiError(response.status, obj?.message ?? String(detail), obj?.code)
+  }
   return response.json() as Promise<T>
 }
 
@@ -41,6 +54,15 @@ export const api = {
   verify: () => call<LedgerVerification>('GET', '/ledger/verify'),
   credential: (id: string) => call<Record<string, unknown>>('GET', `/export/credential/${id}`),
   evalReport: () => call<EvalReport>('GET', '/eval'),
-  youthRecommend: (profile: YouthProfile, lang = 'en') => call<YouthResult>('POST', '/youth/recommend', { profile, lang }),
+  youthRecommend: (profile: YouthProfile, lang = 'en') => { lastProfile = profile; return call<YouthResult>('POST', '/youth/recommend', { profile, lang }) },
+  // Apply loop. youth_id is a demo identity, not authentication.
+  apply: (youth_id: string, profile: YouthProfile, task_id: string, lang = 'en') => call<Application>('POST', '/youth/apply', { youth_id, profile, task_id, lang }),
+  myApplications: (youth_id: string) => call<Application[]>('GET', `/youth/applications?youth_id=${encodeURIComponent(youth_id)}`),
+  withdraw: (id: string, youth_id: string) => call<Application>('POST', `/youth/applications/${id}/withdraw`, { youth_id }),
+  confirmApplication: (id: string, youth_id: string) => call<Application>('POST', `/youth/applications/${id}/confirm`, { youth_id }),
+  applicants: (task_id: string) => call<ApplicantsResult>('GET', `/drive/${task_id}/applicants`),
+  decideApplicant: (id: string, decision: 'in_crew' | 'standby' | 'not_needed', reason = '') => call<Application>('POST', `/applications/${id}/decide`, { decision, reason }),
+  markAttended: (id: string) => call<Application>('POST', `/applications/${id}/attended`, {}),
+  hostConfirmApplication: (id: string) => call<Application>('POST', `/applications/${id}/host_confirm`, {}),
   reset: () => call<{ ok: boolean }>('POST', '/demo/reset'),
 }
