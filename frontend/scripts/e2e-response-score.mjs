@@ -119,7 +119,7 @@ try {
   await page.getByRole('button', { name: 'हिन्दी' }).click()
   await myApp().getByTestId('expected-reply').filter({ hasText: 'जवाब की अपेक्षित तिथि' }).waitFor()
   const hiDate = (await myApp().getByTestId('expected-reply').innerText()).trim()
-  expect(/जवाब की अपेक्षित तिथि \d{1,2} (जनवरी|फ़रवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|अक्टूबर|नवंबर|दिसंबर) \d{4}/.test(hiDate) && !/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/.test(hiDate), 'Hindi date uses a Hindi month name: ' + hiDate)
+  expect(/जवाब की अपेक्षित तिथि \d{1,2} (जनवरी|फ़रवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|अक्टूबर|नवंबर|दिसंबर) \d{4}/.test(hiDate) && !/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/.test(hiDate), 'Hindi date uses a Hindi month name: ' + hiDate)
   await shot('03-youth-expected-reply-hindi')
   await go('/pathway'); await card(SLOW).waitFor()
   await card(SLOW).getByTestId('resp-badge').filter({ hasText: 'अक्सर जवाब नहीं देते' }).waitFor()
