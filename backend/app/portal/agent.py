@@ -18,6 +18,10 @@ from .models import (AgentAction, AgentActionKind, Mandate, Opportunity, OppMatc
                      VerifiedRecord)
 from .tailor import _term_in_text, facts_from_record, tailor
 
+class SubmitRefused(Exception):
+    """deps.submit refused (seats full, overlapping commitment, locked, ...). The cycle notes it and moves on."""
+
+
 # --- dependency injection -----------------------------------------------------------------------------------------
 
 
@@ -30,7 +34,8 @@ class PortalDeps:
     get_record(youth_id) -> VerifiedRecord                          host-confirmed hours/skills (re-read every cycle)
     match(profile, opps, record, lang, today) -> list[OppMatch]     one OppMatch per opp; `locked` set when ineligible
     submit(youth_id, opportunity_id, tailored_id, kind) -> str      kind in applied|enrolled|opted_in; returns application_id.
-                                                                    tailored_id is None for drives/workshops/programs
+                                                                    tailored_id is None for drives/workshops/programs.
+                                                                    Raises SubmitRefused when the application is not allowed.
     withdraw(application_id) -> None                                frees the seat / marks the application withdrawn
     org_name(org_id) -> str
     """
@@ -241,7 +246,7 @@ class _Cycle:
         return a
 
     def used_today(self) -> int:
-        return sum(1 for a in self.history if a.kind in AUTO_KINDS and _n(a.at).date() == _n(self.now).date())
+        return sum(1 for a in self.history if a.kind in AUTO_KINDS and not a.approves and _n(a.at).date() == _n(self.now).date())
 
     def org_recent(self, org_id: str, opps_by_id: dict[str, Opportunity]) -> bool:
         cutoff = _n(self.now) - timedelta(days=self.m.per_org_days)
@@ -344,7 +349,11 @@ def run_cycle(deps: PortalDeps, youth_id: str, now: datetime, lang: str = "en",
         if kind == "queued_for_approval":
             cyc.record(opp.id, kind, why, tid)
         else:
-            app_id = deps.submit(youth_id, opp.id, tid, kind)
+            try:
+                app_id = deps.submit(youth_id, opp.id, tid, kind)
+            except SubmitRefused as e:
+                note_once(opp, "skipped", f"could not apply: {e}", True)
+                continue
             cyc.record(opp.id, kind, why, tid, app_id)
         done.add(opp.id)
     st.last_run[youth_id] = now
@@ -392,7 +401,10 @@ def _close_gap(cyc: _Cycle, target: Opportunity, mm: OppMatch, profile: Profile,
     if kind == "queued_for_approval":
         cyc.record(cand.id, kind, f"{reason} (needs one tap)")
     else:
-        app_id = cyc.deps.submit(cyc.youth_id, cand.id, None, kind)
+        try:
+            app_id = cyc.deps.submit(cyc.youth_id, cand.id, None, kind)
+        except SubmitRefused as e:
+            return f"wanted {cand.title}: {e}"
         cyc.record(cand.id, kind, reason, None, app_id)
     done.add(cand.id)
     return f"{'queued' if kind == 'queued_for_approval' else 'acted on'} {cand.title} to close the gap"
@@ -414,11 +426,11 @@ def digest(deps: PortalDeps, youth_id: str, since: Optional[datetime] = None, no
         items.append({"action_id": a.id, "at": a.at.isoformat(), "kind": a.kind, "opportunity_id": a.opportunity_id,
                       "title": o.title if o else a.opportunity_id, "org": deps.org_name(o.org_id) if o else "",
                       "reason": a.reason, "tailored_resume_id": a.tailored_resume_id, "withdrawn": a.withdrawn,
-                      "application_id": a.application_id})
+                      "application_id": a.application_id, "approved": a.approved, "approves": a.approves})
     m = st.mandates.get(youth_id)
     out: dict = {"youth_id": youth_id, "items": items, "counts": counts}
     if m:
-        used = sum(1 for a in st.actions.get(youth_id, []) if a.kind in AUTO_KINDS and _n(a.at).date() == _n(now).date())
+        used = sum(1 for a in st.actions.get(youth_id, []) if a.kind in AUTO_KINDS and not a.approves and _n(a.at).date() == _n(now).date())
         left = _n(m.expires_at) - _n(now)
         out["caps"] = {"max_per_day": m.max_per_day, "used_today": used, "remaining_today": max(0, m.max_per_day - used),
                        "per_org_days": m.per_org_days}
@@ -436,6 +448,10 @@ def withdraw(deps: PortalDeps, action_id: str, store: Optional[AgentStore] = Non
         return a
     if a.application_id:
         deps.withdraw(a.application_id)
+    if a.approved:      # a queued action the person approved: withdrawing it withdraws the resulting application too
+        for x in st.actions.get(a.youth_id, []):
+            if x.approves == a.id and not x.withdrawn:
+                withdraw(deps, x.id, st)
     a.withdrawn = True
     return a
 
@@ -453,3 +469,60 @@ def undo_last_cycle(deps: PortalDeps, youth_id: str, store: Optional[AgentStore]
         if not a.withdrawn and a.kind in AUTO_KINDS | {"queued_for_approval"}:
             out.append(withdraw(deps, aid, st))
     return out
+
+
+class ApprovalRefused(Exception):
+    """Approve not allowed. ``code`` is an HTTP-like status (403 guardian, 404 unknown, 409 state, 422 gate)."""
+
+    def __init__(self, code: int, message: str):
+        super().__init__(message)
+        self.code = code
+
+
+_APPROVE_KIND = {"volunteer_drive": "opted_in", "workshop": "enrolled", "program": "enrolled"}
+
+
+def approve(deps: PortalDeps, action_id: str, youth_id: str, now: Optional[datetime] = None,
+            store: Optional[AgentStore] = None) -> AgentAction:
+    """One-tap approve of a queued_for_approval action. Returns the NEW entry (applied / enrolled / opted_in).
+
+    Recording choice: the queued action stays in the history with ``approved=True`` and a NEW action entry records the
+    submission (``approves`` = the queued id, so it shows in the digest as applied and does not use the agent's daily cap).
+    Idempotent: approving again returns the same entry. Allowed only when the action is queued_for_approval, not
+    withdrawn, belongs to ``youth_id``, its tailored resume (if any) passed the truth gate, and for under-18s
+    guardian_consent is True.
+    """
+    st = store or STORE
+    try:
+        a = st.find(action_id)
+    except KeyError as e:
+        raise ApprovalRefused(404, "unknown action") from e
+    if a.youth_id != youth_id:
+        raise ApprovalRefused(403, "this action belongs to another demo identity (youth_id is not authentication)")
+    done = next((x for x in st.actions.get(youth_id, []) if x.approves == a.id), None)
+    if done is not None:
+        return done
+    if a.kind != "queued_for_approval":
+        raise ApprovalRefused(409, f"only queued actions can be approved, this one is {a.kind}")
+    if a.withdrawn:
+        raise ApprovalRefused(409, "this action was withdrawn")
+    tr = st.tailored.get(a.tailored_resume_id) if a.tailored_resume_id else None
+    if a.tailored_resume_id and (tr is None or tr.gate != "pass"):
+        raise ApprovalRefused(422, "the truth gate did not pass for this resume, so it cannot be submitted")
+    profile = deps.get_profile(youth_id)
+    if profile.age < 18 and profile.guardian_consent is not True:
+        raise ApprovalRefused(403, "guardian consent is needed before an under-18 application can be submitted")
+    opp = next((o for o in deps.list_opportunities() if o.id == a.opportunity_id), None)
+    if opp is None:
+        raise ApprovalRefused(404, "this opportunity is no longer listed")
+    kind = _APPROVE_KIND.get(opp.type, "applied")
+    try:
+        app_id = deps.submit(youth_id, opp.id, a.tailored_resume_id, kind)
+    except SubmitRefused as e:
+        raise ApprovalRefused(409, str(e)) from e
+    new = AgentAction(id=st.next_id(), youth_id=youth_id, at=now or datetime.now(), opportunity_id=opp.id, kind=kind,  # type: ignore[arg-type]
+                      reason=f"approved by you: {a.reason}", tailored_resume_id=a.tailored_resume_id, application_id=app_id,
+                      approves=a.id)
+    st.actions.setdefault(youth_id, []).append(new)
+    a.approved = True
+    return new

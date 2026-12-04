@@ -196,3 +196,5 @@ class AgentAction(BaseModel):
     tailored_resume_id: Optional[str] = None
     application_id: Optional[str] = None
     withdrawn: bool = False
+    approved: bool = False                                       # queued_for_approval only: the person approved it with one tap
+    approves: Optional[str] = None                               # on the resulting applied/enrolled/opted_in entry: id of the queued action it resolves

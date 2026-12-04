@@ -47,6 +47,11 @@ class UndoIn(BaseModel):
     youth_id: str
 
 
+class ApproveIn(BaseModel):
+    youth_id: str
+    now: Optional[datetime] = None
+
+
 class PassportIn(BaseModel):
     youth_id: str
 
@@ -96,6 +101,17 @@ def post_withdraw(action_id: str) -> dict[str, Any]:
         return agent_mod.withdraw(_need(), action_id).model_dump(mode="json")
     except KeyError as e:
         raise HTTPException(404, "unknown action") from e
+
+
+@router.post("/actions/{action_id}/approve")
+def post_approve(action_id: str, body: ApproveIn) -> dict[str, Any]:
+    """One tap on a queued action: submits it and records a new applied/enrolled entry. Idempotent."""
+    d = _need()
+    try:
+        new = agent_mod.approve(d, action_id, body.youth_id, body.now)
+    except agent_mod.ApprovalRefused as e:
+        raise HTTPException(e.code, str(e)) from e
+    return {"action": new.model_dump(mode="json"), "approved_action_id": new.approves}
 
 
 @router.post("/undo")
