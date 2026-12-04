@@ -6,6 +6,8 @@ import { formatIst, passportIdUrl, passportUrl } from './pathwayLogic'
 import { fileToBase64 } from './pathwayShared'
 import type { Education, Fact, Opportunity, Passport, Profile as ProfileT, VerifiedRecord } from './portalTypes'
 import StrengthMeter from './StrengthMeter'
+import VoicePanel from './VoicePanel'
+import { selfReportedLabel, VOICE_L } from './voiceLogic'
 import './pathway.css'
 
 const SLOTS = ['sat_morning', 'sun_morning', 'sat_afternoon', 'sun_afternoon', 'sat_evening', 'wed_evening'] as const
@@ -129,13 +131,16 @@ export default function Profile() {
         {!profile && <p className="small-caveat">{t.needProfile}</p>}
       </section>
 
+      <VoicePanel youthId={youthId} profile={profile} onProfile={p => { adopt(p); setSel(null) }} />
+
       <section className="work-panel pf-facts" aria-labelledby="pf-f">
         <h2 id="pf-f">{t.facts}</h2><p className="small-caveat">{t.factsHint}</p>
         {profile && profile.skills.length > 0 && <div className="pf-skills"><h3>{t.skillsFound}</h3><ul className="chips-row" data-testid="skills">{profile.skills.map(k => <li key={k} className="gap-chip">{k}</li>)}</ul></div>}
         {profile && <StrengthMeter profile={{ age: profile.age, lat: profile.lat ?? 26.45, lon: profile.lon ?? 80.33, district: profile.district, skills: profile.skills, interests: profile.interests, available_slots: profile.slots }} onApply={(k, v) => { if (k === 'slot') toggle(slots, setSlots, v); else if (k === 'interest') toggle(interests, setInterests, v) }} />}
         {profile && profile.facts.length > 0 ? <div className="pf-split">
-          <ul className="pf-factlist" data-testid="facts">{profile.facts.map(f => <li key={f.id}><button type="button" className={`fact ${sel?.id === f.id ? 'on' : ''}`} aria-pressed={sel?.id === f.id} onClick={() => setSel(f)}><span className="fact-id">{f.id}</span><span className="fact-kind">{f.kind}</span>{f.text}</button></li>)}</ul>
+          <ul className="pf-factlist" data-testid="facts">{profile.facts.map(f => <li key={f.id}><button type="button" className={`fact ${sel?.id === f.id ? 'on' : ''}`} aria-pressed={sel?.id === f.id} onClick={() => setSel(f)}><span className="fact-id">{f.id}</span><span className="fact-kind">{f.kind}</span>{f.text}{selfReportedLabel(f, lang) && <em className="fact-self" data-testid="fact-self"> · {selfReportedLabel(f, lang)}</em>}</button></li>)}</ul>
           <div className="pf-source" aria-live="polite" data-testid="source-panel"><h3>{t.source}</h3>{!sel && <p className="small-caveat">{t.pickFact}</p>}
+            {sel?.quote && <p className="pf-quote" data-testid="fact-quote">{VOICE_L[lang].youSaid}: <q>{sel.quote}</q></p>}
             <ol className="pf-lines">{lines.map((l, i) => <li key={i} value={i + 1} className={hl.has(i + 1) ? 'hl' : ''}>{hl.has(i + 1) ? <mark>{l}</mark> : l}</li>)}</ol></div>
         </div> : <p className="empty-state">{t.noFacts}</p>}
       </section>

@@ -1,11 +1,12 @@
 // In-memory mock of /api/portal/* and /api/agent/* (+ the placeholder endpoints). Used when api.ts MOCK is on (?mock=1).
 // State is kept in memory and mirrored to sessionStorage so a refresh in demo mode does not lose it. All shapes follow models.py.
 import { ApiError } from './api'
-import type { AgentAction, AgentActionKind, DigestItem, Fact, FactKind, Mandate, MatchPart, OppMatch, OppType, Opportunity, Org, Passport, Profile, ResearchResult, TailoredResume, VerifiedEntry } from './portalTypes'
+import type { AgentAction, AgentActionKind, DigestItem, Fact, FactKind, Mandate, MatchPart, OppMatch, OppType, Opportunity, Org, Passport, Profile, ResearchResult, TailoredResume, VerifiedEntry, VoiceChip } from './portalTypes'
 import { EDUCATION_ORDER } from './portalTypes'
 import { permissionFor, SIM_BASE_DATE } from './pathwayLogic'
 import { HOLD_REASON, HOLD_TITLE, scanPosting } from './scamLogic'
 import type { WhatIfChips, WhatIfResult, WhatIfWay } from './whatifLogic'
+import { keepGoodChips, mergeVoiceChips, mockVoiceExtract, normalizeText } from './voiceLogic'
 
 const TODAY = SIM_BASE_DATE
 const day = (n: number) => { const [y, m, d] = TODAY.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10) }
@@ -391,6 +392,14 @@ async function route(method: string, path: string, q: URLSearchParams, b: Body, 
     S.profiles[b.youth_id] = { youth_id: b.youth_id, label: label(b.youth_id), age: b.age, district: b.district ?? '', lat: null, lon: null, education: b.education ?? 'none', domicile_up: true, skills: parsed.skills,
       interests: b.interests ?? [], slots: b.slots ?? [], target_roles: old?.target_roles ?? [], resume_lines: parsed.lines, facts: parsed.facts, guardian_consent: b.guardian_consent ?? null }
     return delay(S.profiles[b.youth_id], 350)
+  }
+  if (path === '/portal/profile/voice/extract') return delay(mockVoiceExtract(String(b.text ?? ''), b.lang === 'hi' ? 'hi' : 'en'), 150)      // writes nothing
+  if (path === '/portal/profile/voice/confirm') {
+    const old = S.profiles[b.youth_id]; if (!old) throw new ApiError(404, 'no profile yet: upload a resume or save your details first')
+    const text = normalizeText(String(b.text ?? '')), chips = (b.chips ?? []) as VoiceChip[], good = keepGoodChips(text, chips)
+    if (good.length !== chips.length) throw new ApiError(422, 'some of those words are not in what you said, so nothing was saved', 'span_not_in_text')
+    S.profiles[b.youth_id] = mergeVoiceChips(old, good, b.input === 'voice' ? 'voice' : 'typed')
+    return delay(S.profiles[b.youth_id])
   }
   if (path === '/portal/profile' && method === 'PUT') {
     const old = S.profiles[b.youth_id]

@@ -4,7 +4,7 @@ import { mockPortalHandler } from './mockPortal'
 import { buildOppQuery, toMatchFilters, type PathwayFilters } from './pathwayLogic'
 import type { ExpectedReply, OrgResponse } from './responseLogic'
 import type { SkillHit, WhatIfChips, WhatIfResult } from './whatifLogic'
-import type { ApproveResult, Digest, Mandate, MatchFilters, NewOpportunity, OppMatch, Opportunity, Passport, PostedOpportunity, Profile, ProfileUpdate, ResearchResult, ResumeUpload, RunResult, TailoredResume, VerifiedRecord } from './portalTypes'
+import type { ApproveResult, Digest, Mandate, MatchFilters, NewOpportunity, OppMatch, Opportunity, Passport, PostedOpportunity, Profile, ProfileUpdate, ResearchResult, ResumeUpload, RunResult, TailoredResume, VerifiedRecord, VoiceChip, VoiceExtract } from './portalTypes'
 
 export { MOCK }
 /** The Application a portal apply returns (backend/app/applications.py); drive-only fields are null for other types. */
@@ -40,6 +40,9 @@ export const portal = {
   postOpportunity: (o: NewOpportunity) => call<PostedOpportunity>('POST', '/portal/opportunities', o),
   uploadResume: (r: ResumeUpload) => call<Profile>('POST', '/portal/profile/resume', r),
   putProfile: (p: ProfileUpdate) => call<Profile>('PUT', '/portal/profile', p),
+  /** "Tell us about yourself": reads words into chips and WRITES NOTHING; confirm saves the chips the youth kept (spans re-checked server-side). */
+  voiceExtract: (r: { youth_id: string; text: string; lang: string }) => call<VoiceExtract>('POST', '/portal/profile/voice/extract', r),
+  voiceConfirm: (r: { youth_id: string; text: string; lang: string; chips: VoiceChip[]; input: 'voice' | 'typed' }) => call<Profile>('POST', '/portal/profile/voice/confirm', r),
   getProfile: (youth_id: string) => orNull(call<Profile>('GET', `/portal/profile?youth_id=${enc(youth_id)}`)),
   match: (youth_id: string, lang: string, filters: PathwayFilters | MatchFilters) => call<OppMatch[]>('POST', '/portal/match', { youth_id, lang, filters: 'remoteOnly' in filters ? toMatchFilters(filters) : filters }),
   /** Skill-gap projection on a copy of the profile and record (nothing stored changes). */

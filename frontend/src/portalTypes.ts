@@ -14,7 +14,11 @@ export type Opportunity = {
   slot: string | null; seats: number | null; seats_taken: number; deadline: string | null; hazardous: boolean; sample: boolean; modelled_on: SourceRef | null; posted_at: string
 }
 export type FactKind = 'education' | 'experience' | 'project' | 'skill' | 'certificate' | 'language' | 'achievement' | 'verified'
-export type Fact = { id: string; kind: FactKind; text: string; skills: string[]; numbers: string[]; orgs: string[]; dates: string[]; source_lines: number[]; verified: boolean }
+export type Fact = { id: string; kind: FactKind; text: string; skills: string[]; numbers: string[]; orgs: string[]; dates: string[]; source_lines: number[]; verified: boolean; source?: 'voice' | 'typed' | null; quote?: string | null }
+// POST /portal/profile/voice/extract and /confirm (backend/app/portal/voice.py). Every chip quotes the exact words it came from.
+export type VoiceChipKind = 'skill' | 'experience' | 'location' | 'education' | 'language'
+export type VoiceChip = { kind: VoiceChipKind; value: string; canonical?: string | null; span: string; start: number; end: number; duration?: string | null; confidence?: number | null }
+export type VoiceExtract = { chips: VoiceChip[]; source: 'llm' | 'rules'; note: string; redactions: number; dropped: number }
 export type VerifiedEntry = { opportunity_id: string; title: string; role: string | null; hours: number; skills: string[]; confirmed_by: string; confirmed_at: string }
 // GET /record and POST /record/confirm return this (VerifiedRecord plus the verified facts).
 export type VerifiedRecord = { youth_id: string; hours: number; entries: VerifiedEntry[]; facts?: Fact[] }
