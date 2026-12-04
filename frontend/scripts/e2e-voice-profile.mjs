@@ -2,7 +2,7 @@
 // utterance (nothing is sent yet), Read my words -> chips that each quote their span, nothing saved, remove one chip, Confirm -> the profile shows the kept facts
 // (marked self-reported) and not the removed one, Hindi labels; then the microphone variants with a stub window.SpeechRecognition (fills the box, error and
 // unsupported browsers keep the typed box working).
-// Same pattern as e2e-whatif.mjs: starts uvicorn (SEWA_LLM_MODE=replay: no model, so the rules reader answers) and vite itself at BelowNormal and kills them by PID.
+// Same pattern as e2e-whatif.mjs: starts uvicorn (SEWA_LLM_MODE=replay: the first utterance replays the committed model answer from backend/data/llm_cache, i.e. the stage path with the span gate and rules top-up; words with no cached answer fall back to the rules reader) and vite itself at BelowNormal and kills them by PID.
 // Run from frontend/:  node scripts/e2e-voice-profile.mjs
 // Env: SEWA_PYTHON, E2E_STATE, SCREENSHOT_DIR (default ../docs/screens/voice), API_PORT (8066), WEB_PORT (5201). If BASE_URL is set, that
 // already-running stack is used and no servers are started.
@@ -112,11 +112,11 @@ try {
   await chips(page).first().waitFor()
   expect(voiceReqs.join() === 'POST extract', 'exactly one extract call: ' + voiceReqs)
   const got = await values(page)
-  for (const w of ['experience:tuition padhaya', 'skill:tutoring', 'skill:ms excel', 'location:Kanpur Nagar']) expect(got.includes(w), `chip ${w} in ${got}`)
+  for (const w of ['experience:Tutoring', 'skill:tutoring', 'skill:ms excel', 'location:Kanpur Nagar']) expect(got.includes(w), `chip ${w} in ${got}`)
   const spans = await panel(page).getByTestId('voice-span').allInnerTexts()
   expect(spans.length === got.length && spans.every(s => UTTERANCE.includes(s)), 'every chip shows a span that is literally in the words: ' + JSON.stringify(spans))
-  expect(spans.includes('2 saal tuition padhaya') && spans.includes('Kanpur mein rehta hoon'), 'spans: ' + JSON.stringify(spans))
-  expect(/Read by/.test(await panel(page).getByTestId('voice-note').innerText()), 'the note says who read it: ' + await panel(page).getByTestId('voice-note').innerText())
+  expect(spans.includes('maine 2 saal tuition padhaya') && spans.includes('Kanpur mein rehta hoon'), 'spans: ' + JSON.stringify(spans))
+  expect(/Read by the AI model/.test(await panel(page).getByTestId('voice-note').innerText()), 'the note says who read it: ' + await panel(page).getByTestId('voice-note').innerText())
   const afterRead = await profileApi()
   expect(JSON.stringify(afterRead) === JSON.stringify(before), 'reading the words saved nothing')
   await panel(page).scrollIntoViewIfNeeded()
@@ -132,16 +132,16 @@ try {
   await panel(page).getByTestId('voice-added').waitFor()
   expect(voiceReqs.join() === 'POST extract,POST confirm', 'extract then confirm: ' + voiceReqs)
   const facts = page.getByTestId('facts')
-  await facts.locator('li', { hasText: 'tuition padhaya (2 saal)' }).waitFor()
+  await facts.locator('li', { hasText: 'Tutoring (2 saal)' }).waitFor()
   expect(await facts.locator('li', { hasText: 'self-reported' }).count() >= 2, 'new facts carry the self-reported badge')
   expect(await facts.locator('li', { hasText: /excel/i }).count() === 0, 'no Excel fact')
   const after = await profileApi()
   const mine = after.facts.filter(f => f.source)
   expect(mine.length >= 2 && mine.every(f => f.source === 'typed' && f.verified === false && f.source_lines.length === 0 && f.quote), 'stored facts are typed, unverified and quote the words: ' + JSON.stringify(mine))
-  expect(mine.some(f => f.quote === '2 saal tuition padhaya') && !after.skills.includes('ms excel') && after.skills.includes('tutoring'), 'kept chips saved, removed one not: ' + after.skills)
+  expect(mine.some(f => f.quote === 'maine 2 saal tuition padhaya') && !after.skills.includes('ms excel') && after.skills.includes('tutoring'), 'kept chips saved, removed one not: ' + after.skills)
   expect(after.district === 'Kanpur Nagar' && await page.locator('label.field', { hasText: 'District' }).locator('input').inputValue() === 'Kanpur Nagar', 'district moved to Kanpur Nagar')
   expect(after.facts.length === before.facts.length + mine.length && (await panel(page).getByTestId('voice-text').inputValue()) === '', 'panel cleared after confirm')
-  await facts.locator('li', { hasText: 'tuition padhaya (2 saal)' }).locator('button').click()
+  await facts.locator('li', { hasText: 'Tutoring (2 saal)' }).locator('button').click()
   expect(/2 saal tuition padhaya/.test(await page.getByTestId('fact-quote').innerText()), 'selecting the fact shows the words it came from')
   await page.getByTestId('facts').scrollIntoViewIfNeeded()
   await shot(page, '04-confirmed-facts'); step('6 confirm saved ' + mine.length + ' self-reported facts, not the Excel chip; district Kanpur Nagar')
@@ -156,9 +156,9 @@ try {
   await panel(page).getByTestId('voice-extract').click()
   await chips(page).first().waitFor()
   const hv = await values(page)
-  for (const w of ['experience:ट्यूशन पढ़ाया', 'skill:ms excel', 'skill:tally', 'location:Lucknow']) expect(hv.includes(w), `Hindi chip ${w} in ${hv}`)
+  for (const w of ['experience:Tutoring', 'skill:ms excel', 'skill:tally', 'location:Lucknow']) expect(hv.includes(w), `Hindi chip ${w} in ${hv}`)
   expect((await chips(page).first().innerText()).includes('अनुभव') || (await panel(page).innerText()).includes('कौशल'), 'chip kind labels are Hindi')
-  expect(/सरल नियमों से पढ़ा/.test(await panel(page).getByTestId('voice-note').innerText()), 'Hindi note')
+  expect(/AI मॉडल ने पढ़ा/.test(await panel(page).getByTestId('voice-note').innerText()), 'Hindi note')
   expect(await panel(page).getByTestId('voice-confirm').innerText() === 'पक्का करें और प्रोफ़ाइल में जोड़ें', 'Hindi confirm button')
   await panel(page).scrollIntoViewIfNeeded()
   await shot(page, '05-hindi'); step('7 Hindi labels and a Devanagari utterance: ' + hv.join(' | '))
