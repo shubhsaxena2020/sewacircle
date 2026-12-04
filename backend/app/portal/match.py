@@ -9,7 +9,7 @@ Scores
 volunteer_drive : youth.recommend() is called unchanged (skills 40, availability 25, distance 20, interests 15), so the
                   existing drive numbers do not change. See ``profile_to_youth`` for the input it receives.
 other types     : skills 40, schedule 5, location 25, interests 20, verified 10 (sum 100).
-  skills    40  required skills covered (85%) + nice-to-have covered (15%); an opportunity with no listed skills scores 70%.
+  skills    40  required skills covered (85%) + nice-to-have covered (15%); an opportunity with no listed skills, or only nice-to-have ones that are not held, scores 70% (OPEN_ENTRY_SKILL_FLOOR).
   schedule   5  start-date fit x duration fit. Start 0-45 days away = 1.0, 46-120 = 0.7, later = 0.4, already running = 0.5,
                 no date = 0.7. Duration: up to 26 weeks = 1.0; longer = 0.8 for school/UG students, else 1.0.
   location  25  remote = 1.0. Onsite: within 15 km = 1.0, falling to 0 at 120 km (youth haversine); no coordinates: same
@@ -37,6 +37,7 @@ from .skilllex import canon
 
 WEIGHTS = {"skills": 40, "schedule": 5, "location": 25, "interests": 20, "verified": 10}
 VERIFIED_HOURS_REF = 8.0
+OPEN_ENTRY_SKILL_FLOOR = 0.7   # skills score of an opportunity that lists only nice-to-have skills when none is held
 LOC_FULL_KM = 15.0      # onsite fit is 1.0 up to this distance ...
 LOC_ZERO_KM = 120.0     # ... and falls linearly to 0 at this distance
 EDU_LABEL = {"none": "no minimum", "class10": "Class 10", "class12": "Class 12", "ug_student": "an undergraduate course", "graduate": "a degree"}
@@ -176,7 +177,7 @@ def _skill_score(opp: Opportunity, have: set[str]) -> tuple[float, list[str], li
     hit_n = [s for s in nice if s in have]
     r = (len(hit_r) / len(req)) if req else 1.0
     n = (len(hit_n) / len(nice)) if nice else r
-    return (0.85 * r + 0.15 * n if req else n), hit_r + hit_n, miss, nice
+    return (0.85 * r + 0.15 * n if req else max(n, OPEN_ENTRY_SKILL_FLOOR)), hit_r + hit_n, miss, nice
 
 
 def _schedule_score(opp: Opportunity, profile: Profile, today: date) -> tuple[float, str, str]:
