@@ -152,8 +152,8 @@ try {
   // 10. organiser posts an opportunity
   await go('/post')
   await page.getByTestId('post-type').selectOption('fellowship')
-  await page.locator('label.field', { hasText: 'Title' }).first().locator('input').fill('Rural youth fellowship (e2e sample)')
-  await page.locator('label.field', { hasText: 'Organisation name' }).locator('input').fill('E2E Sample Trust')
+  await page.locator('label.field', { hasText: 'Title' }).first().locator('input').fill('Sample: Rural youth fellowship')
+  await page.locator('label.field', { hasText: 'Organisation name' }).locator('input').fill('Gomti Civic Trust (sample)')
   await page.locator('label.field', { hasText: 'Minimum verified volunteer hours' }).locator('input').fill('12')
   await page.getByRole('button', { name: 'Post it' }).click()
   await page.getByTestId('posted').waitFor()

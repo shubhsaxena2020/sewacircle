@@ -34,6 +34,15 @@ Edit `.env`, then restart `ops\start.ps1`. Full variable list: `.env.example`.
 | Back to the gateway | clear `LLM_PROVIDER`; uses `SEWA_LLM_BASE_URL`, `SEWA_LLM_API_KEY`, `SEWA_LLM_MODEL` |
 Check: `/api/health` reports the active `model` and `llm_mode`. A missing key or model fails fast with a clear error before any network call. The OpenAI request sends `max_completion_tokens` (no `temperature`) so current models accept it; if an organiser model rejects something, adjust `_request_body` in `llm/client.py`. Phone/email/ID numbers and person names are masked before every call (both providers). Live OpenAI calls were **not** tested (no key before the event): run one real extraction first thing, with `SEWA_LLM_MODE=record`, and watch the first error text.
 
+## Phone verification on stage
+A judge scans the passport QR (Profile page -> "Issue my passport") with their own phone and sees "Valid". The QR must point at an address the phone can reach, not `localhost`.
+1. Put the phone and the laptop on the **same Wi-Fi or hotspot**.
+2. On the laptop run `powershell -ExecutionPolicy Bypass -File ops\start.ps1 -Lan`. It finds the laptop's Wi-Fi IPv4 (it skips WSL, Hyper-V, VirtualBox and other virtual adapters), prints `Phone URL: http://<ip>:5173`, sets `PUBLIC_BASE_URL` to it and makes vite listen on all interfaces. Open the site on the laptop at that same URL, so the QR and the verify link match.
+3. **Allow the Windows Firewall prompt** the first time (node.exe, and python.exe if asked), on Private networks. If you missed it: Windows Security -> Firewall -> Allow an app -> node.exe -> Private.
+4. If the venue Wi-Fi isolates clients (the phone cannot reach the laptop even on the same network, common on guest Wi-Fi): turn on the **phone's hotspot**, join the laptop to it, then run `ops\start.ps1 -Lan` again so it picks up the new IP.
+5. **30-second test before going on stage:** on the laptop issue a passport, then on the phone open the printed `Phone URL` (the site should load), scan the QR, and check the page says "Valid". If the QR scan fails, type the verify link shown under the QR into the phone browser. If the phone cannot load the site at all, go to step 4.
+The QR carries only the passport id (`/passport/SP-XXXXXXXXXX`); the page fetches the passport from the laptop and re-checks its signature there, so the laptop must stay up and the demo must not be reset between issuing and scanning (reset clears issued passports). Without `-Lan` nothing changes: `PUBLIC_BASE_URL` stays unset and the QR uses the page's own address.
+
 ## Recording the 3-5 minute demo video
 1. `?mock=1` is for emergencies only; record against the real backend in `replay`/`record` mode so answers are stable.
 2. Script (Sugandhi): problem in one sentence -> brief in Hindi -> roles -> READY / NOT READY + recruit request -> drop a volunteer -> your new modules (M1-M4) -> evidence card -> ledger verify -> "AI reads, solver decides, human approves, all data synthetic".
