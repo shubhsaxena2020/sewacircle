@@ -115,7 +115,8 @@ def test_matrix_invariants():
     assert capabilities.may("viewer", "read_eval") is True
     assert capabilities.may("viewer", "read_cards") is False
     for role, entry in capabilities.CAPABILITIES.items():
-        assert set(entry["actions"]) <= set(capabilities.CAPABILITIES["organiser"]["actions"]), role
+        # host_confirm_application is host-only by design: the organiser must not attest that someone attended.
+        assert set(entry["actions"]) - {"host_confirm_application"} <= set(capabilities.CAPABILITIES["organiser"]["actions"]), role
         assert "capabilities" in entry["screens"]
 
 
