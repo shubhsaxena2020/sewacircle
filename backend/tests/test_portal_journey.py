@@ -19,7 +19,7 @@ DATA = Path(__file__).resolve().parents[1] / "app" / "portal" / "data"
 ORG = {"X-Demo-Role": "organiser"}
 HOST = {"X-Demo-Role": "host"}
 NOW = "2026-12-08T22:00:00"
-FELLOWSHIP = dict(type="fellowship", title="Sample: Community fellowship", summary="civic work", org_name="Zed Trust (sample)",
+FELLOWSHIP = dict(type="fellowship", title="Sample: Community fellowship", summary="civic work", org_name="Gomti Civic Trust (sample)",
                   district="Lucknow", min_age=18, seats=5, deadline="2026-12-30", start_date="2027-01-10", duration_weeks=20,
                   keywords=["civic"], pay={"kind": "stipend", "amount_min": 5000, "amount_max": 5000, "period": "month"})
 

@@ -169,6 +169,7 @@ def reset() -> None:
     with _LOCK:
         _APPS.clear()
         _PASSPORTS.clear()
+        passport_mod.reset_issued()
         _COUNTER = 0
 
 
@@ -224,6 +225,7 @@ def _issue_passport(record: Any, label: str) -> str:
     pid = passport_mod.passport_id_for(record, label)
     if pid not in _PASSPORTS:
         _PASSPORTS[pid] = passport_mod.issue(record, label)
+    passport_mod.remember(_PASSPORTS[pid])
     return pid
 
 

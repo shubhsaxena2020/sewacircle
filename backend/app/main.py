@@ -43,7 +43,7 @@ from .llm.client import LLMError
 from .schemas import (Assignment, AttendanceRow, CapabilitySet, ContributionCard, Counterfactual, DropoutResult,
                       DriveShareSummary, DriveStatus, DriveStatusRow, EvalReport, ExtractionResult, Flag, LedgerEntry,
                       LedgerVerification, RosterOptions, RosterResult, ShareLink, SharedRoleCount, TaskSpec, Volunteer)
-from . import applications, capabilities, demo_mode, i18n, share, strength, trust
+from . import applications, capabilities, demo_mode, i18n, public_links, share, strength, trust
 from . import youth as youth_mod
 from .portal import state as portal_state
 from .solver import api as solver
@@ -55,6 +55,7 @@ _DISTRICTS_JSON = Path(__file__).resolve().parents[2] / "docs" / "research" / "u
 
 app = FastAPI(title="SewaCircle", version="0.1.0-idea-stage-prototype")
 app.include_router(trust.router)
+app.include_router(public_links.router)
 _origins = [o.strip() for o in os.environ.get("SEWA_CORS", "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000,http://127.0.0.1:8000").split(",") if o.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=_origins, allow_methods=["*"], allow_headers=["*"])
 

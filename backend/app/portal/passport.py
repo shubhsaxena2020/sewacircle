@@ -11,6 +11,7 @@ import hashlib
 import hmac
 import json
 import os
+import threading
 from datetime import datetime, timezone
 from typing import Any, Optional
 
@@ -52,6 +53,27 @@ def build_claims(record: VerifiedRecord, profile_label: str) -> dict[str, Any]:
 def passport_id_for(record: VerifiedRecord, profile_label: str) -> str:
     """Deterministic id: changes whenever the verified record changes."""
     return "SP-" + hashlib.sha256(_canon(build_claims(record, profile_label))).hexdigest()[:10].upper()
+
+
+_ISSUED_LOCK = threading.Lock()
+_ISSUED: dict[str, dict[str, Any]] = {}   # passport_id -> latest issued passport, so GET /api/passport/{id} works cold
+
+
+def remember(passport: dict[str, Any]) -> dict[str, Any]:
+    """Keep an issued passport so a verify link (which carries only the id) can be opened on another device."""
+    with _ISSUED_LOCK:
+        _ISSUED[passport["passport_id"]] = passport
+    return passport
+
+
+def lookup(passport_id: str) -> Optional[dict[str, Any]]:
+    with _ISSUED_LOCK:
+        return _ISSUED.get(passport_id)
+
+
+def reset_issued() -> None:
+    with _ISSUED_LOCK:
+        _ISSUED.clear()
 
 
 def issue(record: VerifiedRecord, profile_label: str, now: Optional[datetime] = None) -> dict[str, Any]:
