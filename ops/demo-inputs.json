@@ -1,0 +1,29 @@
+{
+  "_about": "The exact demo inputs. ops/prewarm.py reads this file; type or paste the SAME text on stage (a model answer is cached by the exact prompt text). All data is synthetic. Do not edit one side without the other.",
+  "youth_id": "prewarm-youth",
+  "extract_roles": {
+    "_note": "The 'Hindi sample' button loads the brief of the first task from /api/tasks. brief_text stays null to use that task as the app does; set a string only to warm a different brief.",
+    "task_index": 0,
+    "brief_text": null
+  },
+  "evidence": {
+    "_note": "Console, Evidence tab: the host notes box and one attendance hours box per rostered volunteer (every box is 5).",
+    "host_notes": "The team completed its water and hygiene setup. One paper attendance entry needs review: 8 hours claimed, 5 recorded.",
+    "attendance_hours": 5
+  },
+  "voice": {
+    "_note": "Profile page, voice panel, 'Read my words' (Hinglish).",
+    "lang": "en",
+    "text": "Main 19 saal ki hoon, Kanpur Dehat se. Maine do saal tak gaon ke bachchon ko padhaya aur main Excel aur Canva chala leti hoon. Mujhe health camp mein volunteer karna accha lagta hai."
+  },
+  "interview": {
+    "_note": "Pathway, Practise interview. The questions depend on the posting and the person's verified record, so warm it while the person has no verified hours yet (before 'Confirm hours'). opportunity_id is the first unlocked card of the demo profile on the seeded data; change it if your stage profile shows a different first card. The answer is scored for the first question.",
+    "opportunity_id": "opp-ws-resume",
+    "lang": "en",
+    "answer": "I helped run a small health awareness camp in my village in March. I handed out leaflets, kept the attendance sheet and explained hand washing to about 40 people in Hindi. It taught me to stay calm and to check the numbers twice."
+  },
+  "scam": {
+    "_note": "Scam shield beat. The posting is the self-test file from HACKDAY.md, so it is not copied here.",
+    "posting_file": "ops/scam-ai-selftest.json"
+  }
+}

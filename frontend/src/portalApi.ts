@@ -1,5 +1,6 @@
 // Every call of the SevaSetu Pathway frontend. Real endpoints: /api/portal/* and /api/agent/*. In ?mock=1 mode everything is served by mockPortal.ts.
 import { ApiError, MOCK } from './api'
+import { dedupeInflight } from './inflight'
 import { mockPortalHandler } from './mockPortal'
 import { buildOppQuery, toMatchFilters, type PathwayFilters } from './pathwayLogic'
 import type { IQuestions, IScore } from './interviewLogic'
@@ -65,7 +66,7 @@ export const portal = {
   apply: (youth_id: string, opportunity_id: string, lang: string) => call<PortalApplication>('POST', '/portal/apply', { youth_id, opportunity_id, lang }),
   myApplications: (youth_id: string) => call<PortalApplication[]>('GET', `/youth/applications?youth_id=${enc(youth_id)}`),
   /** Mock interview (private practice; nothing is stored): questions grounded in the posting and the verified record, and a rubric score. */
-  interviewQuestions: (youth_id: string, opportunity_id: string) => call<IQuestions>('POST', '/portal/interview/questions', { youth_id, opportunity_id }),
+  interviewQuestions: (youth_id: string, opportunity_id: string) => dedupeInflight(`iq:${youth_id}:${opportunity_id}`, () => call<IQuestions>('POST', '/portal/interview/questions', { youth_id, opportunity_id })),
   interviewScore: (youth_id: string, opportunity_id: string, question_id: string, answer: string, lang: string) => call<IScore>('POST', '/portal/interview/score', { youth_id, opportunity_id, question_id, answer, lang }),
 }
 

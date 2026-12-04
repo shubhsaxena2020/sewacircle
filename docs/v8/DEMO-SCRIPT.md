@@ -45,7 +45,7 @@ The pitch word is "pathway", never "portal".
 
 | # | On screen | Exact clicks | Say | Time | Mode |
 |---|---|---|---|---|---|
-| 2a | `/profile` | Fill age 19, pick Education and Health, a Sat morning slot; choose the sample resume file (`sample-resume.txt`), click **Upload and read resume** | "A young person uploads a resume. Phone, email and names are masked before any model sees it. Each parsed fact points at its source line." | 15 s | Rule parser OFFLINE; the LLM parse is LIVE |
+| 2a | `/profile` | Fill age 19, pick Education and Health, a Sat morning slot; choose the sample resume file (`sample-resume.txt`), click **Upload and read resume** | "A young person uploads a resume. Phone, email and names are masked before any model sees it. Each parsed fact points at its source line." | 15 s | OFFLINE. By default the resume is read by the rule parser only: no model call and no AI label, so do not say an AI read it. An optional model refinement exists but is OFF unless the backend was started with `SEWA_PORTAL_LLM=1` (set it in `.env` before `ops\start.ps1`); if you turn it on, upload the sample resume once beforehand so the answer is saved, and expect a model wait the first time. `ops\prewarm.ps1` does not cover it |
 | 2b | `/pathway` | Open it | "Six kinds of opportunity, one explained match. The fellowship is locked: it needs 12 verified hours and the person has 0. Locked is never hidden, and never traded against the score." | 15 s | OFFLINE |
 | 2c | Same page, the "what if" panel | Click the first skill chip | "What if they learn one more skill? The same match engine is re-run on a copy and shows what opens up." | 10 s | OFFLINE |
 | 2d | `/profile` as **host** | Pick the drive, hours 14, role "Hygiene volunteer", click **Confirm hours** | "A host confirms 14 hours. That, not a self-claim, builds the verified record." | 15 s | OFFLINE |
@@ -78,8 +78,8 @@ Backup if the phone cannot reach the laptop: open the verify link on the laptop;
 | # | On screen | Exact clicks | Say | Time | Mode |
 |---|---|---|---|---|---|
 | 5a | `/agent` | Tick the consent box, click **Save mandate** | "The user sets a standing mandate once: types, pay, excluded organisations, a limit of 30 days, capped per day. 18 and over only. Under 18 the agent only suggests." | 10 s | OFFLINE |
-| 5b | Same | Click **Run overnight** | "A simulated night. The agent applies within the mandate, holds what it should not send, and queues the rest for one tap." | 10 s | OFFLINE with rule-based tailoring; LLM tailoring is LIVE |
-| 5c | Digest | Click **View tailored resume** on the held item (the red "held" line) | "This is the fabrication contrast. A tailored resume line may only reword facts the person actually has. The gate holds a line whose number, date, organisation or skill is not in the cited facts." | 10 s | OFFLINE in mock; real agent OFFLINE with rules path |
+| 5b | Same | Click **Run overnight** | "A simulated night. The agent applies within the mandate, holds what it should not send, and queues the rest for one tap." | 10 s | OFFLINE. Tailoring here is rules-based: the overnight agent calls `tailor()` without the model (`agent.py`), and there is no environment switch for it. The model path (`use_llm=True`) exists in `tailor.py` but is not wired to the agent; turning it on needs a code change, was not tested live, and is not recommended for stage |
+| 5c | Digest | On the real backend: click **View tailored resume** on an **applied** item; the badge reads "Truth gate: PASS" and each line has a fact chip. Then show the fabrication contrast from the backup slide below. To click a red "held" line instead, open the same page with `?mock=1` | "Every tailored line cites the facts it came from, and the gate checks it. This one passes. A line whose number, date, organisation or skill is not in the cited facts is held and never sent." (Then, on the slide: "this is what happens to a naive AI rewrite".) | 10 s | **Real backend: the red line is NOT reachable.** The digest never has a held item there, because rules tailoring only rewords the person's own facts and cannot fabricate (live dry run, `TIMINGS-LIVE.md` row 36: no `.dg-held_by_truth_gate` item). The held item exists only in `?mock=1`, where the mock agent returns a held resume. Do not promise a red line on the real backend |
 | 5d | Digest | Click **Withdraw** on one applied item | "Everything is in the digest and one tap withdraws it." | 5 s | OFFLINE |
 
 ### The fabrication contrast, with its caveats (say or have on a backup slide)
@@ -107,10 +107,12 @@ Source: `backend/eval/portal/results/tailor-2026-12-05.md` (also in `docs/EVAL_R
 |---|---|
 | 1d NOT READY gap with recruit request | Mock task list has no task-05; needs the real backend (works there in replay) |
 | 3b "rules + AI check" badge | Needs a live model on a newly posted opportunity; replay gives "rules-only check" for any new posting |
-| New Hindi brief extraction, new evidence drafting, LLM resume tailoring, live research | Need a live model; the sample brief and prepared notes are cached |
+| New Hindi brief extraction, new evidence drafting, live research | Need a live model; the sample brief and prepared notes are cached (run `ops\prewarm.ps1`) |
+| 5c the red "held" line in the digest | Not produced by the real backend (rules tailoring never fabricates); use the backup slide or `?mock=1` |
+| Resume parse and agent tailoring by a model | Off by default (rules). Parse needs `SEWA_PORTAL_LLM=1`; tailoring has no switch (code change) |
 | 4b phone scan | Needs phone and laptop on the same network |
 
 ## Backup plan
-- Backend down: open `http://localhost:5173/?mock=1`. Beats 1a-1c, 1f-1i, 2, 4a, 5 work. Beat 3 shows held postings without the AI badge. Beat 1d does not work.
+- Backend down: open `http://localhost:5173/?mock=1`. Beats 1a-1c, 1f-1i, 2, 4a, 5 work (and only here does 5c show the red held line). Beat 3 shows held postings without the AI badge. Beat 1d does not work.
 - No model: say "rules-only" on Beat 3 and quote the rules-only recall (0.40 on set 3, 0.80 on set 4).
 - Recorded video: `cd frontend; node scripts/record-demo.mjs` writes to `docs/demo` (needs Playwright browsers).
