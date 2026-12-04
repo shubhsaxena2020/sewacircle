@@ -6,6 +6,7 @@ import { computeTimeline } from './applyLogic'
 import MatchBreakdown from './MatchBreakdown'
 import { badgeFor, organiserNudge } from './responseLogic'
 import { useUi } from './ui-context'
+import Teams from './Teams'
 import type { TaskSpec } from './types'
 import './apply.css'
 
@@ -93,5 +94,6 @@ export default function Applicants() {
       {data && data.applicants.length === 0 ? <p className="empty-state">{t.none}</p> : <div className="applicant-list">{data?.applicants.map(a => <ApplicantCard key={a.id} a={a} weights={data.weights} can={can} busy={busy}
         onDecide={(d, r) => run(() => api.decideApplicant(a.id, d, r))} onAttended={() => run(() => api.markAttended(a.id))} onHostConfirm={() => run(() => api.hostConfirmApplication(a.id))} />)}</div>}
     </section>
+    {can('form_teams') && <Teams opportunityId={taskId} />}
   </div>
 }

@@ -6,6 +6,7 @@ import { EDUCATION_ORDER } from './portalTypes'
 import { permissionFor, SIM_BASE_DATE } from './pathwayLogic'
 import { mockInterview } from './mockInterview'
 import { HOLD_REASON, HOLD_TITLE, scanPosting } from './scamLogic'
+import { mockTeamsRoute } from './mockTeams'
 import type { WhatIfChips, WhatIfResult, WhatIfWay } from './whatifLogic'
 import { keepGoodChips, mergeVoiceChips, mockVoiceExtract, normalizeText } from './voiceLogic'
 import { mockSchemesCheck } from './mockSchemes'
@@ -374,6 +375,7 @@ const wiLookup = (q: string) => { const t = q.trim().toLowerCase(); if (!t) retu
   return all.filter(s => s.replace(/_/g, ' ').includes(t)).sort((a, c) => Number(c.startsWith(t)) - Number(a.startsWith(t)) || a.length - c.length).slice(0, 8).map(s => ({ skill: s, label: s.replace(/_/g, ' ') })) }
 
 async function route(method: string, path: string, q: URLSearchParams, b: Body, role: string): Promise<unknown> {
+  if (path.startsWith('/teams')) return delay(await mockTeamsRoute(method, path, q, b, role, allOpps(), new Set(mockScamHeld().keys())))
   if (path === '/portal/opportunities' && method === 'GET') return delay(applyFilters(openOpps(), { types: q.getAll('type'), district: q.get('district'), remote_only: q.get('remote_only') === 'true', min_pay: Number(q.get('min_pay') ?? 0), query: q.get('q') }))
   if (path.startsWith('/portal/opportunities/') && method === 'GET') { const o = allOpps().find(x => x.id === path.split('/').pop()); if (!o) throw new ApiError(404, 'unknown opportunity'); if (mockScamHeld().has(o.id)) throw new ApiError(404, 'this posting is on hold for review'); return o }
   if (path === '/portal/opportunities' && method === 'POST') {

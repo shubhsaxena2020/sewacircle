@@ -1,0 +1,10 @@
+ok  1 demo reset
+ok  2 ten youth applied to opp-ws-health (API setup)
+ok  3 formed 2 teams with explanations, rule, metrics and the excluded minor
+ok  4 locked app-0001 in team 1
+ok  5 swapped app-0001 and app-0006 (teams 1 and 2) and re-solved
+ok  6 organiser confirmed the teams
+ok  7 youth sees "Your team" with 4 teammates and the reason, no contact data
+ok  8 Hindi labels, reasons and rule on both screens
+ok  9 only the organiser may form teams; internships are refused
+PASSED

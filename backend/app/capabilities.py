@@ -60,7 +60,7 @@ CAPABILITIES: dict[str, dict[str, tuple[str, ...]]] = {
                     "draft_cards", "confirm_card", "correct_card", "reject_card", "request_revision",
                     "export_credential", "share_drive", "reset_demo", "post_opportunity", "confirm_record",
                     "read_applicants", "decide_applicant", "mark_attended",
-                    "read_reports", "release_drive", "check_schemes", "practise_interview"),
+                    "read_reports", "release_drive", "check_schemes", "practise_interview", "form_teams"),
     },
     "host": {
         "screens": ("evidence", "ledger", "evaluation", "drive_summary", "capabilities"),
