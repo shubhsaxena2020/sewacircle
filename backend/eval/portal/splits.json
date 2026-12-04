@@ -1,0 +1,31 @@
+{
+ "dev": [
+  "p01",
+  "p02",
+  "p03",
+  "p05",
+  "p06",
+  "p08",
+  "p09",
+  "p10",
+  "p12",
+  "p14",
+  "p15",
+  "p16",
+  "p18",
+  "p20",
+  "p21",
+  "p23"
+ ],
+ "blind": [
+  "p04",
+  "p07",
+  "p11",
+  "p13",
+  "p17",
+  "p19",
+  "p22",
+  "p24"
+ ],
+ "note": "Fixed before any run or tuning. BLIND is never used to choose a parameter."
+}
