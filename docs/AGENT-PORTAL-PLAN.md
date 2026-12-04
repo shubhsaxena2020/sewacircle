@@ -150,3 +150,10 @@ Tailored     id, opportunity_id, lines[{text, fact_ids[], ok, problems[]}], ats_
 3. **"Overnight auto-apply is risky."** It is approval-by-policy: a time-boxed, capped mandate, 18+ only, inside our platform
    only, fully logged, and reversible with one tap.
 4. **"Do you research people?"** No. We research roles and fields, with citations. Nothing searches a person's name.
+
+## Backend integration notes (2026-12-05)
+- One apply flow (`applications.py`) serves every type. Status wording for non-drive types: in_crew = "Selected / Enrolled", standby = "Waitlisted", not_needed = "Not selected this time" (`status_label` on the application).
+- Guards for non-drive types: duplicate 409, seats full 409 (workshops/programmes hold a seat from application, other types from in_crew), locked 422 with the reason, overlapping workshop/programme/drive dates 409 `slot_conflict`. MAX_ACTIVE=3 is a drive cap for the youth's own applications; the agent is governed by the mandate caps.
+- host_confirm feeds the verified record: hours default 4 (drive), 3 (workshop), 0 otherwise (an explicit `hours` always wins).
+- Approving a queued action keeps it (`approved=true`) and adds a new applied/enrolled/opted_in entry (`approves` = the queued id); approvals do not count toward the agent's daily cap.
+- Internship, fellowship and job applications get a Seva Passport when the youth has verified hours; the organiser view shows the server-side verify result.
