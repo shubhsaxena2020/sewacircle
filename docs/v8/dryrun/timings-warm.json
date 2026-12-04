@@ -1,0 +1,455 @@
+{
+  "base": "http://localhost:5299",
+  "run": "warm",
+  "gpu": true,
+  "mode": "real backend + real vite (no ?mock=1)",
+  "viewport": "1440x900 headless chromium",
+  "total_ms": 17656,
+  "steps": [
+    {
+      "n": 1,
+      "beat": "1 V0 story",
+      "step": "open / (Story)",
+      "ms": 887,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 2,
+      "beat": "1 V0 story",
+      "step": "click \"Plan the crew\" -> crew shown",
+      "ms": 493,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 3,
+      "beat": "1 V0 story",
+      "step": "verdict section visible (READY)",
+      "ms": 1434,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 4,
+      "beat": "1 V0 story",
+      "step": "gap section: NOT READY + recruit request (real backend)",
+      "ms": 621,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 5,
+      "beat": "1 V0 story",
+      "step": "click drop a volunteer -> result",
+      "ms": 577,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 6,
+      "beat": "1b V0 console",
+      "step": "open /console",
+      "ms": 576,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 7,
+      "beat": "1b V0 console",
+      "step": "Hindi sample -> Extract roles -> draft shown",
+      "ms": 675,
+      "ok": true,
+      "error": null,
+      "ai": true,
+      "label": "AI DRAFT cc/claude-sonnet-5-5 · cached response",
+      "note": null
+    },
+    {
+      "n": 8,
+      "beat": "1b V0 console",
+      "step": "Build crew -> crew board",
+      "ms": 558,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 9,
+      "beat": "1b V0 console",
+      "step": "Evidence tab -> Draft contribution cards",
+      "ms": 859,
+      "ok": true,
+      "error": null,
+      "ai": true,
+      "label": "CONTRIBUTION CARD DRAFT",
+      "note": null
+    },
+    {
+      "n": 10,
+      "beat": "1b V0 console",
+      "step": "host role: Confirm first card",
+      "ms": 154,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 11,
+      "beat": "1b V0 console",
+      "step": "Ledger tab -> Verify hash chain -> \"Chain verified\"",
+      "ms": 826,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 12,
+      "beat": "2 pathway",
+      "step": "open /profile, fill age and interests",
+      "ms": 710,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 13,
+      "beat": "2 pathway",
+      "step": "upload resume -> facts (rule parser)",
+      "ms": 310,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": "resume parse is rules-only unless SEWA_PORTAL_LLM=1 (not set here); no model call on this step"
+    },
+    {
+      "n": 14,
+      "beat": "W2 voice profile",
+      "step": "Hinglish \"Read my words\" -> chips",
+      "ms": 283,
+      "ok": true,
+      "error": null,
+      "ai": true,
+      "label": "data-source=llm; Read by the AI model, checked by simple rules. Every chip quotes your own words. Remove anything that is wrong, then confirm.; chips=5",
+      "note": null
+    },
+    {
+      "n": 15,
+      "beat": "W2 voice profile",
+      "step": "voice: Confirm chips -> added to profile",
+      "ms": 98,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 16,
+      "beat": "2 pathway",
+      "step": "open /pathway: 6 types, locked fellowship",
+      "ms": 898,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 17,
+      "beat": "2 pathway",
+      "step": "join a drive",
+      "ms": 111,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 18,
+      "beat": "2 pathway",
+      "step": "what-if: click first skill chip -> result",
+      "ms": 410,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 19,
+      "beat": "W2 mock interview",
+      "step": "Practise interview -> questions shown",
+      "ms": 439,
+      "ok": true,
+      "error": null,
+      "ai": true,
+      "label": "Questions made from this posting · Questions polished by AI · You have no verified hours yet, so every question comes from the posting.",
+      "note": null
+    },
+    {
+      "n": 20,
+      "beat": "W2 mock interview",
+      "step": "type an answer -> Score it -> feedback",
+      "ms": 225,
+      "ok": true,
+      "error": null,
+      "ai": true,
+      "label": "score=44; model comment shown=true: You have a real, good experience to share, and the details like 40 people and checking numbers twice make it believable. With a clear reason added, your answer will be strong! · Tips from the AI coach, score from the rules",
+      "note": null
+    },
+    {
+      "n": 21,
+      "beat": "W2 mock interview",
+      "step": "close interview panel",
+      "ms": 88,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 22,
+      "beat": "2 pathway",
+      "step": "host confirms 14 h (role switch + form)",
+      "ms": 765,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 23,
+      "beat": "2 pathway",
+      "step": "/pathway: fellowship unlocked",
+      "ms": 1134,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 24,
+      "beat": "W2 schemes",
+      "step": "open /schemes -> verdict groups",
+      "ms": 369,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 25,
+      "beat": "W2 schemes",
+      "step": "schemes: answer one question -> re-check",
+      "ms": 96,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 26,
+      "beat": "3 scam shield",
+      "step": "/post: post the scam self-test posting -> held",
+      "ms": 572,
+      "ok": true,
+      "error": null,
+      "ai": true,
+      "label": "POST answered in 150 ms; response scam_check=\"rules + AI check\", held=true, ai model=cc/claude-sonnet-5-5",
+      "note": "the form fill is part of this step's time only up to the click; see api_calls for the POST duration"
+    },
+    {
+      "n": 27,
+      "beat": "3 scam shield",
+      "step": "open /trust: held posting + check badge",
+      "ms": 281,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": "rules-only check | rules-only check | rules + AI check · cc/claude-sonnet-5-5 · AI 93%",
+      "note": null
+    },
+    {
+      "n": 28,
+      "beat": "4 passport",
+      "step": "/profile: Issue my passport -> QR",
+      "ms": 844,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 29,
+      "beat": "4 passport",
+      "step": "open verify link -> Valid",
+      "ms": 291,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 30,
+      "beat": "W2 team-up",
+      "step": "open /applicants (Teams panel)",
+      "ms": 276,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 31,
+      "beat": "W2 team-up",
+      "step": "pick workshop with 8 applicants -> Form teams -> team cards",
+      "ms": 277,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": "2 team cards, 8 members",
+      "note": null
+    },
+    {
+      "n": 32,
+      "beat": "W2 team-up",
+      "step": "Confirm teams",
+      "ms": 72,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 33,
+      "beat": "5 agent + truth gate",
+      "step": "open /agent, tick consent, save mandate",
+      "ms": 669,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 34,
+      "beat": "5 agent + truth gate",
+      "step": "Research my field",
+      "ms": 86,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": "SOURCE: OFFLINE",
+      "note": null
+    },
+    {
+      "n": 35,
+      "beat": "5 agent + truth gate",
+      "step": "Run overnight -> digest (tailoring)",
+      "ms": 304,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": "tailoring in the agent run is the rules path (agent.py calls tailor() without use_llm), so no model call here"
+    },
+    {
+      "n": 36,
+      "beat": "5 agent + truth gate",
+      "step": "held (fabricated) resume: red line + HELD badge",
+      "ms": 5,
+      "ok": false,
+      "error": "no truth-gate-held item in this real-backend digest: the rules tailoring never fabricates, so the red-line contrast is only reachable in mock mode",
+      "ai": false,
+      "label": null,
+      "note": null
+    },
+    {
+      "n": 37,
+      "beat": "5 agent + truth gate",
+      "step": "applied resume: PASS + fact chip hover",
+      "ms": 176,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": "Truth gate: PASS",
+      "note": null
+    },
+    {
+      "n": 38,
+      "beat": "5 agent + truth gate",
+      "step": "withdraw one application",
+      "ms": 207,
+      "ok": true,
+      "error": null,
+      "ai": false,
+      "label": null,
+      "note": null
+    }
+  ],
+  "over_5s": [],
+  "failed": [
+    {
+      "step": "held (fabricated) resume: red line + HELD badge",
+      "error": "no truth-gate-held item in this real-backend digest: the rules tailoring never fabricates, so the red-line contrast is only reachable in mock mode"
+    }
+  ],
+  "api_calls_over_500ms": [
+    {
+      "method": "GET",
+      "url": "/api/eval",
+      "ms": 2046,
+      "step": 4
+    },
+    {
+      "method": "GET",
+      "url": "/api/eval",
+      "ms": 2104,
+      "step": 4
+    }
+  ],
+  "page_problems": [
+    "HTTP 404 http://localhost:5299/api/portal/profile?youth_id=dry-youth",
+    "HTTP 404 http://localhost:5299/api/portal/profile?youth_id=dry-youth",
+    "HTTP 404 http://localhost:5299/api/agent/mandate?youth_id=dry-youth",
+    "HTTP 404 http://localhost:5299/api/agent/mandate?youth_id=dry-youth"
+  ]
+}
