@@ -1,5 +1,7 @@
 # Scam shield: blind test (scored once)
 
+> **Superseded (5 Dec 2026):** 14 of 15 / 0 of 15 is the *pre-fix* blind result at dd161f9 (on main as ad2685b). The current blind number is in `BLIND2_RESULT.md`: P 0.846, R 0.733 at 02757da.
+
 **Set:** `blind_cases.jsonl`, 30 synthetic postings (15 scam, 15 legit). They were written on 5 Dec 2026 by a separate agent that was instructed not to open any project file, so it never saw the detector or `cases.jsonl`. The scam patterns model common Indian fake-job and fake-internship tactics: fees, deposits, kit/ID charges, work from home at ₹40-60k, Telegram/WhatsApp-only contact, "selected without interview", fake schemes, urgency, task scams, and Hinglish or Devanagari text. The legit set includes hard negatives: "no registration fee" wording, an honestly disclosed course fee, a small disclosed workshop fee, an NGO WhatsApp group alongside an official email, and a ₹35k skilled job.
 
 **Scored once** against `app/portal/scamshield.py` at commit dd161f9, with `python -X utf8 eval/scam/score_blind.py eval/scam/blind_cases.jsonl` (run from backend/):
