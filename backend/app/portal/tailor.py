@@ -235,7 +235,7 @@ def _assemble(body: list[tuple[str, list[str]]], facts: list[Fact], passport: tu
     if verified_lines:
         lines.append(TailoredLine(text=H_VERIFIED, fact_ids=[]))
         if passport:
-            vids = [i for i in all_ids if i in by_id and by_id[i].verified]
+            vids = [f.id for f in facts if f.verified]   # the passport total covers every verified entry
             lines.append(TailoredLine(text=f"Seva Passport {passport[0]}: {passport[1]:g} verified hours", fact_ids=vids))
         lines += [TailoredLine(text=t, fact_ids=ids) for t, ids in verified_lines]
     if other_lines:
@@ -247,6 +247,8 @@ def _assemble(body: list[tuple[str, list[str]]], facts: list[Fact], passport: tu
 def _rules_body(opp: Opportunity, facts: list[Fact], kws: list[str]) -> list[tuple[str, list[str]]]:
     scored = [(f, _relevance(f, opp)) for f in facts]
     scored = [x for x in scored if x[1] > 0] or [(f, 0) for f in facts if f.verified][:3] or [(f, 0) for f in facts[:3]]
+    ids = {f.id for f, _ in scored}
+    scored += [(f, 0) for f in facts if f.verified and f.id not in ids][:3]   # host-confirmed facts are always worth showing
     scored.sort(key=lambda x: (not x[0].verified, -x[1]))
     body = []
     for f, _ in scored[:MAX_BODY_LINES]:
