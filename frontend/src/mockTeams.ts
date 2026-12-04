@@ -9,7 +9,13 @@ const DIST = ['Kanpur Dehat', 'Lucknow', 'Kanpur Nagar']
 const POOL: PMember[] = Array.from({ length: 11 }, (_, i) => ({ app_id: `app-m${String(i + 1).padStart(3, '0')}`, label: `Youth M${String(i + 1).padStart(2, '0')}`, district: DIST[i % 3], skills: [SK[i % 6], SK[(i * 2 + 1) % 6]].filter((s, j, a) => a.indexOf(s) === j), hours: i < 3 ? 12 + i * 6 : 0 }))
 const MINOR: Excluded = { app_id: 'app-m099', label: 'Youth M99', code: 'needs_guardian_consent', reason: { en: 'Under 18 without guardian consent on file: not teamed until consent is recorded.', hi: '18 से कम उम्र और अभिभावक की सहमति दर्ज नहीं: सहमति दर्ज होने तक टीम में नहीं।' } }
 type St = { size: number; locks: Record<string, number>; teams: PMember[][]; confirmed: PMember[][] | null }
-const store: Record<string, St> = {}
+const KEY = 'sewa-mock-teams'
+// Persisted like the rest of the mock state (mockPortal.ts save()), so a reload keeps formed and confirmed teams.
+const loadStore = (): Record<string, St> => { try { const raw = sessionStorage.getItem(KEY); if (raw) return JSON.parse(raw) } catch { /* ignore */ } return {} }
+let store: Record<string, St> = loadStore()
+const saveStore = () => { try { sessionStorage.setItem(KEY, JSON.stringify(store)) } catch { /* ignore */ } }
+/** Clears the mock team store, in memory and in storage (demo reset). */
+export const resetMockTeams = () => { store = {}; try { sessionStorage.removeItem(KEY) } catch { /* ignore */ } }
 const meId = () => localStorage.getItem('sewa-youth-id') ?? 'youth-demo'
 const me = (): PMember => ({ app_id: 'app-me', label: 'You (demo)', district: 'Kanpur Dehat', skills: ['documentation_reporting'], hours: 0 })
 const labels = (opp: Opportunity) => Object.fromEntries([...opp.skills_required, ...opp.skills_nice].map(s => [s, { en: skillLabel(s, 'en'), hi: skillLabel(s, 'hi') }]))
@@ -39,7 +45,7 @@ export async function mockTeamsRoute(method: string, path: string, _q: URLSearch
   const solve = (size: number, locks: Record<string, number>, prevConfirmed = false) => {
     const rule = DISTRICT_RULE[o.mode] ?? 'ignore'
     const teams = mockForm([...POOL, me()], targetsOf(o), rule, size, locks)
-    const st = { size, locks, teams, confirmed: prevConfirmed ? store[o.id]?.confirmed ?? null : null }; store[o.id] = st; return view(st)
+    const st = { size, locks, teams, confirmed: prevConfirmed ? store[o.id]?.confirmed ?? null : null }; store[o.id] = st; saveStore(); return view(st)
   }
   if (parts.length === 1 && method === 'GET') { if (!store[o.id]) throw new ApiError(404, 'no teams formed yet'); return view(store[o.id]) }
   if (parts[1] === 'form') { const size = b.team_size ?? store[o.id]?.size ?? 4; if (!TEAM_SIZES.includes(size)) throw new ApiError(422, 'team_size must be 3 to 6'); return solve(size, store[o.id]?.locks ?? {}) }
@@ -48,6 +54,6 @@ export async function mockTeamsRoute(method: string, path: string, _q: URLSearch
   const where = (id: string) => st.teams.findIndex(t => t.some(m => m.app_id === id))
   if (parts[1] === 'lock') { const locks = { ...st.locks }; if (b.team == null) delete locks[b.app_id]; else locks[b.app_id] = b.team - 1; return solve(st.size, locks) }
   if (parts[1] === 'swap') { const [wa, wb] = [where(b.a), where(b.b)]; if (wa < 0 || wb < 0) throw new ApiError(409, 'both members must be in the current teams', 'cannot_solve'); return solve(st.size, { ...st.locks, [b.a]: wb, [b.b]: wa }) }
-  if (parts[1] === 'confirm') { st.confirmed = st.teams; return view(st) }
+  if (parts[1] === 'confirm') { st.confirmed = st.teams; saveStore(); return view(st) }
   throw new ApiError(404, 'unknown teams route')
 }

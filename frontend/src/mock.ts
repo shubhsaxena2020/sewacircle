@@ -6,6 +6,7 @@ import recordedEval from './eval-report.recorded.json'
 import { mockApplyHandler } from './mockApply'
 import { strengthScore } from './trustLogic'
 import { mockScamHeld, mockScamRelease, mockScamRows } from './mockPortal'
+import { resetMockTeams } from './mockTeams'
 
 const roles = [
   ['role-01', 'Team lead', ['team_leadership', 'event_coordination']],
@@ -98,12 +99,40 @@ const mockReports: { task_id: string; category: string; note: string; lang: stri
 const mockReleases: { task_id: string; resolution: string; ts: string; by: string; kind?: string }[] = []
 const MOCK_HOLD = 'On hold: under review after a report'
 
+/** The skill label map GET /meta serves (copy of backend/app/taxonomy.py SKILLS). */
+export const MOCK_SKILLS: Record<string, string> = {
+  first_aid: 'First aid / basic medical support',
+  health_education: 'Health education and awareness',
+  hygiene_promotion: 'Hygiene and sanitation promotion',
+  logistics_supplies: 'Logistics, supplies and site setup',
+  driving_transport: 'Driving / transport (has vehicle)',
+  dialect_awadhi: 'Awadhi speaker (local-language liaison)',
+  dialect_bhojpuri: 'Bhojpuri speaker (local-language liaison)',
+  hindi_fluent: 'Fluent Hindi',
+  english_fluent: 'Fluent English',
+  urdu_fluent: 'Fluent Urdu',
+  community_mobilisation: 'Community mobilisation / door-to-door outreach',
+  team_leadership: 'Team leadership',
+  event_coordination: 'Event coordination',
+  documentation_reporting: 'Documentation, attendance and reporting',
+  photography_video: 'Photography / video',
+  graphic_design: 'Posters and graphic design',
+  teaching_literacy: 'Teaching / literacy support',
+  counselling_support: 'Counselling and psychosocial support',
+  sports_coaching: 'Sports coaching',
+  tech_digital_support: 'Digital and tech support',
+  food_distribution: 'Cooking and food distribution',
+  tree_plantation: 'Tree plantation / agriculture',
+  disaster_response: 'Disaster response and rescue basics',
+  fundraising_outreach: 'Fundraising and partner outreach',
+}
+
 const delay = <T,>(v: T, ms = 350) => new Promise<T>((r) => setTimeout(() => r(v), ms))
 
 export async function mockHandler(method: string, path: string, body: unknown): Promise<unknown> {
   const b = (body ?? {}) as Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
   if (path === '/health') return { ok: true, disclaimer: 'SYNTHETIC DATA - illustrative, no real people', model: 'mock', llm_mode: 'mock' }
-  if (path === '/meta') return { disclaimer: 'SYNTHETIC', skills: {} }
+  if (path === '/meta') return { disclaimer: 'SYNTHETIC', skills: MOCK_SKILLS }
   if (path === '/capabilities?role=host') return { role: 'host', actions: ['request_revision', 'read_applicants', 'mark_attended', 'host_confirm_application'] }
   if (path.startsWith('/tasks')) return [mockTask]
   if (path.startsWith('/capabilities')) {
@@ -163,7 +192,7 @@ export async function mockHandler(method: string, path: string, body: unknown): 
     const c = cards.find((x) => x.id === path.split('/').pop())!
     return { '@context': ['MOCK'], type: ['VerifiableCredential', 'OpenBadgeCredential'], name: 'MOCK unsigned credential', credentialSubject: { achievement: c.role, hours: c.claimed_hours }, note: 'Unsigned. Not issued by any authority.' }
   }
-  if (path === '/demo/reset') { mockHeld.clear(); mockReports.length = 0; mockReleases.length = 0; return { ok: true } }
+  if (path === '/demo/reset') { resetMockTeams(); mockHeld.clear(); mockReports.length = 0; mockReleases.length = 0; return { ok: true } }
   if (path === '/trust/drives') return { [mockTask.id]: { verified_by: `District Youth Office, ${mockTask.district} (demo verification)`, held: mockHeld.has(mockTask.id), hold_reason: mockHeld.has(mockTask.id) ? MOCK_HOLD : null }, 'task-10': { verified_by: null, held: false, hold_reason: null } }
   const rep = path.match(/^\/drive\/([\w-]+)\/(report|release)$/)
   if (rep && method === 'POST') {

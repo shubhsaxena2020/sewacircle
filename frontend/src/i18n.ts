@@ -1,5 +1,10 @@
 ﻿export type Lang = 'en' | 'hi'
 export const copy = {
+  logoTag: ['VOLUNTEER MATCHING', 'स्वयंसेवक मिलान'],
+  navStory: ['Story', 'कहानी'], navYouth: ['Find projects', 'परियोजनाएँ खोजें'], navApplicants: ['Applicants', 'आवेदक'], navConsole: ['Console', 'कंसोल'], navVolunteer: ['Volunteer', 'स्वयंसेवक'], navDistricts: ['Districts', 'ज़िले'], navMethod: ['Method', 'तरीका'],
+  navPathway: ['Pathway', 'मार्ग'], navProfile: ['My profile', 'मेरी प्रोफ़ाइल'], navSchemes: ['Schemes', 'योजनाएँ'], navAgent: ['My agent', 'मेरा एजेंट'], navPost: ['Post', 'अवसर डालें'], navReports: ['Reports', 'रिपोर्ट'], pathwayGroup: ['Pathway', 'मार्ग'],
+  roleSimulation: ['Role simulation', 'भूमिका का अभिनय'], roleNote: ['not authentication · {n} API actions', 'लॉगिन नहीं · {n} API क्रियाएँ'],
+  roleOrganiser: ['Organiser', 'आयोजक'], roleHost: ['Host', 'होस्ट'], roleVolunteer: ['Volunteer', 'स्वयंसेवक'], roleViewer: ['Viewer', 'दर्शक'], standardMode: ['Standard', 'सामान्य'], projectorButton: ['Projector', 'प्रोजेक्टर'],
   requestRevision: ['Request revision', 'संशोधन माँगें'],
   revisionReason: ['Reason for revision', 'संशोधन का कारण'],
   statusRevisionRequested: ['Revision requested', 'संशोधन माँगा गया'],
