@@ -4,6 +4,7 @@ import { ApiError } from './api'
 import type { AgentAction, AgentActionKind, DigestItem, Fact, FactKind, Mandate, MatchPart, OppMatch, OppType, Opportunity, Org, Passport, Profile, ResearchResult, TailoredResume, VerifiedEntry } from './portalTypes'
 import { EDUCATION_ORDER } from './portalTypes'
 import { permissionFor, SIM_BASE_DATE } from './pathwayLogic'
+import { HOLD_REASON, HOLD_TITLE, scanPosting } from './scamLogic'
 
 const TODAY = SIM_BASE_DATE
 const day = (n: number) => { const [y, m, d] = TODAY.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10) }
@@ -21,6 +22,7 @@ const ORGS: Org[] = [
   org('org-survey', 'Nagar Survey Co (sample)', 'company', 'Kanpur Nagar', SRC.aicte), org('org-web', 'Pixel Pani Studio (sample)', 'company', null, SRC.pm),
   org('org-fellow', 'Gram Nirman Fellowship Trust (sample)', 'ngo', 'Lucknow', SRC.gandhi), org('org-office', 'Seva Office Services (sample)', 'company', null, SRC.nsdc),
   org('org-upsdm', 'Uttar Skill Mission Centre (sample)', 'govt', 'Lucknow', SRC.upsdm),
+  org('org-scam-sample', 'Synthetic scam-pattern example (not a real organisation)', 'company', null),
 ]
 const ILLUS = " Figures are illustrative, not the programme's."
 const opp = (o: Partial<Opportunity> & Pick<Opportunity, 'id' | 'type' | 'org_id' | 'title'>): Opportunity => ({
@@ -42,17 +44,28 @@ const SEED_OPPS: Opportunity[] = [
   opp({ id: 'job-1', type: 'job', org_id: 'org-office', title: 'Data entry operator, remote (sample)', summary: 'Full-time remote data entry with Excel.' + ILLUS, mode: 'remote', skills_required: ['excel'], skills_nice: ['communication'], keywords: ['excel', 'data entry', 'typing'], min_age: 18, education_min: 'class12', start_date: day(10), seats: 4, seats_taken: 0, deadline: day(14), pay: { kind: 'salary', amount_min: 11000, amount_max: 13000, period: 'month' }, modelled_on: SRC.nsdc }),
 ]
 // Mock-only: the web intern's tailored resume is "reworded" with an invented claim so the truth gate has something to hold.
+const SCAM_NOTE = ' SYNTHETIC EXAMPLE of a scam pattern, written for the SevaSetu scam-shield demo. Not a real posting.'
+SEED_OPPS.push(
+  opp({ id: 'opp-scam-sample-1', type: 'internship', org_id: 'org-scam-sample', title: 'Work-from-home data entry internship, Rs 60,000/month', summary: 'Earn Rs 60,000 per month typing at home. Rs 499 registration fee to confirm your seat. WhatsApp 90000 00000 only.' + SCAM_NOTE, mode: 'remote', keywords: ['data entry', 'work from home'], min_age: 18, duration_weeks: 12, seats: 50, pay: { kind: 'stipend', amount_min: 60000, amount_max: 60000, period: 'month' } }),
+  opp({ id: 'opp-scam-sample-2', type: 'job', org_id: 'org-scam-sample', title: 'Online form filling job, earn Rs 2,000 per day', summary: 'Earn Rs 2000 per day from home, no experience needed. Pay a refundable security deposit of Rs 1,000 today. Offer valid for 24 hours, limited seats. Contact only on WhatsApp 90000 00000.' + SCAM_NOTE, mode: 'remote', keywords: ['form filling'], min_age: 18, seats: 30 }),
+)
+// Mock-only: the web intern's tailored resume is "reworded" with an invented claim so the truth gate has something to hold.
 const MOCK_INFLATE = new Set(['int-3'])
 
 type Store = {
   opps: Opportunity[]; extraOrgs: Org[]; profiles: Record<string, Profile>; records: Record<string, VerifiedEntry[]>; mandates: Record<string, Mandate>
-  actions: AgentAction[]; tailored: Record<string, TailoredResume>; applied: string[]; seq: number
+  actions: AgentAction[]; tailored: Record<string, TailoredResume>; applied: string[]; seq: number; released: string[]
 }
-const fresh = (): Store => ({ opps: [], extraOrgs: [], profiles: {}, records: {}, mandates: {}, actions: [], tailored: {}, applied: [], seq: 0 })
+const fresh = (): Store => ({ opps: [], extraOrgs: [], profiles: {}, records: {}, mandates: {}, actions: [], tailored: {}, applied: [], seq: 0, released: [] })
 const KEY = 'sewa-mock-portal'
 let S: Store = (() => { try { const raw = sessionStorage.getItem(KEY); if (raw) return { ...fresh(), ...JSON.parse(raw) } } catch { /* ignore */ } return fresh() })()
 const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(S)) } catch { /* ignore */ } }
 const allOpps = () => [...SEED_OPPS, ...S.opps]
+/** Scam shield (mirrors backend scamshield.held_signals): flagged and not released. Shared with mock.ts for the /trust routes. */
+export const mockScamHeld = () => new Map(allOpps().filter(o => !S.released.includes(o.id)).map(o => [o.id, scanPosting(o)] as const).filter(([, v]) => v.flagged))
+export const mockScamRows = () => [...mockScamHeld()].map(([id, v]) => { const o = allOpps().find(x => x.id === id)!; return { opportunity_id: id, title: o.title, summary: o.summary, type: o.type, posted_at: o.posted_at, score: v.score, signals: v.signals, reason: HOLD_REASON.en, synthetic_sample: id.startsWith('opp-scam-sample') } })
+export const mockScamRelease = (id: string) => { S.released.push(id); save() }
+const openOpps = () => { const h = mockScamHeld(); return allOpps().filter(o => !h.has(o.id)) }
 const allOrgs = () => [...ORGS, ...S.extraOrgs]
 const orgOf = (o: Opportunity) => allOrgs().find(x => x.id === o.org_id)
 const nextId = (p: string) => `${p}-${++S.seq}`
@@ -221,7 +234,7 @@ function runAgent(youth_id: string, now: string): AgentAction[] {
     const a: AgentAction = { id: nextId('act'), youth_id, at: now, opportunity_id: o.id, kind, reason, tailored_resume_id: trId, application_id: null, withdrawn: false, approved: false, approves: null }
     out.push(a); S.actions.push(a)
   }
-  for (const o of allOpps()) {
+  for (const o of openOpps()) {
     if (!m.types.includes(o.type)) continue
     if (mine().some(a => a.opportunity_id === o.id)) continue
     const hay = `${o.title} ${o.keywords.join(' ')} ${o.skills_required.join(' ')}`.toLowerCase()
@@ -278,8 +291,8 @@ export const mockPortalHandler = async (method: string, fullPath: string, body: 
 }
 
 async function route(method: string, path: string, q: URLSearchParams, b: Body, role: string): Promise<unknown> {
-  if (path === '/portal/opportunities' && method === 'GET') return delay(applyFilters(allOpps(), { types: q.getAll('type'), district: q.get('district'), remote_only: q.get('remote_only') === 'true', min_pay: Number(q.get('min_pay') ?? 0), query: q.get('q') }))
-  if (path.startsWith('/portal/opportunities/') && method === 'GET') { const o = allOpps().find(x => x.id === path.split('/').pop()); if (!o) throw new ApiError(404, 'unknown opportunity'); return o }
+  if (path === '/portal/opportunities' && method === 'GET') return delay(applyFilters(openOpps(), { types: q.getAll('type'), district: q.get('district'), remote_only: q.get('remote_only') === 'true', min_pay: Number(q.get('min_pay') ?? 0), query: q.get('q') }))
+  if (path.startsWith('/portal/opportunities/') && method === 'GET') { const o = allOpps().find(x => x.id === path.split('/').pop()); if (!o) throw new ApiError(404, 'unknown opportunity'); if (mockScamHeld().has(o.id)) throw new ApiError(404, 'this posting is on hold for review'); return o }
   if (path === '/portal/opportunities' && method === 'POST') {
     if (role !== 'organiser') throw new ApiError(403, `the demo role '${role}' may not post_opportunity (demo role switch, not authentication)`)
     if (!b.title || String(b.title).length < 3) throw new ApiError(422, 'title is too short')
@@ -288,7 +301,9 @@ async function route(method: string, path: string, q: URLSearchParams, b: Body, 
     if (!org_id) { if (!b.org_name) throw new ApiError(422, 'give org_id or org_name'); org_id = 'org-posted-' + hashHex(b.org_name).slice(0, 8); if (!allOrgs().some(x => x.id === org_id)) S.extraOrgs.push(org(org_id, b.org_name, b.org_kind ?? 'ngo', b.district ?? null)) }
     const { org_name: _n, org_kind: _k, ...rest } = b
     const o = opp({ ...(rest as Partial<Opportunity>), id: nextId('opp-posted'), org_id, type: b.type, title: b.title, posted_at: new Date().toISOString() })
-    S.opps.push(o); return delay(o)
+    S.opps.push(o)
+    const v = scanPosting(o)
+    return delay({ ...o, held: v.flagged, hold_reason: v.flagged ? HOLD_REASON.en : null, scam_score: v.score, scam_signals: v.signals })
   }
   if (path === '/portal/profile/resume') {
     const text = String(b.filename ?? '').toLowerCase().endsWith('.txt') ? b64text(b.content_base64) : SAMPLE_RESUME
@@ -310,7 +325,9 @@ async function route(method: string, path: string, q: URLSearchParams, b: Body, 
   if (path === '/portal/match') {
     const p = S.profiles[b.youth_id]; if (!p) throw new ApiError(404, 'no profile for this youth_id: upload a resume first')
     const f = b.filters ?? {}
-    const list = applyFilters(allOpps(), { types: f.types, district: f.district, remote_only: f.remote_only, min_pay: f.min_pay, query: f.query }).map(o => computeMatch(o, p))
+    const held = mockScamHeld(), hi = b.lang === 'hi'
+    const list = applyFilters(allOpps(), { types: f.types, district: f.district, remote_only: f.remote_only, min_pay: f.min_pay, query: f.query })
+      .map(o => held.has(o.id) ? { opportunity_id: o.id, type: o.type, title: hi ? HOLD_TITLE.hi : HOLD_TITLE.en, org_name: '', percent: 0, parts: [], reasons: [], improve: null, locked: hi ? HOLD_REASON.hi : HOLD_REASON.en } as OppMatch : computeMatch(o, p))
     return delay([...list.filter(x => !x.locked).sort((a, c) => c.percent - a.percent), ...list.filter(x => x.locked)])
   }
   if (path === '/portal/record' && method === 'GET') return delay(recordOut(q.get('youth_id') ?? ''))
@@ -323,6 +340,7 @@ async function route(method: string, path: string, q: URLSearchParams, b: Body, 
   }
   if (path === '/portal/apply' || path === '/youth/apply') {
     const id = (b.opportunity_id ?? b.task_id) as string
+    if (mockScamHeld().has(id)) throw new ApiError(409, b.lang === 'hi' ? HOLD_REASON.hi : HOLD_REASON.en, 'on_hold')
     if (S.applied.includes(id)) throw new ApiError(409, 'you already applied to this')
     S.applied.push(id)
     return delay(appOf(b.youth_id, id))

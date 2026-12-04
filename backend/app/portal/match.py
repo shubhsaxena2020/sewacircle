@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import math
 from datetime import date
-from typing import Iterable, Literal, Optional
+from typing import Iterable, Literal, Mapping, Optional, Union
 
 from pydantic import BaseModel, Field
 
@@ -293,20 +293,32 @@ def _score_drive(opp: Opportunity, org_name: str, profile: Profile, record: Veri
 
 def match_all(profile: Profile, opportunities: list[Opportunity], record: Optional[VerifiedRecord] = None,
               lang: Literal["en", "hi"] = "en", today: Optional[date] = None, filters: Optional[OppFilters] = None,
-              held: Iterable[str] = ()) -> list[OppMatch]:
+              held: Union[Iterable[str], Mapping[str, tuple]] = ()) -> list[OppMatch]:
     """Open matches by percent (highest first), then locked ones (percent 0) after them.
-    ``held``: ids of drives on hold after a report; they are locked with the hold reason (the caller supplies them, so this module stays pure)."""
+    ``held``: ids on hold (drives after a report, scam-shield postings); they are locked with the hold reason (the caller supplies
+    them, so this module stays pure). A plain collection of ids gives the drive reason; a mapping id -> (en, hi, mask_title) gives
+    its own reason, and mask_title replaces the posting's title and organisation, so a held scam posting never shows its text."""
     from .config import demo_today
     today = today or demo_today()
     record = record or VerifiedRecord(youth_id=profile.youth_id)
     hi = lang == "hi"
+    held_info = dict(held) if isinstance(held, Mapping) else {}
     held = set(held)
     open_: list[OppMatch] = []
     locked: list[OppMatch] = []
     for opp in apply_filters(opportunities, filters):
         org = seed.get_org(opp.org_id)
         org_name = org.name if org else opp.org_id
-        why = youth_mod.held_reason(lang) if opp.id in held else eligibility(opp, profile, record, today, hi)
+        info = held_info.get(opp.id)
+        if opp.id in held:
+            why = (info[1] if hi else info[0]) if info else youth_mod.held_reason(lang)
+            if info and len(info) > 2 and info[2]:
+                from . import scamshield
+                locked.append(OppMatch(opportunity_id=opp.id, type=opp.type, title=scamshield.HOLD_TITLE_HI if hi else scamshield.HOLD_TITLE_EN,
+                                       org_name="", percent=0, parts=[], reasons=[], improve=None, locked=why))
+                continue
+        else:
+            why = eligibility(opp, profile, record, today, hi)
         if why:
             locked.append(_lock(opp, org_name, why, why, hi))
             continue

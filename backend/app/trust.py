@@ -14,6 +14,10 @@ Everything here is DEMO state held in memory in one process (cleared by ``/api/d
 * Reporting is open to every demo role and carries no operator-token check, like ``/api/youth/recommend``, so a young
   person can use it; reading reports and releasing are organiser-only (capabilities ``read_reports``, ``release_drive``).
   The role header is a demo switch, not authentication.
+* **Scam shield.** Opportunity postings that match the classic scam patterns (portal/scamshield.py) are held too. That hold
+  is derived from the stored postings (flagged and not released), so "is this id held" has one answer: :func:`held_ids`
+  returns drive holds plus scam holds, and :func:`held_map` adds the reason shown to youth. Release goes through the same
+  ``/drive/{id}/release`` route (organiser-only, redacted resolution, audit entry with ``kind: "scam_posting"``).
 """
 from __future__ import annotations
 
@@ -25,6 +29,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from .llm.redact import redact
+from .portal import scamshield
 
 #: Synthetic, documented, deterministic: the drives shown as "Not verified yet".
 UNVERIFIED_DRIVES: frozenset[str] = frozenset({"task-06", "task-10"})
@@ -44,11 +49,23 @@ def reset() -> None:
         _reports.clear()
         _held.clear()
         _releases.clear()
+    scamshield.reset()
 
 
 def held_ids() -> set[str]:
+    """Every id on hold: drives held after a report, and opportunity postings held by the scam shield."""
     with _LOCK:
-        return set(_held)
+        return set(_held) | scamshield.held_ids()
+
+
+def held_map() -> dict[str, tuple[str, str, bool]]:
+    """id -> (reason in English, reason in Hindi, mask_title). Scam-held postings mask their title: youth never see the text."""
+    from .youth import HELD_REASON_EN, held_reason
+    with _LOCK:
+        out = {i: (HELD_REASON_EN, held_reason("hi"), False) for i in _held}
+    for i in scamshield.held_ids():
+        out[i] = (scamshield.HOLD_REASON_EN, scamshield.HOLD_REASON_HI, True)
+    return out
 
 
 def verified_by(task: Any) -> str | None:
@@ -101,6 +118,16 @@ def trust_drives() -> dict[str, dict[str, Any]]:
                        "hold_reason": HOLD_REASON if t.id in _held else None} for t in _tasks()}
 
 
+def _scam_rows() -> list[dict[str, Any]]:
+    from .portal import seed
+    sig = scamshield.held_signals()
+    by_id = {o.id: o for o in seed.stored_opportunities()}
+    return [{"opportunity_id": i, "title": by_id[i].title, "summary": by_id[i].summary, "type": by_id[i].type,
+             "posted_at": by_id[i].posted_at.isoformat(timespec="seconds"), "score": r["score"], "signals": r["signals"],
+             "reason": scamshield.HOLD_REASON_EN, "synthetic_sample": by_id[i].id.startswith("opp-scam-sample")}
+            for i, r in sig.items() if i in by_id]
+
+
 @router.post("/drive/{task_id}/report")
 def report_drive(task_id: str, req: ReportReq, role: str = Depends(_any_role)) -> dict[str, Any]:
     _known_task(task_id)
@@ -121,15 +148,21 @@ def trust_reports(role: str = Depends(_gate("read_reports"))) -> dict[str, Any]:
         return {"reports": [r for rows in _reports.values() for r in rows],
                 "held": [{"task_id": i, "title": by_id[i].title if i in by_id else i, "since": h["since"], "reason": h["reason"],
                           "report_count": len(_reports.get(i, []))} for i, h in _held.items()],
-                "releases": list(_releases), "synthetic": True}
+                "scam_held": _scam_rows(), "releases": list(_releases), "synthetic": True}
 
 
 @router.post("/drive/{task_id}/release")
 def release_drive(task_id: str, req: ReleaseReq, role: str = Depends(_gate("release_drive"))) -> dict[str, Any]:
-    _known_task(task_id)
+    """Release a drive held after a report, or (same route, same rules) an opportunity posting held by the scam shield."""
     resolution, _ = redact(req.resolution.strip())
     if not resolution:
         raise HTTPException(422, "a resolution note is required")
+    if task_id in scamshield.held_ids():
+        with _LOCK:
+            scamshield.release(task_id)
+            _releases.append({"task_id": task_id, "resolution": resolution, "ts": _now(), "by": role, "kind": "scam_posting"})
+        return {"ok": True, "held": False}
+    _known_task(task_id)
     with _LOCK:
         if task_id not in _held:
             raise HTTPException(409, "this drive is not on hold")

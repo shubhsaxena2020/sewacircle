@@ -3,7 +3,7 @@ from datetime import timedelta
 
 import pytest
 
-from app import main, youth
+from app import main, trust, youth
 from app.portal import config, record, seed, state
 from app.portal.match import OppFilters, match_all, profile_to_youth
 from app.portal.models import Opportunity, Pay, Profile
@@ -30,11 +30,12 @@ def by_id(ms):
 
 
 def run(p, lang="en", **kw):
+    kw.setdefault("held", trust.held_map())      # the seeded synthetic scam samples are held at load
     return match_all(p, seed.list_opportunities(), record.get_record(p.youth_id), lang, TODAY, **kw)
 
 
 def test_seed_covers_every_type_with_labels():
-    opps = seed.list_opportunities()
+    opps = [o for o in seed.list_opportunities() if not o.id.startswith("opp-scam-sample")]   # synthetic scam samples: test_scamshield.py
     for t in ("workshop", "program", "internship", "fellowship", "job"):
         rows = [o for o in opps if o.type == t]
         assert 3 <= len(rows) <= 5, t
@@ -209,7 +210,7 @@ def test_filters():
     assert all(seed.get_opportunity(m.opportunity_id).district == "Kanpur Dehat" or seed.get_opportunity(m.opportunity_id).mode == "remote" for m in kd)
     paid = run(p, filters=OppFilters(min_pay=12000))
     assert paid and all(m.type in ("job", "fellowship", "internship") for m in paid)
-    assert {m.opportunity_id for m in run(p, filters=OppFilters(min_pay=30000))} == {"opp-fellow-tfi"}
+    assert {m.opportunity_id for m in run(p, filters=OppFilters(min_pay=30000)) if not m.locked} == {"opp-fellow-tfi"}   # the held scam sample is locked, not open
     q = run(p, filters=OppFilters(query="python"))
     assert {"opp-ws-python", "opp-intern-testing"} <= {m.opportunity_id for m in q}
     assert [m.opportunity_id for m in run(p, filters=OppFilters(query="Classroom Fellowship Trust"))] == ["opp-fellow-tfi"]   # org name

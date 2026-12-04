@@ -101,4 +101,7 @@ def test_demo_reset_clears_trust_state(client, tmp_path, monkeypatch):
     assert client.post("/api/demo/reset").status_code == 200
     body = client.get("/api/trust/drives").json()
     assert not any(v["held"] for v in body.values())
-    assert client.get("/api/trust/reports").json() == {"reports": [], "held": [], "releases": [], "synthetic": True}
+    rep = client.get("/api/trust/reports").json()
+    scam = rep.pop("scam_held")                      # the two seeded synthetic scam samples are held at load (see test_scamshield.py)
+    assert {r["opportunity_id"] for r in scam} == {"opp-scam-sample-1", "opp-scam-sample-2"}
+    assert rep == {"reports": [], "held": [], "releases": [], "synthetic": True}

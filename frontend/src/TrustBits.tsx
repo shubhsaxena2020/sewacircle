@@ -21,6 +21,15 @@ const L = {
   },
 }
 
+const PROMISE = { en: 'SevaSetu never asks you for money. If anyone does, report it.', hi: 'सेवासेतु आपसे कभी पैसे नहीं माँगता। कोई माँगे तो शिकायत करें।' }
+/** The persistent money promise: a banner on the Pathway page and a one-line note on every opportunity card. */
+export function MoneyPromise({ compact = false }: { compact?: boolean }) {
+  const { lang } = useUi()
+  return compact
+    ? <p className="money-note" data-testid="money-note">{PROMISE[lang]}</p>
+    : <p className="trust-strip money-promise" role="note" data-testid="money-promise"><span aria-hidden="true">₹✕</span><span><b>{PROMISE[lang]}</b></span></p>
+}
+
 export function TrustStrip() {
   const { lang } = useUi()
   return <p className="trust-strip" role="note"><span aria-hidden="true">◉</span><span>{L[lang].strip}</span></p>

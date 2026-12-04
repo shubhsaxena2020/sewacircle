@@ -25,3 +25,8 @@
 .strength-meter ul{grid-column:1 / -1;list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
 .strength-meter .suggest{width:100%;justify-content:flex-start;text-align:left;font-weight:500;font-size:13px;min-height:38px}
 .strength-meter .suggest b{color:var(--accent-2);margin-right:6px}
+
+.money-promise{margin:0 0 18px}
+.money-note{margin:0;font-size:12px;color:var(--accent-2);opacity:.9}
+.scam-signals{margin:6px 0 0;padding-left:18px;font-size:14px}
+.scam-signals small{opacity:.75}
