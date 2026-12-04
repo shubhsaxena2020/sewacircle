@@ -369,6 +369,36 @@ def _run_cycle(deps: PortalDeps, youth_id: str, now: datetime, lang: str = "en",
     return cyc.new
 
 
+def gap_candidates(opps: list[Opportunity], matches: dict[str, OppMatch], missing: list[str], hours_gap: bool, age: int, *,
+                   allowed_types: Optional[list[str]] = None, exclude_orgs: Optional[list[str]] = None, done: frozenset[str] | set[str] = frozenset(),
+                   target_id: Optional[str] = None, free_only: bool = False, teaches_only: bool = False) -> list[tuple[int, str, Opportunity]]:
+    """Open workshops, programmes and drives that would close a gap, best match first as (-percent, id, opp).
+    ``hours_gap``: only volunteer drives qualify (they earn verified hours). Otherwise an opportunity qualifies when one of the ``missing``
+    skills equals one of its terms (skills, interests, keywords) or appears in its title or summary. Shared by the overnight agent
+    (``_close_gap``) and the what-if projection (whatif.py), which also sets ``free_only`` (no fees) and ``teaches_only`` (a skill the
+    opportunity merely REQUIRES is not one it teaches)."""
+    cands = []
+    for o in opps:
+        om = matches.get(o.id)
+        if (o.type not in CLOSER_TYPES or (allowed_types is not None and o.type not in allowed_types)
+                or (exclude_orgs and o.org_id in exclude_orgs) or o.id in done or o.id == target_id or om is None or om.locked):
+            continue
+        if age < 18 and not _shown_to_minor(o, age):
+            continue
+        if free_only and not _is_free(o):
+            continue
+        if hours_gap:
+            ok = o.type == "volunteer_drive"
+        else:
+            terms = [*([] if teaches_only else o.skills_required), *o.skills_nice, *o.interests, *o.keywords]
+            hay = " ".join([o.title, o.summary])
+            ok = any(_norm(s) == _norm(t) or _term_in_text(s, hay) for s in missing for t in terms) or                 any(_term_in_text(s, hay) for s in missing)
+        if ok:
+            cands.append((-om.percent, o.id, o))
+    cands.sort(key=lambda x: (x[0], x[1]))
+    return cands
+
+
 def _close_gap(cyc: _Cycle, target: Opportunity, mm: OppMatch, profile: Profile, record: VerifiedRecord,
                opps: list[Opportunity], matches: dict[str, OppMatch], done: set[str]) -> Optional[str]:
     """Skill-gap closer: enrol/opt in to an open workshop/program/drive that would unlock `target`. Returns a note or None."""
@@ -377,26 +407,10 @@ def _close_gap(cyc: _Cycle, target: Opportunity, mm: OppMatch, profile: Profile,
     if not hours_gap and not (missing and "skill" in (mm.locked or "").lower()):
         return None
     m = cyc.m
-    cands = []
-    for o in opps:
-        om = matches.get(o.id)
-        if (o.type not in CLOSER_TYPES or o.type not in m.types or o.org_id in m.exclude_org_ids or o.id in done
-                or o.id == target.id or om is None or om.locked):
-            continue
-        if profile.age < 18 and not _shown_to_minor(o, profile.age):
-            continue
-        if hours_gap:
-            ok = o.type == "volunteer_drive"
-        else:
-            terms = [*o.skills_required, *o.skills_nice, *o.interests, *o.keywords]
-            hay = " ".join([o.title, o.summary])
-            ok = any(_norm(s) == _norm(t) or _term_in_text(s, hay) for s in missing for t in terms) or \
-                any(_term_in_text(s, hay) for s in missing)
-        if ok:
-            cands.append((-om.percent, o.id, o))
+    cands = gap_candidates(opps, matches, missing, hours_gap, profile.age, allowed_types=m.types, exclude_orgs=m.exclude_org_ids,
+                           done=done, target_id=target.id)
     if not cands:
         return "no open workshop, programme or drive found to close the gap"
-    cands.sort(key=lambda x: (x[0], x[1]))
     cand = cands[0][2]
     kind, why = _permitted_kind(cand, profile)
     reason = f"enrolled to unlock {target.title}"

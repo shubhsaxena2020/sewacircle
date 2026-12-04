@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from ..taxonomy import SLOTS
-from . import profiles, record as record_mod, responsiveness, resume, scamshield, seed, state
+from . import profiles, record as record_mod, responsiveness, resume, scamshield, seed, state, whatif as whatif_mod
 from .config import demo_now, demo_today
 from .match import OppFilters, match_all
 from .models import Education, Fact, OppMatch, Opportunity, Org, Profile, VerifiedEntry
@@ -195,6 +195,40 @@ def match(req: MatchReq) -> Any:
         raise HTTPException(404, "no profile for this youth_id: upload a resume first")
     return match_all(prof, seed.list_opportunities(), record_mod.get_record(req.youth_id), req.lang, demo_today(), req.filters,
                      held=trust.held_map())
+
+
+# ---------------------------------------------------------------- skill-gap what-if
+
+class WhatIfReq(BaseModel):
+    youth_id: str
+    add_skills: list[str] = Field(default_factory=list, max_length=whatif_mod.MAX_SKILLS)
+    add_verified_hours: float = Field(default=0, ge=0, le=whatif_mod.MAX_HOURS)
+    lang: Literal["en", "hi"] = "en"
+
+
+def _whatif_profile(youth_id: str) -> Profile:
+    prof = profiles.get_profile(youth_id)
+    if not prof:
+        raise HTTPException(404, "no profile for this youth_id: upload a resume first")
+    return prof
+
+
+@router.post("/whatif")
+def whatif(req: WhatIfReq) -> Any:
+    """Projection on a COPY of the profile and record: nothing stored changes. Same match_all as /match."""
+    return whatif_mod.whatif(_whatif_profile(req.youth_id), record_mod.get_record(req.youth_id), req.add_skills, req.add_verified_hours, req.lang,
+                             demo_today(), trust.held_map())
+
+
+@router.get("/whatif/suggestions")
+def whatif_suggestions(youth_id: str, lang: Literal["en", "hi"] = "en") -> Any:
+    return whatif_mod.suggestions(_whatif_profile(youth_id), record_mod.get_record(youth_id), lang, demo_today(), trust.held_map())
+
+
+@router.get("/whatif/skills")
+def whatif_skills(q: str = Query(default="", max_length=60), lang: Literal["en", "hi"] = "en") -> Any:
+    """Autocomplete for the free-text skill box: the canonical skill each typed text folds to."""
+    return whatif_mod.lookup(q, lang)
 
 
 # ---------------------------------------------------------------- organiser response score
