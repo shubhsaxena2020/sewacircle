@@ -1,11 +1,12 @@
 """Team-up: balanced teams from the youth who applied or opted in to a community project.
 
-What it balances (all hard or weighted constraints in ONE OR-Tools CP-SAT model, the same approach as solver/cp_sat.py:
+What it balances (hard constraints plus a staged objective in ONE OR-Tools CP-SAT model, the same approach as solver/cp_sat.py:
 single worker, fixed seed, so the same pool and seed always give the same teams):
 
 * Size (hard): every team has floor(n/K) or ceil(n/K) members, K = round(n / target size).
-* Skills (weight COVER): for every skill the opportunity requires, each team should contain someone who has it.
-  A smaller bonus (DIVERSE) rewards distinct skills per team so no team is five copies of the same person.
+* Skills, LEXICOGRAPHIC (see _build_and_solve): first the number of fully-covered teams (every required skill present), then
+  covered (team, skill) pairs, then the balance terms below. A smaller bonus (DIVERSE) rewards distinct skills per team so no team
+  is five copies of the same person.
 * Experience (hard when possible): a youth with at least EXPERIENCED_HOURS verified hours is "experienced", otherwise a
   "first-timer". When there are at least K experienced youth every team gets one; otherwise each team that can gets one
   (soft). Experienced members are also spread evenly (penalty on the max-min spread).
@@ -40,6 +41,8 @@ EXPERIENCED_HOURS = 8.0
 TARGET_SIZE_DEFAULT, TARGET_SIZE_MIN, TARGET_SIZE_MAX = 4, 3, 6
 #: mode -> district rule. onsite: co-locate; remote: mix; hybrid: ignore.
 DISTRICT_RULE: dict[str, str] = {"onsite": "colocate", "remote": "mix", "hybrid": "ignore"}
+#: Weights of the balance terms (stage 3) and of greedy's one-pass score. "cover" is only used by greedy_assign: in the solver, coverage
+#: is the lexicographic first priority (fully-covered teams, then pairs weighted above all balance terms), not a plain weight.
 WEIGHTS = {"cover": 100, "diverse": 8, "district": 12, "exp_spread": 25, "has_exp_soft": 150, "keep": 3}
 
 RULE_TEXT = {
@@ -86,21 +89,45 @@ def _solver(seed: int, limit: float) -> cp_model.CpSolver:
     s.parameters.num_search_workers = 1          # deterministic, like solver/cp_sat.py
     s.parameters.random_seed = seed
     s.parameters.keep_all_feasible_solutions_in_presolve = True   # so the warm-start hint survives presolve
-    s.parameters.max_time_in_seconds = max(0.5, limit)
+    s.parameters.max_time_in_seconds = max(0.02, limit)
     return s
 
 
+#: Default solve budget: 2 s for pools of 24 or more (the CP-SAT search is time-limited there), 1 s for smaller pools, which
+#: normally prove optimality in a fraction of that. The budget is shared by the two lexicographic stages (see _build_and_solve).
+def default_time_limit(n: int) -> float:
+    return 2.0 if n >= 24 else 1.0
+
+
+def primary_metric(teams: list[list[Member]], targets: list[str]) -> tuple[int, int]:
+    """The solver's primary objective as a tuple compared lexicographically: (fully-covered teams, covered (team, skill) pairs).
+    A team is fully covered when every required skill is held by at least one member."""
+    full = pairs = 0
+    for tm in teams:
+        have = set().union(*(m.skills for m in tm)) if tm else set()
+        c = sum(1 for s in targets if s in have)
+        pairs += c
+        full += int(c == len(targets))
+    return full, pairs
+
+
 def solve(members: list[Member], targets: list[str], rule: str, target_size: int = TARGET_SIZE_DEFAULT,
-          locks: Optional[dict[str, int]] = None, seed: int = 7, time_limit: float = 5.0,
+          locks: Optional[dict[str, int]] = None, seed: int = 7, time_limit: Optional[float] = None,
           prev: Optional[dict[str, int]] = None) -> Solution:
     """Form teams. ``locks`` maps app_id -> 0-based team index. Raises ValueError when locks cannot be honoured.
     ``prev`` (app_id -> team index of the draft being edited) adds a small bonus for keeping people where they were, so a
-    swap or lock changes few teams and the team numbers stay put."""
+    swap or lock changes few teams and the team numbers stay put.
+
+    Greedy guard: on a fresh solve (no locks, no previous draft) the result is compared with the greedy assignment on the primary
+    metric (fully-covered teams, then covered pairs). If the solver result is lexicographically worse, greedy is returned and the
+    notes say so, so the answer is never worse than greedy on that metric by construction (not just in practice)."""
     locks = locks or {}
     ms = sorted(members, key=lambda m: m.app_id)
     n = len(ms)
     if n == 0:
         return Solution([], "EMPTY", 0.0)
+    if time_limit is None:
+        time_limit = default_time_limit(n)
     K = team_count(n, target_size)
     lo, hi = n // K, math.ceil(n / K)
     for a, t in locks.items():
@@ -116,15 +143,36 @@ def solve(members: list[Member], targets: list[str], rule: str, target_size: int
     for hard_exp in ((True, False) if exp_total >= K else (False,)):
         sol = _build_and_solve(ms, K, lo, hi, targets, rule, locks, seed, time_limit, hard_exp, prev or {})
         if sol is not None:
-            sol.solve_ms = round((time.perf_counter() - t0) * 1000, 1)
             if exp_total >= K and not hard_exp:
                 sol.notes.append("An experienced member in every team was not possible with these locks, so it was relaxed.")
+            if not locks and not prev:                       # greedy ignores locks and a previous draft, so it is only comparable here
+                g = greedy_assign(ms, targets, rule, K)
+                if primary_metric(g, targets) > primary_metric(sol.teams, targets):
+                    gt = [sorted(tm, key=lambda q: (-q.hours, q.app_id)) for tm in g]
+                    gt.sort(key=lambda tm: tm[0].app_id)
+                    sol = Solution(gt, "FEASIBLE", 0.0, [*sol.notes, "greedy kept: solver did not improve on it"])
+            sol.solve_ms = round((time.perf_counter() - t0) * 1000, 1)
             return sol
     raise ValueError("these locks cannot be combined with equal-sized teams; unlock someone and try again")
 
 
 def _build_and_solve(ms: list[Member], K: int, lo: int, hi: int, targets: list[str], rule: str, locks: dict[str, int],
                      seed: int, limit: float, hard_exp: bool, prev: dict[str, int]) -> Optional[Solution]:
+    """Lexicographic objective (fully-covered teams, then covered pairs, then balance), solved as TWO STAGES on one model:
+
+    1. maximise the number of FULLY-covered teams (every required skill present), F*; then fix ``fully-covered >= F*``;
+    2. maximise ``W * covered_pairs + balance`` where W exceeds the whole range of the balance terms (variety, experienced spread,
+       district rule, stay-put bonus; W = sum of their individual ranges + 1). One extra covered pair is therefore worth more than any
+       possible balance gain, so stage 2 is provably lexicographic on (pairs, balance) with no further constraint needed.
+
+    Why a stage break between fully-covered teams and pairs, and not one big weight for that too: the fully-covered weight would
+    have to exceed W * max_pairs (millions on a 96-person pool), which makes the LP relaxation numerically poor and slows the search.
+    Fixing stage 1's achieved value as a constraint is exact whatever its status: even when it stops on the time limit (FEASIBLE) the
+    constraint uses the value actually reached, so the priority order can never be violated. A weighted sum is kept for stage 2 (rather
+    than a third stage) so that the greedy assignment, when it is feasible for stage 2, is a complete hint for the SAME objective the
+    search optimises: stage 2 then starts from at least greedy's pairs and balance, not from an arbitrary stage-1 solution.
+    The time budget is shared: a third for stage 1, everything left for stage 2 (a stage that proves optimality early hands its
+    unused time on)."""
     n = len(ms)
     m = cp_model.CpModel()
     x = [[m.NewBoolVar(f"x{i}_{t}") for t in range(K)] for i in range(n)]
@@ -136,19 +184,31 @@ def _build_and_solve(ms: list[Member], K: int, lo: int, hi: int, targets: list[s
     for i, mem in enumerate(ms):
         if mem.app_id in locks:
             m.Add(x[i][locks[mem.app_id]] == 1)
-    terms: list[Any] = []
+    low: list[Any] = []                                      # balance terms (stage 2, below the covered pairs)
+    low_range = 0                                            # sum of the terms' individual ranges: bounds max(low) - min(low)
+    pair_terms: list[Any] = []                               # covered (team, required skill) pairs (stage 2)
+    full_terms: list[Any] = []                               # fully-covered teams (stage 1)
     aux: list[tuple[Any, Any]] = []      # (auxiliary variable, value from a team -> member-index-set list), for the warm start
 
     def holders(skill: str) -> list[int]:
         return [i for i, mem in enumerate(ms) if skill in mem.skills]
 
+    ys: list[list[Any]] = [[] for _ in range(K)]
     for s in targets:                                        # skill coverage per team
         hs = holders(s)
         for t in range(K):
             y = m.NewBoolVar(f"cov_{s}_{t}")
             m.Add(y <= sum(x[i][t] for i in hs))
             aux.append((y, lambda T, hs=hs, t=t: int(any(i in T[t] for i in hs))))
-            terms.append(WEIGHTS["cover"] * y)
+            pair_terms.append(y)
+            ys[t].append(y)
+    if targets:
+        for t in range(K):
+            f = m.NewBoolVar(f"full_{t}")
+            for y in ys[t]:
+                m.Add(f <= y)
+            aux.append((f, lambda T, t=t: int(all(any(i in T[t] for i in holders(s)) for s in targets))))
+            full_terms.append(f)
     universe = sorted({s for mem in ms for s in mem.skills} - set(targets))[:24]
     for s in [*targets, *universe]:                          # distinct skills per team (bonus)
         hs = holders(s)
@@ -156,7 +216,8 @@ def _build_and_solve(ms: list[Member], K: int, lo: int, hi: int, targets: list[s
             d = m.NewBoolVar(f"div_{s}_{t}")
             m.Add(d <= sum(x[i][t] for i in hs))
             aux.append((d, lambda T, hs=hs, t=t: int(any(i in T[t] for i in hs))))
-            terms.append(WEIGHTS["diverse"] * d)
+            low.append(WEIGHTS["diverse"] * d)
+            low_range += WEIGHTS["diverse"]
     exp = [i for i, mem in enumerate(ms) if mem.experienced]
     ecount = [sum(x[i][t] for i in exp) for t in range(K)]
     if exp:
@@ -167,14 +228,16 @@ def _build_and_solve(ms: list[Member], K: int, lo: int, hi: int, targets: list[s
                 h = m.NewBoolVar(f"hasexp_{t}")
                 m.Add(h <= ecount[t])
                 aux.append((h, lambda T, t=t: int(any(i in T[t] for i in exp))))
-                terms.append(WEIGHTS["has_exp_soft"] * h)
+                low.append(WEIGHTS["has_exp_soft"] * h)
+                low_range += WEIGHTS["has_exp_soft"]
         emax, emin = m.NewIntVar(0, len(exp), "emax"), m.NewIntVar(0, len(exp), "emin")
         for t in range(K):
             m.Add(emax >= ecount[t])
             m.Add(emin <= ecount[t])
         aux.append((emax, lambda T: max(sum(1 for i in T[t] if i in exp) for t in range(K))))
         aux.append((emin, lambda T: min(sum(1 for i in T[t] if i in exp) for t in range(K))))
-        terms.append(-WEIGHTS["exp_spread"] * (emax - emin))
+        low.append(-WEIGHTS["exp_spread"] * (emax - emin))
+        low_range += WEIGHTS["exp_spread"] * len(exp)
     if rule != "ignore":
         for dist in sorted({mem.district for mem in ms}):
             idx = [i for i, mem in enumerate(ms) if mem.district == dist]
@@ -184,32 +247,70 @@ def _build_and_solve(ms: list[Member], K: int, lo: int, hi: int, targets: list[s
                 if rule == "colocate":                       # u is forced up when anyone from the district is in the team
                     for i in idx:
                         m.Add(u >= x[i][t])
-                    terms.append(-WEIGHTS["district"] * u)
+                    low.append(-WEIGHTS["district"] * u)
+                    low_range += WEIGHTS["district"]
                 else:                                        # mix: u may only be 1 when someone from the district is in the team
                     m.Add(u <= sum(x[i][t] for i in idx))
-                    terms.append(WEIGHTS["district"] * u)
+                    low.append(WEIGHTS["district"] * u)
+                    low_range += WEIGHTS["district"]
     for i, mem in enumerate(ms):
         if prev.get(mem.app_id, K) < K:
-            terms.append(WEIGHTS["keep"] * x[i][prev[mem.app_id]])
-    start = prev if prev else {mem.app_id: t for t, tm in enumerate(greedy_assign(ms, targets, rule, K)) for mem in tm}
-    in_team = [{i for i, mem in enumerate(ms) if start.get(mem.app_id) == t} for t in range(K)]
-    for i, mem in enumerate(ms):                             # warm start: the previous draft, else the greedy assignment
-        for t in range(K):
-            m.AddHint(x[i][t], 1 if i in in_team[t] else 0)
-    for var, value in aux:
-        m.AddHint(var, value(in_team))
-    m.Maximize(sum(terms))
+            low.append(WEIGHTS["keep"] * x[i][prev[mem.app_id]])
+            low_range += WEIGHTS["keep"]
+
+    def as_teams(assign: dict[str, int]) -> list[list[Member]]:
+        out: list[list[Member]] = [[] for _ in range(K)]
+        for mem in ms:
+            out[assign[mem.app_id]].append(mem)
+        return out
+
+    def as_teams_sorted(assign: dict[str, int]) -> list[list[Member]]:
+        out = [sorted(tm, key=lambda q: (-q.hours, q.app_id)) for tm in as_teams(assign)]
+        if not locks and not prev:
+            out.sort(key=lambda tm: tm[0].app_id)            # first solve: number teams by their first applicant
+        return out
+
+    def hint(assign: dict[str, int]) -> None:
+        in_team = [{i for i, mem in enumerate(ms) if assign.get(mem.app_id) == t} for t in range(K)]
+        m.clear_hints()
+        for i in range(n):
+            for t in range(K):
+                m.AddHint(x[i][t], 1 if i in in_team[t] else 0)
+        for var, value in aux:
+            m.AddHint(var, value(in_team))
+
+    # Warm start (AddHint): the previous draft when editing, else the greedy assignment. Stage 2 re-hints with the best known
+    # assignment that satisfies the constraint added after stage 1, so the search starts from at least that quality.
+    greedy = {mem.app_id: t for t, tm in enumerate(greedy_assign(ms, targets, rule, K)) for mem in tm}
+    best: dict[str, int] = prev if prev else greedy
     solver = _solver(seed, limit)
-    st = solver.Solve(m)
-    if st not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        return None
-    teams: list[list[Member]] = [[] for _ in range(K)]
-    for i, mem in enumerate(ms):
-        teams[next(t for t in range(K) if solver.Value(x[i][t]))].append(mem)
-    teams = [sorted(tm, key=lambda q: (-q.hours, q.app_id)) for tm in teams]
-    if not locks and not prev:
-        teams.sort(key=lambda tm: tm[0].app_id)              # first solve: number teams by their first applicant
-    return Solution(teams, "OPTIMAL" if st == cp_model.OPTIMAL else "FEASIBLE", 0.0)
+    t_start = time.perf_counter()
+    pair_w = low_range + 1                                   # provably dominates every possible balance gain (see docstring)
+    stages = [(full_terms, 1 / 3), ([pair_w * y for y in pair_terms] + low, 1.0)] if targets else [(low, 1.0)]
+    assign: Optional[dict[str, int]] = None
+    all_optimal = True
+    for si, (terms, share) in enumerate(stages):
+        remaining = max(0.02, limit - (time.perf_counter() - t_start))
+        solver.parameters.max_time_in_seconds = max(0.02, remaining * share)
+        hint(best)
+        m.Maximize(sum(terms))
+        st = solver.Solve(m)
+        if st not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            if assign is None:
+                if st == cp_model.UNKNOWN and not locks and not prev:
+                    # the time limit ran out before ANY solution (presolve alone can exceed a tiny limit): greedy is a valid assignment
+                    return Solution(as_teams_sorted(greedy), "FEASIBLE", 0.0, ["greedy kept: solver found no solution within the time limit"])
+                return None                                  # infeasible (e.g. the locks conflict with the hard experience rule)
+            all_optimal = False
+            break                                            # a later stage found nothing in its slice: keep the previous stage's result
+        all_optimal = all_optimal and st == cp_model.OPTIMAL
+        assign = {mem.app_id: next(t for t in range(K) if solver.Value(x[i][t])) for i, mem in enumerate(ms)}
+        if si < len(stages) - 1:                             # lock in stage 1's achieved value before stage 2
+            f_star = int(round(solver.ObjectiveValue()))
+            m.Add(sum(terms) >= f_star)
+            # stage 2 hints the greedy assignment whenever it is feasible there (fully-covered teams >= F*), else stage 1's result
+            best = greedy if (not locks and not prev and primary_metric(as_teams(greedy), targets)[0] >= f_star) else assign
+    return Solution(as_teams_sorted(assign), "OPTIMAL" if all_optimal else "FEASIBLE", 0.0)
 
 
 def greedy_assign(ms: list[Member], targets: list[str], rule: str, k: int) -> list[list[Member]]:
