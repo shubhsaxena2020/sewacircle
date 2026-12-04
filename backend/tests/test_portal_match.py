@@ -181,7 +181,7 @@ def test_other_type_parts_sum_and_weights():
         if m.locked or m.type == "volunteer_drive":
             continue
         assert m.percent == sum(x.score for x in m.parts) <= 100
-        assert [x.weight for x in m.parts] == [40, 5, 25, 10, 20]
+        assert [x.weight for x in m.parts] == [40, 5, 25, 20, 10]
         assert m.reasons
 
 

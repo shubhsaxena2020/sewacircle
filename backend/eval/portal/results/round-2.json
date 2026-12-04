@@ -1,0 +1,72 @@
+{
+ "round": 2,
+ "dev": {
+  "n_profiles": 16,
+  "n_opportunities": 34,
+  "precision_at_10": 0.5625,
+  "precision_at_10_oracle_max": 0.7,
+  "strong_precision_at_10": 0.4,
+  "ndcg_at_10": 0.8654,
+  "n_profiles_with_relevant": 16,
+  "eligibility": {
+   "pairs": 544,
+   "locked_vs_label_agreement": 1.0,
+   "ineligible_ranked_as_open": 0,
+   "eligible_but_locked": 0
+  },
+  "precision_at_5_by_type": {
+   "volunteer_drive": 0.3455,
+   "workshop": 0.475,
+   "program": 0.36,
+   "internship": 0.2857,
+   "fellowship": 0.4062,
+   "job": 0.4
+  },
+  "coverage_grade2_in_top10": 1.0,
+  "n_profiles_with_grade2": 14,
+  "drive_parity": {
+   "drive_scores_checked": 160,
+   "mismatches": 0
+  },
+  "latency_ms": {
+   "median": 14.59,
+   "p95": 18.87,
+   "samples": 80
+  },
+  "_false_open": []
+ },
+ "blind": {
+  "n_profiles": 8,
+  "n_opportunities": 34,
+  "precision_at_10": 0.6143,
+  "precision_at_10_oracle_max": 0.7143,
+  "strong_precision_at_10": 0.3286,
+  "ndcg_at_10": 0.8799,
+  "n_profiles_with_relevant": 7,
+  "eligibility": {
+   "pairs": 272,
+   "locked_vs_label_agreement": 1.0,
+   "ineligible_ranked_as_open": 0,
+   "eligible_but_locked": 0
+  },
+  "precision_at_5_by_type": {
+   "volunteer_drive": 0.35,
+   "workshop": 0.4571,
+   "program": 0.3667,
+   "internship": 0.4,
+   "fellowship": 0.35,
+   "job": 0.3
+  },
+  "coverage_grade2_in_top10": 1.0,
+  "n_profiles_with_grade2": 5,
+  "drive_parity": {
+   "drive_scores_checked": 80,
+   "mismatches": 0
+  },
+  "latency_ms": {
+   "median": 14.6,
+   "p95": 18.83,
+   "samples": 40
+  }
+ }
+}

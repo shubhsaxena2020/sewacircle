@@ -8,14 +8,14 @@ Scores
 ------
 volunteer_drive : youth.recommend() is called unchanged (skills 40, availability 25, distance 20, interests 15), so the
                   existing drive numbers do not change. See ``profile_to_youth`` for the input it receives.
-other types     : skills 40, schedule 5, location 25, interests 10, verified 20 (sum 100).
+other types     : skills 40, schedule 5, location 25, interests 20, verified 10 (sum 100).
   skills    40  required skills covered (85%) + nice-to-have covered (15%); an opportunity with no listed skills scores 70%.
   schedule   5  start-date fit x duration fit. Start 0-45 days away = 1.0, 46-120 = 0.7, later = 0.4, already running = 0.5,
                 no date = 0.7. Duration: up to 26 weeks = 1.0; longer = 0.8 for school/UG students, else 1.0.
   location  25  remote = 1.0. Onsite: within 15 km = 1.0, falling to 0 at 120 km (youth haversine); no coordinates: same
                 district 1.0, else 0.4. Hybrid = 0.5 + half the onsite fit.
-  interests 10  1.0 when one of the person's interest chips matches the opportunity's interests or its title/summary words.
-  verified  20  host-confirmed hours (capped at 8 h) x (0.4 + 0.6 x relevance), where relevance is the share of the
+  interests 20  1.0 when one of the person's interest chips matches the opportunity's interests or its title/summary words.
+  verified  10  host-confirmed hours (capped at 8 h) x (0.4 + 0.6 x relevance), where relevance is the share of the
                 opportunity's skills the verified entries show, or 0.6 if an entry title matches the opportunity's interests.
                 Verified hours are a BOOST here, not a gate.
 """
@@ -35,7 +35,7 @@ from . import seed
 from .models import EDUCATION_ORDER, MatchPart, Opportunity, OppMatch, Profile, VerifiedRecord
 from .skilllex import canon
 
-WEIGHTS = {"skills": 40, "schedule": 5, "location": 25, "interests": 10, "verified": 20}
+WEIGHTS = {"skills": 40, "schedule": 5, "location": 25, "interests": 20, "verified": 10}
 VERIFIED_HOURS_REF = 8.0
 LOC_FULL_KM = 15.0      # onsite fit is 1.0 up to this distance ...
 LOC_ZERO_KM = 120.0     # ... and falls linearly to 0 at this distance
