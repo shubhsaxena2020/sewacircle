@@ -329,19 +329,20 @@ def _digits(s: str) -> set[str]:
     return set(re.findall(r"[0-9]+(?:\.[0-9]+)?", s))
 
 
-def polish_questions(opp: Opportunity, qs: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], bool]:
-    """Let the model reword the question text. Returns (questions, changed). Source, id, kind and keywords are never taken from the model, and a
-    reworded text may not contain a number that the draft did not. Any failure returns the draft unchanged."""
+def polish_questions(opp: Opportunity, qs: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], str]:
+    """Let the model reword the question text. Returns (questions, ai_source). Source, id, kind and keywords are never taken from the model, and a
+    reworded text may not contain a number that the draft did not. Any failure returns the draft unchanged.
+    ai_source is "live" or "saved" (the answer came from the record/replay cache) when the model reworded a question, else "rules"."""
     if not ai_enabled():
-        return qs, False
+        return qs, "rules"
     from ..llm import client
     posting = f"Type: {opp.type}\nTitle: {_data(opp.title)}\nText: {_data(opp.summary)}"
     drafts = "\n".join(f"{q['id']}: {_data(q['text']['en'])}" for q in qs)
     try:
-        data, _meta = client.complete_json("interview_questions", POLISH_SYSTEM, f"<posting>\n{posting}\n</posting>\n<drafts>\n{drafts}\n</drafts>", max_tokens=3000, retries=0)
+        data, meta = client.complete_json("interview_questions", POLISH_SYSTEM, f"<posting>\n{posting}\n</posting>\n<drafts>\n{drafts}\n</drafts>", max_tokens=3000, retries=0)
         rows = {str(r["id"]): r for r in data["questions"] if isinstance(r, dict) and "id" in r}
     except Exception:  # noqa: BLE001  (no model, replay-mode cache miss, bad JSON: keep the rules questions)
-        return qs, False
+        return qs, "rules"
     out, changed = [], False
     for q in qs:
         r = rows.get(q["id"])
@@ -351,22 +352,22 @@ def polish_questions(opp: Opportunity, qs: list[dict[str, Any]]) -> tuple[list[d
             q = {**q, "text": {"en": en, "hi": hi}}
             changed = True
         out.append(q)
-    return out, changed
+    return out, client.answer_source(meta) if changed else "rules"
 
 
 def llm_feedback(question: dict[str, Any], answer: str, base: dict[str, Any]) -> dict[str, Any]:
     """Merge model tips and a comment into the rules result. The score and rubric stay the rules'. Any failure returns ``base`` as it was."""
     if not ai_enabled() or not answer.strip():
-        return {**base, "feedback_by": "rules"}
+        return {**base, "feedback_by": "rules", "ai_source": "rules"}
     from ..llm import client
     try:
-        data, _meta = client.complete_json("interview_feedback", FEEDBACK_SYSTEM, f"<question>\n{_data(question['text']['en'])}\n</question>\n<answer>\n{_data(answer)}\n</answer>",
+        data, meta = client.complete_json("interview_feedback", FEEDBACK_SYSTEM, f"<question>\n{_data(question['text']['en'])}\n</question>\n<answer>\n{_data(answer)}\n</answer>",
                                            max_tokens=3000, retries=0)
         tips = [{"en": str(t["en"]).strip()[:240], "hi": str(t["hi"]).strip()[:300]} for t in data["tips"] if isinstance(t, dict) and str(t.get("en", "")).strip() and str(t.get("hi", "")).strip()][:3]
         com = data.get("comment") or {}
         comment = {"en": str(com["en"]).strip()[:240], "hi": str(com["hi"]).strip()[:300]} if isinstance(com, dict) and str(com.get("en", "")).strip() and str(com.get("hi", "")).strip() else None
     except Exception:  # noqa: BLE001
-        return {**base, "feedback_by": "rules"}
+        return {**base, "feedback_by": "rules", "ai_source": "rules"}
     if not tips:
-        return {**base, "feedback_by": "rules"}
-    return {**base, "tips": tips, "comment": comment, "rule_tips": base["tips"], "feedback_by": "rules+ai"}
+        return {**base, "feedback_by": "rules", "ai_source": "rules"}
+    return {**base, "tips": tips, "comment": comment, "rule_tips": base["tips"], "feedback_by": "rules+ai", "ai_source": client.answer_source(meta), "model": meta.get("model")}

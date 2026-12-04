@@ -41,7 +41,7 @@ def extract_roles(brief_text: str, language_hint: str | None = None) -> Extracti
     clean, k = mask_names(clean)   # person names never reach the model
     n += k
     if not clean.strip():
-        return ExtractionResult(roles=[], needs_decision=["The task description is empty."], language_detected="en", model="none", redactions=n)
+        return ExtractionResult(roles=[], needs_decision=["The task description is empty."], language_detected="en", model="none", ai_source="rules", redactions=n)
     data, meta = client.complete_json("extract", EXTRACT_SYSTEM, _user_prompt(clean), max_tokens=3000)
     if not isinstance(data, dict) or not isinstance(data.get("roles"), list):
         raise LLMError("model returned no roles list")
@@ -77,7 +77,7 @@ def extract_roles(brief_text: str, language_hint: str | None = None) -> Extracti
     lang = data.get("language_detected") if data.get("language_detected") in ("hi", "en", "hinglish") else None
     return ExtractionResult(roles=roles, needs_decision=list(dict.fromkeys(needs)),
                             language_detected=(language_hint if language_hint in ("hi", "en", "hinglish") else lang or _detect_language(clean)),  # type: ignore[arg-type]
-                            model=meta["model"], cached=meta["cached"], redactions=n, notes=notes)
+                            model=meta["model"], cached=meta["cached"], ai_source=client.answer_source(meta), redactions=n, notes=notes)
 
 
 def to_role_specs(extraction: ExtractionResult) -> list[RoleSpec]:

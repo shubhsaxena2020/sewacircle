@@ -45,9 +45,9 @@ def _context(req: QuestionsReq) -> tuple[Opportunity, Profile, VerifiedRecord]:
 def post_questions(req: QuestionsReq, demo_role: str = Depends(_require("practise_interview"))) -> dict[str, Any]:
     """4-6 questions, each citing its posting field or verified-record fact. Rules always; the model may only reword the text."""
     opp, _prof, rec = _context(req)
-    qs, polished = interview.polish_questions(opp, interview.build_questions(opp, rec))
+    qs, ai_source = interview.polish_questions(opp, interview.build_questions(opp, rec))
     return {"opportunity": {"id": opp.id, "type": opp.type, "title": opp.title}, "questions": [interview.public_question(q) for q in qs],
-            "has_record": bool(rec.entries), "generated_by": "rules+ai" if polished else "rules", "private": True,
+            "has_record": bool(rec.entries), "generated_by": "rules+ai" if ai_source != "rules" else "rules", "ai_source": ai_source, "private": True,
             "note": {"en": interview.NOTE_EN, "hi": interview.NOTE_HI},
             "rubric": [{"key": k, "max": m, "label": {"en": interview.DIM_LABEL[k][0], "hi": interview.DIM_LABEL[k][1]}} for k, m in interview.DIMS.items()]}
 

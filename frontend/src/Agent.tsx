@@ -22,7 +22,7 @@ const L = {
     run: 'Job 2: run overnight', runSub: 'Simulates the agent working while you sleep. The clock below is simulated, not real.', simLabel: 'Simulated clock', simNight: 'Simulated night of', simSends: 'agent sends at', simTag: 'simulated', logAt: 'Log shown at (real time)', runBtn: 'Run overnight', running: 'Running…', ranNone: 'Nothing new to do tonight.', ranCount: (n: number) => `${n} actions in the log`,
     digest: 'Night Shift log', digestEmpty: 'No actions yet. Save a mandate and run overnight.', caps: 'Daily cap', used: 'used', left: 'left', expires: 'Mandate expires', undo: 'Undo last night', withdraw: 'Withdraw', withdrawn: 'Withdrawn', approve: 'Approve (one tap)', view: 'View tailored resume',
     viewer: 'Tailored resume', close: 'Close', gate: 'Truth gate', pass: 'PASS', held: 'HELD', ats: 'ATS keyword coverage', before: 'before', after: 'after', gapsTitle: 'Keywords you have no true fact for (never added)', gapsNone: 'None. Every keyword is backed by a fact.',
-    chipHint: 'Hover or select a fact chip to see the true fact behind the line.', factText: 'Fact', problems: 'Problems', heldNote: 'This line was blocked: it claims something not in your facts. It will not be sent.', onlyTrue: 'Lines may only reword your true facts.',
+    chipHint: 'Hover or select a fact chip to see the true fact behind the line.', factText: 'Fact', problems: 'Problems', heldNote: 'This line was blocked: it claims something not in your facts. It will not be sent.', onlyTrue: 'Lines may only reword your true facts.', aiLive: 'Reworded by the AI model, checked by the truth gate.', aiSaved: 'AI model answer (saved earlier), checked by the truth gate.',
   },
   hi: {
     kicker: 'मेरा एजेंट', title: 'आपका एजेंट आपके नियमों के भीतर रात की पाली में काम करता है।', sub: 'आप एक बार स्थायी अनुमति तय करते हैं। एजेंट क्षेत्रों पर शोध करता है (आप पर नहीं), सच्चे आवेदन बनाता है और आपकी सीमाओं में रात को भेजता है। हर कार्य सुबह के लॉग में दिखता है और वापस लिया जा सकता है।',
@@ -37,7 +37,7 @@ const L = {
     run: 'काम 2: रात भर चलाएँ', runSub: 'एजेंट के रात में काम करने का अनुकरण। नीचे की घड़ी नकली है।', simLabel: 'अनुकरणित घड़ी', simNight: 'अनुकरणित रात', simSends: 'एजेंट भेजता है', simTag: 'अनुकरणित', logAt: 'लॉग का समय (असली)', runBtn: 'रात भर चलाएँ', running: 'चल रहा है…', ranNone: 'आज रात करने को कुछ नया नहीं।', ranCount: (n: number) => `लॉग में ${n} कार्य`,
     digest: 'रात की पाली का लॉग', digestEmpty: 'अभी कोई कार्य नहीं। अनुमति सहेजें और रात भर चलाएँ।', caps: 'दैनिक सीमा', used: 'उपयोग', left: 'शेष', expires: 'अनुमति समाप्त', undo: 'पिछली रात पलटें', withdraw: 'वापस लें', withdrawn: 'वापस लिया', approve: 'स्वीकृत करें (एक टैप)', view: 'अनुकूलित रिज़्यूमे देखें',
     viewer: 'अनुकूलित रिज़्यूमे', close: 'बंद करें', gate: 'सत्य-जाँच', pass: 'पास', held: 'रोका', ats: 'ATS कीवर्ड कवरेज', before: 'पहले', after: 'बाद', gapsTitle: 'ऐसे कीवर्ड जिनका आपके पास सच्चा तथ्य नहीं (कभी नहीं जोड़े जाते)', gapsNone: 'कोई नहीं। हर कीवर्ड किसी तथ्य पर टिका है।',
-    chipHint: 'पंक्ति के पीछे का सच्चा तथ्य देखने के लिए तथ्य-चिप पर जाएँ या चुनें।', factText: 'तथ्य', problems: 'समस्याएँ', heldNote: 'यह पंक्ति रोकी गई: इसमें ऐसा दावा है जो आपके तथ्यों में नहीं। यह नहीं भेजी जाएगी।', onlyTrue: 'पंक्तियाँ केवल आपके सच्चे तथ्यों को नए शब्दों में कह सकती हैं।',
+    chipHint: 'पंक्ति के पीछे का सच्चा तथ्य देखने के लिए तथ्य-चिप पर जाएँ या चुनें।', factText: 'तथ्य', problems: 'समस्याएँ', heldNote: 'यह पंक्ति रोकी गई: इसमें ऐसा दावा है जो आपके तथ्यों में नहीं। यह नहीं भेजी जाएगी।', onlyTrue: 'पंक्तियाँ केवल आपके सच्चे तथ्यों को नए शब्दों में कह सकती हैं।', aiLive: 'AI मॉडल ने शब्द बदले, सत्य-द्वार से जाँचा।', aiSaved: 'AI मॉडल का पहले सहेजा गया उत्तर, सत्य-द्वार से जाँचा।',
   },
 }
 
@@ -54,6 +54,7 @@ function Viewer({ tr, title, facts, t, onClose }: { tr: TailoredResume; title: s
       <span className={`gate gate-${tr.gate}`} data-testid="gate-badge">{t.gate}: {tr.gate === 'pass' ? t.pass : t.held}</span>
       <button type="button" className="btn ghost" onClick={onClose}>{t.close}</button></div>
     <p className="small-caveat">{t.chipHint} {t.onlyTrue}</p>
+    {(tr.ai_source === 'live' || tr.ai_source === 'saved') && <p className="small-caveat" data-testid="tailor-ai-source" data-ai-source={tr.ai_source}>{tr.ai_source === 'saved' ? t.aiSaved : t.aiLive}</p>}
     <ol className="ag-lines">{tr.lines.map((l, i) => <li key={i} className={l.ok ? 'line-ok' : 'line-bad'} data-ok={l.ok ? 'true' : 'false'}>
       <p>{l.text}</p>
       <div className="chips-row">{l.fact_ids.map(id => <button type="button" key={id} className={`fact-chip ${chip === id ? 'on' : ''}`} onMouseEnter={() => setChip(id)} onFocus={() => setChip(id)} onClick={() => setChip(id)} aria-label={`${t.factText} ${id}`}>{id}</button>)}</div>

@@ -129,3 +129,9 @@ def complete_json(purpose: str, system: str, user: str, max_tokens: int = 3000, 
                 time.sleep(1.5 * (attempt + 1))
         errors.append(f"{model}: {last}")
     raise LLMError(f"LLM call failed on every model ({retries + 1} attempts each): " + " | ".join(errors))
+
+
+def answer_source(meta: dict[str, Any]) -> str:
+    """"saved" when the answer came from the record/replay cache (meta["cached"]), else "live". Follows the answer, not the env mode:
+    in record mode a cache hit is a saved answer too. Callers add "rules" themselves when no model answered."""
+    return "saved" if meta.get("cached") else "live"

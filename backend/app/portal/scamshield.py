@@ -318,6 +318,7 @@ def verdict(opp: Any) -> dict[str, Any]:
     r["rules_flagged"] = r["flagged"]
     r["check"] = RULES_AND_AI if ai and ai.get("status") == "checked" else RULES_ONLY
     r["ai"] = ai
+    r["ai_source"] = ai.get("ai_source", "live") if ai and ai.get("status") == "checked" else "rules"   # live / saved (cached answer) / rules
     if ai and ai.get("holds"):
         r["flagged"] = True
         r["signals"].append({"code": "ai_review", "evidence": ai["quote"][:120], "en": "AI review: " + ai["reason"],

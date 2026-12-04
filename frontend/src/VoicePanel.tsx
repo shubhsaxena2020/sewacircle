@@ -74,7 +74,7 @@ export default function VoicePanel({ youthId, profile, onProfile }: { youthId: s
 
     {read && <div className="vp-read" data-testid="voice-result" data-source={read.source}>
       <h3>{t.chips}</h3><p className="small-caveat">{t.chipsHint}</p>
-      <p className="small-caveat" data-testid="voice-note">{read.note}{read.redactions > 0 ? ` (${read.redactions} ${t.hidden})` : ''}{read.dropped > 0 ? ` (${read.dropped} ${t.dropped})` : ''}</p>
+      <p className="small-caveat" data-testid="voice-note" data-ai-source={read.ai_source ?? read.source}>{read.ai_source === 'saved' && <><span className="tag" data-testid="voice-saved-tag">{t.savedTag}</span> </>}{read.note}{read.redactions > 0 ? ` (${read.redactions} ${t.hidden})` : ''}{read.dropped > 0 ? ` (${read.dropped} ${t.dropped})` : ''}</p>
       {read.chips.length === 0 ? <p className="empty-state" data-testid="voice-empty">{t.empty}</p> :
         <ul className="vp-chips" data-testid="voice-chips">{read.chips.map((c, i) => <li key={`${c.kind}:${c.start}:${c.value}`} className="vp-chip" data-testid="voice-chip" data-kind={c.kind} data-value={c.value}>
           <span className="vp-kind">{t.kind[c.kind] ?? c.kind}</span> <b>{c.value}</b>{c.duration ? <span className="vp-dur"> · {c.duration}</span> : null}

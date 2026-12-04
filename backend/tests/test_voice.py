@@ -188,7 +188,7 @@ def test_extract_writes_nothing(client):
 def test_extract_response_shape(client):
     make_profile(client)
     r = client.post(f"{X}/extract", json={"youth_id": Y, "text": DEV[0][0], "lang": "hi"}).json()
-    assert set(r) == {"chips", "source", "note", "redactions", "dropped"} and "नियमों" in r["note"]
+    assert set(r) == {"chips", "source", "ai_source", "model", "note", "redactions", "dropped"} and "नियमों" in r["note"]
     assert {"kind", "value", "canonical", "span", "start", "end", "duration", "confidence"} == set(r["chips"][0])
 
 
@@ -345,3 +345,28 @@ def test_voice_routes_leave_every_other_store_alone(client):
 def test_an_email_that_ends_a_sentence_is_still_redacted():
     from app.llm.redact import redact
     assert redact("mail me at rahul@example.com. Thanks")[0] == "mail me at [EMAIL]. Thanks"
+
+
+# ---------------------------------------------------------------- live vs saved: the label follows meta["cached"], not the env mode
+
+@pytest.mark.parametrize("cached,src,en,hi", [
+    (False, "live", "Read by the AI model, checked by simple rules.", "AI मॉडल ने पढ़ा, सरल नियमों से जाँचा।"),
+    (True, "saved", "AI model answer (saved earlier), checked by simple rules.", "AI मॉडल का पहले सहेजा गया उत्तर, सरल नियमों से जाँचा।"),
+])
+def test_note_says_live_or_saved_by_meta_cached(client, monkeypatch, cached, src, en, hi):
+    make_profile(client)
+
+    def complete_json(purpose, system, user, max_tokens=3000, retries=2):
+        return LLM_ANSWER, {"cached": cached, "model": "fake/model", "ms": 0, "purpose": purpose}
+    monkeypatch.setattr(llm_client, "complete_json", complete_json)
+    monkeypatch.setenv("SEWA_VOICE_AI", "on")
+    monkeypatch.setenv("SEWA_LLM_MODE", "record")            # the default mode: a cache hit is still a saved answer
+    r = client.post(f"{X}/extract", json={"youth_id": Y, "text": DEV[0][0]}).json()
+    assert r["source"] == "llm" and r["ai_source"] == src and r["model"] == "fake/model" and r["note"].startswith(en)
+    assert client.post(f"{X}/extract", json={"youth_id": Y, "text": DEV[0][0], "lang": "hi"}).json()["note"].startswith(hi)
+
+
+def test_rules_only_note_has_ai_source_rules(client):
+    make_profile(client)
+    r = client.post(f"{X}/extract", json={"youth_id": Y, "text": DEV[0][0]}).json()
+    assert r["source"] == "rules" and r["ai_source"] == "rules" and r["model"] is None and r["note"].startswith("Read by simple rules, no AI model.")

@@ -72,6 +72,7 @@ class PostedOpportunity(Opportunity):
     scam_signals: list[dict[str, str]] = Field(default_factory=list)
     scam_check: str = scamshield.RULES_ONLY          # "rules + AI check" when the model answered, else "rules-only check"
     ai_review: Optional[dict[str, Any]] = None       # the model's likelihood, reason and quote (organiser view)
+    scam_ai_source: Literal["live", "saved", "rules"] = "rules"   # whether the AI check was a live call, a saved (cached) answer, or absent
 
 
 @router.post("/opportunities", response_model=PostedOpportunity)
@@ -99,7 +100,7 @@ def post_opportunity(body: NewOpportunity, demo_role: str = Depends(_require("po
     scamshield.record_ai(stored.id, scamai.review(stored))   # AI second opinion; only ever adds a hold
     verdict = scamshield.verdict(stored)    # a flagged posting is stored but held: derived from the same verdict, see scamshield.held_ids
     return PostedOpportunity(**stored.model_dump(), held=verdict["flagged"], hold_reason=scamshield.HOLD_REASON_EN if verdict["flagged"] else None,
-                             scam_score=verdict["score"], scam_signals=verdict["signals"], scam_check=verdict["check"], ai_review=verdict["ai"])
+                             scam_score=verdict["score"], scam_signals=verdict["signals"], scam_check=verdict["check"], ai_review=verdict["ai"], scam_ai_source=verdict["ai_source"])
 
 
 # ---------------------------------------------------------------- profile
@@ -184,6 +185,8 @@ class VoiceReq(BaseModel):
 class VoiceExtract(BaseModel):
     chips: list[voice.Chip]
     source: Literal["llm", "rules"]
+    ai_source: Literal["live", "saved", "rules"] = "rules"   # live model call, saved (cached) model answer, or rules only
+    model: Optional[str] = None
     note: str
     redactions: int = 0            # private details hidden from the model
     dropped: int = 0               # model chips the span gate refused
