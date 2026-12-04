@@ -1,0 +1,116 @@
+# SevaSetu demo script (3-5 minutes, video and stage)
+
+Team Strangers, AI Kaushal Hackathon 2026, UC16. All data on screen is synthetic. Every number quoted below comes from a committed file; sources are listed in `JUDGE-QA.md`.
+
+Total budget: **5:00 for the full path** (the upper limit). The cut list at the bottom gets it to about 4:00. Rehearse with a timer; the dry run measured clicks, not speaking time. The order follows `docs/AGENT-PORTAL-PLAN.md` section 1a: V0 (the crew planner) leads; the pathway is at most 90 seconds.
+
+**Mode key.** OFFLINE = works with `SEWA_LLM_MODE=replay` or `?mock=1`, no model needed. LIVE = needs a reachable model (OpenAI or the gateway) to show what is claimed. Stage setup is in `docs/HACKDAY.md`.
+
+**Recommended stage setup:** real backend on port 8010, site on 5173, `SEWA_LLM_MODE=record` with the organiser's OpenAI details (or the gateway), `ops\start.ps1 -Lan` if the QR will be scanned on a phone. Run `POST /api/demo/reset` once before going on stage, but **before** issuing the passport to be scanned (reset clears issued passports).
+
+**Time check from the dry run (mock mode, GPU browser):** every click/navigation in the path below answered in under 3 s; the slowest mock step was 2.1 s. The real backend adds solver and model time that mock mode does not have; see `TIMINGS.md`.
+
+---
+
+## Beat 0 - Hook (0:00-0:20, 20 s) OFFLINE
+
+- **On screen:** Story page `/`, the ring hero.
+- **Clicks:** none.
+- **Say:** "A district organiser has willing young volunteers and a task. The hard part is turning them into a crew that can actually run, and later showing who really did what. That is SevaSetu."
+
+## Beat 1 - V0 core: brief to READY crew (0:20-1:30, 70 s)
+
+| # | On screen | Exact clicks | Say | Time | Mode |
+|---|---|---|---|---|---|
+| 1a | Story page, section "brief" with the Hindi brief | Scroll to the brief. Click one highlighted phrase | "AI reads the Hindi brief and proposes roles. Each role points at the words it came from." | 15 s | LIVE for a new brief; OFFLINE for the cached sample brief |
+| 1b | Section "crew" | Click **Plan the crew** | "A solver, not the AI, picks the crew from people who opted in. Every pick has a reason." | 15 s | OFFLINE (solver is deterministic) |
+| 1c | Section "verdict" | Scroll to it | "READY means every essential role is filled and every critical role has a standby." | 10 s | OFFLINE |
+| 1d | Section "gap" (task-05) | Scroll to it | "A drive that cannot run says NOT READY and writes the recruit request: who is missing, which skill, which slot." | 15 s | OFFLINE on the real backend. **Not shown in mock mode** (the mock drive list has no task-05; the section stays empty) |
+| 1e | Section "dropout" | Click the **drop a volunteer** button in the section | "Someone drops out. The plan re-runs live and says honestly what is still missing." | 15 s | OFFLINE (real backend) |
+
+## Beat 1b - V0 core: evidence card and ledger (1:30-2:20, 50 s)
+
+| # | On screen | Exact clicks | Say | Time | Mode |
+|---|---|---|---|---|---|
+| 1f | `/console`, organiser role | Click **Hindi sample**, then **Extract roles**; heading "Review the AI draft" appears. Click **Build crew** | "The same flow for real work. AI drafts, a person reviews." | 15 s | Extract is cached for the sample (OFFLINE in replay); a new brief is LIVE |
+| 1g | Console, **Evidence** tab | Type host notes (for example "8 hours claimed, 5 recorded"), click **Draft contribution cards** | "After the drive the AI drafts contribution cards. Rules check them against the attendance sheet and flag a claim of 8 hours against 5 recorded." | 15 s | Drafting is LIVE the first time, cached in replay for the prepared notes |
+| 1h | Role switch (top right) set to **host**, then the card | Click **Confirm** on a card | "Only a host can confirm. Nothing is called verified without one." | 10 s | OFFLINE |
+| 1i | Console, **Ledger** tab | Click **Verify hash chain**; "Chain verified" appears | "Every decision is in a hash-chained log. It shows edits, not truth. Truth comes from the host." | 10 s | OFFLINE |
+
+Measured claim to say here (optional, 5 s): "On 10 synthetic drives SevaSetu is READY on 7, a careful human organiser also on 7, nearest-skill matching on 1. Ours is fairer to repeat picks." Source: `docs/EVAL_RESULTS.md`. Say "synthetic" and "n = 10".
+
+## Beat 2 - Pathway, at most 90 seconds (2:20-3:30, 70 s)
+
+The pitch word is "pathway", never "portal".
+
+| # | On screen | Exact clicks | Say | Time | Mode |
+|---|---|---|---|---|---|
+| 2a | `/profile` | Fill age 19, pick Education and Health, a Sat morning slot; choose the sample resume file (`sample-resume.txt`), click **Upload and read resume** | "A young person uploads a resume. Phone, email and names are masked before any model sees it. Each parsed fact points at its source line." | 15 s | Rule parser OFFLINE; the LLM parse is LIVE |
+| 2b | `/pathway` | Open it | "Six kinds of opportunity, one explained match. The fellowship is locked: it needs 12 verified hours and the person has 0. Locked is never hidden, and never traded against the score." | 15 s | OFFLINE |
+| 2c | Same page, the "what if" panel | Click the first skill chip | "What if they learn one more skill? The same match engine is re-run on a copy and shows what opens up." | 10 s | OFFLINE |
+| 2d | `/profile` as **host** | Pick the drive, hours 14, role "Hygiene volunteer", click **Confirm hours** | "A host confirms 14 hours. That, not a self-claim, builds the verified record." | 15 s | OFFLINE |
+| 2e | `/pathway` as organiser | Open it | "The fellowship unlocked." | 5 s | OFFLINE |
+
+## Beat 3 - Scam shield (3:30-3:55, 25 s)
+
+| # | On screen | Exact clicks | Say | Time | Mode |
+|---|---|---|---|---|---|
+| 3a | `/trust` as organiser, panel "Postings held by the scam shield" | Open it | "Postings that look like fee or deposit scams are held for a person to check. A hold is a pause, not a verdict." | 10 s | Rules hold is OFFLINE. |
+| 3b | Same panel, the badge on a held posting | Point at it | "The badge says whether a model also read it: 'rules + AI check'. With no model it says 'rules-only check'." | 15 s | **LIVE.** The "rules + AI check" badge only appears when a model answered a freshly posted opportunity. **Not shown in mock mode** (the dry run found no badge). |
+
+**Before going on stage (LIVE only):** run the self-test from `docs/HACKDAY.md` ("Scam shield: confirm the AI layer is live"): post `ops/scam-ai-selftest.json`, expect `"scam_check": "rules + AI check"`, `"held": true`. Then `POST /api/demo/reset`.
+
+**What to say about numbers (all of it, not just the good half):** "On two blind sets of 30 synthetic postings each, the rules plus AI hybrid held every scam. Rules alone caught 40 percent on the first set and 80 percent on the second. So the AI layer matters, and when no model is reachable we fall back to rules and say so." If the AI layer was not confirmed live, quote only the rules-only row.
+
+## Beat 4 - Seva Passport QR (3:55-4:15, 20 s)
+
+| # | On screen | Exact clicks | Say | Time | Mode |
+|---|---|---|---|---|---|
+| 4a | `/profile`, passport card | Click **Issue my passport** | "The verified record becomes a signed passport with a QR. It carries only a pseudonymous label and the confirmed hours, never a name." | 10 s | OFFLINE (HMAC signing, no model) |
+| 4b | Judge's phone | A judge scans the QR; the page shows "Valid" | "The phone re-checks the signature on our server. Change one number and it says Not valid." | 10 s | OFFLINE, but needs the phone on the same Wi-Fi as the laptop and `ops\start.ps1 -Lan` |
+
+Backup if the phone cannot reach the laptop: open the verify link on the laptop; in mock mode the verify page also shows "Valid" and a tampered link shows "Not valid" (dry run: Valid shown).
+
+**Honest limit to say if asked:** no real phone scan has been done yet (see `JUDGE-QA.md`). Run the 30-second phone test in `docs/HACKDAY.md` before going on stage.
+
+## Beat 5 - Agent overnight digest and truth gate (4:15-4:50, 35 s)
+
+| # | On screen | Exact clicks | Say | Time | Mode |
+|---|---|---|---|---|---|
+| 5a | `/agent` | Tick the consent box, click **Save mandate** | "The user sets a standing mandate once: types, pay, excluded organisations, a limit of 30 days, capped per day. 18 and over only. Under 18 the agent only suggests." | 10 s | OFFLINE |
+| 5b | Same | Click **Run overnight** | "A simulated night. The agent applies within the mandate, holds what it should not send, and queues the rest for one tap." | 10 s | OFFLINE with rule-based tailoring; LLM tailoring is LIVE |
+| 5c | Digest | Click **View tailored resume** on the held item (the red "held" line) | "This is the fabrication contrast. A tailored resume line may only reword facts the person actually has. The gate holds a line whose number, date, organisation or skill is not in the cited facts." | 10 s | OFFLINE in mock; real agent OFFLINE with rules path |
+| 5d | Digest | Click **Withdraw** on one applied item | "Everything is in the digest and one tap withdraws it." | 5 s | OFFLINE |
+
+### The fabrication contrast, with its caveats (say or have on a backup slide)
+
+Source: `backend/eval/portal/results/tailor-2026-12-05.md` (also in `docs/EVAL_RESULTS.md`).
+- A naive LLM prompt ("rewrite this resume tailored to this job posting") produced a fabricated line in **32.0 percent of lines (57/178) on DEV and 37.4 percent (64/171) on BLIND**, and in every resume (12/12 and 12/12).
+- The shipped rules path with the gate: **0 of 157 lines and 0 of 80 lines** fabricated.
+- Caveats, say them: 12 + 12 pairs, one model (Claude Sonnet 5.5), synthetic profiles. A zero means none in the sample, not zero in general. The checker is rule-based and shares the notion of "claim" with the gate. The naive rate is mostly generic-word embellishment ("community" appears in 30 of the 57 flagged DEV lines), only a few invented numbers or names. The gate also rejected 7 lines the checker finds traceable (false holds). **ATS keyword coverage did not improve on the synthetic set (0.139 to 0.139 DEV)** because the synthetic resumes already use the opportunity wording; a small hand-written supplement went 0.28 to 0.37. Do not claim an ATS gain.
+
+## Beat 6 - Close (4:50-5:00, 10 s) OFFLINE
+
+- **On screen:** Story page or `/method`.
+- **Say:** "AI reads and drafts. A solver decides. A person approves. Nothing is called verified without a host. All data is synthetic and we are not affiliated with MY Bharat, the UP government or IIIT Lucknow."
+
+---
+
+## Cut list if running long (cut in this order)
+1. Beat 5 (agent) down to 5c only.
+2. Beat 2c (what-if) and 2e.
+3. Beat 1h and the ledger click (keep the sentence about hash chain).
+4. Never cut: READY/NOT READY, drop a volunteer, "synthetic", and the scam-shield caveat.
+
+## What cannot be shown offline or in mock mode
+| Beat | Why |
+|---|---|
+| 1d NOT READY gap with recruit request | Mock task list has no task-05; needs the real backend (works there in replay) |
+| 3b "rules + AI check" badge | Needs a live model on a newly posted opportunity; replay gives "rules-only check" for any new posting |
+| New Hindi brief extraction, new evidence drafting, LLM resume tailoring, live research | Need a live model; the sample brief and prepared notes are cached |
+| 4b phone scan | Needs phone and laptop on the same network |
+
+## Backup plan
+- Backend down: open `http://localhost:5173/?mock=1`. Beats 1a-1c, 1f-1i, 2, 4a, 5 work. Beat 3 shows held postings without the AI badge. Beat 1d does not work.
+- No model: say "rules-only" on Beat 3 and quote the rules-only recall (0.40 on set 3, 0.80 on set 4).
+- Recorded video: `cd frontend; node scripts/record-demo.mjs` writes to `docs/demo` (needs Playwright browsers).

@@ -72,4 +72,5 @@ On blind set 3, the hybrid scored P 0.938 / R 1.0, but **rules alone had recall 
 - [ ] Scam shield AI self-test passed on the stage laptop and network ("rules + AI check"), or the pitch quotes the rules-only number
 - [ ] OpenAI key not in slides, screenshots, video or shell history shown on screen
 - [ ] Repo link, video and slides uploaded to the portal before the deadline; each member confirmed the upload
+- [ ] Stage laptop: Chrome → Settings → System → "Use graphics acceleration when available" is ON (then relaunch). Without it the 3D story scene renders on software GL: in the mock dry run (docs/v8/TIMINGS.md, run 1) two steps took 6.0 s and 8.1 s (1.8 s and 1.4 s with the GPU) and one hit its 15 s timeout at 17 s. Check `chrome://gpu` shows "Hardware accelerated" for WebGL
 - [ ] Pitch rehearsed twice with a timer; laptop charged; offline `replay` demo works with Wi-Fi off
