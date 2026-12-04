@@ -34,7 +34,7 @@ def run(p, lang="en", **kw):
 
 
 def test_seed_covers_every_type_with_labels():
-    opps = seed.list_opportunities()
+    opps = [o for o in seed.list_opportunities() if not o.id.startswith("opp-scam-sample")]   # synthetic scam samples: test_scamshield.py
     for t in ("workshop", "program", "internship", "fellowship", "job"):
         rows = [o for o in opps if o.type == t]
         assert 3 <= len(rows) <= 5, t

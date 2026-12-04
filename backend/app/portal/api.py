@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from ..taxonomy import SLOTS
-from . import profiles, record as record_mod, resume, seed, state
+from . import profiles, record as record_mod, resume, scamshield, seed, state
 from .config import demo_now, demo_today
 from .match import OppFilters, match_all
 from .models import Education, Fact, OppMatch, Opportunity, Org, Profile, VerifiedEntry
@@ -39,7 +39,8 @@ def _require(action: str) -> Callable[[Request], str]:
 def list_opportunities(type: list[str] = Query(default_factory=list), district: Optional[str] = None, remote_only: bool = False,
                        min_pay: int = 0, q: Optional[str] = None) -> Any:
     from .match import apply_filters
-    return apply_filters(seed.list_opportunities(), OppFilters(types=type, district=district, remote_only=remote_only,
+    held = scamshield.held_ids()           # held postings are not listed as open (youth see them only as locked matches)
+    return apply_filters([o for o in seed.list_opportunities() if o.id not in held], OppFilters(types=type, district=district, remote_only=remote_only,
                                                                min_pay=min_pay, query=q))
 
 
@@ -48,6 +49,8 @@ def get_opportunity(opp_id: str) -> Any:
     opp = seed.get_opportunity(opp_id)
     if not opp:
         raise HTTPException(404, "unknown opportunity")
+    if opp_id in scamshield.held_ids():
+        raise HTTPException(404, "this posting is on hold for review")
     return opp
 
 
@@ -61,7 +64,15 @@ class NewOpportunity(Opportunity):
     title: str = Field(min_length=3, max_length=160)
 
 
-@router.post("/opportunities", response_model=Opportunity)
+class PostedOpportunity(Opportunity):
+    """The posting plus the scam-shield verdict, so the organiser sees why a post was held."""
+    held: bool = False
+    hold_reason: Optional[str] = None
+    scam_score: int = 0
+    scam_signals: list[dict[str, str]] = Field(default_factory=list)
+
+
+@router.post("/opportunities", response_model=PostedOpportunity)
 def post_opportunity(body: NewOpportunity, demo_role: str = Depends(_require("post_opportunity"))) -> Any:
     data = body.model_dump(exclude={"org_name", "org_kind"})
     if body.seats is not None and body.seats_taken > body.seats:
@@ -80,9 +91,12 @@ def post_opportunity(body: NewOpportunity, demo_role: str = Depends(_require("po
     data["id"] = body.id or seed.next_posted_id()
     data["posted_at"] = body.posted_at or demo_now()
     try:
-        return seed.add_opportunity(Opportunity(**data), org)
+        stored = seed.add_opportunity(Opportunity(**data), org)
     except ValueError as exc:
         raise HTTPException(409 if "exists" in str(exc) else 422, str(exc)) from exc
+    verdict = scamshield.scan(stored)       # a flagged posting is stored but held: derived from the same scan, see scamshield.held_ids
+    return PostedOpportunity(**stored.model_dump(), held=verdict["flagged"], hold_reason=scamshield.HOLD_REASON_EN if verdict["flagged"] else None,
+                             scam_score=verdict["score"], scam_signals=verdict["signals"])
 
 
 # ---------------------------------------------------------------- profile
@@ -180,7 +194,7 @@ def match(req: MatchReq) -> Any:
     if not prof:
         raise HTTPException(404, "no profile for this youth_id: upload a resume first")
     return match_all(prof, seed.list_opportunities(), record_mod.get_record(req.youth_id), req.lang, demo_today(), req.filters,
-                     held=trust.held_ids())
+                     held=trust.held_map())
 
 
 # ---------------------------------------------------------------- verified record

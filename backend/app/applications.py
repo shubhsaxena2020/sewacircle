@@ -328,6 +328,8 @@ def apply_opportunity(youth_id: str, opportunity_id: str, lang: str = "en", by_r
     if profile is None:
         raise HTTPException(404, "no profile for this youth_id: upload a resume first")
     record = precord.get_record(youth_id)
+    if opp.type != "volunteer_drive" and opp.id in trust.held_ids():       # scam-shield hold (drives check their own hold below)
+        raise HTTPException(409, {"code": "on_hold", "message": trust.held_map()[opp.id][1 if lang == "hi" else 0]})
     if opp.type == "volunteer_drive":
         return apply_drive(youth_id, pmatch.profile_to_youth(profile, record), opp.id, lang, by_role, tailored_id, note)
     with _LOCK:

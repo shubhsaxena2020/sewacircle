@@ -79,6 +79,7 @@ def _seed_orgs() -> list[Org]:
         _org("org-odw", "Open Digital Works (sample)", "company", None, "sidh"),
         _org("org-gcht", "Gorakhpur Community Health Trust (sample)", "ngo", "Gorakhpur", "nsdc"),
         _org("org-krt", "Kashi Retail Training Co. (sample)", "company", "Varanasi", "nsdc"),
+        Org(id="org-scam-sample", name="Synthetic scam-pattern example (not a real organisation)", kind="company", sample=True),
     ]
 
 
@@ -222,7 +223,27 @@ def _seed_opps() -> list[Opportunity]:
            req=["canva"], nice=["photoshop", "social media"], interests=["education"], kw=["canva", "poster design", "social media"],
            min_age=16, edu="class12", pay=_stip(8000, 12000, "salary"), start=9, deadline=11, seats=2, taken=0),
     ]
-    return ops
+    return ops + _scam_samples()
+
+
+def _scam_samples() -> list[Opportunity]:
+    """Two SYNTHETIC postings that copy the classic scam patterns, so the scam shield has something to hold at load.
+    Not real organisations, not real numbers (90000 00000 is not a working number). Both are held by scamshield.scan."""
+    note = "SYNTHETIC EXAMPLE of a scam pattern, written for the SevaSetu scam-shield demo. Not a real posting."
+    return [
+        Opportunity(id="opp-scam-sample-1", type="internship", org_id="org-scam-sample",
+                    title="Work-from-home data entry internship, Rs 60,000/month",
+                    summary=f"Earn Rs 60,000 per month typing at home. Rs 499 registration fee to confirm your seat. "
+                            f"WhatsApp 90000 00000 only. {note}",
+                    mode="remote", keywords=["data entry", "work from home"], min_age=18, pay=_stip(60000), weeks=12,
+                    seats=50, sample=True, posted_at=demo_now() - timedelta(days=1)),
+        Opportunity(id="opp-scam-sample-2", type="job", org_id="org-scam-sample",
+                    title="Online form filling job, earn Rs 2,000 per day",
+                    summary=f"Earn Rs 2000 per day from home, no experience needed. Pay a refundable security deposit of Rs 1,000 today. "
+                            f"Offer valid for 24 hours, limited seats. Contact only on WhatsApp 90000 00000. {note}",
+                    mode="remote", keywords=["form filling"], min_age=18, pay=None,
+                    seats=30, sample=True, posted_at=demo_now() - timedelta(days=1)),
+    ]
 
 
 # ---------------------------------------------------------------- volunteer drive adapter
@@ -346,6 +367,13 @@ def add_opportunity(opp: Opportunity, org: Optional[Org] = None) -> Opportunity:
         _OPPS[opp.id] = opp
         _POSTED.append(opp.id)
         return opp
+
+
+def stored_opportunities() -> list[Opportunity]:
+    """Seed rows and organiser postings (no drive adapter rows). The scam shield scans these."""
+    with _LOCK:
+        _load()
+        return list(_OPPS.values())
 
 
 def next_posted_id() -> str:
