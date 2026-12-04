@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import math
 from datetime import date
-from typing import Literal, Optional
+from typing import Iterable, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -292,18 +292,21 @@ def _score_drive(opp: Opportunity, org_name: str, profile: Profile, record: Veri
 
 
 def match_all(profile: Profile, opportunities: list[Opportunity], record: Optional[VerifiedRecord] = None,
-              lang: Literal["en", "hi"] = "en", today: Optional[date] = None, filters: Optional[OppFilters] = None) -> list[OppMatch]:
-    """Open matches by percent (highest first), then locked ones (percent 0) after them."""
+              lang: Literal["en", "hi"] = "en", today: Optional[date] = None, filters: Optional[OppFilters] = None,
+              held: Iterable[str] = ()) -> list[OppMatch]:
+    """Open matches by percent (highest first), then locked ones (percent 0) after them.
+    ``held``: ids of drives on hold after a report; they are locked with the hold reason (the caller supplies them, so this module stays pure)."""
     from .config import demo_today
     today = today or demo_today()
     record = record or VerifiedRecord(youth_id=profile.youth_id)
     hi = lang == "hi"
+    held = set(held)
     open_: list[OppMatch] = []
     locked: list[OppMatch] = []
     for opp in apply_filters(opportunities, filters):
         org = seed.get_org(opp.org_id)
         org_name = org.name if org else opp.org_id
-        why = eligibility(opp, profile, record, today, hi)
+        why = youth_mod.held_reason(lang) if opp.id in held else eligibility(opp, profile, record, today, hi)
         if why:
             locked.append(_lock(opp, org_name, why, why, hi))
             continue

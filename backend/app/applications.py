@@ -38,9 +38,9 @@ from typing import Any, Callable, Literal, Optional
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field, computed_field
 
-from . import youth as youth_mod
+from . import trust, youth as youth_mod
 from .portal import match as pmatch, passport as passport_mod, profiles as pprofiles, record as precord, seed as pseed
-from .portal.config import demo_today
+from .portal.config import effective_today
 from .portal.models import OppMatch
 from .youth import ProjectMatch, YouthProfile
 
@@ -276,6 +276,8 @@ def apply_drive(youth_id: str, yprofile: YouthProfile, task_id: str, lang: str =
     task = next((t for t in tasks if t.id == task_id), None)
     if task is None:
         raise HTTPException(404, f"unknown task {task_id!r}")
+    if task_id in trust.held_ids():
+        raise HTTPException(409, {"code": "on_hold", "message": youth_mod.held_reason(lang)})
     result = youth_mod.recommend(yprofile, tasks, lang, top=len(tasks))
     bad = next((e for e in result.excluded if e.task_id == task_id), None)
     if bad is not None:
@@ -334,7 +336,7 @@ def apply_opportunity(youth_id: str, opportunity_id: str, lang: str = "en", by_r
             raise HTTPException(409, "you have already applied to this opportunity")
         if opp.seats is not None and opp.seats_taken + _seat_holders(opp) >= opp.seats:
             raise HTTPException(409, {"code": "seats_full", "message": "All seats are taken" if lang == "en" else "सभी सीटें भर चुकी हैं"})
-        m = pmatch.match_all(profile, [opp], record, lang, demo_today())[0]
+        m = pmatch.match_all(profile, [opp], record, lang, effective_today())[0]
         if m.locked:
             raise HTTPException(422, m.locked)
         clash = _date_clash(mine, opp, lang)

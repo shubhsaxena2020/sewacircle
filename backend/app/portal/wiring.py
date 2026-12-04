@@ -24,7 +24,8 @@ def _get_profile(youth_id: str) -> Profile:
 
 
 def _match(profile: Profile, opps: list[Opportunity], record: VerifiedRecord, lang: str, today: date) -> list[OppMatch]:
-    return match_all(profile, opps, record, "hi" if lang == "hi" else "en", today)
+    from .. import trust
+    return match_all(profile, opps, record, "hi" if lang == "hi" else "en", today, held=trust.held_ids())
 
 
 def _submit(youth_id: str, opportunity_id: str, tailored_id: Optional[str], kind: str) -> str:

@@ -305,7 +305,15 @@ def test_research_live():
 
 # --- API -----------------------------------------------------------------------------------------------------------
 
-def test_api_roundtrip():
+@pytest.fixture
+def restore_agent_deps():
+    """test_api_roundtrip sets and clears the module-level deps; put back whatever was there so later tests still work."""
+    previous = agent_api._deps
+    yield
+    agent_api.set_deps(previous)
+
+
+def test_api_roundtrip(restore_agent_deps):
     w = world_a()
     agent_api.set_deps(w.deps())
     A.reset_store()
