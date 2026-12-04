@@ -68,7 +68,7 @@ try {
   // Hindi panels must not show stray English words. `allow` = extra literal strings (data values) removed before the check.
   const stray = async (name, loc, allow = []) => {
     // <q> (a posting's own words), <option> (opportunity titles) and <textarea> (what the person typed) are data, not UI strings
-    let txt = await loc.evaluate(el => { const c = el.cloneNode(true); c.querySelectorAll('q, option, textarea').forEach(n => n.remove()); return [...c.querySelectorAll('*')].length ? c.textContent.replace(/([a-zऀ-ॿ.,:)])([A-Z])/g, '$1 $2') : c.textContent })
+    let txt = await loc.evaluate(el => { const c = el.cloneNode(true); c.querySelectorAll('q, option, textarea').forEach(n => n.remove()); return [...c.querySelectorAll('*')].length ? c.textContent.replace(/\S+\.(?:gov\.in|in|org|com)\S*/g, ' ').replace(/([a-zऀ-ॿ.,:)])([A-Z])/g, '$1 $2') : c.textContent })
     for (const a of allow) txt = txt.split(a).join(' ')
     txt = txt.replace(/[a-z]{2}-IN/g, ' ').replace(/\S+\.(?:gov\.in|in|org|com)\S*/g, ' ').replace(/"[^"\n]*"|“[^”\n]*”/g, ' ')        // official URLs and quoted data (a posting's own words) are not UI strings
     const bad = [...new Set((txt.match(/[A-Za-z][A-Za-z_]{2,}/g) ?? []).filter(w => !ALLOW.test(w) && !/^[A-Z]{2,}$/.test(w)))]

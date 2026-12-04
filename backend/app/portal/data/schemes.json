@@ -239,7 +239,7 @@
       "source_page": "https://www.standupmitra.in",
       "checked": true,
       "checked_on": "2026-12-05",
-      "status_note": {"en": "Check before applying: the Stand-Up India portal still shows a notice that the scheme closed on 31.03.2025, and the Department of Financial Services page says it runs up to that date. Press reports of a later extension were not confirmed on an official page.", "hi": "आवेदन से पहले जाँचें: Stand-Up India पोर्टल पर अब भी सूचना है कि योजना 31.03.2025 को बंद हो गई, और वित्तीय सेवा विभाग का पेज भी इसी तारीख तक बताता है। बाद के विस्तार की समाचार रिपोर्टें किसी आधिकारिक पेज पर पुष्ट नहीं हुईं।"},
+      "status_note": {"en": "Check before applying: the Stand-Up India portal still shows a notice that the scheme closed on 31.03.2025, and the Department of Financial Services page says it runs up to that date. Press reports of a later extension were not confirmed on an official page.", "hi": "आवेदन से पहले जाँचें: स्टैंड-अप इंडिया पोर्टल पर अब भी सूचना है कि योजना 31.03.2025 को बंद हो गई, और वित्तीय सेवा विभाग का पेज भी इसी तारीख तक बताता है। बाद के विस्तार की समाचार रिपोर्टें किसी आधिकारिक पेज पर पुष्ट नहीं हुईं।"},
       "rules": [
         {"type": "age_range", "min": 18, "confidence": "medium", "checked": true, "note": "Stand-Up India portal: loans to SC/ST and women entrepreneurs above 18 years (the Department of Financial Services page says 18 years of age or above). A first, new (greenfield) business is also required and not modelled."},
         {"type": "category_in", "categories": ["sc", "st"], "or_gender": "female", "confidence": "high", "checked": true, "note": "Stand-Up India portal: SC/ST and women entrepreneurs; for a company, at least 51% held by an SC/ST or woman entrepreneur."}
@@ -255,7 +255,7 @@
       "source_page": "https://www.myscheme.gov.in/schemes/ddugku",
       "checked": false,
       "checked_on": "2026-12-05",
-      "status_note": {"en": "The earlier link (ddugky.gov.in) does not open; the scheme page on MyScheme (Government of India) is used instead.", "hi": "पहले वाला लिंक (ddugky.gov.in) खुलता नहीं; इसकी जगह MyScheme (भारत सरकार) का योजना पेज इस्तेमाल किया गया है।"},
+      "status_note": {"en": "The earlier link (ddugky.gov.in) does not open; the scheme page on MyScheme (Government of India) is used instead.", "hi": "पहले वाला लिंक (ddugky.gov.in) खुलता नहीं; इसकी जगह मायस्कीम (भारत सरकार) का योजना पेज इस्तेमाल किया गया है।"},
       "rules": [
         {"type": "age_range", "min": 15, "max": 35, "confidence": "high", "checked": true, "note": "MyScheme eligibility: poor rural youth aged 15-35; the upper limit is 45 for women, PVTG, persons with disabilities and other special groups (not modelled)."},
         {"type": "income_max", "band": "up_to_2_5l", "confidence": "low", "checked": false, "note": "NOT an official rule. The page tests for a poor rural household (BPL, or MGNREGA, RSBY, Antyodaya or BPL ration card, or an NRLM self-help group household), not an income figure; used here only as a rough stand-in."}
