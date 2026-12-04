@@ -1,4 +1,5 @@
 fastapi==0.164.0
+opentelemetry-api==1.45.2  # fastapi 0.164 telemetry breaks on 1.46.0 (get_logger signature); found on a fresh clone
 httpx==0.28.1
 numpy==2.5.5
 ortools==9.15.6755
