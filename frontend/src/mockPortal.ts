@@ -397,5 +397,6 @@ async function route(method: string, path: string, q: URLSearchParams, b: Body, 
     if (!p || !p.passport_id || !p.signature || !p.claims) return { valid: false, reason: 'this is not a SevaSetu passport' }
     return delay(sign(p.passport_id, p.claims, p.issued_at) === p.signature ? { valid: true, reason: 'signature matches (demo key)' } : { valid: false, reason: 'signature does not match: the passport was changed after it was issued' })
   }
+  if (path === '/portal/response-stats') return delay({ stats: {}, sample_note: '' })          // mock mode: no organiser history, so no badges
   throw new ApiError(404, `mock portal: no handler for ${method} ${path}`)
 }

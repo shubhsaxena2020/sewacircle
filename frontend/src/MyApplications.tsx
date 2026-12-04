@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, type Application } from './api'
 import { canConfirm, canWithdraw, computeTimeline, getYouthId, type StepKey } from './applyLogic'
+import { Link } from 'react-router'
 import { formatIst } from './pathwayLogic'
+import { expectedLine } from './responseLogic'
 import { useUi } from './ui-context'
 import './apply.css'
 
@@ -52,6 +54,7 @@ export default function MyApplications() {
         <ol className="tl" aria-label={t.title}>{steps.map(s => <li key={s.key} className={s.state} data-step={s.key} data-state={s.state}>
           <b>{label(s.key, s.status)}</b>{s.state === 'current' && <small>{t.waiting}</small>}{s.at && <small>{formatIst(s.at)}</small>}
           {s.state === 'negative' && s.note && <small>{t.reasonLabel}: {s.note}</small>}</li>)}</ol>
+        {(() => { const e = expectedLine(a.expected_reply, a.status, lang); return e && <p className={`app-expected app-expected-${e.kind}`} data-testid="expected-reply" data-state={e.kind}>{e.text}{e.action && <> <Link to="/pathway">{e.action}</Link></>}</p> })()}
         <div className="app-actions">
           {canConfirm(a.status) && <button className="btn" disabled={busy === a.id} onClick={() => act(a.id, () => api.confirmApplication(a.id, id))}>{t.confirm}</button>}
           {canWithdraw(a.status) && <button className="btn ghost" disabled={busy === a.id} onClick={() => act(a.id, () => api.withdraw(a.id, id))}>{t.withdraw}</button>}

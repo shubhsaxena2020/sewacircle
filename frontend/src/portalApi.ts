@@ -2,11 +2,12 @@
 import { ApiError, MOCK } from './api'
 import { mockPortalHandler } from './mockPortal'
 import { buildOppQuery, toMatchFilters, type PathwayFilters } from './pathwayLogic'
+import type { ExpectedReply, OrgResponse } from './responseLogic'
 import type { ApproveResult, Digest, Mandate, MatchFilters, NewOpportunity, OppMatch, Opportunity, Passport, PostedOpportunity, Profile, ProfileUpdate, ResearchResult, ResumeUpload, RunResult, TailoredResume, VerifiedRecord } from './portalTypes'
 
 export { MOCK }
 /** The Application a portal apply returns (backend/app/applications.py); drive-only fields are null for other types. */
-export type PortalApplication = { id: string; youth_id: string; task_id: string; task_title: string; opportunity_id: string; type: string; status: string; status_label: string; percent: number; tailored_id: string | null; passport_id: string | null; submitted_by: string }
+export type PortalApplication = { expected_reply?: ExpectedReply; id: string; youth_id: string; task_id: string; task_title: string; opportunity_id: string; type: string; status: string; status_label: string; percent: number; tailored_id: string | null; passport_id: string | null; submitted_by: string }
 const role = () => localStorage.getItem('sewa-role') || 'organiser'
 
 /** Demo identity (not authentication), stored in the browser. */
@@ -40,6 +41,8 @@ export const portal = {
   putProfile: (p: ProfileUpdate) => call<Profile>('PUT', '/portal/profile', p),
   getProfile: (youth_id: string) => orNull(call<Profile>('GET', `/portal/profile?youth_id=${enc(youth_id)}`)),
   match: (youth_id: string, lang: string, filters: PathwayFilters | MatchFilters) => call<OppMatch[]>('POST', '/portal/match', { youth_id, lang, filters: 'remoteOnly' in filters ? toMatchFilters(filters) : filters }),
+  /** Reply-time stats per organisation id (sample history plus live applications). */
+  responseStats: () => call<{ stats: Record<string, OrgResponse>; sample_note: string }>('GET', '/portal/response-stats'),
   record: (youth_id: string) => call<VerifiedRecord>('GET', `/portal/record?youth_id=${enc(youth_id)}`),
   confirmRecord: (r: { youth_id: string; opportunity_id: string; hours: number; role: string; skills: string[] }) => call<VerifiedRecord>('POST', '/portal/record/confirm', r),
   reset: () => call<{ ok: boolean }>('POST', '/portal/reset'),

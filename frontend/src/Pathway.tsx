@@ -6,6 +6,7 @@ import { emptyFilters, parseLocked, type PathwayFilters } from './pathwayLogic'
 import { fmtPay, PART_LABEL, Ring, TYPE_LABEL, TYPE_ONE } from './pathwayShared'
 import { MoneyPromise } from './TrustBits'
 import { isScamHold } from './scamLogic'
+import { badgeFor, type OrgResponse } from './responseLogic'
 import { OPP_TYPES, type OppMatch, type Opportunity, type OppType, type Profile } from './portalTypes'
 import './pathway.css'
 
@@ -32,24 +33,26 @@ const L = {
 
 type Row = { m: OppMatch; o: Opportunity | undefined }
 
-function Card({ row, rank, t, lang, onApply, state, onUnlock, kindLabel }: { row: Row; rank: number; t: typeof L.en; lang: 'en' | 'hi'; onApply: (r: Row) => void; state: 'idle' | 'busy' | 'done' | string; onUnlock: (need: number | null) => void; kindLabel: string }) {
+function Card({ row, rank, t, lang, onApply, state, onUnlock, kindLabel, resp }: { resp?: OrgResponse; row: Row; rank: number; t: typeof L.en; lang: 'en' | 'hi'; onApply: (r: Row) => void; state: 'idle' | 'busy' | 'done' | string; onUnlock: (need: number | null) => void; kindLabel: string }) {
   const { m, o } = row
   const locked = !!m.locked
   const held = isScamHold(m.locked)
   const info = parseLocked(m.locked)
   const pay = fmtPay(o?.pay, lang === 'hi')
+  const badge = held ? null : badgeFor(resp, lang)
   const verb = m.type === 'volunteer_drive' ? t.optin : m.type === 'workshop' || m.type === 'program' ? t.enrol : t.apply
   return <article className={`match-card pw-card ${locked ? 'is-locked' : ''}`} data-type={m.type}  data-opp={m.opportunity_id} data-locked={locked ? 'true' : 'false'} aria-label={m.title} data-held={held ? 'true' : 'false'}>
     <div className="match-head">
       <span className="match-rank">{String(rank).padStart(2, '0')}</span>
       <div className="match-title"><span className="pw-type">{kindLabel}</span><h3>{m.title}</h3>
-        <p>{!held && <>{t.by} {m.org_name}</>}{o && o.type !== 'volunteer_drive' && <> · <span className="pw-sample">{t.sample} · {o.modelled_on ? <>{t.modelled} <a href={o.modelled_on.url} target="_blank" rel="noreferrer noopener">{o.modelled_on.name}</a></> : t.samplePosted}</span></>}</p></div>
+        <p>{!held && <>{t.by} {m.org_name}</>}{o && o.type !== 'volunteer_drive' && <> · <span className="pw-sample">{t.sample} · {o.modelled_on ? <>{t.modelled} <a href={o.modelled_on.url} target="_blank" rel="noreferrer noopener">{o.modelled_on.name}</a></> : t.samplePosted}</span></>}</p>
+        {badge && <span className={`resp-badge resp-${badge.tier}`} data-testid="resp-badge" data-tier={badge.tier} title={badge.tooltip} tabIndex={0}><i aria-hidden="true" />{badge.text}</span>}</div>
       {locked ? <div className="pw-lock" aria-hidden="true">🔒</div> : <Ring value={m.percent} label={`${m.percent}% match`} />}
     </div>
     {locked && <p className="pw-locked" role="note"><b>{t.locked}:</b> {m.locked}{held ? '' : <>. <button type="button" className="text-link" onClick={() => onUnlock(info?.remaining ?? null)}>{t.unlock}</button></>}</p>}
     {!locked && <>
       <div className="match-bar" aria-hidden="true">{m.parts.map(p => <span key={p.key} className={`seg seg-${p.key}`} style={{ flexGrow: p.score || 0.0001 }} title={`${PART_LABEL[lang][p.key] ?? p.key} ${p.score}/${p.weight}`} />)}</div>
-      <ul className="match-parts">{m.parts.map(p => <li key={p.key}><i className={`dot seg-${p.key}`} />{PART_LABEL[lang][p.key] ?? p.key} <b>{p.score}</b>/{p.weight}</li>)}</ul>
+      <ul className="match-parts">{m.parts.map(p => <li key={p.key}><i className={`dot seg-${p.key}`} />{PART_LABEL[lang][p.key] ?? p.key} <b>{p.score}</b>/{p.weight}</li>)}{m.response_note && <li className="match-nudge" data-testid="resp-nudge">{m.response_note}</li>}</ul>
       <ul className="match-reasons">{m.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
       {m.improve && <p className="match-improve"><span>{t.improve}:</span> {m.improve}</p>}
     </>}
@@ -81,6 +84,7 @@ export default function Pathway() {
   const [apply, setApply] = useState<Record<string, string>>({})
   const [mine, setMine] = useState<Record<string, string>>({})
   const [notice, setNotice] = useState('')
+  const [stats, setStats] = useState<Record<string, OrgResponse>>({})
 
   useEffect(() => { portal.opportunities(emptyFilters).then(setBase).catch(e => setError(errText(e))); portal.getProfile(youthId).then(setProfile).catch(e => { setProfile(null); setError(errText(e)) }) }, [youthId])
   useEffect(() => { const id = setTimeout(() => setFilters(f => (f.q === q ? f : { ...f, q })), 250); return () => clearTimeout(id) }, [q])
@@ -89,6 +93,7 @@ export default function Pathway() {
     setBusy(true); setError('')
     try {
       const [opps, matches, rec] = await Promise.all([portal.opportunities(filters), portal.match(youthId, lang, filters), portal.record(youthId)])
+      portal.responseStats().then(r => setStats(r.stats)).catch(() => undefined)          // a missing score only hides the badge
       const byId = new Map(opps.map(o => [o.id, o]))
       setRows(matches.map(m => ({ m, o: byId.get(m.opportunity_id) })))
       setHours(rec.hours)
@@ -136,7 +141,7 @@ export default function Pathway() {
           {profile && !busy && rows.length === 0 && <p className="empty-state">{t.none}</p>}
           {profile && <p className="sr-only">{open} open, {rows.length - open} locked</p>}
         </div>
-        <div className="match-list">{rows.map((r, i) => <Card key={r.m.opportunity_id} row={r} rank={i + 1} t={t} lang={lang} kindLabel={TYPE_ONE[lang][r.m.type]} onApply={doApply} state={apply[r.m.opportunity_id] ?? (mine[r.m.opportunity_id] ? 'done' : 'idle')} onUnlock={unlock} />)}</div>
+        <div className="match-list">{rows.map((r, i) => <Card key={r.m.opportunity_id} row={r} rank={i + 1} t={t} lang={lang} kindLabel={TYPE_ONE[lang][r.m.type]} onApply={doApply} state={apply[r.m.opportunity_id] ?? (mine[r.m.opportunity_id] ? 'done' : 'idle')} onUnlock={unlock} resp={r.o ? stats[r.o.org_id] : undefined} />)}</div>
       </section>
     </div>
   </div>
