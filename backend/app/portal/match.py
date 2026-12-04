@@ -8,11 +8,11 @@ Scores
 ------
 volunteer_drive : youth.recommend() is called unchanged (skills 40, availability 25, distance 20, interests 15), so the
                   existing drive numbers do not change. See ``profile_to_youth`` for the input it receives.
-other types     : skills 40, schedule 15, location 15, interests 10, verified 20 (sum 100).
+other types     : skills 40, schedule 5, location 25, interests 10, verified 20 (sum 100).
   skills    40  required skills covered (85%) + nice-to-have covered (15%); an opportunity with no listed skills scores 70%.
-  schedule  15  start-date fit x duration fit. Start 0-45 days away = 1.0, 46-120 = 0.7, later = 0.4, already running = 0.5,
+  schedule   5  start-date fit x duration fit. Start 0-45 days away = 1.0, 46-120 = 0.7, later = 0.4, already running = 0.5,
                 no date = 0.7. Duration: up to 26 weeks = 1.0; longer = 0.8 for school/UG students, else 1.0.
-  location  15  remote = 1.0. Onsite: within 15 km = 1.0, falling to 0 at 200 km (youth haversine); no coordinates: same
+  location  25  remote = 1.0. Onsite: within 15 km = 1.0, falling to 0 at 120 km (youth haversine); no coordinates: same
                 district 1.0, else 0.4. Hybrid = 0.5 + half the onsite fit.
   interests 10  1.0 when one of the person's interest chips matches the opportunity's interests or its title/summary words.
   verified  20  host-confirmed hours (capped at 8 h) x (0.4 + 0.6 x relevance), where relevance is the share of the
@@ -35,8 +35,10 @@ from . import seed
 from .models import EDUCATION_ORDER, MatchPart, Opportunity, OppMatch, Profile, VerifiedRecord
 from .skilllex import canon
 
-WEIGHTS = {"skills": 40, "schedule": 15, "location": 15, "interests": 10, "verified": 20}
+WEIGHTS = {"skills": 40, "schedule": 5, "location": 25, "interests": 10, "verified": 20}
 VERIFIED_HOURS_REF = 8.0
+LOC_FULL_KM = 15.0      # onsite fit is 1.0 up to this distance ...
+LOC_ZERO_KM = 120.0     # ... and falls linearly to 0 at this distance
 EDU_LABEL = {"none": "no minimum", "class10": "Class 10", "class12": "Class 12", "ug_student": "an undergraduate course", "graduate": "a degree"}
 EDU_LABEL_HI = {"none": "कोई न्यूनतम नहीं", "class10": "कक्षा 10", "class12": "कक्षा 12", "ug_student": "स्नातक की पढ़ाई", "graduate": "स्नातक डिग्री"}
 
@@ -203,7 +205,7 @@ def _location_score(opp: Opportunity, profile: Profile) -> tuple[float, str, str
     if opp.lat is not None and opp.lon is not None:
         lat, lon = _coords(profile)
         d = haversine_km(lat, lon, opp.lat, opp.lon)
-        fit = 1.0 if d <= 15 else max(0.0, 1 - (d - 15) / 185)
+        fit = 1.0 if d <= LOC_FULL_KM else max(0.0, 1 - (d - LOC_FULL_KM) / (LOC_ZERO_KM - LOC_FULL_KM))
         en, hn = f"{d:.0f} km away", f"{d:.0f} किमी दूर"
     else:
         same = bool(profile.district) and profile.district == (opp.district or "")
