@@ -1,0 +1,27 @@
+/* Trust strip, verified badge, report form, reports page and strength meter (borrows B3 and B5). Reuses the Ring tokens. */
+.trust-strip{display:flex;gap:12px;align-items:center;margin:0 0 18px;padding:12px 16px;border:1px solid var(--hairline);border-left:3px solid var(--accent);background:var(--surface-2);font-size:14px}
+.trust-strip b{color:var(--accent-2)}
+.verified-badge{display:inline-flex;align-items:center;gap:6px;margin:0;padding:3px 10px;border:1px solid var(--hairline);border-radius:999px;font-size:12px;width:fit-content}
+.verified-badge.verified{color:var(--ok);border-color:rgba(159,211,138,.45)}
+.verified-badge.unverified,.verified-badge.unknown{color:var(--text-muted)}
+.report-drive{display:grid;gap:8px;justify-items:start}
+.report-drive form{display:grid;gap:8px;width:100%;padding:12px;border:1px solid var(--hairline);background:var(--surface-2)}
+.report-drive fieldset{border:0;margin:0;padding:0;display:flex;gap:6px 14px;flex-wrap:wrap}
+.report-drive legend{font-size:12px;color:var(--text-muted);margin-bottom:4px}
+.report-drive label.radio{display:flex;gap:6px;align-items:center;font-size:13px}
+.report-drive textarea{min-height:64px}
+.report-drive .report-done{margin:0;color:var(--accent-2);font-size:13px}
+.report-actions{display:flex;gap:10px;align-items:center}
+.trust-page .trust-list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.trust-page .trust-item{border:1px solid var(--hairline);padding:14px;background:var(--surface-2);display:grid;gap:8px}
+.trust-page .release-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.trust-page .release-row input{flex:1;min-width:220px}
+.trust-page small{color:var(--text-muted)}
+.strength-meter{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center;margin:4px 0 16px;padding:14px;border:1px solid var(--hairline);background:var(--surface-2)}
+.strength-meter .match-ring{width:72px;height:72px}
+.strength-meter .match-ring span{width:58px;height:58px}
+.strength-meter h3{margin:0;font-size:15px}
+.strength-meter .strength-sub{margin:2px 0 0;font-size:12px;color:var(--text-muted)}
+.strength-meter ul{grid-column:1 / -1;list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.strength-meter .suggest{width:100%;justify-content:flex-start;text-align:left;font-weight:500;font-size:13px;min-height:38px}
+.strength-meter .suggest b{color:var(--accent-2);margin-right:6px}

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api, type ProjectMatch, type YouthResult } from './api'
 import { useUi } from './ui-context'
+import { ReportDrive, TrustStrip, VerifiedBadge } from './TrustBits'
+import StrengthMeter from './StrengthMeter'
 
 type District = { name: string; lat: number; lon: number }
 
@@ -39,12 +41,14 @@ function MatchCard({ m, t, weights, rank }: { m: ProjectMatch; t: typeof L.en; w
       <div className="match-title"><h3>{m.title}</h3><p>{m.block}, {m.district} · {t.slot[m.slot as keyof typeof t.slot] ?? m.slot} · {m.distance_km} km</p></div>
       <Ring value={m.percent} />
     </div>
+    <VerifiedBadge taskId={m.task_id} />
     <div className="match-bar" aria-hidden="true">{PART_ORDER.map(k => <span key={k} className={`seg seg-${k}`} style={{ flexGrow: m.parts[k] || 0.0001 }} title={`${t.parts[k]} ${m.parts[k]}/${weights[k]}`} />)}</div>
     <ul className="match-parts">{PART_ORDER.map(k => <li key={k}><i className={`dot seg-${k}`} />{t.parts[k]} <b>{m.parts[k]}</b>/{weights[k]}</li>)}</ul>
     {m.best_role && <p className="match-role"><span>{t.role}</span> {m.best_role}{m.host_check_needed && <em> · {t.check}</em>}</p>}
     <ul className="match-reasons">{m.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
     {m.improve && <p className="match-improve"><span>{t.improve}:</span> {m.improve}</p>}
     <button className={`btn ${sent ? 'ghost' : ''}`} onClick={() => setSent(true)} disabled={sent}>{sent ? t.sent : t.interested}</button>
+    <ReportDrive taskId={m.task_id} />
   </article>
 }
 
@@ -78,6 +82,7 @@ export default function Youth() {
 
   return <div className="page-shell youth-page">
     <div className="page-intro"><span className="kicker">{t.kicker}</span><h1>{t.title}</h1><p>{t.sub}</p>{error && <div className="callout bad" role="alert">{error}</div>}</div>
+    <TrustStrip />
     <div className="youth-layout">
       <section className="work-panel youth-form" aria-labelledby="yp">
         <div className="youth-form-head"><h2 id="yp">{t.profile}</h2><button className="text-button" onClick={sample}>{t.sample}</button></div>
@@ -88,6 +93,7 @@ export default function Youth() {
         <fieldset className="chips"><legend>{t.skills}</legend>{Object.entries(skills).map(([id, label]) => <button type="button" key={id} className={`pick ${mySkills.includes(id) ? 'on' : ''}`} aria-pressed={mySkills.includes(id)} onClick={() => toggle(mySkills, setMySkills, id)}>{label}</button>)}</fieldset>
         <fieldset className="chips"><legend>{t.interests}</legend>{INTERESTS.map(k => <button type="button" key={k} className={`pick ${interests.includes(k) ? 'on' : ''}`} aria-pressed={interests.includes(k)} onClick={() => toggle(interests, setInterests, k)}>{t.interest[k]}</button>)}</fieldset>
         <fieldset className="chips"><legend>{t.slots}</legend>{SLOTS.map(s => <button type="button" key={s} className={`pick ${slots.includes(s) ? 'on' : ''}`} aria-pressed={slots.includes(s)} onClick={() => toggle(slots, setSlots, s)}>{t.slot[s]}</button>)}</fieldset>
+        <StrengthMeter profile={here && age >= 10 ? { age, lat: here.lat, lon: here.lon, district, skills: mySkills, interests, available_slots: slots } : null} onApply={(k, v) => k === 'slot' ? toggle(slots, setSlots, v) : k === 'interest' ? toggle(interests, setInterests, v) : toggle(mySkills, setMySkills, v)} />
         <button className="btn youth-go" onClick={find} disabled={busy || !here}>{busy ? t.finding : t.find}</button>
         <p className="small-caveat">{t.synthetic}</p>
       </section>

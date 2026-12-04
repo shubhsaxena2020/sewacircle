@@ -3,6 +3,7 @@ import type {
   Assignment, ContributionCard, EvalReport, ExtractionResult, LedgerEntry, RosterBoth, RosterResult, TaskSpec, Volunteer,
 } from './types'
 import recordedEval from './eval-report.recorded.json'
+import { strengthScore } from './trustLogic'
 
 const roles = [
   ['role-01', 'Team lead', ['team_leadership', 'event_coordination']],
@@ -89,6 +90,12 @@ function log(action: string, c: ContributionCard, actor: string) {
 // Frozen, verbatim recorded result. The mock planner above remains illustrative.
 export const mockEval = recordedEval as unknown as EvalReport
 
+// Trust and strength fixtures (?mock=1): in-memory, cleared by /demo/reset. Strength suggestions here are illustrative only.
+const mockHeld = new Map<string, { since: string; reason: string }>()
+const mockReports: { task_id: string; category: string; note: string; lang: string; ts: string }[] = []
+const mockReleases: { task_id: string; resolution: string; ts: string; by: string }[] = []
+const MOCK_HOLD = 'On hold: under review after a report'
+
 const delay = <T,>(v: T, ms = 350) => new Promise<T>((r) => setTimeout(() => r(v), ms))
 
 export async function mockHandler(method: string, path: string, body: unknown): Promise<unknown> {
@@ -99,13 +106,13 @@ export async function mockHandler(method: string, path: string, body: unknown): 
   if (path.startsWith('/tasks')) return [mockTask]
   if (path.startsWith('/capabilities')) {
     const role = new URLSearchParams(path.split('?')[1] ?? '').get('role') ?? 'organiser'
-    const actions = role === 'organiser' ? ['extract_roles', 'plan_roster', 'dropout', 'request_revision', 'read_cards', 'read_ledger', 'share_drive'] : role === 'host' ? ['draft_evidence', 'confirm_evidence', 'request_revision', 'read_cards', 'read_ledger'] : role === 'volunteer' ? ['view_own'] : ['view_public']
+    const actions = role === 'organiser' ? ['extract_roles', 'plan_roster', 'dropout', 'request_revision', 'read_cards', 'read_ledger', 'share_drive', 'read_reports', 'release_drive'] : role === 'host' ? ['draft_evidence', 'confirm_evidence', 'request_revision', 'read_cards', 'read_ledger'] : role === 'volunteer' ? ['view_own'] : ['view_public']
     return { role, actions, screens: [], demo_only: true, note: 'Simulation, not authentication.' }
   }
   if (path === '/geo/tree') return { districts: [{ name: mockTask.district, blocks: [{ name: mockTask.block }] }], synthetic: true }
   if (path === '/drive/status') return { drives: [{ task_id: mockTask.id, ready: mockCp.ready ?? null, computed_at: null, stale: false }] }
   if (path === '/drive/share') return { share_key: 'MOCKSHAREKEY1234', path: '/drive/MOCKSHAREKEY1234' }
-  if (path.startsWith('/drive/')) return { title: mockTask.title, district: mockTask.district, block: mockTask.block, roles: mockTask.roles.map(r => ({ role: r.role, count: r.count })), ready: mockCp.ready ?? null, computed_at: null, stale: false, synthetic: true, notice: 'Mock summary only.' }
+  if (method === 'GET' && path.startsWith('/drive/')) return { title: mockTask.title, district: mockTask.district, block: mockTask.block, roles: mockTask.roles.map(r => ({ role: r.role, count: r.count })), ready: mockCp.ready ?? null, computed_at: null, stale: false, synthetic: true, notice: 'Mock summary only.' }
   if (path === '/volunteers') return mockVolunteers
   if (path === '/extract-roles') return delay(mockExtraction, 900)
   if (path === '/roster') return delay<RosterBoth>({ cp_sat: { ...mockCp, ready: true }, nearest_skill: { ...mockBase, ready: false }, manual_greedy: { ...mockCp, method: 'manual_greedy', ready: true }, random_feasible: { ...mockBase, method: 'random_feasible', ready: false } }, 700)
@@ -151,6 +158,21 @@ export async function mockHandler(method: string, path: string, body: unknown): 
   if (path.startsWith('/export/credential/')) {
     const c = cards.find((x) => x.id === path.split('/').pop())!
     return { '@context': ['MOCK'], type: ['VerifiableCredential', 'OpenBadgeCredential'], name: 'MOCK unsigned credential', credentialSubject: { achievement: c.role, hours: c.claimed_hours }, note: 'Unsigned. Not issued by any authority.' }
+  }
+  if (path === '/demo/reset') { mockHeld.clear(); mockReports.length = 0; mockReleases.length = 0; return { ok: true } }
+  if (path === '/trust/drives') return { [mockTask.id]: { verified_by: `District Youth Office, ${mockTask.district} (demo verification)`, held: mockHeld.has(mockTask.id), hold_reason: mockHeld.has(mockTask.id) ? MOCK_HOLD : null }, 'task-10': { verified_by: null, held: false, hold_reason: null } }
+  const rep = path.match(/^\/drive\/([\w-]+)\/(report|release)$/)
+  if (rep && method === 'POST') {
+    const ts = new Date().toISOString()
+    if (rep[2] === 'report') { mockReports.push({ task_id: rep[1], category: b.category, note: String(b.note ?? '').slice(0, 500), lang: b.lang ?? 'en', ts }); mockHeld.set(rep[1], { since: ts, reason: MOCK_HOLD }); return { ok: true, held: true, hold_reason: MOCK_HOLD, message: 'Reported. This drive is on hold while it is reviewed.' } }
+    if (!mockHeld.delete(rep[1])) throw new Error('mock: 409 this drive is not on hold')
+    mockReleases.push({ task_id: rep[1], resolution: String(b.resolution), ts, by: 'organiser' }); return { ok: true, held: false }
+  }
+  if (path === '/trust/reports') return { reports: [...mockReports], held: [...mockHeld].map(([task_id, h]) => ({ task_id, title: task_id === mockTask.id ? mockTask.title : task_id, since: h.since, reason: h.reason, report_count: mockReports.filter(r => r.task_id === task_id).length })), releases: [...mockReleases], synthetic: true }
+  if (path === '/youth/strength') {
+    const p = b.profile as { skills: string[]; interests: string[]; available_slots: string[]; district: string }
+    const slot = ['sat_morning', 'sun_morning', 'sat_afternoon'].find(x => !p.available_slots.includes(x))
+    return delay({ score: strengthScore(p), parts: {}, synthetic: true, suggestions: slot ? [{ kind: 'slot', value: slot, unlocks: 1, text: 'MOCK: add this time slot to unlock 1 more project at 50%+' }] : [] }, 150)
   }
   if (path === '/eval') return delay(mockEval, 600)
   throw new Error(`mock: unhandled ${method} ${path}`)
