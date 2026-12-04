@@ -2,18 +2,21 @@
 // The script starts and stops both servers itself (by PID, even on failure) at BelowNormal priority.
 // Run from frontend/:  node scripts/e2e-pathway-real.mjs
 // Env: SEWA_PYTHON (python with the backend requirements), E2E_STATE (scratch data dir), SCREENSHOT_DIR, API_PORT (8061), WEB_PORT (5196).
+// If BASE_URL is set, the script uses that already-running stack and starts no servers (e.g. the laptop-2 runner).
 import { chromium } from '@playwright/test'
 import { spawn, execSync } from 'node:child_process'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
-import { openSync } from 'node:fs'
+import { existsSync, openSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
 const API_PORT = process.env.API_PORT ?? '8061'
 const WEB_PORT = process.env.WEB_PORT ?? '5196'
+const external = Boolean(process.env.BASE_URL)
 const base = process.env.BASE_URL ?? `http://localhost:${WEB_PORT}`   // localhost, not 127.0.0.1: vite binds [::1]
-const python = process.env.SEWA_PYTHON ?? 'C:/Users/shubh/Projects/sewacircle/.venv/Scripts/python.exe'
-const state = process.env.E2E_STATE ?? 'C:/Users/shubh/AppData/Local/Temp/claude/s/468294683886/scratchpad/e2e-state'
+const repoPy = path.resolve('..', '.venv', 'Scripts', 'python.exe')
+const python = process.env.SEWA_PYTHON ?? (existsSync(repoPy) ? repoPy : 'C:/Users/shubh/Projects/sewacircle/.venv/Scripts/python.exe')
+const state = process.env.E2E_STATE ?? path.join(os.tmpdir(), 'sewa-e2e-pathway-state')
 const out = path.resolve(process.env.SCREENSHOT_DIR ?? path.join('..', 'docs', 'screens', 'pathway-real'))
 const backendDir = path.resolve('..', 'backend')
 const pdf = path.resolve(backendDir, 'app', 'portal', 'data', 'sample_resume_bca.pdf')
@@ -40,9 +43,12 @@ const problems = []
 const log = []
 let browser
 try {
-  launch(python, ['-m', 'uvicorn', 'app.main:app', '--port', API_PORT], { cwd: backendDir, env: { ...process.env, SEWA_LLM_MODE: 'replay', SEWA_DATA_DIR: state } }, 'uvicorn.log')
-  launch(process.execPath, ['node_modules/vite/bin/vite.js', '--port', WEB_PORT, '--strictPort'], { cwd: process.cwd(), env: { ...process.env, SEWA_API_PORT: API_PORT } }, 'vite.log')
-  await waitUp(`http://127.0.0.1:${API_PORT}/api/health`); await waitUp(base + '/')
+  if (!external) {
+    launch(python, ['-m', 'uvicorn', 'app.main:app', '--port', API_PORT], { cwd: backendDir, env: { ...process.env, SEWA_LLM_MODE: 'replay', SEWA_DATA_DIR: state } }, 'uvicorn.log')
+    launch(process.execPath, ['node_modules/vite/bin/vite.js', '--port', WEB_PORT, '--strictPort'], { cwd: process.cwd(), env: { ...process.env, SEWA_API_PORT: API_PORT } }, 'vite.log')
+    await waitUp(`http://127.0.0.1:${API_PORT}/api/health`)
+  }
+  await waitUp(base + '/api/health'); await waitUp(base + '/')
 
   browser = await chromium.launch({ headless: true })
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })
