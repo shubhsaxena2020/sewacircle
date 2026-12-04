@@ -1,0 +1,23 @@
+.teams-panel{margin-top:24px}
+.teams-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:12px 0}
+.teams-bar .field{min-width:180px}
+.teams-rule{margin:8px 0;color:var(--muted)}
+.teams-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.teams-metrics div{border:1px solid var(--hairline);padding:8px 10px}
+.teams-metrics dt{font:400 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.teams-metrics dd{margin:2px 0 0;font:600 18px var(--mono)}
+.teams-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin:12px 0}
+.team-card{border:1px solid var(--hairline);padding:12px}
+.team-card ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px}
+.team-card li{border-top:1px solid var(--hairline);padding-top:8px}
+.member-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.member-why{margin:4px 0;font-size:13px;line-height:1.45}
+.member-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.team-skills{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0}
+.tag{font:400 10px var(--mono);letter-spacing:.06em;padding:2px 7px;border:1px solid var(--hairline);color:var(--muted)}
+.tag.ok,.tag.exp{border-color:var(--accent);color:var(--accent-2)}
+.tag.miss{border-color:var(--danger);color:var(--danger)}
+.tag.lock{border-color:var(--accent-2)}
+.teams-excluded{margin-top:12px}
+.teams-confirm{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+.your-team{margin-top:24px}

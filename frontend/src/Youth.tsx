@@ -3,6 +3,7 @@ import { api, type ProjectMatch, type YouthResult } from './api'
 import { useUi } from './ui-context'
 import ApplyButton from './ApplyButton'
 import MyApplications from './MyApplications'
+import YourTeam from './YourTeam'
 import { ReportDrive, TrustStrip, VerifiedBadge } from './TrustBits'
 import StrengthMeter from './StrengthMeter'
 
@@ -107,5 +108,6 @@ export default function Youth() {
       </section>
     </div>
     <MyApplications />
+    <YourTeam />
   </div>
 }

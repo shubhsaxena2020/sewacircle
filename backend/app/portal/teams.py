@@ -40,7 +40,7 @@ EXPERIENCED_HOURS = 8.0
 TARGET_SIZE_DEFAULT, TARGET_SIZE_MIN, TARGET_SIZE_MAX = 4, 3, 6
 #: mode -> district rule. onsite: co-locate; remote: mix; hybrid: ignore.
 DISTRICT_RULE: dict[str, str] = {"onsite": "colocate", "remote": "mix", "hybrid": "ignore"}
-WEIGHTS = {"cover": 100, "diverse": 8, "district": 12, "exp_spread": 25, "has_exp_soft": 60, "keep": 3}
+WEIGHTS = {"cover": 100, "diverse": 8, "district": 12, "exp_spread": 25, "has_exp_soft": 150, "keep": 3}
 
 RULE_TEXT = {
     "colocate": {"en": "In-person work: teammates from the same district are preferred.",
@@ -85,6 +85,7 @@ def _solver(seed: int, limit: float) -> cp_model.CpSolver:
     s = cp_model.CpSolver()
     s.parameters.num_search_workers = 1          # deterministic, like solver/cp_sat.py
     s.parameters.random_seed = seed
+    s.parameters.keep_all_feasible_solutions_in_presolve = True   # so the warm-start hint survives presolve
     s.parameters.max_time_in_seconds = max(0.5, limit)
     return s
 
@@ -136,6 +137,7 @@ def _build_and_solve(ms: list[Member], K: int, lo: int, hi: int, targets: list[s
         if mem.app_id in locks:
             m.Add(x[i][locks[mem.app_id]] == 1)
     terms: list[Any] = []
+    aux: list[tuple[Any, Any]] = []      # (auxiliary variable, value from a team -> member-index-set list), for the warm start
 
     def holders(skill: str) -> list[int]:
         return [i for i, mem in enumerate(ms) if skill in mem.skills]
@@ -145,6 +147,7 @@ def _build_and_solve(ms: list[Member], K: int, lo: int, hi: int, targets: list[s
         for t in range(K):
             y = m.NewBoolVar(f"cov_{s}_{t}")
             m.Add(y <= sum(x[i][t] for i in hs))
+            aux.append((y, lambda T, hs=hs, t=t: int(any(i in T[t] for i in hs))))
             terms.append(WEIGHTS["cover"] * y)
     universe = sorted({s for mem in ms for s in mem.skills} - set(targets))[:24]
     for s in [*targets, *universe]:                          # distinct skills per team (bonus)
@@ -152,6 +155,7 @@ def _build_and_solve(ms: list[Member], K: int, lo: int, hi: int, targets: list[s
         for t in range(K):
             d = m.NewBoolVar(f"div_{s}_{t}")
             m.Add(d <= sum(x[i][t] for i in hs))
+            aux.append((d, lambda T, hs=hs, t=t: int(any(i in T[t] for i in hs))))
             terms.append(WEIGHTS["diverse"] * d)
     exp = [i for i, mem in enumerate(ms) if mem.experienced]
     ecount = [sum(x[i][t] for i in exp) for t in range(K)]
@@ -162,17 +166,21 @@ def _build_and_solve(ms: list[Member], K: int, lo: int, hi: int, targets: list[s
             else:
                 h = m.NewBoolVar(f"hasexp_{t}")
                 m.Add(h <= ecount[t])
+                aux.append((h, lambda T, t=t: int(any(i in T[t] for i in exp))))
                 terms.append(WEIGHTS["has_exp_soft"] * h)
         emax, emin = m.NewIntVar(0, len(exp), "emax"), m.NewIntVar(0, len(exp), "emin")
         for t in range(K):
             m.Add(emax >= ecount[t])
             m.Add(emin <= ecount[t])
+        aux.append((emax, lambda T: max(sum(1 for i in T[t] if i in exp) for t in range(K))))
+        aux.append((emin, lambda T: min(sum(1 for i in T[t] if i in exp) for t in range(K))))
         terms.append(-WEIGHTS["exp_spread"] * (emax - emin))
     if rule != "ignore":
         for dist in sorted({mem.district for mem in ms}):
             idx = [i for i, mem in enumerate(ms) if mem.district == dist]
             for t in range(K):
                 u = m.NewBoolVar(f"dist_{dist}_{t}")
+                aux.append((u, lambda T, idx=idx, t=t: int(any(i in T[t] for i in idx))))
                 if rule == "colocate":                       # u is forced up when anyone from the district is in the team
                     for i in idx:
                         m.Add(u >= x[i][t])
@@ -183,6 +191,13 @@ def _build_and_solve(ms: list[Member], K: int, lo: int, hi: int, targets: list[s
     for i, mem in enumerate(ms):
         if prev.get(mem.app_id, K) < K:
             terms.append(WEIGHTS["keep"] * x[i][prev[mem.app_id]])
+    start = prev if prev else {mem.app_id: t for t, tm in enumerate(greedy_assign(ms, targets, rule, K)) for mem in tm}
+    in_team = [{i for i, mem in enumerate(ms) if start.get(mem.app_id) == t} for t in range(K)]
+    for i, mem in enumerate(ms):                             # warm start: the previous draft, else the greedy assignment
+        for t in range(K):
+            m.AddHint(x[i][t], 1 if i in in_team[t] else 0)
+    for var, value in aux:
+        m.AddHint(var, value(in_team))
     m.Maximize(sum(terms))
     solver = _solver(seed, limit)
     st = solver.Solve(m)
@@ -195,6 +210,35 @@ def _build_and_solve(ms: list[Member], K: int, lo: int, hi: int, targets: list[s
     if not locks and not prev:
         teams.sort(key=lambda tm: tm[0].app_id)              # first solve: number teams by their first applicant
     return Solution(teams, "OPTIMAL" if st == cp_model.OPTIMAL else "FEASIBLE", 0.0)
+
+
+def greedy_assign(ms: list[Member], targets: list[str], rule: str, k: int) -> list[list[Member]]:
+    """One-pass heuristic: experienced members dealt round-robin, then each other member (fewest skills first) goes to the open
+    team with the best immediate gain (new required skill 100, new skill 8, district 12 by the rule). Used as the solver's warm start
+    and as the greedy baseline in eval/teams."""
+    n = len(ms)
+    cap = [n // k + (1 if t < n % k else 0) for t in range(k)]
+    teams: list[list[Member]] = [[] for _ in range(k)]
+    exp = sorted((m for m in ms if m.experienced), key=lambda m: m.app_id)
+    rest = sorted((m for m in ms if not m.experienced), key=lambda m: (len(m.skills), m.app_id))
+    for j, mem in enumerate(exp):
+        teams[j % k].append(mem)
+    for mem in rest:
+        best, best_score = -1, -1
+        for t in range(k):
+            if len(teams[t]) >= cap[t]:
+                continue
+            have = set().union(*(o.skills for o in teams[t])) if teams[t] else set()
+            score = WEIGHTS["cover"] * len((mem.skills & set(targets)) - have) + WEIGHTS["diverse"] * len(mem.skills - have)
+            same = any(o.district == mem.district for o in teams[t])
+            if rule == "colocate" and same:
+                score += WEIGHTS["district"]
+            elif rule == "mix" and not same:
+                score += WEIGHTS["district"]
+            if score > best_score:
+                best, best_score = t, score
+        teams[best].append(mem)
+    return teams
 
 
 # ---------------------------------------------------------------- measurement (same function for solver and baselines)
