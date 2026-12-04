@@ -56,3 +56,18 @@ export type PostedOpportunity = Opportunity & { held: boolean; hold_reason: stri
 export type NewOpportunity = Partial<Omit<Opportunity, 'id' | 'posted_at' | 'org_id'>> & { type: OppType; title: string; org_name: string; org_kind?: Org['kind'] }
 export type ProfileUpdate = Partial<Pick<Profile, 'age' | 'district' | 'education' | 'skills' | 'interests' | 'slots' | 'target_roles' | 'guardian_consent'>> & { youth_id: string }
 export type ResumeUpload = { youth_id: string; filename: string; content_base64: string; age: number; district: string; education: Education; interests: string[]; slots: string[]; guardian_consent: boolean | null }
+
+// GET /api/portal/guardian/{youth_id} (backend/app/portal/guardian.py). Every text is a {en, hi} pair built only from stored fields.
+export type Bi = { en: string; hi: string }
+export type GuardianConsentState = 'granted' | 'not_given' | 'revoked'
+export type GuardianItem = {
+  opportunity_id: string; type: OppType; title: string; run_by: string; status: 'sent' | 'queued' | 'waiting_consent'; status_text: Bi
+  where: Bi; when: Bi; hours: Bi; money: Bi & { code: string }; scam_check: Bi & { flagged: boolean; check: string }
+  in_person: 'yes' | 'partly' | 'no'; in_person_text: Bi; what_you_do: Bi
+}
+export type GuardianSummary = {
+  youth_id: string; label: string; age: number
+  consent: { state: GuardianConsentState; granted: boolean; at: string | null; text: Bi; how_to_revoke: Bi; how_to_grant: Bi }
+  mandate: { en: string[]; hi: string[] }
+  opportunities: GuardianItem[]; empty_text: Bi; note: string
+}

@@ -6,6 +6,7 @@ import { EDUCATION_ORDER } from './portalTypes'
 import { permissionFor, SIM_BASE_DATE } from './pathwayLogic'
 import { HOLD_REASON, HOLD_TITLE, scanPosting } from './scamLogic'
 import type { WhatIfChips, WhatIfResult, WhatIfWay } from './whatifLogic'
+import { mockGuardianSummary } from './guardianLogic'
 
 const TODAY = SIM_BASE_DATE
 const day = (n: number) => { const [y, m, d] = TODAY.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10) }
@@ -55,9 +56,9 @@ const MOCK_INFLATE = new Set(['int-3'])
 
 type Store = {
   opps: Opportunity[]; extraOrgs: Org[]; profiles: Record<string, Profile>; records: Record<string, VerifiedEntry[]>; mandates: Record<string, Mandate>
-  actions: AgentAction[]; tailored: Record<string, TailoredResume>; applied: string[]; seq: number; released: string[]
+  actions: AgentAction[]; tailored: Record<string, TailoredResume>; applied: string[]; seq: number; released: string[]; consentLog: Record<string, { action: 'granted' | 'revoked'; at: string }[]>
 }
-const fresh = (): Store => ({ opps: [], extraOrgs: [], profiles: {}, records: {}, mandates: {}, actions: [], tailored: {}, applied: [], seq: 0, released: [] })
+const fresh = (): Store => ({ opps: [], extraOrgs: [], profiles: {}, records: {}, mandates: {}, actions: [], tailored: {}, applied: [], seq: 0, released: [], consentLog: {} })
 const KEY = 'sewa-mock-portal'
 let S: Store = (() => { try { const raw = sessionStorage.getItem(KEY); if (raw) return { ...fresh(), ...JSON.parse(raw) } } catch { /* ignore */ } return fresh() })()
 const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(S)) } catch { /* ignore */ } }
@@ -426,6 +427,19 @@ async function route(method: string, path: string, q: URLSearchParams, b: Body, 
   }
   if (path === '/youth/applications') return delay(S.applied.map(id => appOf(q.get('youth_id') ?? '', id)))
   if (path === '/portal/reset') { S = fresh(); return { ok: true } }
+  // ---- guardian view (under-18 only; 404 for 18+, like the backend)
+  const gm = /^\/portal\/guardian\/([^/]+?)(?:\/consent\/(grant|revoke))?$/.exec(path)
+  if (gm) {
+    const yid = decodeURIComponent(gm[1]), p = S.profiles[yid]
+    if (!p) throw new ApiError(404, 'no profile for this youth_id')
+    if (p.age >= 18) throw new ApiError(404, 'not applicable: the guardian view exists only for profiles under 18')
+    if (gm[2]) {
+      if (method !== 'POST') throw new ApiError(405, 'Method Not Allowed')
+      p.guardian_consent = gm[2] === 'grant'
+      ;(S.consentLog[yid] ??= []).push({ action: gm[2] === 'grant' ? 'granted' : 'revoked', at: new Date().toISOString() })
+    }
+    return delay(mockGuardianSummary(p, S.actions.filter(a => a.youth_id === yid), allOpps(), id => allOrgs().find(x => x.id === id)?.name ?? id, S.consentLog[yid] ?? []))
+  }
   // ---- agent
   if (path === '/agent/mandate' && method === 'PUT') {
     if (!b.consent_text || !b.consented_at) throw new ApiError(422, 'the mandate needs a consent text and a consent time')
@@ -452,6 +466,8 @@ async function route(method: string, path: string, q: URLSearchParams, b: Body, 
     const a = S.actions.find(x => x.id === path.split('/')[3]); if (!a) throw new ApiError(404, 'unknown action')
     if (a.kind !== 'queued_for_approval') throw new ApiError(409, 'only queued actions can be approved, this one is ' + a.kind)
     const done = S.actions.find(x => x.approves === a.id); if (done) return delay({ action: done, approved_action_id: a.id })
+    const who = S.profiles[b.youth_id]   // same rule as backend approve(): an under-18 needs guardian consent at the moment of the tap
+    if (who && who.age < 18 && who.guardian_consent !== true) throw new ApiError(403, 'guardian consent is needed before an under-18 application can be submitted')
     a.approved = true
     const nk = KIND_FOR[allOpps().find(x => x.id === a.opportunity_id)?.type ?? 'internship']
     const n: AgentAction = { ...a, id: nextId('act'), kind: nk, reason: 'approved by you: ' + a.reason, approved: false, approves: a.id, at: b.now ?? a.at, withdrawn: false }

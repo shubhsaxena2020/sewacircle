@@ -192,3 +192,9 @@ a{overflow-wrap:anywhere}
 .wi-none{margin:0;font-size:13px;color:var(--text-muted)}
 @media (prefers-reduced-motion:reduce){.wi-result{transition:none}}
 .wi-hi :is(h3,.pw-type,.wi-way-type,.kicker){letter-spacing:0;text-transform:none;font-family:inherit}
+
+/* guardian view */
+.gv-list{list-style:none;padding:0;display:grid;gap:14px}
+.gv-item{border:1px solid var(--line,#ccc);border-radius:10px;padding:14px}
+.gv-item[data-tone=stop]{border-left:4px solid #b3261e}.gv-item[data-tone=wait]{border-left:4px solid #b07d00}.gv-item[data-tone=ok]{border-left:4px solid var(--ok,#1b7f3b)}
+.gv-item dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:8px 0 0}.gv-item dt{font-weight:600}.gv-item dd{margin:0}

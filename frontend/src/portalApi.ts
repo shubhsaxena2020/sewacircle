@@ -4,7 +4,7 @@ import { mockPortalHandler } from './mockPortal'
 import { buildOppQuery, toMatchFilters, type PathwayFilters } from './pathwayLogic'
 import type { ExpectedReply, OrgResponse } from './responseLogic'
 import type { SkillHit, WhatIfChips, WhatIfResult } from './whatifLogic'
-import type { ApproveResult, Digest, Mandate, MatchFilters, NewOpportunity, OppMatch, Opportunity, Passport, PostedOpportunity, Profile, ProfileUpdate, ResearchResult, ResumeUpload, RunResult, TailoredResume, VerifiedRecord } from './portalTypes'
+import type { ApproveResult, Digest, GuardianSummary, Mandate, MatchFilters, NewOpportunity, OppMatch, Opportunity, Passport, PostedOpportunity, Profile, ProfileUpdate, ResearchResult, ResumeUpload, RunResult, TailoredResume, VerifiedRecord } from './portalTypes'
 
 export { MOCK }
 /** The Application a portal apply returns (backend/app/applications.py); drive-only fields are null for other types. */
@@ -51,6 +51,9 @@ export const portal = {
   record: (youth_id: string) => call<VerifiedRecord>('GET', `/portal/record?youth_id=${enc(youth_id)}`),
   confirmRecord: (r: { youth_id: string; opportunity_id: string; hours: number; role: string; skills: string[] }) => call<VerifiedRecord>('POST', '/portal/record/confirm', r),
   reset: () => call<{ ok: boolean }>('POST', '/portal/reset'),
+  /** Under-18 only (404 otherwise). Consent grant and revoke return the refreshed summary. */
+  guardian: (youth_id: string) => call<GuardianSummary>('GET', `/portal/guardian/${enc(youth_id)}`),
+  guardianConsent: (youth_id: string, grant: boolean) => call<GuardianSummary>('POST', `/portal/guardian/${enc(youth_id)}/consent/${grant ? 'grant' : 'revoke'}`, {}),
   /** POST /api/portal/apply handles every type, drives included (it maps profile skills to the taxonomy itself). */
   apply: (youth_id: string, opportunity_id: string, lang: string) => call<PortalApplication>('POST', '/portal/apply', { youth_id, opportunity_id, lang }),
   myApplications: (youth_id: string) => call<PortalApplication[]>('GET', `/youth/applications?youth_id=${enc(youth_id)}`),
