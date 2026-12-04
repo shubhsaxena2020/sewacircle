@@ -18,6 +18,12 @@ other types     : skills 40, schedule 5, location 25, interests 20, verified 10 
   verified  10  host-confirmed hours (capped at 8 h) x (0.4 + 0.6 x relevance), where relevance is the share of the
                 opportunity's skills the verified entries show, or 0.6 if an entry title matches the opportunity's interests.
                 Verified hours are a BOOST here, not a gate.
+
+Organiser response nudge (non-drive, open rows only): after the percent above is computed, red-tier organisers (answer few
+applications within 48 h) get -3 points and amber -1, green and new organisers 0 (exact rule: responsiveness.py). The percent is
+clamped to 0..100, the nudge is its own visible line (``response_nudge`` / ``response_note``), the parts and weights above are not
+rescaled, locked rows stay locked and drives are not touched. It targets user experience (do not send people to organisers who
+ghost), not relevance labels.
 """
 from __future__ import annotations
 
@@ -31,7 +37,7 @@ from .. import youth as youth_mod
 from ..schemas import RoleSpec, TaskSpec
 from ..solver.metrics import haversine_km
 from ..taxonomy import SKILLS
-from . import seed
+from . import responsiveness, seed
 from .models import EDUCATION_ORDER, MatchPart, Opportunity, OppMatch, Profile, VerifiedRecord
 from .skilllex import canon
 
@@ -291,6 +297,15 @@ def _score_drive(opp: Opportunity, org_name: str, profile: Profile, record: Veri
                     reasons=list(m.reasons), improve=m.improve)
 
 
+def _apply_response_nudge(m: OppMatch, tier: str, hi: bool) -> OppMatch:
+    """Organiser response score tie-breaker (rule: responsiveness.py docstring). Open non-drive rows only: red -3, amber -1, else 0.
+    Clamped to 0..100, shown as its own breakdown line; the parts and the tuned weights are untouched."""
+    n = responsiveness.nudge_for(tier)
+    if not n or m.locked:
+        return m
+    return m.model_copy(update={"percent": max(0, min(100, m.percent + n)), "response_nudge": n, "response_note": responsiveness.nudge_note(tier, hi)})
+
+
 def match_all(profile: Profile, opportunities: list[Opportunity], record: Optional[VerifiedRecord] = None,
               lang: Literal["en", "hi"] = "en", today: Optional[date] = None, filters: Optional[OppFilters] = None,
               held: Union[Iterable[str], Mapping[str, tuple]] = ()) -> list[OppMatch]:
@@ -304,6 +319,7 @@ def match_all(profile: Profile, opportunities: list[Opportunity], record: Option
     hi = lang == "hi"
     held_info = dict(held) if isinstance(held, Mapping) else {}
     held = set(held)
+    resp: Optional[dict] = None             # organiser response stats, loaded once and only when a non-drive row is scored
     open_: list[OppMatch] = []
     locked: list[OppMatch] = []
     for opp in apply_filters(opportunities, filters):
@@ -322,7 +338,13 @@ def match_all(profile: Profile, opportunities: list[Opportunity], record: Option
         if why:
             locked.append(_lock(opp, org_name, why, why, hi))
             continue
-        m = _score_drive(opp, org_name, profile, record, hi) if opp.type == "volunteer_drive" else _score_other(opp, org_name, profile, record, today, hi)
+        if opp.type == "volunteer_drive":
+            m = _score_drive(opp, org_name, profile, record, hi)
+        else:
+            m = _score_other(opp, org_name, profile, record, today, hi)
+            if resp is None:
+                resp = responsiveness.all_stats()
+            m = _apply_response_nudge(m, (resp.get(opp.org_id) or {}).get("tier", "new"), hi)
         (locked if m.locked else open_).append(m)
     open_.sort(key=lambda m: (-m.percent, m.title))
     locked.sort(key=lambda m: m.title)
