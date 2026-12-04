@@ -1,5 +1,6 @@
 """Team-up: constraints, consent, held postings, locks and swaps, explanations that match the data, determinism, organiser-only
 access and a youth card without contact data. No model is called anywhere (teams are CP-SAT plus templates)."""
+import itertools
 import json
 import random
 import re
@@ -249,3 +250,95 @@ def test_tiny_pools_do_not_crash(client):
     v = form(client, opp.id).json()
     assert len(v["teams"]) == 1 and len(v["teams"][0]["members"]) == 1
     assert v["teams"][0]["members"][0]["reasons"][1]["code"] == "first_timer_alone"
+
+
+# ---------------------------------------------------------------- lexicographic objective and the greedy guard (pure solver, no API)
+
+LEX_TARGETS = ["A", "B", "C", "D"]
+# Six members, 2 teams of 3. Maximising covered pairs alone gives {AB, D, D} + {AC, D, D}: 3 + 3 = 6 pairs but NO fully-covered team.
+# The lexicographic optimum is {AB, AC, D} + {D, D, D}: one fully-covered team and 4 + 1 = 5 pairs.
+LEX_SKILLS = [["D"], ["D"], ["D"], ["A", "B"], ["D"], ["A", "C"]]
+
+
+def lex_members():
+    return [teams.Member(app_id=f"app-{i + 1:04d}", youth_id=f"y{i}", label=f"Y{i + 1}", age=19, district="Kanpur Dehat",
+                         skills=frozenset(s), hours=0.0) for i, s in enumerate(LEX_SKILLS)]
+
+
+def _two_team_splits(ms):
+    first = ms[0]
+    for rest in itertools.combinations(ms[1:], 2):
+        a = [first, *rest]
+        yield [a, [m for m in ms if m not in a]]
+
+
+def test_fully_covered_teams_beat_more_covered_pairs():
+    ms = lex_members()
+    by_pairs = max(teams.primary_metric(sp, LEX_TARGETS)[1] for sp in _two_team_splits(ms))
+    by_lex = max(teams.primary_metric(sp, LEX_TARGETS) for sp in _two_team_splits(ms))
+    assert by_pairs == 6 and by_lex == (1, 5)                      # the trap exists: more pairs means fewer full teams
+    sol = teams.solve(ms, LEX_TARGETS, "ignore", 4)
+    assert teams.primary_metric(sol.teams, LEX_TARGETS) == (1, 5)  # solver takes the lexicographic optimum, not the pair maximum
+    assert sol.status == "OPTIMAL" and teams.team_stats(sol.teams, LEX_TARGETS)["teams_full_coverage"] == 1
+    assert all(len(t) == 3 for t in sol.teams)
+
+
+def test_solver_matches_brute_force_lexicographic_optimum_on_random_small_pools():
+    for sd in range(8):
+        rng = random.Random(sd)
+        ms = [teams.Member(app_id=f"app-{i + 1:04d}", youth_id=f"y{i}", label=f"Y{i + 1}", age=19, district="Kanpur Dehat",
+                           skills=frozenset(rng.sample(LEX_TARGETS, rng.choice((1, 1, 2)))), hours=0.0) for i in range(6)]
+        sol = teams.solve(ms, LEX_TARGETS, "ignore", 4, seed=sd)
+        assert teams.primary_metric(sol.teams, LEX_TARGETS) == max(teams.primary_metric(sp, LEX_TARGETS) for sp in _two_team_splits(ms))
+
+
+def _pool(n, sd, skew=True):
+    rng = random.Random(sd)
+    universe = ["A", "B", "C", "D", "E", "F", "G", "H"]
+    w = [0.35 if s in LEX_TARGETS else 1.0 for s in universe] if skew else [1.0] * len(universe)
+    return [teams.Member(app_id=f"app-{i + 1:04d}", youth_id=f"y{i}", label=f"Y{i + 1}", age=19, district=rng.choice(["P", "Q", "R"]),
+                         skills=frozenset(rng.choices(universe, w, k=rng.choice((1, 2, 2, 3)))), hours=12.0 if rng.random() < 0.25 else 0.0)
+            for i in range(n)]
+
+
+@pytest.mark.parametrize("n,limit", [(12, 1.0), (24, 0.02), (48, 0.02), (48, 2.0)])
+def test_never_worse_than_greedy_even_with_a_tiny_time_limit(n, limit):
+    for sd in (1, 2, 3):
+        ms = _pool(n, sd)
+        k = teams.team_count(n, 4)
+        g = teams.greedy_assign(ms, LEX_TARGETS, "colocate", k)
+        sol = teams.solve(ms, LEX_TARGETS, "colocate", 4, seed=sd, time_limit=limit)
+        assert teams.primary_metric(sol.teams, LEX_TARGETS) >= teams.primary_metric(g, LEX_TARGETS), (n, limit, sd)
+        sizes = [len(t) for t in sol.teams]
+        assert max(sizes) - min(sizes) <= 1 and sorted(m.app_id for t in sol.teams for m in t) == sorted(m.app_id for m in ms)
+
+
+def test_guard_returns_greedy_and_says_so_when_the_solver_result_is_worse(monkeypatch):
+    ms = lex_members()
+    greedy = teams.greedy_assign(ms, LEX_TARGETS, "ignore", 2)
+    worse = [[ms[3], ms[0], ms[1]], [ms[5], ms[2], ms[4]]]          # (0, 6): more pairs, no fully-covered team
+    assert teams.primary_metric(worse, LEX_TARGETS) < teams.primary_metric(greedy, LEX_TARGETS)
+    monkeypatch.setattr(teams, "_build_and_solve", lambda *a, **k: teams.Solution(worse, "FEASIBLE", 0.0))
+    sol = teams.solve(ms, LEX_TARGETS, "ignore", 4)
+    assert teams.primary_metric(sol.teams, LEX_TARGETS) == teams.primary_metric(greedy, LEX_TARGETS)
+    assert {m.app_id for t in sol.teams for m in t} == {m.app_id for m in ms}
+    assert "greedy kept: solver did not improve on it" in sol.notes
+    # and when the solver is not worse, the guard stays quiet
+    monkeypatch.undo()
+    assert "greedy kept: solver did not improve on it" not in teams.solve(ms, LEX_TARGETS, "ignore", 4).notes
+
+
+def test_guard_is_skipped_when_locks_are_present():
+    ms = lex_members()
+    sol = teams.solve(ms, LEX_TARGETS, "ignore", 4, locks={"app-0001": 0, "app-0002": 0, "app-0003": 0})
+    assert [m.app_id for m in sol.teams[0]] == ["app-0001", "app-0002", "app-0003"]   # the lock wins over greedy's better primary metric
+    assert "greedy kept: solver did not improve on it" not in sol.notes
+
+
+def test_lexicographic_solve_is_deterministic():
+    for n in (12, 13):                                        # pools small enough to prove optimality; a pool that hits the time limit can vary
+        ms = _pool(n, 5)
+        def run():
+            s = teams.solve(ms, LEX_TARGETS, "colocate", 4, seed=9, time_limit=teams.default_time_limit(n))
+            return [[m.app_id for m in t] for t in s.teams]
+        assert run() == run()
