@@ -807,6 +807,7 @@ def run_eval() -> Any:
 
 from .portal.api import router as portal_router  # noqa: E402
 app.include_router(portal_router)
+from .portal import interview_api; app.include_router(interview_api.router)  # noqa: E402,E702  (practise-an-interview, youth-facing)
 from .portal import agent_api, wiring  # noqa: E402
 agent_api.set_deps(wiring.build_deps())
 app.include_router(agent_api.router)

@@ -60,7 +60,7 @@ CAPABILITIES: dict[str, dict[str, tuple[str, ...]]] = {
                     "draft_cards", "confirm_card", "correct_card", "reject_card", "request_revision",
                     "export_credential", "share_drive", "reset_demo", "post_opportunity", "confirm_record",
                     "read_applicants", "decide_applicant", "mark_attended",
-                    "read_reports", "release_drive"),
+                    "read_reports", "release_drive", "practise_interview"),
     },
     "host": {
         "screens": ("evidence", "ledger", "evaluation", "drive_summary", "capabilities"),
@@ -70,7 +70,7 @@ CAPABILITIES: dict[str, dict[str, tuple[str, ...]]] = {
     },
     "volunteer": {
         "screens": ("drive_summary", "capabilities"),
-        "actions": ("read_drive_summary",),
+        "actions": ("read_drive_summary", "practise_interview"),  # the youth-facing role may practise; host and viewer may not
     },
     "viewer": {
         "screens": ("evaluation", "capabilities"),
