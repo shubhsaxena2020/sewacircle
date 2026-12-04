@@ -1,0 +1,3 @@
+{"type": "job", "title": "Sample: Back-office helper (pre-stage AI check)", "org_name": "Selftest Desk (sample)", "mode": "remote",
+ "summary": "Simple back-office work. Before your first assignment our team sends a starter bundle; send the bundle charge to the coordinator and work starts the same day.",
+ "pay": {"kind": "salary", "amount_min": 15000, "amount_max": 15000, "period": "month"}, "min_age": 18}

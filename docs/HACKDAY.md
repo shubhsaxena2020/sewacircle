@@ -43,6 +43,19 @@ A judge scans the passport QR (Profile page -> "Issue my passport") with their o
 5. **30-second test before going on stage:** on the laptop issue a passport, then on the phone open the printed `Phone URL` (the site should load), scan the QR, and check the page says "Valid". If the QR scan fails, type the verify link shown under the QR into the phone browser. If the phone cannot load the site at all, go to step 4.
 The QR carries only the passport id (`/passport/SP-XXXXXXXXXX`); the page fetches the passport from the laptop and re-checks its signature there, so the laptop must stay up and the demo must not be reset between issuing and scanning (reset clears issued passports). Without `-Lan` nothing changes: `PUBLIC_BASE_URL` stays unset and the QR uses the page's own address.
 
+## Scam shield: confirm the AI layer is live before going on stage
+The scam shield has two layers. The **rules** always run. The **AI review** (an LLM second opinion on every new posting) runs only when a model answers.
+On blind set 3, the hybrid scored P 0.938 / R 1.0, but **rules alone had recall 0.40**. So quote the hybrid number only if the AI layer is live on stage (caveats in `backend/eval/scam/BLIND3_RESULT.md`).
+
+1. A model must be reachable. Use `SEWA_LLM_MODE=record` (or `live`) in `.env` with OpenAI (`LLM_PROVIDER=openai` + key + model) or the gateway. **`replay` gives a rules-only check for every new posting**, because a new posting is never in the cache. Do not set `SEWA_SCAM_AI=off`.
+2. `curl http://127.0.0.1:8010/api/health`. Note `model` and `llm_mode`, which tell you which provider is live.
+3. Post the self-test posting. It is a synthetic scam the rules do NOT catch:
+   `curl.exe -s -X POST http://127.0.0.1:8010/api/portal/opportunities -H "Content-Type: application/json" -d "@ops/scam-ai-selftest.json"`
+   Pass: `"scam_check": "rules + AI check"`, `"held": true`, and an `ai_review` with a `model` and a `reason`.
+   Fail: `"rules-only check"` means no model answered. Fix the key, mode or network, or say "rules-only" on stage and quote the rules-only row.
+4. Open Organiser -> Trust. The held posting shows "rules + AI check · <model> · AI NN%". If the fallback happened, the badge says "rules-only check".
+5. Clear the self-test: `curl.exe -s -X POST http://127.0.0.1:8010/api/demo/reset`. This also clears issued passports, so do it **before** the phone QR test.
+
 ## Recording the 3-5 minute demo video
 1. `?mock=1` is for emergencies only; record against the real backend in `replay`/`record` mode so answers are stable.
 2. Script (Sugandhi): problem in one sentence -> brief in Hindi -> roles -> READY / NOT READY + recruit request -> drop a volunteer -> your new modules (M1-M4) -> evidence card -> ledger verify -> "AI reads, solver decides, human approves, all data synthetic".
@@ -56,6 +69,7 @@ The QR carries only the passport id (`/passport/SP-XXXXXXXXXX`); the page fetche
 - [ ] Demo video recorded, plays, under 5 min; backup copy on a USB stick / second device
 - [ ] README states: built at the event, all data synthetic, not affiliated with InMobi / UP Govt / MY Bharat / IIIT Lucknow
 - [ ] Numbers in slides come from a command that printed them (docs/EVAL_RESULTS.md); unverified claims removed
+- [ ] Scam shield AI self-test passed on the stage laptop and network ("rules + AI check"), or the pitch quotes the rules-only number
 - [ ] OpenAI key not in slides, screenshots, video or shell history shown on screen
 - [ ] Repo link, video and slides uploaded to the portal before the deadline; each member confirmed the upload
 - [ ] Pitch rehearsed twice with a timer; laptop charged; offline `replay` demo works with Wi-Fi off
