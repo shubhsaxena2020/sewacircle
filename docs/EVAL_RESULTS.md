@@ -58,3 +58,24 @@ wrote ../docs/eval_report.json
   exposure inequality (Gini -0.04). So the honest claim is: "as ready as a careful organiser, automatically, and fairer".
 - **Misses** are listed by the harness itself (7), including tasks where a random roster was marginally fairer.
 - These are proxy measures on synthetic data, not field impact.
+
+## Pathway match (synthetic, rubric-labelled)
+Harness: `backend/eval/portal/` (see its README and JOURNAL). 24 synthetic profiles (DEV 16, BLIND 8, split fixed before any
+tuning) x 34 opportunities across 6 types, graded 0/1/2 by a written rubric (`rubric.md`, implemented in `label.py`, no import
+of `match.py`). Three tuning rounds changed only constants and one small sub-formula in `app/portal/match.py`, chosen on DEV.
+
+| metric | DEV before | DEV after | BLIND before | BLIND after |
+|---|---|---|---|---|
+| precision@10 (oracle cap 0.70 / 0.71) | 0.5625 | 0.6375 | 0.6143 | 0.6571 |
+| strong precision@10 (grade 2) | 0.3875 | 0.4313 | 0.3286 | 0.3286 |
+| nDCG@10 | 0.8407 | 0.9632 | 0.8319 | 0.9594 |
+| coverage (grade 2 in top 10) | 1.0 | 1.0 | 1.0 | 1.0 |
+| ineligible ranked as open | 0 | 0 | 0 | 0 |
+| locked vs label agreement | 1.0 | 1.0 | 1.0 | 1.0 |
+| drive parity mismatches | 0/160 | 0/160 | 0/80 | 0/80 |
+| latency median / p95 (ms, 34 opportunities) | 15.5 / 18.7 | 14.9 / 21.9 | 15.3 / 18.2 | 14.7 / 21.5 |
+
+Honest reading: the labels share assumptions with the engine (the rubric is not independent ground truth), the set is small
+(BLIND is 8 profiles, so a 0.01 move is one item), and round 3 moved the engine toward the rubric's "open entry-level
+opportunity" assumption. Per-type P@5 is saturated (4-5 items per type) and did not change. Strong precision@10 on BLIND
+is flat. These are proxy numbers on synthetic data, not measured user outcomes.
