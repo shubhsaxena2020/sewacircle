@@ -14,6 +14,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Callable, Optional
 
 from . import passport as passport_mod
+from .config import simulated_today
 from .models import (AgentAction, AgentActionKind, Mandate, Opportunity, OppMatch, Profile, TailoredResume,
                      VerifiedRecord)
 from .tailor import _term_in_text, facts_from_record, tailor
@@ -273,7 +274,14 @@ def _acted_or_declined(history: list[AgentAction]) -> set[str]:
 
 def run_cycle(deps: PortalDeps, youth_id: str, now: datetime, lang: str = "en",
               store: Optional[AgentStore] = None) -> list[AgentAction]:
-    """The overnight run with a simulated clock. Returns the actions recorded this cycle (also stored)."""
+    """The overnight run with a simulated clock. Returns the actions recorded this cycle (also stored).
+    Eligibility, deadlines and the apply flow it triggers all use ``now.date()``, not the demo date."""
+    with simulated_today(_n(now).date()):
+        return _run_cycle(deps, youth_id, now, lang, store)
+
+
+def _run_cycle(deps: PortalDeps, youth_id: str, now: datetime, lang: str = "en",
+               store: Optional[AgentStore] = None) -> list[AgentAction]:
     st = store or STORE
     m = st.mandates.get(youth_id)
     if mandate_inactive_reason(m, now) is not None:

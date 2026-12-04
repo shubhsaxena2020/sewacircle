@@ -97,6 +97,11 @@ def _interest_fit(task: TaskSpec, interests: list[str]) -> tuple[float, str | No
     return 0.0, None
 
 
+def held_reason(lang: str = "en") -> str:
+    """The text shown for a drive on hold after a report (English or Hindi)."""
+    return "रोक पर: शिकायत के बाद जाँच जारी" if lang == "hi" else HELD_REASON_EN
+
+
 def recommend(profile: YouthProfile, tasks: list[TaskSpec], lang: Literal["en", "hi"] = "en", top: int = 10,
               held: frozenset[str] | set[str] = frozenset()) -> YouthResult:
     """``held``: ids of drives on hold after a report; they are never ranked and go to ``excluded`` with a reason."""
@@ -106,7 +111,7 @@ def recommend(profile: YouthProfile, tasks: list[TaskSpec], lang: Literal["en", 
     excluded: list[Excluded] = []
     for t in tasks:
         if t.id in held:
-            excluded.append(Excluded(task_id=t.id, title=t.title, reason="रोक पर: शिकायत के बाद जाँच जारी" if hi else HELD_REASON_EN))
+            excluded.append(Excluded(task_id=t.id, title=t.title, reason=held_reason(lang)))
             continue
         # 1) mandatory eligibility, before any score
         if profile.age < MIN_AGE:

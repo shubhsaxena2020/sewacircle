@@ -11,6 +11,7 @@ from pydantic import BaseModel
 from . import agent as agent_mod
 from . import passport as passport_mod
 from .agent import PortalDeps
+from .config import demo_now
 from .models import Mandate
 from .research import research_targets
 
@@ -84,7 +85,7 @@ def post_research(body: ResearchIn) -> dict[str, Any]:
 
 @router.post("/run")
 def post_run(body: RunIn) -> dict[str, Any]:
-    now = body.now or datetime.now()
+    now = body.now or demo_now()
     acts = agent_mod.run_cycle(_need(), body.youth_id, now, body.lang)
     return {"actions": [a.model_dump(mode="json") for a in acts],
             "digest": agent_mod.digest(_need(), body.youth_id, now=now)}

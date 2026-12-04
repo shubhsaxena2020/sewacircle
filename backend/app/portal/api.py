@@ -20,7 +20,7 @@ from . import profiles, record as record_mod, resume, seed, state
 from .config import demo_now, demo_today
 from .match import OppFilters, match_all
 from .models import Education, Fact, OppMatch, Opportunity, Org, Profile, VerifiedEntry
-from .. import youth as youth_mod
+from .. import trust, youth as youth_mod
 
 router = APIRouter(prefix="/api/portal", tags=["portal"])
 
@@ -179,7 +179,8 @@ def match(req: MatchReq) -> Any:
     prof = profiles.get_profile(req.youth_id)
     if not prof:
         raise HTTPException(404, "no profile for this youth_id: upload a resume first")
-    return match_all(prof, seed.list_opportunities(), record_mod.get_record(req.youth_id), req.lang, demo_today(), req.filters)
+    return match_all(prof, seed.list_opportunities(), record_mod.get_record(req.youth_id), req.lang, demo_today(), req.filters,
+                     held=trust.held_ids())
 
 
 # ---------------------------------------------------------------- verified record
@@ -227,5 +228,7 @@ def confirm_record(req: ConfirmReq, demo_role: str = Depends(_require("confirm_r
 
 @router.post("/reset")
 def reset(demo_role: str = Depends(_require("reset_demo"))) -> dict:
+    from .. import applications
     state.reset_all()
+    applications.reset()           # applications and passports too, so this matches /api/demo/reset
     return {"ok": True}
