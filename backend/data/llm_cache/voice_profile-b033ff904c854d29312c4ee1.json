@@ -1,0 +1,1 @@
+{"json": {"chips": [{"kind": "experience", "value": "Tutoring", "duration": "2 saal", "span": "maine 2 saal tuition padhaya"}, {"kind": "skill", "value": "Excel", "duration": "", "span": "Excel aata hai"}, {"kind": "location", "value": "Kanpur", "duration": "", "span": "Kanpur mein rehta hoon"}]}, "model": "cc/claude-sonnet-5-5", "purpose": "voice_profile"}

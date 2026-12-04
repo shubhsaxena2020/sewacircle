@@ -34,8 +34,15 @@ DEV = [
      {("education", "Class 12"), ("skill", "sewing"), ("location", "Prayagraj")}, set()),
     ("I am 17 years old, I volunteer at NSS, graduation completed, Photoshop and Canva",
      {("experience", "volunteer at NSS"), ("education", "Graduate"), ("skill", "photoshop"), ("skill", "canva")}, {("experience", "17 years old")}),
+    # learning is not yet a skill: the experience stays, the skill chip does not
     ("ek saal Python seekh raha hoon aur 2 saal pehle class 10 kiya",
-     {("experience", "Python seekh raha hoon"), ("skill", "python"), ("education", "Class 10")}, set()),
+     {("experience", "Python seekh raha hoon"), ("education", "Class 10")}, {("skill", "python")}),
+    # negation, scoped to the chip's own clause
+    ("Excel nahi aata, Tally aata hai", {("skill", "tally")}, {("skill", "ms excel")}),
+    ("I don't know Excel. I know Canva.", {("skill", "canva")}, {("skill", "ms excel")}),
+    ("मुझे Excel नहीं आता, टैली आता है", {("skill", "tally")}, {("skill", "ms excel")}),
+    ("abhi Excel seekh raha hoon", set(), {("skill", "ms excel")}),
+    ("English nahi aati, Hindi bolta hoon", {("language", "Hindi")}, {("language", "English")}),
 ]
 
 
@@ -115,6 +122,58 @@ def fake_model(monkeypatch, answer=None, error=None):
     monkeypatch.setattr(llm_client, "complete_json", complete_json)
     monkeypatch.setenv("SEWA_VOICE_AI", "on")
     return calls
+
+
+def test_rules_chips_from_devanagari_class_words_pass_the_strict_confirm_gate(client):
+    # found in the live run 5 Dec: "Class 12" read from "बारहवीं" failed the number check, so confirm returned 422
+    make_profile(client)
+    for i in range(len(DEV)):
+        text = voice.nfc(DEV[i][0])
+        for c in voice.extract_rules(text):
+            assert voice.check_chip(text, c, strict=True) is not None, (i, c)
+    text = DEV[8][0]
+    chips = client.post(f"{X}/extract", json={"youth_id": Y, "text": text}).json()["chips"]
+    r = client.post(f"{X}/confirm", json={"youth_id": Y, "text": text, "chips": chips, "input": "typed"})
+    assert r.status_code == 200 and r.json()["education"] == "class12"
+    assert voice.check_chip("मैं बारहवीं पास हूँ", {"kind": "education", "value": "Class 10", "span": "बारहवीं"}) is None   # wrong level still refused
+
+
+def test_model_education_labels_get_a_level_from_the_words():
+    t = "BCA kar rahi hoon. graduation completed. graduation kar raha hoon"
+    assert voice.check_chip(t, {"kind": "education", "value": "BCA (pursuing)", "span": "BCA kar rahi hoon"}).canonical == "ug_student"
+    assert voice.check_chip(t, {"kind": "education", "value": "Graduation completed", "span": "graduation completed"}).canonical == "graduate"
+    assert voice.check_chip(t, {"kind": "education", "value": "Graduation", "span": "graduation kar raha hoon"}).canonical == "ug_student"
+
+
+def test_gate_accepts_any_language_named_in_the_span():
+    text = "I speak Hindi and English"
+    for lang in ("Hindi", "English"):
+        assert voice.check_chip(text, {"kind": "language", "value": lang, "span": text}).value == lang
+    assert voice.check_chip(text, {"kind": "language", "value": "Urdu", "span": text}) is None
+
+
+def test_model_chips_are_topped_up_by_rules_where_the_gate_refused_a_paraphrase(client, monkeypatch):
+    # live run 5 Dec: the model labelled "सिलाई" as "Tailoring" and "बारहवीं पास" as "Class 12 pass"; the gate rightly refused both
+    text = "मैं बारहवीं पास हूँ, 1 साल से सिलाई का काम करती हूँ, प्रयागराज में रहती हूँ"
+    make_profile(client)
+    fake_model(monkeypatch, {"chips": [{"kind": "skill", "value": "Tailoring", "span": "सिलाई"},
+                                       {"kind": "education", "value": "Class 12 pass", "span": "बारहवीं पास"},
+                                       {"kind": "location", "value": "Prayagraj", "span": "प्रयागराज में रहती हूँ"}]})
+    r = client.post(f"{X}/extract", json={"youth_id": Y, "text": text}).json()
+    got = {(c["kind"], c["value"]) for c in r["chips"]}
+    assert r["source"] == "llm" and r["dropped"] == 2
+    assert {("location", "Prayagraj"), ("skill", "sewing"), ("education", "Class 12")} <= got
+    assert sum(c["kind"] == "location" for c in r["chips"]) == 1                     # no rules duplicate over the model's chip
+
+
+def test_model_chip_for_a_negated_or_learning_skill_is_dropped(client, monkeypatch):
+    make_profile(client)
+    fake_model(monkeypatch, {"chips": [{"kind": "skill", "value": "ms excel", "span": "Excel"},
+                                       {"kind": "skill", "value": "tally", "span": "Tally"}]})
+    r = client.post(f"{X}/extract", json={"youth_id": Y, "text": "Excel nahi aata, Tally seekh raha hoon, Canva aata hai"}).json()
+    assert ("skill", "ms excel") not in {(c["kind"], c["value"]) for c in r["chips"]}
+    assert ("skill", "tally") not in {(c["kind"], c["value"]) for c in r["chips"]}
+    assert r["dropped"] >= 2
 
 
 def test_extract_writes_nothing(client):
@@ -222,8 +281,9 @@ def test_model_chips_pass_the_same_gate(client, monkeypatch):
     r = client.post(f"{X}/extract", json={"youth_id": Y, "text": DEV[0][0]}).json()
     assert r["source"] == "llm" and r["dropped"] == 3 and calls[0]["purpose"] == "voice_profile"
     assert {(c["kind"], c["value"], c["span"]) for c in r["chips"]} == {
-        ("skill", "ms excel", "Excel"), ("experience", "tuition", "2 saal tuition padhaya"), ("location", "Kanpur Nagar", "Kanpur mein rehta hoon")}
-    assert next(c for c in r["chips"] if c["kind"] == "skill")["confidence"] == 0.9
+        ("skill", "ms excel", "Excel"), ("experience", "tuition", "2 saal tuition padhaya"), ("location", "Kanpur Nagar", "Kanpur mein rehta hoon"),
+        ("skill", "tutoring", "tuition")}                                                # rules top-up: no model skill chip covers "tuition"
+    assert next(c for c in r["chips"] if c["value"] == "ms excel")["confidence"] == 0.9
     for c in r["chips"]:
         assert DEV[0][0][c["start"]:c["end"]] == c["span"]
     assert client.get("/api/portal/profile", params={"youth_id": Y}).json()["facts"] == []     # reading wrote nothing

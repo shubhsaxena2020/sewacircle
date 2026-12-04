@@ -319,7 +319,8 @@ def _dedupe(chips: list[Chip]) -> list[Chip]:
 def extract_rules(text: str) -> list[Chip]:
     """Deterministic reader: no model, works offline. Every span is a literal slice of ``text``."""
     text = nfc(text)
-    return _dedupe([*_skills(text), *_experience(text), *_locations(text), *_education(text), *_languages(text)])
+    chips = _dedupe([*_skills(text), *_experience(text), *_locations(text), *_education(text), *_languages(text)])
+    return [c for c in chips if not _not_held(text, c)]
 
 
 # ---------------------------------------------------------------- the gate
@@ -346,7 +347,9 @@ def check_chip(text: str, raw: dict[str, Any] | Chip, strict: bool = False) -> O
     duration = str(d.get("duration") or "").strip()[:40] or None
     if kind != "experience":
         duration = None
-    if not _numbers_in(value + " " + (duration or "")) <= _numbers_in(span):      # a number the youth did not say
+    # "Class 12" read from "बारहवीं" carries a number the words spell, not write: allowed when the span matches that level's pattern
+    edu_said = kind == "education" and any(rx.search(span) and _EDU_NAMES.get(value.lower()) == lv for rx, lv, _ in _EDU)
+    if not edu_said and not _numbers_in(value + " " + (duration or "")) <= _numbers_in(span):      # a number the youth did not say
         return None
     canonical: Optional[str] = None
     if kind == "skill":
@@ -361,10 +364,14 @@ def check_chip(text: str, raw: dict[str, Any] | Chip, strict: bool = False) -> O
             return None
         value = canonical = name or value
     elif kind == "education":
-        canonical = _EDU_NAMES.get(value.lower())
+        # the model's own labels ("Graduation completed", "BCA (pursuing)") get their level from the words, as the rules read them
+        canonical = _EDU_NAMES.get(value.lower()) or next((lv for rx, lv, _ in _EDU if rx.search(span)), None)
+        if canonical == "graduate" and _PURSUING.search(span) and not _DONE.search(span):
+            canonical = "ug_student"
     elif kind == "language":
-        lang = next((_LANGS[nfc(m.group(1).lower())] for m in _LANG_RE.finditer(span)), None)
-        if lang is None or lang.lower() != value.lower():
+        langs = [_LANGS[nfc(m.group(1).lower())] for m in _LANG_RE.finditer(span)]      # "I speak Hindi and English": either
+        lang = next((x for x in langs if x.lower() == value.lower()), None)
+        if lang is None:
             return None
         value = lang
     conf = d.get("confidence")
@@ -399,8 +406,8 @@ def _llm_chips(text: str) -> tuple[list[Chip], int, int]:
 
 
 NOTE = {
-    "llm": ("Read by the AI model. Every chip quotes your own words. Remove anything that is wrong, then confirm.",
-            "AI मॉडल ने पढ़ा। हर चिप आपके अपने शब्दों का हवाला देता है। जो ग़लत हो उसे हटाएँ, फिर पक्का करें।"),
+    "llm": ("Read by the AI model, checked by simple rules. Every chip quotes your own words. Remove anything that is wrong, then confirm.",
+            "AI मॉडल ने पढ़ा, सरल नियमों से जाँचा। हर चिप आपके अपने शब्दों का हवाला देता है। जो ग़लत हो उसे हटाएँ, फिर पक्का करें।"),
     "rules": ("Read by simple rules, no AI model. Every chip quotes your own words. Remove anything that is wrong, then confirm.",
               "सरल नियमों से पढ़ा, AI मॉडल नहीं। हर चिप आपके अपने शब्दों का हवाला देता है। जो ग़लत हो उसे हटाएँ, फिर पक्का करें।"),
     "minor": ("Read by simple rules only: under 18 without a guardian's agreement, your words are not sent to any AI model.",
@@ -408,6 +415,23 @@ NOTE = {
     "none": ("We could not find a skill, experience, place or class in your words. Try: \"I taught tuition for 2 years, I know Excel, I live in Kanpur.\"",
              "आपके शब्दों में कोई कौशल, अनुभव, जगह या कक्षा नहीं मिली। ऐसे बोलें: \"मैंने 2 साल ट्यूशन पढ़ाया, मुझे एक्सेल आता है, मैं कानपुर में रहता हूँ।\""),
 }
+
+
+# "Excel nahi aata", "I don't know Excel", "मुझे Excel नहीं आता": not a skill. "Excel seekh raha hoon": learning, not yet a skill.
+# Scope is the chip's own clause (clauses split at , . ; and/aur/but/lekin), so "Excel aata hai lekin Tally nahi" keeps Excel.
+_NEG = _c(rf"{_L}(?:nahi|nahin|nahiin|nai|not|don'?t|doesn'?t|didn'?t|can'?t|cannot|never|no){_R}|नहीं|नही|कभी नहीं")
+_LEARNING = _c(rf"{_L}(?:seekh|sikh|seekhna|sikhna|seekhne|sikhne|learning|learn|studying){W}*|सीख{W}*")
+
+
+def _not_held(text: str, chip: Chip) -> bool:
+    """A skill/language chip whose own clause negates it or says the youth is still learning it."""
+    if chip.kind not in ("skill", "language"):
+        return False
+    for s, e in _segments(text, _SEP_CLAUSE):
+        if s <= chip.start and chip.end <= e:
+            clause = text[s:e]
+            return bool(_NEG.search(clause) or _LEARNING.search(clause))
+    return False
 
 
 def extract(text: str, profile: Optional[Profile], lang: str = "en") -> dict[str, Any]:
@@ -420,7 +444,14 @@ def extract(text: str, profile: Optional[Profile], lang: str = "en") -> dict[str
     if enabled() and not minor:
         try:
             chips, dropped, redactions = _llm_chips(text)
+            held = [c for c in chips if not _not_held(text, c)]
+            dropped += len(chips) - len(held)
+            chips = held
             if chips:
+                # the gate refuses paraphrased spans ("Tailoring" for "सिलाई"); add what the rules read where the model has no chip
+                # of that kind (measured live 5 Dec on the dev utterances: recovers Class 12, sewing, computer basics)
+                chips = _dedupe(chips + [r for r in extract_rules(text)
+                                         if not any(r.kind == c.kind and r.start < c.end and c.start < r.end for c in chips)])
                 return {"chips": chips, "source": "llm", "note": NOTE["llm"][i], "redactions": redactions, "dropped": dropped}
         except Exception:  # noqa: BLE001  (no model, bad JSON, wrong shape: rules take over)
             pass
