@@ -38,6 +38,18 @@ def canon(term: str) -> str:
     return lex["taxonomy"].get(t, t)
 
 
+@lru_cache(maxsize=512)
+def variants(skill: str) -> tuple[str, ...]:
+    """Every lexicon term and alias that folds to ``skill`` (plus the skill itself), so a listing that says "canva" is found for
+    the canonical skill graphic_design. Used to find opportunities that teach a skill."""
+    lex = _lex()
+    out = {skill}
+    for t in lex["terms"] | set(lex["aliases"]):
+        if canon(t) == skill:
+            out.add(t)
+    return tuple(sorted(out))
+
+
 def label(term: str, lang: str = "en") -> str:
     return SKILLS.get(term, term.replace("_", " "))
 

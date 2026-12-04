@@ -3,6 +3,7 @@ import { ApiError, MOCK } from './api'
 import { mockPortalHandler } from './mockPortal'
 import { buildOppQuery, toMatchFilters, type PathwayFilters } from './pathwayLogic'
 import type { ExpectedReply, OrgResponse } from './responseLogic'
+import type { SkillHit, WhatIfChips, WhatIfResult } from './whatifLogic'
 import type { ApproveResult, Digest, Mandate, MatchFilters, NewOpportunity, OppMatch, Opportunity, Passport, PostedOpportunity, Profile, ProfileUpdate, ResearchResult, ResumeUpload, RunResult, TailoredResume, VerifiedRecord } from './portalTypes'
 
 export { MOCK }
@@ -41,6 +42,10 @@ export const portal = {
   putProfile: (p: ProfileUpdate) => call<Profile>('PUT', '/portal/profile', p),
   getProfile: (youth_id: string) => orNull(call<Profile>('GET', `/portal/profile?youth_id=${enc(youth_id)}`)),
   match: (youth_id: string, lang: string, filters: PathwayFilters | MatchFilters) => call<OppMatch[]>('POST', '/portal/match', { youth_id, lang, filters: 'remoteOnly' in filters ? toMatchFilters(filters) : filters }),
+  /** Skill-gap projection on a copy of the profile and record (nothing stored changes). */
+  whatif: (youth_id: string, add_skills: string[], add_verified_hours: number, lang: string) => call<WhatIfResult>('POST', '/portal/whatif', { youth_id, add_skills, add_verified_hours, lang }),
+  whatifChips: (youth_id: string, lang: string) => call<WhatIfChips>('GET', `/portal/whatif/suggestions?youth_id=${enc(youth_id)}&lang=${lang}`),
+  whatifSkills: (q: string, lang: string) => call<SkillHit[]>('GET', `/portal/whatif/skills?q=${enc(q)}&lang=${lang}`),
   /** Reply-time stats per organisation id (sample history plus live applications). */
   responseStats: () => call<{ stats: Record<string, OrgResponse>; sample_note: string }>('GET', '/portal/response-stats'),
   record: (youth_id: string) => call<VerifiedRecord>('GET', `/portal/record?youth_id=${enc(youth_id)}`),

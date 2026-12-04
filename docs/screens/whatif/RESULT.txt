@@ -1,0 +1,9 @@
+ok  1 demo reset
+ok  2 sample resume uploaded and parsed
+ok  3 Pathway shows the What if panel with 5 skill chips and the hours chip
+ok  4 slider at 8 hours unlocks opp-intern-data (+2 open opportunities · average match +3.2 points)
+ok  5 skill chip communication -> +2 open opportunities · average match +4.4 points with a "Get it here" link
+ok  6 "Get it here" opened the card opp-prog-digital-mkt
+ok  7 Hindi: heading, headline, hours chip and the not-a-promise note
+ok  8 the what-if saved nothing (verified hours still 0)
+PASSED

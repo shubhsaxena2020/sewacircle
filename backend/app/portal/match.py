@@ -320,10 +320,11 @@ def match_all(profile: Profile, opportunities: list[Opportunity], record: Option
     held_info = dict(held) if isinstance(held, Mapping) else {}
     held = set(held)
     resp: Optional[dict] = None             # organiser response stats, loaded once and only when a non-drive row is scored
+    orgs = {o.id: o for o in seed.list_orgs()}     # one lookup per call: seed.get_org rebuilds the drive adapters on every call
     open_: list[OppMatch] = []
     locked: list[OppMatch] = []
     for opp in apply_filters(opportunities, filters):
-        org = seed.get_org(opp.org_id)
+        org = orgs.get(opp.org_id)
         org_name = org.name if org else opp.org_id
         info = held_info.get(opp.id)
         if opp.id in held:
