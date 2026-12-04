@@ -36,7 +36,7 @@ function Card({ row, rank, t, lang, onApply, state, onUnlock, kindLabel }: { row
   const info = parseLocked(m.locked)
   const pay = fmtPay(o?.pay, lang === 'hi')
   const verb = m.type === 'volunteer_drive' ? t.optin : m.type === 'workshop' || m.type === 'program' ? t.enrol : t.apply
-  return <article className={`match-card pw-card ${locked ? 'is-locked' : ''}`} data-type={m.type} data-locked={locked ? 'true' : 'false'} aria-label={m.title}>
+  return <article className={`match-card pw-card ${locked ? 'is-locked' : ''}`} data-type={m.type}  data-opp={m.opportunity_id} data-locked={locked ? 'true' : 'false'} aria-label={m.title}>
     <div className="match-head">
       <span className="match-rank">{String(rank).padStart(2, '0')}</span>
       <div className="match-title"><span className="pw-type">{kindLabel}</span><h3>{m.title}</h3>

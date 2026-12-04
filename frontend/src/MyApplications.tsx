@@ -46,7 +46,7 @@ export default function MyApplications() {
       const steps = computeTimeline(a.timeline, a.status)
       const closed = a.status === 'withdrawn'
       return <article className="app-item" key={a.id} data-status={a.status}>
-        <div className="app-item-head"><div><h3>{a.task_title}</h3><small>{a.district} · {a.match.percent}%</small></div>
+        <div className="app-item-head"><div><h3>{a.task_title}</h3><small>{a.district} · {a.match?.percent ?? a.percent ?? 0}%</small></div>
           <span className={`app-pill ${a.status === 'not_needed' ? 'neg' : closed ? 'off' : ''}`}>{closed ? t.withdrawn : label(a.status === 'in_crew' || a.status === 'standby' || a.status === 'not_needed' ? 'decision' : (a.status as StepKey), a.status)}</span></div>
         <ol className="tl" aria-label={t.title}>{steps.map(s => <li key={s.key} className={s.state} data-step={s.key} data-state={s.state}>
           <b>{label(s.key, s.status)}</b>{s.state === 'current' && <small>{t.waiting}</small>}{s.at && <small>{new Date(s.at).toLocaleString(lang === 'hi' ? 'hi-IN' : 'en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</small>}

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import { api, type Applicant, type ApplicantsResult } from './api'
+import { api, MOCK, type Applicant, type ApplicantsResult } from './api'
+import { portal } from './portalApi'
+import type { Opportunity } from './portalTypes'
 import { computeTimeline } from './applyLogic'
 import MatchBreakdown from './MatchBreakdown'
 import { useUi } from './ui-context'
@@ -10,7 +12,7 @@ const L = {
   en: {
     kicker: 'For organisers and hosts', title: 'Who applied, and why they match.', sub: 'Each applicant is shown by pseudonym with the same transparent score the youth saw: skills 40, time 25, distance 20, interest 15. You decide; nothing is automatic.',
     note: 'Pseudonymous, synthetic: labels are derived from a demo id in the youth\'s browser, never a name. The role switch is a demo, not authentication.',
-    drive: 'Drive', none: 'No applications for this drive yet.', band: 'Age band', skills: 'Skills', role: 'Best-fit role', check: 'host check needed',
+    drive: 'Drive or opportunity', drives: 'Volunteer drives', others: 'Other opportunities', passport: 'Seva Passport', valid: 'valid', invalid: 'not valid', hrs: 'verified hours', byAgent: 'sent by the youth agent', none: 'No applications for this drive yet.', band: 'Age band', skills: 'Skills', role: 'Best-fit role', check: 'host check needed',
     inCrew: 'In crew', standby: 'Standby', notNeeded: 'Not needed this time', reason: 'Reason (required for "Not needed")', reasonShown: 'Reason', attended: 'Mark attended', hostConfirm: 'Confirm contribution',
     readonly: 'This role can read applicants but not decide.', refresh: 'Refresh', blocked: 'This role may not read applicants. Switch the demo role to organiser or host.',
     status: { applied: 'Applied', seen: 'Seen', in_crew: 'In crew', standby: 'Standby', not_needed: 'Not needed', confirmed: 'Confirmed by youth', attended: 'Attended', host_confirmed: 'Host-confirmed', withdrawn: 'Withdrawn' } as Record<string, string>,
@@ -18,7 +20,7 @@ const L = {
   hi: {
     kicker: 'आयोजकों और होस्ट के लिए', title: 'किसने आवेदन किया और क्यों मेल खाता है।', sub: 'हर आवेदक छद्मनाम से दिखता है और वही पारदर्शी स्कोर जो युवा ने देखा: कौशल 40, समय 25, दूरी 20, रुचि 15। निर्णय आपका है, कुछ भी स्वचालित नहीं।',
     note: 'छद्मनाम, काल्पनिक डेटा: लेबल युवा के ब्राउज़र की डेमो आईडी से बनता है, नाम नहीं। रोल स्विच डेमो है, प्रमाणीकरण नहीं।',
-    drive: 'अभियान', none: 'इस अभियान के लिए अभी कोई आवेदन नहीं।', band: 'आयु वर्ग', skills: 'कौशल', role: 'सबसे उपयुक्त भूमिका', check: 'होस्ट जाँच ज़रूरी',
+    drive: 'अभियान या अवसर', drives: 'स्वयंसेवा अभियान', others: 'अन्य अवसर', passport: 'सेवा पासपोर्ट', valid: 'मान्य', invalid: 'मान्य नहीं', hrs: 'सत्यापित घंटे', byAgent: 'युवा के एजेंट द्वारा भेजा', none: 'इस अभियान के लिए अभी कोई आवेदन नहीं।', band: 'आयु वर्ग', skills: 'कौशल', role: 'सबसे उपयुक्त भूमिका', check: 'होस्ट जाँच ज़रूरी',
     inCrew: 'टीम में', standby: 'प्रतीक्षा सूची', notNeeded: 'इस बार ज़रूरत नहीं', reason: 'कारण ("ज़रूरत नहीं" के लिए आवश्यक)', reasonShown: 'कारण', attended: 'उपस्थित दर्ज करें', hostConfirm: 'योगदान की पुष्टि करें',
     readonly: 'यह भूमिका आवेदक देख सकती है, निर्णय नहीं ले सकती।', refresh: 'ताज़ा करें', blocked: 'इस भूमिका को आवेदक देखने की अनुमति नहीं। रोल आयोजक या होस्ट चुनें।',
     status: { applied: 'आवेदन किया', seen: 'देखा गया', in_crew: 'टीम में', standby: 'प्रतीक्षा सूची', not_needed: 'ज़रूरत नहीं', confirmed: 'युवा ने पुष्टि की', attended: 'उपस्थित', host_confirmed: 'होस्ट ने पुष्टि की', withdrawn: 'वापस लिया' } as Record<string, string>,
@@ -40,6 +42,8 @@ function ApplicantCard({ a, weights, can, busy, onDecide, onAttended, onHostConf
     {a.best_role && <p className="match-role"><span>{t.role}</span> {a.best_role}{a.host_check_needed && <em> · {t.check}</em>}</p>}
     <ul className="match-reasons">{a.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
     {a.skills.length > 0 && <p className="small-caveat">{t.skills}: {a.skills.join(', ')}</p>}
+    {a.passport && <p className="small-caveat applicant-passport" data-testid="applicant-passport" data-valid={a.passport.valid ? 'true' : 'false'}>{t.passport} <b>{a.passport.passport_id}</b>: {a.passport.valid ? t.valid : `${t.invalid} (${a.passport.reason})`} · {a.passport.hours} {t.hrs}</p>}
+    {a.submitted_by === 'agent' && <p className="small-caveat">{t.byAgent}</p>}
     <p className="small-caveat">{steps.filter(s => s.state === 'done' || s.state === 'negative').map(s => reachedLabel(s.key, s.status)).join(' → ')}{a.status === 'withdrawn' ? ` → ${t.status.withdrawn}` : ''}</p>
     {a.reason && <p className="small-caveat">{t.reasonShown}: {a.reason}</p>}
     {a.status === 'seen' && can('decide_applicant') && <div className="applicant-decide">
@@ -58,25 +62,28 @@ export default function Applicants() {
   const t = L[lang]
   const can = (action: string) => actions.includes(action)
   const [tasks, setTasks] = useState<TaskSpec[]>([])
+  const [others, setOthers] = useState<Opportunity[]>([])
   const [taskId, setTaskId] = useState('')
   const [data, setData] = useState<ApplicantsResult | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   useEffect(() => { api.tasks().then(ts => { setTasks(ts); setTaskId(prev => prev || ts[0]?.id || '') }).catch(e => setError((e as Error).message)) }, [])
+  useEffect(() => { if (!MOCK) portal.opportunities({ types: [], district: '', remoteOnly: false, minPay: 0, q: '' }).then(o => setOthers(o.filter(x => x.type !== 'volunteer_drive'))).catch(() => undefined) }, [])
   const load = useCallback(() => {
     if (!taskId) return
-    api.applicants(taskId).then(d => { setData(d); setError('') }).catch(e => { setData(null); setError((e as { status?: number }).status === 403 ? t.blocked : (e as Error).message) })
-  }, [taskId, t.blocked])
+    const isDrive = tasks.some(x => x.id === taskId)
+    ;(isDrive ? api.applicants(taskId) : api.opportunityApplicants(taskId)).then(d => { setData(d); setError('') }).catch(e => { setData(null); setError((e as { status?: number }).status === 403 ? t.blocked : (e as Error).message) })
+  }, [taskId, tasks, t.blocked])
   useEffect(() => { load(); const id = setInterval(load, 5000); return () => clearInterval(id) }, [load])
   const run = async (fn: () => Promise<unknown>) => { setBusy(true); setError(''); try { await fn(); load() } catch (e) { setError((e as Error).message) } finally { setBusy(false) } }
   return <div className="page-shell applicants-page">
     <div className="page-intro"><span className="kicker">{t.kicker}</span><h1>{t.title}</h1><p>{t.sub}</p><p className="small-caveat" data-testid="pseudonymous-note">{t.note}</p>{error && <div className="callout bad" role="alert">{error}</div>}</div>
     <section className="work-panel" aria-labelledby="ap-list">
       <div className="drive-pick">
-        <label className="field"><span>{t.drive}</span><select aria-label={t.drive} value={taskId} onChange={e => setTaskId(e.target.value)}>{tasks.map(x => <option key={x.id} value={x.id}>{x.title} · {x.district}</option>)}</select></label>
+        <label className="field"><span>{t.drive}</span><select aria-label={t.drive} value={taskId} onChange={e => setTaskId(e.target.value)}><optgroup label={t.drives}>{tasks.map(x => <option key={x.id} value={x.id}>{x.title} · {x.district}</option>)}</optgroup>{others.length > 0 && <optgroup label={t.others}>{others.map(x => <option key={x.id} value={x.id}>{x.title}</option>)}</optgroup>}</select></label>
         <button className="text-button" onClick={load}>{t.refresh}</button>
       </div>
-      <h2 id="ap-list">{data?.task_title ?? t.drive}</h2>
+      <h2 id="ap-list">{data?.task_title ?? (data as { title?: string } | null)?.title ?? t.drive}</h2>
       {!can('decide_applicant') && actions.length > 0 && <p className="small-caveat">{t.readonly}</p>}
       {data && data.applicants.length === 0 ? <p className="empty-state">{t.none}</p> : <div className="applicant-list">{data?.applicants.map(a => <ApplicantCard key={a.id} a={a} weights={data.weights} can={can} busy={busy}
         onDecide={(d, r) => run(() => api.decideApplicant(a.id, d, r))} onAttended={() => run(() => api.markAttended(a.id))} onHostConfirm={() => run(() => api.hostConfirmApplication(a.id))} />)}</div>}

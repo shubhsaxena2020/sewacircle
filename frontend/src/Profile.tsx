@@ -5,6 +5,7 @@ import { agent, errText, getYouthId, portal } from './portalApi'
 import { passportUrl } from './pathwayLogic'
 import { fileToBase64 } from './pathwayShared'
 import type { Education, Fact, Opportunity, Passport, Profile as ProfileT, VerifiedRecord } from './portalTypes'
+import StrengthMeter from './StrengthMeter'
 import './pathway.css'
 
 const SLOTS = ['sat_morning', 'sun_morning', 'sat_afternoon', 'sun_afternoon', 'sat_evening', 'wed_evening'] as const
@@ -21,7 +22,7 @@ const L = {
     record: 'Verified record', recordNone: 'No verified hours yet. Join a drive; once a host confirms your work it appears here.', hours: 'hours', confirmedBy: 'confirmed by host', total: 'Total verified hours',
     host: 'Host: confirm volunteer hours', hostHint: 'Switch the role at the top to Host to confirm hours (demo role, not authentication).', hostOnly: 'Role simulation: you are not a host, so this form is read-only.', opp: 'Drive or opportunity', hrs: 'Hours', roleLbl: 'Role performed', skillsLbl: 'Skills shown (comma separated)', confirm: 'Confirm hours',
     passport: 'Seva Passport', passportSub: 'A signed summary of your verified record. It shows a pseudonym, never your name.', issue: 'Issue my passport', issuing: 'Issuing…', passportId: 'Passport ID', issued: 'Issued', verifyLink: 'Verify link', qrFail: 'The QR could not be drawn. Use the verify link below.', qrAlt: 'QR code that opens the passport verification page',
-    needProfile: 'Upload a resume or save your details first.', label: 'Your pseudonym', goPath: 'See what your hours unlock', needFile: 'Choose a file first.',
+    skillsFound: 'Skills found in your resume', needProfile: 'Upload a resume or save your details first.', label: 'Your pseudonym', goPath: 'See what your hours unlock', needFile: 'Choose a file first.',
     interest: { health: 'Health', environment: 'Environment', education: 'Education', disaster_relief: 'Disaster relief', sports: 'Sports', food: 'Food', elderly_care: 'Elderly care' } as Record<string, string>,
     slot: { sat_morning: 'Sat morning', sun_morning: 'Sun morning', sat_afternoon: 'Sat afternoon', sun_afternoon: 'Sun afternoon', sat_evening: 'Sat evening', wed_evening: 'Wed evening' } as Record<string, string>,
     edu: { none: 'No formal schooling yet', class10: 'Class 10', class12: 'Class 12', ug_student: 'Undergraduate student', graduate: 'Graduate' } as Record<string, string>,
@@ -34,7 +35,7 @@ const L = {
     record: 'सत्यापित रिकॉर्ड', recordNone: 'अभी कोई सत्यापित घंटे नहीं। किसी अभियान में जुड़ें; होस्ट के पक्का करते ही वह यहाँ दिखेगा।', hours: 'घंटे', confirmedBy: 'होस्ट द्वारा पुष्ट', total: 'कुल सत्यापित घंटे',
     host: 'होस्ट: स्वयंसेवा घंटे पक्के करें', hostHint: 'घंटे पक्के करने के लिए ऊपर भूमिका को होस्ट करें (डेमो भूमिका, प्रमाणीकरण नहीं)।', hostOnly: 'भूमिका अनुकरण: आप होस्ट नहीं हैं, इसलिए यह फ़ॉर्म केवल पढ़ने के लिए है।', opp: 'अभियान या अवसर', hrs: 'घंटे', roleLbl: 'निभाई गई भूमिका', skillsLbl: 'दिखाए गए कौशल (अल्पविराम से)', confirm: 'घंटे पक्के करें',
     passport: 'सेवा पासपोर्ट', passportSub: 'आपके सत्यापित रिकॉर्ड का हस्ताक्षरित सार। इसमें छद्म नाम दिखता है, आपका नाम नहीं।', issue: 'मेरा पासपोर्ट जारी करें', issuing: 'जारी हो रहा है…', passportId: 'पासपोर्ट आईडी', issued: 'जारी', verifyLink: 'सत्यापन लिंक', qrFail: 'QR नहीं बन सका। नीचे का सत्यापन लिंक उपयोग करें।', qrAlt: 'पासपोर्ट सत्यापन पृष्ठ खोलने वाला QR कोड',
-    needProfile: 'पहले रिज़्यूमे अपलोड करें या विवरण सहेजें।', label: 'आपका छद्म नाम', goPath: 'देखें आपके घंटे क्या खोलते हैं', needFile: 'पहले फ़ाइल चुनें।',
+    skillsFound: 'आपके रिज़्यूमे में मिले कौशल', needProfile: 'पहले रिज़्यूमे अपलोड करें या विवरण सहेजें।', label: 'आपका छद्म नाम', goPath: 'देखें आपके घंटे क्या खोलते हैं', needFile: 'पहले फ़ाइल चुनें।',
     interest: { health: 'स्वास्थ्य', environment: 'पर्यावरण', education: 'शिक्षा', disaster_relief: 'आपदा राहत', sports: 'खेल', food: 'भोजन', elderly_care: 'बुज़ुर्ग देखभाल' } as Record<string, string>,
     slot: { sat_morning: 'शनि सुबह', sun_morning: 'रवि सुबह', sat_afternoon: 'शनि दोपहर', sun_afternoon: 'रवि दोपहर', sat_evening: 'शनि शाम', wed_evening: 'बुध शाम' } as Record<string, string>,
     edu: { none: 'अभी औपचारिक स्कूल नहीं', class10: 'कक्षा 10', class12: 'कक्षा 12', ug_student: 'स्नातक छात्र', graduate: 'स्नातक' } as Record<string, string>,
@@ -129,6 +130,8 @@ export default function Profile() {
 
       <section className="work-panel pf-facts" aria-labelledby="pf-f">
         <h2 id="pf-f">{t.facts}</h2><p className="small-caveat">{t.factsHint}</p>
+        {profile && profile.skills.length > 0 && <div className="pf-skills"><h3>{t.skillsFound}</h3><ul className="chips-row" data-testid="skills">{profile.skills.map(k => <li key={k} className="gap-chip">{k}</li>)}</ul></div>}
+        {profile && <StrengthMeter profile={{ age: profile.age, lat: profile.lat ?? 26.45, lon: profile.lon ?? 80.33, district: profile.district, skills: profile.skills, interests: profile.interests, available_slots: profile.slots }} onApply={(k, v) => { if (k === 'slot') toggle(slots, setSlots, v); else if (k === 'interest') toggle(interests, setInterests, v) }} />}
         {profile && profile.facts.length > 0 ? <div className="pf-split">
           <ul className="pf-factlist" data-testid="facts">{profile.facts.map(f => <li key={f.id}><button type="button" className={`fact ${sel?.id === f.id ? 'on' : ''}`} aria-pressed={sel?.id === f.id} onClick={() => setSel(f)}><span className="fact-id">{f.id}</span><span className="fact-kind">{f.kind}</span>{f.text}</button></li>)}</ul>
           <div className="pf-source" aria-live="polite" data-testid="source-panel"><h3>{t.source}</h3>{!sel && <p className="small-caveat">{t.pickFact}</p>}

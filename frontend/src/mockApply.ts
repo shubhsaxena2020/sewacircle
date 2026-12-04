@@ -48,8 +48,8 @@ export function mockApplyHandler(method: string, path: string, b: Record<string,
     if (role() === 'organiser') list.filter(a => a.status === 'applied').forEach(a => move(a, 'seen', 'organiser'))
     const age = (n: number) => n < 18 ? '16-17' : n < 25 ? '18-24' : '25+'
     return { task_id: task.id, task_title: task.title, slot: task.slot, weights: { skills: 40, availability: 25, distance: 20, interests: 15 }, synthetic: true, note: 'MOCK: pseudonymous, synthetic.',
-      applicants: [...list].sort((x, y) => y.match.percent - x.match.percent).map(a => ({ id: a.id, label: a.youth_label, age_band: age(a.profile.age), district: a.profile.district, skills: a.profile.skills, percent: a.match.percent, parts: a.match.parts,
-        reasons: a.match.reasons, best_role: a.match.best_role, host_check_needed: a.match.host_check_needed, status: a.status, reason: a.reason, timeline: a.timeline })) }
+      applicants: [...list].sort((x, y) => y.match!.percent - x.match!.percent).map(a => ({ id: a.id, label: a.youth_label, age_band: age(a.profile!.age), district: a.profile!.district, skills: a.profile!.skills, percent: a.match!.percent, parts: a.match!.parts,
+        reasons: a.match!.reasons, best_role: a.match!.best_role, host_check_needed: a.match!.host_check_needed, status: a.status, reason: a.reason, timeline: a.timeline })) }
   }
   m = path.match(/^\/applications\/([\w-]+)\/(decide|attended|host_confirm)$/)
   if (m) {

@@ -1,6 +1,7 @@
 import type { AttendanceRow, ContributionCard, Counterfactual, DropoutResult, EvalReport, ExtractionResult, LedgerEntry, LedgerVerification, RosterBoth, RosterOptions, RosterResult, TaskSpec, Volunteer } from './types'
 import { mockHandler } from './mock'
 import type { TimelineEvent } from './applyLogic'
+import type { ApplicantPassport } from './portalTypes'
 
 export type YouthProfile = { age: number; lat: number; lon: number; district: string; skills: string[]; interests: string[]; available_slots: string[] }
 export type ProjectMatch = { task_id: string; title: string; district: string; block: string; slot: string; distance_km: number; percent: number; parts: Record<string, number>; best_role: string | null; host_check_needed: boolean; reasons: string[]; improve: string | null }
@@ -11,9 +12,9 @@ export type TrustReports = { reports: DriveReport[]; held: { task_id: string; ti
 export type StrengthSuggestion = { kind: 'slot' | 'interest' | 'skill'; value: string; text: string; unlocks: number }
 export type StrengthResult = { score: number; parts: Record<string, number>; suggestions: StrengthSuggestion[]; synthetic: boolean }
 
-export type Application = { id: string; youth_id: string; youth_label: string; task_id: string; task_title: string; slot: string; district: string; profile: YouthProfile; match: ProjectMatch; status: string; reason: string; timeline: TimelineEvent[]; synthetic: boolean }
-export type Applicant = { id: string; label: string; age_band: string; district: string; skills: string[]; percent: number; parts: Record<string, number>; reasons: string[]; best_role: string | null; host_check_needed: boolean; status: string; reason: string; timeline: TimelineEvent[] }
-export type ApplicantsResult = { task_id: string; task_title: string; slot: string; weights: Record<string, number>; applicants: Applicant[]; synthetic: boolean; note: string }
+export type Application = { id: string; youth_id: string; youth_label: string; task_id: string; task_title: string; slot: string; district: string; profile: YouthProfile | null; match: ProjectMatch | null; opportunity_id?: string; type?: string; percent?: number; status_label?: string; submitted_by?: string; tailored_id?: string | null; passport_id?: string | null; status: string; reason: string; timeline: TimelineEvent[]; synthetic: boolean }
+export type Applicant = { id: string; label: string; age_band: string; district: string; skills: string[]; percent: number; parts: Record<string, number>; reasons: string[]; best_role: string | null; host_check_needed: boolean; status: string; reason: string; timeline: TimelineEvent[]; status_label?: string; submitted_by?: string; tailored_id?: string | null; passport?: ApplicantPassport | null }
+export type ApplicantsResult = { task_id: string; type?: string; task_title: string; slot: string; weights: Record<string, number>; applicants: Applicant[]; synthetic: boolean; note: string }
 
 export const MOCK = ['true', '1'].includes(import.meta.env.VITE_MOCK ?? '') || new URLSearchParams(location.search).has('mock')
 let demoRole = localStorage.getItem('sewa-role') || 'organiser'
@@ -66,6 +67,8 @@ export const api = {
   withdraw: (id: string, youth_id: string) => call<Application>('POST', `/youth/applications/${id}/withdraw`, { youth_id }),
   confirmApplication: (id: string, youth_id: string) => call<Application>('POST', `/youth/applications/${id}/confirm`, { youth_id }),
   applicants: (task_id: string) => call<ApplicantsResult>('GET', `/drive/${task_id}/applicants`),
+  /** Any opportunity type (/api/opportunity/{id}/applicants): same rows, plus tailored resume id and the attached Seva Passport. */
+  opportunityApplicants: (opportunity_id: string) => call<ApplicantsResult>('GET', `/opportunity/${opportunity_id}/applicants`),
   decideApplicant: (id: string, decision: 'in_crew' | 'standby' | 'not_needed', reason = '') => call<Application>('POST', `/applications/${id}/decide`, { decision, reason }),
   markAttended: (id: string) => call<Application>('POST', `/applications/${id}/attended`, {}),
   hostConfirmApplication: (id: string) => call<Application>('POST', `/applications/${id}/host_confirm`, {}),

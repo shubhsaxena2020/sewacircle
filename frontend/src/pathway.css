@@ -139,6 +139,15 @@ a{overflow-wrap:anywhere}
 @media(max-width:520px){.pw-card .match-head{grid-template-columns:auto 1fr}.pw-card .match-ring,.pw-lock{grid-column:2;justify-self:start}.passport-card{justify-content:center}}
 
 /* Header: the three Pathway links (and Post for organisers) make the nav long; keep words whole and wrap the nav below the logo on narrower screens. */
-.site-header nav{gap:clamp(10px,1.4vw,22px)}
+/* Header nav: ~12 links. One row only when it fits; otherwise the nav gets its own row, and on phones it scrolls sideways. */
+.site-header .logo{flex:none;white-space:nowrap}.site-header .logo small{white-space:nowrap}
+.site-header nav{gap:clamp(10px,1.2vw,22px)}
 .site-header nav a{white-space:nowrap}
-@media(max-width:1320px){.site-header{flex-wrap:wrap;gap:10px 20px}.site-header nav{order:3;width:100%;justify-content:center;margin:0;flex-wrap:wrap}.site-header .header-actions{margin-left:auto}}
+.site-header nav .nav-group{display:inline-flex;gap:inherit;padding-left:clamp(10px,1.2vw,22px);border-left:1px solid var(--hairline)}
+@media(max-width:1500px){.site-header{flex-wrap:wrap;gap:10px 20px}.site-header nav{order:3;width:100%;justify-content:center;margin:0;flex-wrap:wrap}.site-header .header-actions{margin-left:auto}}
+@media(max-width:900px){
+.site-header nav{display:flex!important;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.site-header nav a{padding:8px 2px;min-height:40px;display:inline-flex;align-items:center}
+.site-header .header-actions .role-switch{display:flex!important}.site-header .role-switch>span{display:none}
+.site-header .header-actions{gap:6px}
+}
