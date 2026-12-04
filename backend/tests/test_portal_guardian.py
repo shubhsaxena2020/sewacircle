@@ -239,7 +239,7 @@ def test_builder_status_and_consent_states():
     other_skip = _action(3, "c", kind="skipped", reason="no match score available")
     opps = [_opp("a"), _opp("b"), _opp("c")]
     g = _build(opps, [sent, skipped, other_skip], consent=True)
-    assert {o["opportunity_id"]: o["status"] for o in g["opportunities"]} == {"a": "sent", "b": "queued"}
+    assert {o["opportunity_id"]: o["status"] for o in g["opportunities"]} == {"a": "sent", "b": "next_run"}
     g = _build(opps, [sent, skipped], consent=None)
     assert g["consent"]["state"] == "not_given" and {o["status"] for o in g["opportunities"] if o["opportunity_id"] == "b"} == {"waiting_consent"}
     g = _build(opps, [skipped], consent=False, log=[{"action": "revoked", "at": "2026-12-08T10:00:00+00:00"}])
@@ -256,3 +256,87 @@ def test_builder_refuses_adults():
 def test_builder_empty_has_message():
     g = _build([], [])
     assert g["opportunities"] == [] and g["empty_text"]["en"] and g["empty_text"]["hi"]
+
+
+# ---------------------------------------------------------------- review fixes
+
+def test_builder_withdrawn_submission_is_not_shown_as_sent():
+    sent = _action(1, "a", approved=True)
+    done = _action(2, "a", kind="enrolled", approves="a1", withdrawn=True)
+    g = _build([_opp("a")], [sent, done])
+    assert [o["status"] for o in g["opportunities"]] == ["withdrawn"]
+    assert "Withdrawn" in g["opportunities"][0]["status_text"]["en"] and g["opportunities"][0]["status_text"]["hi"]
+
+
+def test_builder_held_ids_are_skipped():
+    g = _build_held([_opp("a"), _opp("h")], [_action(1, "a"), _action(2, "h")], {"h"})
+    assert [o["opportunity_id"] for o in g["opportunities"]] == ["a"]
+
+
+def _build_held(opps, actions, held):
+    p = Profile(youth_id="y", label="Youth AAAA", age=16, guardian_consent=True)
+    by_id = {o.id: o for o in opps}
+    return guardian.build_summary(p, actions, by_id.get, lambda oid: "Org " + oid, [], held)
+
+
+def test_real_scam_hold_after_queueing_hides_the_posting_from_the_guardian(client):
+    from app.portal import scamshield
+    c, y = client, "g-held"
+    items = _queued_minor(c, y, types=("workshop",))
+    queued = [i for i in items if i["kind"] == "queued_for_approval"]
+    victim = queued[0]["opportunity_id"]
+    before = {o["opportunity_id"] for o in c.get(f"/api/portal/guardian/{y}").json()["opportunities"]}
+    assert victim in before
+    scamshield.record_ai(victim, {"status": "checked", "holds": True, "quote": "pay first", "reason": "asks for a fee"})
+    assert victim in scamshield.held_ids()
+    after = c.get(f"/api/portal/guardian/{y}").json()
+    assert victim not in {o["opportunity_id"] for o in after["opportunities"]}
+    assert len(after["opportunities"]) == len(before) - 1
+
+
+def test_builder_masks_contact_details_in_title_org_district_and_skills():
+    o = _opp("a", title="Data entry, WhatsApp 9876543210 or mail hr@scam.example.com", district="Kanpur 98765 43210",
+             skills_required=["call 9876543210", "visit www.quick-earn.in"])
+    p = Profile(youth_id="y", label="Youth AAAA", age=16, guardian_consent=True)
+    g = guardian.build_summary(p, [_action(1, "a")], {"a": o}.get, lambda oid: "Quick Earn https://wa.me/919876543210 or +91 98765 43210", [])
+    body = _text(g)
+    for leak in ("9876543210", "98765 43210", "hr@scam", "scam.example.com", "wa.me", "quick-earn.in"):
+        assert leak not in body, leak
+    assert "[contact removed]" in g["opportunities"][0]["title"] and "[contact removed]" in g["opportunities"][0]["run_by"]
+
+
+def test_builder_flagged_posting_never_shows_reassuring_money_line(monkeypatch):
+    from app.portal import scamshield
+    monkeypatch.setattr(scamshield, "verdict", lambda opp: {"flagged": True, "score": 90, "signals": [], "check": scamshield.RULES_ONLY, "ai": None})
+    g = _build([_opp("a", pay=Pay(kind="free"))], [_action(1, "a")])
+    m = g["opportunities"][0]["money"]
+    assert m["code"] == "distrust" and "Do not pay" in m["en"] and "No fee" not in m["en"] and m["hi"]
+
+
+def test_stipend_and_salary_money_lines_through_the_endpoint(client):
+    c, y = client, "g-pay"
+    upload(c, y, age=17, guardian_consent=True)
+    for title, typ, pay in (("Sample: paid helper intern", "internship", {"kind": "stipend", "amount_min": 3000, "amount_max": 4000, "period": "month"}),
+                            ("Sample: shop assistant", "job", {"kind": "salary", "amount_min": 8000, "amount_max": 8000, "period": "month"})):
+        r = c.post("/api/portal/opportunities", headers={"X-Demo-Role": "organiser"},
+                   json={"type": typ, "title": title, "summary": "helping at a shop", "org_name": "Gomti Shop (sample)", "district": "Kanpur Dehat",
+                         "min_age": 14, "mode": "onsite", "pay": pay, "deadline": "2026-12-30", "start_date": "2027-01-10", "keywords": ["helper"]})
+        assert r.status_code == 200 and not r.json()["held"], r.text
+    c.put("/api/agent/mandate", json=mandate(y, ["internship", "job"]))
+    c.post("/api/agent/run", json={"youth_id": y, "now": NOW})
+    g = c.get(f"/api/portal/guardian/{y}").json()
+    money = {o["title"]: o["money"] for o in g["opportunities"]}
+    assert money["Sample: paid helper intern"]["en"] == "No fee. It pays Rs 3,000 to Rs 4,000 a month."
+    assert money["Sample: shop assistant"]["en"] == "No fee. It pays Rs 8,000 a month."
+    assert "प्रति माह" in money["Sample: shop assistant"]["hi"]
+
+
+def test_revoke_when_consent_was_never_given_is_a_no_op(client):
+    c, y = client, "g-noop"
+    _queued_minor(c, y, consent=False, types=("workshop",))
+    g = c.post(f"/api/portal/guardian/{y}/consent/revoke").json()
+    assert g["consent"]["state"] == "not_given" and g["consent"]["at"] is None and "taken back" not in g["consent"]["text"]["en"]
+    c.post(f"/api/portal/guardian/{y}/consent/grant")
+    c.post(f"/api/portal/guardian/{y}/consent/grant")                              # idempotent
+    assert len(guardian._LOG[y]) == 1
+    assert c.post(f"/api/portal/guardian/{y}/consent/revoke").json()["consent"]["state"] == "revoked"

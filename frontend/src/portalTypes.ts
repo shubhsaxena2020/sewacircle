@@ -61,7 +61,7 @@ export type ResumeUpload = { youth_id: string; filename: string; content_base64:
 export type Bi = { en: string; hi: string }
 export type GuardianConsentState = 'granted' | 'not_given' | 'revoked'
 export type GuardianItem = {
-  opportunity_id: string; type: OppType; title: string; run_by: string; status: 'sent' | 'queued' | 'waiting_consent'; status_text: Bi
+  opportunity_id: string; type: OppType; title: string; run_by: string; status: 'sent' | 'queued' | 'waiting_consent' | 'next_run' | 'withdrawn'; status_text: Bi
   where: Bi; when: Bi; hours: Bi; money: Bi & { code: string }; scam_check: Bi & { flagged: boolean; check: string }
   in_person: 'yes' | 'partly' | 'no'; in_person_text: Bi; what_you_do: Bi
 }

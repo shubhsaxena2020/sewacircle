@@ -12,7 +12,7 @@ export function consentAction(state: GuardianConsentState): 'grant' | 'revoke' {
 /** Under-18 only: the guardian view and its link exist only for them. */
 export const isMinor = (age: number | null | undefined): boolean => typeof age === 'number' && age < 18
 
-export const STATUS_TONE: Record<GuardianItem['status'], 'ok' | 'wait' | 'stop'> = { sent: 'ok', queued: 'wait', waiting_consent: 'stop' }
+export const STATUS_TONE: Record<GuardianItem['status'], 'ok' | 'wait' | 'stop'> = { sent: 'ok', queued: 'wait', waiting_consent: 'stop', next_run: 'wait', withdrawn: 'stop' }
 
 const both = (en: string, hi: string): Bi => ({ en, hi })
 const MANDATE: GuardianSummary['mandate'] = {
@@ -37,6 +37,8 @@ const CONSENT_TEXT: Record<GuardianConsentState, Bi> = {
 const STATUS_TEXT: Record<GuardianItem['status'], Bi> = {
   sent: both('Sent after one tap', 'एक टैप के बाद भेजा गया'), queued: both('Waiting for one tap', 'एक टैप का इंतज़ार'),
   waiting_consent: both('Waiting for guardian consent', 'अभिभावक की सहमति का इंतज़ार'),
+  next_run: both('Consent given. The agent will line it up on its next run.', 'सहमति दी गई है। एजेंट अगली बार इसे तैयार करेगा।'),
+  withdrawn: both('Withdrawn after it was sent', 'भेजने के बाद वापस ले लिया गया'),
 }
 const ACTION: Record<Opportunity['type'], Bi> = {
   volunteer_drive: both('join a volunteer drive', 'स्वयंसेवक अभियान में शामिल होना'), workshop: both('attend a workshop', 'कार्यशाला में भाग लेना'),
@@ -44,9 +46,13 @@ const ACTION: Record<Opportunity['type'], Bi> = {
   fellowship: both('take part in a fellowship', 'फेलोशिप में भाग लेना'), job: both('do a job', 'नौकरी करना'),
 }
 const PERIOD: Record<string, Bi> = { month: both('a month', 'प्रति माह'), total: both('in total', 'कुल'), hour: both('an hour', 'प्रति घंटा'), year: both('a year', 'प्रति वर्ष') }
+/** Organiser-written free text: phone numbers, emails and links are masked (mirrors guardian.py _clean). */
+const CONTACT = /(?<!\w)[\w.+-]+@[\w-]+(?:\.[\w-]+)+|https?:\/\/\S+|www\.\S+|\b(?:wa\.me|t\.me)\/\S+|\b[\w-]+\.(?:com|in|org|gov|net)\b\S*|(?<!\d)(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d)|(?<!\d)\d[\d\s-]{7,}\d(?!\d)/gi
+export const cleanText =(t: string): string => t.replace(CONTACT, '[contact removed]')
 const rs = (n: number) => 'Rs ' + n.toLocaleString('en-IN')
 
-function money(o: Opportunity): GuardianItem['money'] {
+function money(o: Opportunity, flagged = false): GuardianItem['money'] {
+  if (flagged) return { code: 'distrust', ...both('Do not rely on the money details. Do not pay anything.', 'पैसे की जानकारी पर भरोसा न करें। कुछ भी पैसा न दें।') }
   const p = o.pay
   if (!p) return { code: 'none_listed', ...both('No fee is listed.', 'कोई फीस नहीं लिखी है।') }
   if (p.kind === 'free') return { code: 'free', ...both('No fee. The listing says it is free.', 'कोई फीस नहीं। सूचना में लिखा है कि यह मुफ्त है।') }
@@ -58,21 +64,22 @@ function money(o: Opportunity): GuardianItem['money'] {
 }
 
 /** Mock of the backend summary. ``actions`` are this youth's own actions in order; ``log`` is the grant/revoke log, oldest first. */
-export function mockGuardianSummary(profile: Profile, actions: AgentAction[], opps: Opportunity[], orgName: (id: string) => string, log: { action: 'granted' | 'revoked'; at: string }[]): GuardianSummary {
+export function mockGuardianSummary(profile: Profile, actions: AgentAction[], opps: Opportunity[], orgName: (id: string) => string, log: { action: 'granted' | 'revoked'; at: string }[], held: ReadonlySet<string> = new Set()): GuardianSummary {
   const granted = profile.guardian_consent === true
   const state: GuardianConsentState = granted ? 'granted' : profile.guardian_consent === false && log.at(-1)?.action === 'revoked' ? 'revoked' : 'not_given'
+  const withdrawnSent = new Set(actions.filter(a => a.approves && a.withdrawn).map(a => a.approves))
   const latest = new Map<string, AgentAction>()
   for (const a of actions) if (!a.withdrawn && !a.approves && (a.kind === 'queued_for_approval' || (a.kind === 'skipped' && a.reason === 'guardian consent needed'))) latest.set(a.opportunity_id, a)
   const items: GuardianItem[] = []
   for (const [id, a] of latest) {
     const o = opps.find(x => x.id === id)
-    if (!o || o.hazardous || (o.type === 'job' && profile.age < 14)) continue
-    const status: GuardianItem['status'] = a.approved ? 'sent' : granted ? 'queued' : 'waiting_consent'
-    const skills = o.skills_required.join(', ')
+    if (!o || held.has(id) || o.hazardous || (o.type === 'job' && profile.age < 14)) continue
+    const status: GuardianItem['status'] = a.kind === 'skipped' ? (granted ? 'next_run' : 'waiting_consent') : a.approved ? (withdrawnSent.has(a.id) ? 'withdrawn' : 'sent') : granted ? 'queued' : 'waiting_consent'
+    const skills = cleanText(o.skills_required.join(', '))
     const mode = o.mode === 'onsite' ? 'yes' : o.mode === 'hybrid' ? 'partly' : 'no'
     items.push({
-      opportunity_id: o.id, type: o.type, title: o.title, run_by: orgName(o.org_id), status, status_text: STATUS_TEXT[status],
-      where: o.district ? both(`District: ${o.district}`, `ज़िला: ${o.district}`) : both('District: not stated', 'ज़िला: नहीं लिखा'),
+      opportunity_id: o.id, type: o.type, title: cleanText(o.title), run_by: cleanText(orgName(o.org_id)), status, status_text: STATUS_TEXT[status],
+      where: o.district ? both(`District: ${cleanText(o.district)}`, `ज़िला: ${cleanText(o.district)}`) : both('District: not stated', 'ज़िला: नहीं लिखा'),
       when: o.start_date || o.slot || o.deadline ? both([o.start_date && `Starts ${o.start_date}`, o.slot && `Time slot: ${o.slot}`, o.deadline && `Apply by ${o.deadline}`].filter(Boolean).join('. '),
         [o.start_date && `शुरू: ${o.start_date}`, o.slot && `समय: ${o.slot}`, o.deadline && `आवेदन की आखिरी तारीख: ${o.deadline}`].filter(Boolean).join('। ')) : both('Dates: not stated', 'तारीख: नहीं लिखी'),
       hours: o.duration_weeks ? both(`Lasts ${o.duration_weeks} weeks`, `${o.duration_weeks} हफ्ते चलता है`) : both('Hours: not stated in the listing', 'घंटे: सूचना में नहीं लिखे'),

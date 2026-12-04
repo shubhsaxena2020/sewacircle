@@ -22,7 +22,7 @@ describe('guardian logic', () => {
     const actions = [act('a1', 'o1'), act('a2', 'o2', { kind: 'skipped', reason: 'guardian consent needed' }), act('a3', 'o3'), act('a4', 'o4', { withdrawn: true }), act('a5', 'o1', { kind: 'enrolled', approves: 'a1' })]
     const g = build(prof(), actions, opps)
     expect(g.opportunities.map(o => o.opportunity_id)).toEqual(['o1', 'o2'])
-    expect(g.opportunities.every(o => o.status === 'queued')).toBe(true)
+    expect(g.opportunities.map(o => o.status)).toEqual(['queued', 'next_run'])
   })
   it('without consent every line waits for the guardian; an approved one stays sent', () => {
     const g = build(prof({ guardian_consent: null }), [act('a1', 'o1'), act('a2', 'o2', { approved: true })], [opp(), opp({ id: 'o2' })])
@@ -51,5 +51,25 @@ describe('guardian logic', () => {
   it('mandate has six rules in both languages, Hindi in Devanagari', () => {
     const g = build(prof(), [], [])
     expect(g.mandate.en).toHaveLength(6); expect(g.mandate.hi).toHaveLength(6); expect(g.mandate.hi.join('')).toMatch(/[ऀ-ॿ]/)
+  })
+})
+
+describe('guardian logic review fixes', () => {
+  it('a consent-skipped action is next_run with consent and waiting without; withdrawn submissions are not sent', () => {
+    const skipped = act('a1', 'o1', { kind: 'skipped', reason: 'guardian consent needed' })
+    expect(build(prof(), [skipped], [opp()]).opportunities[0].status).toBe('next_run')
+    expect(build(prof({ guardian_consent: null }), [skipped], [opp()]).opportunities[0].status).toBe('waiting_consent')
+    const sent = act('a2', 'o2', { approved: true }), done = act('a3', 'o2', { kind: 'enrolled', approves: 'a2', withdrawn: true })
+    expect(build(prof(), [sent, done], [opp({ id: 'o2' })]).opportunities[0].status).toBe('withdrawn')
+  })
+  it('held postings are left out', () => {
+    const g = mockGuardianSummary(prof(), [act('a1', 'o1'), act('a2', 'o2')], [opp(), opp({ id: 'o2' })], id => id, [], new Set(['o2']))
+    expect(g.opportunities.map(o => o.opportunity_id)).toEqual(['o1'])
+  })
+  it('contact details in organiser text are masked', () => {
+    const g = mockGuardianSummary(prof(), [act('a1', 'o1')], [opp({ title: 'Data entry WhatsApp 9876543210 hr@scam.example.com', district: 'Kanpur 98765 43210' })], () => 'Quick Earn https://wa.me/919876543210', [])
+    const body = JSON.stringify(g)
+    for (const leak of ['9876543210', '98765 43210', 'hr@scam', 'wa.me']) expect(body).not.toContain(leak)
+    expect(g.opportunities[0].title).toContain('[contact removed]')
   })
 })

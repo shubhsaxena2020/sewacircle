@@ -435,10 +435,12 @@ async function route(method: string, path: string, q: URLSearchParams, b: Body, 
     if (p.age >= 18) throw new ApiError(404, 'not applicable: the guardian view exists only for profiles under 18')
     if (gm[2]) {
       if (method !== 'POST') throw new ApiError(405, 'Method Not Allowed')
-      p.guardian_consent = gm[2] === 'grant'
-      ;(S.consentLog[yid] ??= []).push({ action: gm[2] === 'grant' ? 'granted' : 'revoked', at: new Date().toISOString() })
+      if ((p.guardian_consent === true) !== (gm[2] === 'grant')) {   // idempotent, like the backend
+        p.guardian_consent = gm[2] === 'grant'
+        ;(S.consentLog[yid] ??= []).push({ action: gm[2] === 'grant' ? 'granted' : 'revoked', at: new Date().toISOString() })
+      }
     }
-    return delay(mockGuardianSummary(p, S.actions.filter(a => a.youth_id === yid), allOpps(), id => allOrgs().find(x => x.id === id)?.name ?? id, S.consentLog[yid] ?? []))
+    return delay(mockGuardianSummary(p, S.actions.filter(a => a.youth_id === yid), allOpps(), id => allOrgs().find(x => x.id === id)?.name ?? id, S.consentLog[yid] ?? [], new Set(mockScamHeld().keys())))
   }
   // ---- agent
   if (path === '/agent/mandate' && method === 'PUT') {
