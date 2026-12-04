@@ -111,3 +111,20 @@ def test_demo_reset_forgets_ai_reviews(client, monkeypatch):
     client.post("/api/portal/opportunities", json=SUBTLE)
     scamshield.reset()
     assert scamshield._ai == {}
+
+
+@pytest.mark.parametrize("cached,src", [(False, "live"), (True, "saved")])
+def test_ai_source_follows_meta_cached(client, monkeypatch, cached, src):
+    answer = {"scam_likelihood": 0.93, "signals": ["advance charge"], "reason": "Asks for money before work starts.",
+              "quote": "send the bundle charge to the coordinator"}
+    monkeypatch.setattr(llm_client, "complete_json", lambda purpose, system, user, max_tokens=3000, retries=2: (answer, {"cached": cached, "model": "fake/model", "ms": 0, "purpose": purpose}))
+    r = client.post("/api/portal/opportunities", json=SUBTLE).json()
+    assert r["scam_check"] == scamshield.RULES_AND_AI and r["scam_ai_source"] == src and r["ai_review"]["ai_source"] == src and r["ai_review"]["model"] == "fake/model"
+    row = next(x for x in client.get("/api/trust/reports").json()["scam_held"] if x["opportunity_id"] == r["id"])
+    assert row["ai_source"] == src and row["check"] == scamshield.RULES_AND_AI
+
+
+def test_rules_only_posting_has_ai_source_rules(client, monkeypatch):
+    fake_model(monkeypatch, error=llm_client.LLMError("replay mode: cache miss"))
+    r = client.post("/api/portal/opportunities", json=SUBTLE).json()
+    assert r["scam_check"] == scamshield.RULES_ONLY and r["scam_ai_source"] == "rules"

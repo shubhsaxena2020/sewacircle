@@ -26,7 +26,7 @@ export interface ExtractedRole {
 }
 export interface ExtractionResult {
   roles: ExtractedRole[]; needs_decision: string[]; language_detected: Language
-  model: string; cached: boolean; redactions: number; notes: string[]
+  model: string; cached: boolean; ai_source?: "live" | "saved" | "rules"; redactions: number; notes: string[]
 }
 export interface RosterOptions {
   fairness: boolean; resilience: boolean; mentor_pairing: boolean

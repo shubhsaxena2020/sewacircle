@@ -56,6 +56,17 @@ On blind set 3, the hybrid scored P 0.938 / R 1.0, but **rules alone had recall 
 4. Open Organiser -> Trust. The held posting shows "rules + AI check · <model> · AI NN%". If the fallback happened, the badge says "rules-only check".
 5. Clear the self-test: `curl.exe -s -X POST http://127.0.0.1:8010/api/demo/reset`. This also clears issued passports, so do it **before** the phone QR test.
 
+## Live vs saved AI answers
+Every AI label follows where the answer came from (`meta["cached"]` in `llm/client.py`), not the env mode. If a judge asks "is this live?", the screen answers for you. Each API response also carries `ai_source` (`live`, `saved` or `rules`) plus the model name.
+
+| Situation | What the judge sees |
+|---|---|
+| **Default on stage: `SEWA_LLM_MODE=record`, network up.** A new input is a live model call. A repeated input is answered from the cache. | New input: "Read by the AI model, checked by simple rules". Repeated input: "AI model answer (saved earlier), checked by simple rules", plus a small "saved" tag. Scam badge: "rules + AI check · model · AI NN%", plus "saved AI answer" when it was replayed. |
+| **Internet down: `SEWA_LLM_MODE=replay`.** Only inputs already in `backend/data/llm_cache` get a model answer. | Every AI label reads "saved earlier". An input that is not in the cache falls back to rules: "Read by simple rules, no AI model" (scam badge "rules-only check"). Say "this is a saved answer", never "live". |
+| **Rules only** (no model, minor without consent, AI switched off) | Unchanged: "Read by simple rules, no AI model", `ai_source: "rules"`. |
+
+Use `replay` only if the internet is down. To rehearse a truly live path, type a sentence that is not in the cache and check the note has no "saved" tag.
+
 ## Recording the 3-5 minute demo video
 1. `?mock=1` is for emergencies only; record against the real backend in `replay`/`record` mode so answers are stable.
 2. Script (Sugandhi): problem in one sentence -> brief in Hindi -> roles -> READY / NOT READY + recruit request -> drop a volunteer -> your new modules (M1-M4) -> evidence card -> ledger verify -> "AI reads, solver decides, human approves, all data synthetic".

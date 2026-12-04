@@ -123,7 +123,7 @@ def _scam_rows() -> list[dict[str, Any]]:
     sig = scamshield.held_signals()
     by_id = {o.id: o for o in seed.stored_opportunities()}
     return [{"opportunity_id": i, "title": by_id[i].title, "summary": by_id[i].summary, "type": by_id[i].type,
-             "posted_at": by_id[i].posted_at.isoformat(timespec="seconds"), "score": r["score"], "signals": r["signals"], "check": r.get("check", scamshield.RULES_ONLY), "ai": r.get("ai"),
+             "posted_at": by_id[i].posted_at.isoformat(timespec="seconds"), "score": r["score"], "signals": r["signals"], "check": r.get("check", scamshield.RULES_ONLY), "ai_source": r.get("ai_source", "rules"), "ai": r.get("ai"),
              "reason": scamshield.HOLD_REASON_EN, "synthetic_sample": by_id[i].id.startswith("opp-scam-sample")}
             for i, r in sig.items() if i in by_id]
 

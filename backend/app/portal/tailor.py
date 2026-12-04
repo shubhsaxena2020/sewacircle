@@ -265,12 +265,12 @@ _LLM_SYSTEM = ("You reword and reorder resume lines for a job application. STRIC
                "ids it is based on. Reply with JSON only: {\"lines\":[{\"text\":\"...\",\"fact_ids\":[\"F1\"]}]}")
 
 
-def _llm_body(opp: Opportunity, facts: list[Fact]) -> list[tuple[str, list[str]]]:
-    from ..llm.client import complete_json
+def _llm_body(opp: Opportunity, facts: list[Fact]) -> tuple[list[tuple[str, list[str]]], str]:
+    from ..llm.client import answer_source, complete_json
     from ..llm.redact import redact
     payload = "TARGET (skills wanted): " + ", ".join(opp.skills_required + opp.skills_nice + opp.keywords) + "\nFACTS:\n"
     payload += "\n".join(f"{f.id}: {redact(f.text)[0]}" for f in facts)
-    data, _meta = complete_json("portal_tailor", _LLM_SYSTEM, payload, max_tokens=3000)
+    data, meta = complete_json("portal_tailor", _LLM_SYSTEM, payload, max_tokens=3000)
     ids = {f.id for f in facts}
     out = []
     for item in data["lines"]:
@@ -279,7 +279,7 @@ def _llm_body(opp: Opportunity, facts: list[Fact]) -> list[tuple[str, list[str]]
             out.append((text, fids))
     if not out:
         raise ValueError("LLM returned no usable lines")
-    return out[:MAX_BODY_LINES]
+    return out[:MAX_BODY_LINES], answer_source(meta)
 
 
 def tailor(profile: Profile, opportunity: Opportunity, record_facts: list[Fact], use_llm: bool = False,
@@ -289,11 +289,11 @@ def tailor(profile: Profile, opportunity: Opportunity, record_facts: list[Fact],
     `passport` = (passport_id, total_verified_hours) adds the "Seva Passport <id>: <hours> verified hours" line."""
     facts = list(profile.facts) + [f for f in record_facts if f.id not in {x.id for x in profile.facts}]
     kws = opp_keywords(opportunity)
-    model = "rules"
+    model, ai_source = "rules", "rules"
     body = None
     if use_llm:
         try:
-            body = _llm_body(opportunity, facts)
+            body, ai_source = _llm_body(opportunity, facts)
             model = "llm"
         except Exception:  # noqa: BLE001
             body = None
@@ -314,4 +314,4 @@ def tailor(profile: Profile, opportunity: Opportunity, record_facts: list[Fact],
     rid = "TR-" + hashlib.sha1("|".join([profile.youth_id, opportunity.id, tailored_text]).encode()).hexdigest()[:10]
     return TailoredResume(id=rid, youth_id=profile.youth_id, opportunity_id=opportunity.id, lines=lines,
                           ats_before=before, ats_after=after, keywords_hit=hit, keywords_missing=missing,
-                          gate=gate, model=model)
+                          gate=gate, model=model, ai_source=ai_source)

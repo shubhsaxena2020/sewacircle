@@ -153,3 +153,15 @@ def test_llm_refinement_keeps_only_grounded_facts(monkeypatch):
     monkeypatch.setattr(client, "complete_json", lambda *a, **k: (ans, {}))
     p = resume.parse_resume(sample("bca"), "y")
     assert p.method == "llm" and len(p.facts) == 1 and p.facts[0].source_lines == [13, 14] and "250" in p.facts[0].numbers
+
+
+@pytest.mark.parametrize("cached,src", [(False, "live"), (True, "saved")])
+def test_resume_ai_source_follows_meta_cached(monkeypatch, cached, src):
+    from app.llm import client
+    monkeypatch.setenv("SEWA_PORTAL_LLM", "1")
+    ans = {"facts": [{"id": "F1", "kind": "project", "text": "Built a Python and SQLite tool for 250 books", "source_lines": [13, 14]}]}
+    monkeypatch.setattr(client, "complete_json", lambda *a, **k: (ans, {"cached": cached, "model": "fake/model"}))
+    p = resume.parse_resume(sample("bca"), "y")
+    assert p.method == "llm" and p.ai_source == src
+    monkeypatch.delenv("SEWA_PORTAL_LLM")
+    assert resume.parse_resume(sample("bca"), "y").ai_source == "rules"

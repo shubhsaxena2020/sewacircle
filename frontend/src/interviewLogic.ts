@@ -1,13 +1,14 @@
 // Pure logic of the mock interview (no React, no network), so it can be unit-tested. Mirrors backend/app/portal/interview.py in shape.
 // Practice is private: attempts live only in this browser session (sessionStorage) and are never sent anywhere except to be scored.
+import type { AiSource } from './portalTypes'
 export type Lang = 'en' | 'hi'
 export type Bi = { en: string; hi: string }
 export type QSource = { kind: 'posting' | 'record'; field: string; ref: string | null; quote: string; label: Bi; fact_id?: string; hours?: number }
 export type IQuestion = { id: string; kind: string; text: Bi; source: QSource }
-export type IQuestions = { opportunity: { id: string; type: string; title: string }; questions: IQuestion[]; has_record: boolean; generated_by: 'rules' | 'rules+ai'; private: boolean; note: Bi; rubric: { key: string; max: number; label: Bi }[] }
-export type IScore = { question_id: string; score: number; band: 'needs_work' | 'getting_there' | 'strong'; rubric: { key: string; score: number; max: number; label: Bi }[]; tips: Bi[]; words: number; feedback_by: 'rules' | 'rules+ai'; comment?: Bi | null; private: boolean }
+export type IQuestions = { opportunity: { id: string; type: string; title: string }; questions: IQuestion[]; has_record: boolean; generated_by: 'rules' | 'rules+ai'; ai_source?: AiSource; private: boolean; note: Bi; rubric: { key: string; max: number; label: Bi }[] }
+export type IScore = { question_id: string; score: number; band: 'needs_work' | 'getting_there' | 'strong'; rubric: { key: string; score: number; max: number; label: Bi }[]; tips: Bi[]; words: number; feedback_by: 'rules' | 'rules+ai'; ai_source?: AiSource; model?: string | null; comment?: Bi | null; private: boolean }
 /** One run through all the questions. results is keyed by question id; answer is what was scored. */
-export type Attempt = { n: number; results: Record<string, { score: number; band: IScore['band']; tips: Bi[]; answer: string; comment?: Bi | null }> }
+export type Attempt = { n: number; results: Record<string, { score: number; band: IScore['band']; tips: Bi[]; answer: string; comment?: Bi | null; ai_source?: AiSource }> }
 
 export const MAX_ANSWER_CHARS = 2000
 export const BAND_AT = { strong: 70, getting_there: 40 } as const
@@ -39,9 +40,9 @@ export function appendTranscript(current: string, heard: string): string {
 
 // ---- attempts and improvement ----
 export const newAttempt = (n: number): Attempt => ({ n, results: {} })
-export function recordResult(attempts: Attempt[], qid: string, answer: string, s: Pick<IScore, 'score' | 'band' | 'tips'> & { comment?: Bi | null }): Attempt[] {
+export function recordResult(attempts: Attempt[], qid: string, answer: string, s: Pick<IScore, 'score' | 'band' | 'tips'> & { comment?: Bi | null; ai_source?: AiSource }): Attempt[] {
   const cur = attempts[attempts.length - 1] ?? newAttempt(1)
-  const next: Attempt = { ...cur, results: { ...cur.results, [qid]: { score: s.score, band: s.band, tips: s.tips, answer, comment: s.comment ?? null } } }
+  const next: Attempt = { ...cur, results: { ...cur.results, [qid]: { score: s.score, band: s.band, tips: s.tips, answer, comment: s.comment ?? null, ai_source: s.ai_source } } }
   return [...attempts.slice(0, -1), next]
 }
 /** "Practise again": keep every earlier attempt and open a fresh one (only when the current one has at least one score). */
@@ -87,8 +88,8 @@ export const T = {
     private: 'Practice is private to you. It does not change your matches, your applications or your verified record, and no organiser sees it.',
     answerLabel: 'Your answer (type here, or use the mic to fill it in)', mic: 'Speak', stop: 'Stop', micLang: 'Speaking language', noMic: 'This browser has no voice input. Type your answer instead; everything still works.',
     micError: 'The microphone did not work. Type your answer instead.', from: 'From', fromPosting: 'the posting', fromRecord: 'your verified record', tips: 'How to improve', was: 'before', outOf: 'out of 100',
-    progress: 'Your progress', change: 'change', needs_work: 'Needs work', getting_there: 'Getting there', strong: 'Strong', fromModel: 'Tips from the AI coach, score from the rules', basedOn: 'Questions made from this posting',
-    ai: 'Questions polished by AI', rules: 'Questions made by fixed rules', yourRecord: 'Using your verified record', noRecord: 'You have no verified hours yet, so every question comes from the posting.', empty: 'Write or speak an answer first.',
+    progress: 'Your progress', change: 'change', needs_work: 'Needs work', getting_there: 'Getting there', strong: 'Strong', fromModel: 'Tips from the AI coach, score from the rules', fromModelSaved: 'Tips from the AI coach (saved earlier), score from the rules', basedOn: 'Questions made from this posting',
+    aiSaved: 'Questions polished by AI (saved earlier)', ai: 'Questions polished by AI', rules: 'Questions made by fixed rules', yourRecord: 'Using your verified record', noRecord: 'You have no verified hours yet, so every question comes from the posting.', empty: 'Write or speak an answer first.',
     rubricTitle: 'Score breakdown',
   },
   hi: {
@@ -96,8 +97,8 @@ export const T = {
     private: 'यह अभ्यास केवल आपके लिए है। इससे आपके मेल, आवेदन या सत्यापित रिकॉर्ड पर कोई असर नहीं पड़ता, और कोई संस्था इसे नहीं देखती।',
     answerLabel: 'आपका उत्तर (यहाँ लिखें, या माइक से भरें)', mic: 'बोलें', stop: 'रोकें', micLang: 'बोलने की भाषा', noMic: 'इस ब्राउज़र में आवाज़ से इनपुट नहीं है। अपना उत्तर लिखें; बाकी सब कुछ काम करता है।',
     micError: 'माइक काम नहीं कर रहा। कृपया उत्तर लिखें।', from: 'स्रोत', fromPosting: 'पोस्टिंग', fromRecord: 'आपका सत्यापित रिकॉर्ड', tips: 'कैसे सुधारें', was: 'पहले', outOf: '100 में से',
-    progress: 'आपकी प्रगति', change: 'बदलाव', needs_work: 'और मेहनत चाहिए', getting_there: 'ठीक रास्ते पर', strong: 'मज़बूत', fromModel: 'सुझाव एआई कोच के, अंक नियमों से', basedOn: 'इस पोस्टिंग से बने सवाल',
-    ai: 'एआई से निखारे गए सवाल', rules: 'तय नियमों से बने सवाल', yourRecord: 'आपका सत्यापित रिकॉर्ड इस्तेमाल हुआ', noRecord: 'अभी आपके कोई सत्यापित घंटे नहीं हैं, इसलिए सभी सवाल पोस्टिंग से हैं।', empty: 'पहले उत्तर लिखें या बोलें।',
+    progress: 'आपकी प्रगति', change: 'बदलाव', needs_work: 'और मेहनत चाहिए', getting_there: 'ठीक रास्ते पर', strong: 'मज़बूत', fromModel: 'सुझाव एआई कोच के, अंक नियमों से', fromModelSaved: 'एआई कोच के पहले सहेजे गए सुझाव, अंक नियमों से', basedOn: 'इस पोस्टिंग से बने सवाल',
+    aiSaved: 'एआई से पहले निखारे गए (सहेजे) सवाल', ai: 'एआई से निखारे गए सवाल', rules: 'तय नियमों से बने सवाल', yourRecord: 'आपका सत्यापित रिकॉर्ड इस्तेमाल हुआ', noRecord: 'अभी आपके कोई सत्यापित घंटे नहीं हैं, इसलिए सभी सवाल पोस्टिंग से हैं।', empty: 'पहले उत्तर लिखें या बोलें।',
     rubricTitle: 'अंकों का ब्योरा',
   },
 }

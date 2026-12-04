@@ -18,7 +18,8 @@ export type Fact = { id: string; kind: FactKind; text: string; skills: string[];
 // POST /portal/profile/voice/extract and /confirm (backend/app/portal/voice.py). Every chip quotes the exact words it came from.
 export type VoiceChipKind = 'skill' | 'experience' | 'location' | 'education' | 'language'
 export type VoiceChip = { kind: VoiceChipKind; value: string; canonical?: string | null; span: string; start: number; end: number; duration?: string | null; confidence?: number | null }
-export type VoiceExtract = { chips: VoiceChip[]; source: 'llm' | 'rules'; note: string; redactions: number; dropped: number }
+export type AiSource = 'live' | 'saved' | 'rules'   // live model call, saved (replayed) model answer, or rules only
+export type VoiceExtract = { chips: VoiceChip[]; source: 'llm' | 'rules'; ai_source?: AiSource; model?: string | null; note: string; redactions: number; dropped: number }
 export type VerifiedEntry = { opportunity_id: string; title: string; role: string | null; hours: number; skills: string[]; confirmed_by: string; confirmed_at: string }
 // GET /record and POST /record/confirm return this (VerifiedRecord plus the verified facts).
 export type VerifiedRecord = { youth_id: string; hours: number; entries: VerifiedEntry[]; facts?: Fact[] }
@@ -36,7 +37,7 @@ export type Mandate = {
 export type TailoredLine = { text: string; fact_ids: string[]; ok: boolean; problems: string[] }
 export type TailoredResume = {
   id: string; youth_id: string; opportunity_id: string; lines: TailoredLine[]; ats_before: number; ats_after: number
-  keywords_hit: string[]; keywords_missing: string[]; gate: 'pass' | 'held'; model: string
+  keywords_hit: string[]; keywords_missing: string[]; gate: 'pass' | 'held'; model: string; ai_source?: AiSource
 }
 export type AgentActionKind = 'applied' | 'enrolled' | 'opted_in' | 'queued_for_approval' | 'skipped' | 'held_by_truth_gate'
 export type AgentAction = { id: string; youth_id: string; at: string; opportunity_id: string; kind: AgentActionKind; reason: string; tailored_resume_id: string | null; application_id: string | null; withdrawn: boolean; approved: boolean; approves: string | null }

@@ -23,6 +23,7 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
+from ..llm.client import answer_source
 from ..llm.redact import redact
 from ..taxonomy import SAFETY_CRITICAL_SKILLS
 from . import skilllex
@@ -393,19 +394,21 @@ SYSTEM = (
 )
 
 
-def _llm_chips(text: str) -> tuple[list[Chip], int, int]:
-    """(kept chips, how many the gate dropped, how many private details were hidden from the model). Raises on no model / junk."""
+def _llm_chips(text: str) -> tuple[list[Chip], int, int, dict[str, Any]]:
+    """(kept chips, how many the gate dropped, how many private details were hidden from the model, the call's meta). Raises on no model / junk."""
     from ..llm.client import complete_json
     clean, redactions = redact(text)
-    data, _meta = complete_json("voice_profile", SYSTEM, f"<utterance>\n{clean}\n</utterance>", max_tokens=3000, retries=0)
+    data, meta = complete_json("voice_profile", SYSTEM, f"<utterance>\n{clean}\n</utterance>", max_tokens=3000, retries=0)
     rows = data.get("chips") if isinstance(data, dict) else None
     if not isinstance(rows, list):
         raise VoiceError("model answer has no chips list")
     kept = _dedupe([c for r in rows[:30] if isinstance(r, dict) and (c := check_chip(text, r))])
-    return kept, len(rows) - len(kept), redactions
+    return kept, len(rows) - len(kept), redactions, meta
 
 
 NOTE = {
+    "llm_saved": ("AI model answer (saved earlier), checked by simple rules. Every chip quotes your own words. Remove anything that is wrong, then confirm.",
+                  "AI मॉडल का पहले सहेजा गया उत्तर, सरल नियमों से जाँचा। हर चिप आपके अपने शब्दों का हवाला देता है। जो ग़लत हो उसे हटाएँ, फिर पक्का करें।"),
     "llm": ("Read by the AI model, checked by simple rules. Every chip quotes your own words. Remove anything that is wrong, then confirm.",
             "AI मॉडल ने पढ़ा, सरल नियमों से जाँचा। हर चिप आपके अपने शब्दों का हवाला देता है। जो ग़लत हो उसे हटाएँ, फिर पक्का करें।"),
     "rules": ("Read by simple rules, no AI model. Every chip quotes your own words. Remove anything that is wrong, then confirm.",
@@ -443,7 +446,7 @@ def extract(text: str, profile: Optional[Profile], lang: str = "en") -> dict[str
     minor = profile is None or (profile.age < 18 and profile.guardian_consent is not True)
     if enabled() and not minor:
         try:
-            chips, dropped, redactions = _llm_chips(text)
+            chips, dropped, redactions, meta = _llm_chips(text)
             held = [c for c in chips if not _not_held(text, c)]
             dropped += len(chips) - len(held)
             chips = held
@@ -452,12 +455,14 @@ def extract(text: str, profile: Optional[Profile], lang: str = "en") -> dict[str
                 # of that kind (measured live 5 Dec on the dev utterances: recovers Class 12, sewing, computer basics)
                 chips = _dedupe(chips + [r for r in extract_rules(text)
                                          if not any(r.kind == c.kind and r.start < c.end and c.start < r.end for c in chips)])
-                return {"chips": chips, "source": "llm", "note": NOTE["llm"][i], "redactions": redactions, "dropped": dropped}
+                src = answer_source(meta)       # "saved" when the answer came from the record/replay cache, whatever the env mode
+                return {"chips": chips, "source": "llm", "ai_source": src, "model": meta.get("model"),
+                        "note": NOTE["llm_saved" if src == "saved" else "llm"][i], "redactions": redactions, "dropped": dropped}
         except Exception:  # noqa: BLE001  (no model, bad JSON, wrong shape: rules take over)
             pass
     chips = extract_rules(text)
     key = "none" if not chips else "minor" if (minor and profile is not None) else "rules"
-    return {"chips": chips, "source": "rules", "note": NOTE[key][i], "redactions": redactions, "dropped": dropped}
+    return {"chips": chips, "source": "rules", "ai_source": "rules", "model": None, "note": NOTE[key][i], "redactions": redactions, "dropped": dropped}
 
 
 # ---------------------------------------------------------------- confirm

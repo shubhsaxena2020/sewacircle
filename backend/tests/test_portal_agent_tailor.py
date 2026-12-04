@@ -181,3 +181,15 @@ def test_gate_catches_injected_fabrication_across_the_set():
         caught += (not out[-1].ok) and bool(_independent_unsupported(bad, prof.facts + vf))
     print(f"\nINJECTED n={len(data)} gate_held={held} independent_also_flags={caught}")
     assert held == len(data) and caught == len(data)
+
+
+@pytest.mark.parametrize("cached,src", [(False, "live"), (True, "saved")])
+def test_tailor_ai_source_follows_meta_cached(monkeypatch, cached, src):
+    import app.llm.client as c
+    monkeypatch.setattr(c, "complete_json", lambda *a, **k: ({"lines": [{"text": "Python scripting for data cleaning", "fact_ids": ["F3"]}]}, {"cached": cached, "model": "fake/model"}))
+    tr = T.tailor(profile_a(), opportunities()[0], [], use_llm=True)
+    assert tr.model == "llm" and tr.ai_source == src
+
+
+def test_tailor_without_llm_is_rules_source():
+    assert T.tailor(profile_a(), opportunities()[0], []).ai_source == "rules"

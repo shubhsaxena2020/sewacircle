@@ -289,3 +289,30 @@ def test_llm_failure_falls_back_to_the_rules_tips(client, monkeypatch, bad):
     fake_model(monkeypatch, lambda p, u: bad)
     r = score(client, qid, WEAK["en"])
     assert r["feedback_by"] == "rules" and r["tips"] == off["tips"] and r["score"] == off["score"]
+
+
+# ---------------------------------------------------------------- live vs saved
+
+@pytest.mark.parametrize("cached,src", [(False, "live"), (True, "saved")])
+def test_ai_source_follows_meta_cached(client, monkeypatch, cached, src):
+    upload(client)
+    base = questions(client).json()
+    assert base["ai_source"] == "rules"
+
+    def complete_json(purpose, system, user, max_tokens=3000, retries=2):
+        meta = {"cached": cached, "model": "fake/model", "ms": 0, "purpose": purpose}
+        if purpose == "interview_questions":
+            return {"questions": [{"id": q["id"], "en": q["text"]["en"].replace("Tell us", "Please tell us") + " Thank you.", "hi": q["text"]["hi"] + " कृपया।"} for q in base["questions"]]}, meta
+        return {"tips": [{"en": "Name one sheet you built.", "hi": "एक शीट का नाम बताइए।"}], "comment": {"en": "Good start.", "hi": "अच्छी शुरुआत।"}}, meta
+    monkeypatch.setenv("SEWA_INTERVIEW_AI", "on")
+    monkeypatch.setattr(llm_client, "complete_json", complete_json)
+    body = questions(client).json()
+    assert body["generated_by"] == "rules+ai" and body["ai_source"] == src
+    fb = score(client, base["questions"][0]["id"], WEAK["en"])
+    assert fb["feedback_by"] == "rules+ai" and fb["ai_source"] == src and fb["model"] == "fake/model"
+
+
+def test_rules_only_interview_has_ai_source_rules(client):
+    upload(client)
+    qid = questions(client).json()["questions"][0]["id"]
+    assert score(client, qid, WEAK["en"])["ai_source"] == "rules"

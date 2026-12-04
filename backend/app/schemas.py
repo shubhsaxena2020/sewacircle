@@ -273,6 +273,7 @@ class ExtractionResult(BaseModel):
     language_detected: Language = "en"
     model: str = ""
     cached: bool = False
+    ai_source: Literal["live", "saved", "rules"] = "live"   # follows cached: saved when the model answer was replayed from the cache
     redactions: int = 0
     notes: list[str] = Field(default_factory=list)
 

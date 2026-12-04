@@ -84,3 +84,12 @@ describe('strings', () => {
     expect(T.en.private).toMatch(/private/i); expect(T.hi.private).toContain('केवल आपके लिए')
   })
 })
+
+describe('live vs saved AI answers', () => {
+  it('keeps ai_source on a recorded result and has saved wording in both languages', () => {
+    const a = recordResult([], 'q1', 'my answer', { score: 50, band: 'getting_there', tips: [], comment: { en: 'ok', hi: 'ठीक' }, ai_source: 'saved' })
+    expect(a[0].results.q1.ai_source).toBe('saved')
+    expect(T.en.aiSaved).toMatch(/saved earlier/); expect(T.en.fromModelSaved).toMatch(/saved earlier/)
+    expect(T.hi.aiSaved).toContain('सहेजे'); expect(T.hi.fromModelSaved).toContain('सहेजे')
+  })
+})

@@ -61,7 +61,7 @@ def review(opp: Any) -> dict[str, Any]:
     """Ask the model about one posting. Never raises: any failure returns a rules-only result."""
     if not enabled():
         return {"status": "rules_only", "why": "AI check switched off"}
-    from ..llm.client import complete_json
+    from ..llm.client import answer_source, complete_json
     text = _posting_text(opp)
     try:
         data, meta = complete_json("scam_review", SYSTEM, f"<posting>\n{text}\n</posting>", max_tokens=3000, retries=0)
@@ -74,4 +74,4 @@ def review(opp: Any) -> dict[str, Any]:
     quoted = len(quote) >= MIN_QUOTE and _squash(quote) in _squash(text)
     return {"status": "checked", "scam_likelihood": round(like, 2), "signals": signals, "reason": reason, "quote": quote,
             "quote_found": quoted, "holds": bool(like >= AI_HOLD_AT and quoted and reason), "model": meta.get("model"),
-            "cached": meta.get("cached", False)}
+            "cached": meta.get("cached", False), "ai_source": answer_source(meta)}

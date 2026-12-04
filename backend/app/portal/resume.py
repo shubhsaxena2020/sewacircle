@@ -38,6 +38,7 @@ class ParsedResume(BaseModel):
     skills: list[str] = Field(default_factory=list)   # lexicon terms plus the taxonomy ids they map to
     redactions: int = 0
     method: str = "rules"
+    ai_source: str = "rules"      # "live" / "saved" (cached model answer) / "rules"; not shown to the youth today: the upload response is a Profile
 
 
 # ---------------------------------------------------------------- text extraction
@@ -215,11 +216,11 @@ _LLM_SYSTEM = ("You refine resume facts. Input: numbered resume lines and draft 
                "organisation or date that is not in them.")
 
 
-def _llm_refine(lines: list[str], facts: list[Fact], youth_id: str) -> list[Fact]:
+def _llm_refine(lines: list[str], facts: list[Fact], youth_id: str) -> tuple[list[Fact], str]:
     from ..llm import client
     numbered = "\n".join(f"{i + 1}: {ln}" for i, ln in enumerate(lines) if ln.strip())
     draft = "\n".join(f"{f.id} [{f.kind}] lines {f.source_lines}: {f.text}" for f in facts)
-    data, _meta = client.complete_json("portal_resume", _LLM_SYSTEM, f"LINES:\n{numbered}\n\nDRAFT FACTS:\n{draft}", max_tokens=3000)
+    data, meta = client.complete_json("portal_resume", _LLM_SYSTEM, f"LINES:\n{numbered}\n\nDRAFT FACTS:\n{draft}", max_tokens=3000)
     kinds = {"education", "experience", "project", "skill", "certificate", "language", "achievement"}
     out: list[Fact] = []
     for item in (data or {}).get("facts", []) if isinstance(data, dict) else []:
@@ -238,7 +239,7 @@ def _llm_refine(lines: list[str], facts: list[Fact], youth_id: str) -> list[Fact
         out.append(f)
     if not out:
         raise ValueError("no usable refined facts")
-    return out
+    return out, client.answer_source(meta)
 
 
 def parse_resume(text: str, youth_id: str = "") -> ParsedResume:
@@ -250,10 +251,10 @@ def parse_resume(text: str, youth_id: str = "") -> ParsedResume:
         lines.append(clean)
         total += n
     facts = _rules(lines)
-    method = "rules"
+    method, ai_source = "rules", "rules"
     if os.environ.get("SEWA_PORTAL_LLM") == "1" and facts:
         try:
-            facts = _llm_refine(lines, facts, youth_id)
+            facts, ai_source = _llm_refine(lines, facts, youth_id)
             method = "llm"
         except Exception:
             method = "rules"
@@ -262,4 +263,4 @@ def parse_resume(text: str, youth_id: str = "") -> ParsedResume:
         for s in f.skills:
             if s not in terms:
                 terms.append(s)
-    return ParsedResume(resume_lines=lines, facts=facts, skills=to_profile_skills(terms), redactions=total, method=method)
+    return ParsedResume(resume_lines=lines, facts=facts, skills=to_profile_skills(terms), redactions=total, method=method, ai_source=ai_source)

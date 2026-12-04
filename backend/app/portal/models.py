@@ -184,7 +184,8 @@ class TailoredResume(BaseModel):
     keywords_hit: list[str] = Field(default_factory=list)
     keywords_missing: list[str] = Field(default_factory=list)    # keywords the person has no true fact for (never invented)
     gate: Literal["pass", "held"]
-    model: str = "rules"
+    model: str = "rules"                                         # "llm" when the model reworded the lines, else "rules"
+    ai_source: Literal["live", "saved", "rules"] = "rules"      # live model call, saved (cached) model answer, or rules only
 
 
 AgentActionKind = Literal["applied", "enrolled", "opted_in", "queued_for_approval", "skipped", "held_by_truth_gate"]

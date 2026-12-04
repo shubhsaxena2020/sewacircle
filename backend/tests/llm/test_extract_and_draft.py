@@ -165,3 +165,19 @@ def test_client_falls_back_to_next_model_and_reports_it(monkeypatch, tmp_path):
     monkeypatch.setenv("SEWA_LLM_FALLBACK_MODELS", "")
     with pytest.raises(LLMError, match="primary/model"):
         client.complete_json("t2", "sys", "user", retries=0)
+
+
+@pytest.mark.parametrize("cached,src", [(False, "live"), (True, "saved")])
+def test_extraction_ai_source_follows_meta_cached(monkeypatch, cached, src):
+    def f(purpose, system, user, max_tokens=3000, retries=2):
+        return {"roles": [{"role": "First-aid support", "count": 2, "required_skills": ["first_aid"], "evidence_span": "", "confidence": "high"}]}, \
+            {"cached": cached, "model": "fake/model", "ms": 0, "purpose": purpose}
+    monkeypatch.setattr(extract.client, "complete_json", f)
+    r = extract.extract_roles(BRIEF)
+    assert r.ai_source == src and r.cached is cached and r.model == "fake/model"
+
+
+def test_answer_source_follows_cached_not_env_mode(monkeypatch):
+    from app.llm import client
+    monkeypatch.setenv("SEWA_LLM_MODE", "record")
+    assert client.answer_source({"cached": True}) == "saved" and client.answer_source({"cached": False}) == "live" and client.answer_source({}) == "live"
