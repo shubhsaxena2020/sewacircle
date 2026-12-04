@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, ArrowUpRight, ClipboardList, HeartHandshake, ShieldCheck, Sparkles } from 'lucide-react'
 import { animate, motion, useReducedMotion } from 'motion/react'
@@ -10,6 +10,15 @@ import evidenceImage from './assets/gen/evidence.webp'
 
 const CrewScene = lazy(() => import('./CrewScene'))
 const heroStill = '/models/hero-still.webp'
+class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() {
+    return this.state.failed
+      ? <img src={heroStill} alt="" className="hero-fallback"/>
+      : this.props.children
+  }
+}
 const manual = 'https://mswebdocstorage.blob.core.windows.net/ismailyusufcollegedocuments/Manual_-_MY_Bharat.pdf'
 const pib = 'https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/jul/doc202675911701.pdf'
 const stages = [
@@ -54,7 +63,7 @@ export default function Landing() {
       <motion.h1 initial={reducedMotion?false:{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{duration:reducedMotion?0:.55,ease:[.2,.8,.2,1]}}>{t('heroTitle')}</motion.h1><motion.p initial={reducedMotion?false:{opacity:0,y:10}} animate={{opacity:1,y:0}} transition={{duration:reducedMotion?0:.55,delay:reducedMotion?0:.12}}>{t('heroText')}</motion.p>
       <div className="hero-actions"><Link className="button primary" to="/console">{t('openConsole')}<ArrowRight size={18}/></Link><Link className="text-link" to="/volunteer">{t('seeVolunteer')}<ArrowUpRight size={18}/></Link></div>
       <div className="hero-foot"><span className="pulse"/>{t('synthetic')} <span className="sep"/> {t('unaffiliated')}</div>
-    </div><div className="hero-art">{showScene ? <Suspense fallback={<img src={heroStill} alt="" className="hero-fallback"/>}><CrewScene/></Suspense> : showVideo ? <video className="hero-fallback" autoPlay muted loop playsInline poster={heroStill} aria-label={t('heroText')}><source src="/video/hero-loop.webm" type="video/webm"/><source src="/video/hero-loop.mp4" type="video/mp4"/></video> : <img src={heroStill} alt={t('heroText')} className="hero-fallback"/>}</div></section>
+    </div><div className="hero-art">{showScene ? <SceneBoundary><Suspense fallback={<img src={heroStill} alt="" className="hero-fallback"/>}><CrewScene/></Suspense></SceneBoundary> : showVideo ? <video className="hero-fallback" autoPlay muted loop playsInline poster={heroStill} aria-label={t('heroText')}><source src="/video/hero-loop.webm" type="video/webm"/><source src="/video/hero-loop.mp4" type="video/mp4"/></video> : <img src={heroStill} alt={t('heroText')} className="hero-fallback"/>}</div></section>
 
     <section className="story-section gap-section"><div className="section-lead"><span className="kicker">01 / {t('sectionContext')}</span><h2>{t('afterInterested')}</h2><p>{t('gapText')}</p><div className="source-links"><a href={manual} target="_blank" rel="noreferrer">{t('sourceManual')} <ArrowUpRight size={15}/></a><a href={pib} target="_blank" rel="noreferrer">{t('sourceBackground')} <ArrowUpRight size={15}/></a></div></div><div className="gap-diagram" aria-label={t('afterInterested')}><div className="gap-card left"><span className="small-label">MY BHARAT</span><h3>{t('interested')}</h3><div className="mini-rows"><i/><i/><i/><i/></div></div><div className="gap-arrow"><ArrowRight size={27}/></div><div className="gap-card right"><span className="small-label">SEWACIRCLE</span><h3>{t('crewDecision')}</h3><div className="mini-grid"><i/><i/><i/><i/><i/><i/></div><strong>{t('verdictReady')}</strong></div></div></section>
 

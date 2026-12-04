@@ -117,7 +117,7 @@ export async function mockHandler(method: string, path: string, body: unknown): 
     ]
     cards = next.map(c => {
       const previous = cards.find(old => old.id === c.id)
-      return previous?.status === 'revision_requested' ? { ...c, status: 'draft' as const } :
+      return previous?.status === 'revision_requested' ? { ...c, status: c.flags.some(flag => flag.severity !== 'info') ? 'flagged' as const : 'draft' as const } :
         previous && ['confirmed', 'corrected', 'rejected'].includes(previous.status) ? previous : c
     })
     cards.filter(c => ['draft', 'flagged'].includes(c.status)).forEach(c => log(c.status === 'flagged' ? 'flag' : 'draft', c, 'system'))

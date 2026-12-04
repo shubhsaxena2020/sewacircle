@@ -2,7 +2,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Environment, useGLTF } from '@react-three/drei'
 import { Bloom, EffectComposer } from '@react-three/postprocessing'
-import { BufferGeometry, InstancedMesh, Mesh, MeshStandardMaterial, Object3D } from 'three'
+import { BufferGeometry, CircleGeometry, DoubleSide, InstancedMesh, Mesh, MeshStandardMaterial, Object3D, Shape, ShapeGeometry } from 'three'
 import type { Group } from 'three'
 import { useUi } from './ui-context'
 
@@ -33,24 +33,53 @@ function Tokens() {
   const { scene } = useGLTF('/models/volunteer_token.glb')
   const mesh = scene.getObjectByProperty('type', 'Mesh') as Mesh<BufferGeometry>
   const instances = useRef<InstancedMesh>(null)
+  const heads = useRef<InstancedMesh>(null)
+  const shoulders = useRef<InstancedMesh>(null)
   const dummy = useMemo(() => new Object3D(), [])
   const material = useMemo(() => new MeshStandardMaterial({ color: '#84cfb9', metalness: .22, roughness: .4 }), [])
+  const motifMaterial = useMemo(() => new MeshStandardMaterial({ color: '#236b63', roughness: .75, side: DoubleSide }), [])
+  const headGeometry = useMemo(() => new CircleGeometry(.21, 20).translate(0, .36, 0), [])
+  const shoulderGeometry = useMemo(() => {
+    const shape = new Shape()
+    shape.moveTo(-.55, -.35)
+    shape.lineTo(-.42, -.08)
+    shape.quadraticCurveTo(-.24, .07, 0, .07)
+    shape.quadraticCurveTo(.24, .07, .42, -.08)
+    shape.lineTo(.55, -.35)
+    shape.closePath()
+    return new ShapeGeometry(shape)
+  }, [])
   useFrame(({ clock }) => {
     const current = instances.current
-    if (!current) return
+    if (!current || !heads.current || !shoulders.current) return
     const phase = (clock.elapsedTime % 9) / 9
     slots.forEach(([x, z], i) => {
       const arrival = i === 5 ? .7 : .08 + i * .105
       const t = Math.min(1, Math.max(0, (phase - arrival) / .14))
       const eased = 1 - (1 - t) ** 3
-      dummy.position.set(x + (1 - eased) * (4 + i * .3), .31 + (1 - eased) * 1.4 + Math.sin(eased * Math.PI) * .45, z + (1 - eased) * 2)
+      const px = x + (1 - eased) * (4 + i * .3)
+      const py = .31 + (1 - eased) * 1.4 + Math.sin(eased * Math.PI) * .45
+      const pz = z + (1 - eased) * 2
+      dummy.position.set(px, py, pz)
+      dummy.rotation.set(0, 0, 0)
       dummy.scale.setScalar(Math.max(.001, eased))
       dummy.updateMatrix()
       current.setMatrixAt(i, dummy.matrix)
+      dummy.position.y = py + .625 * eased
+      dummy.rotation.x = -Math.PI / 2
+      dummy.updateMatrix()
+      heads.current!.setMatrixAt(i, dummy.matrix)
+      shoulders.current!.setMatrixAt(i, dummy.matrix)
     })
     current.instanceMatrix.needsUpdate = true
+    heads.current.instanceMatrix.needsUpdate = true
+    shoulders.current.instanceMatrix.needsUpdate = true
   })
-  return <instancedMesh ref={instances} args={[mesh.geometry, material, 6]} castShadow/>
+  return <group>
+    <instancedMesh ref={instances} args={[mesh.geometry, material, 6]} castShadow/>
+    <instancedMesh ref={heads} args={[headGeometry, motifMaterial, 6]}/>
+    <instancedMesh ref={shoulders} args={[shoulderGeometry, motifMaterial, 6]}/>
+  </group>
 }
 
 function CrewKit({ onReady }: { onReady: () => void }) {
@@ -93,7 +122,7 @@ function CrewKit({ onReady }: { onReady: () => void }) {
     </group>)}
     {[0, 2, 4].map(i => {
       const [x, z] = slots[i]
-      return <Part key={i} name="standby_node" color="#e6ad72" position={[x * 1.35, .15, z * 1.35]}
+      return <Part key={i} name="standby_node" color="#e6ad72" position={[x * 1.42, .44, z * 1.42]}
         rotation={[0, -Math.atan2(z, x), 0]}/>
     })}
     <group ref={gap} position={[slots[5][0], .46, slots[5][1]]}><Part name="gap_marker" color="#e87970"/></group>

@@ -19,6 +19,7 @@ test('live organiser journey and desktop pages',async({page})=>{
   await page.goto('/')
   await expect(page.getByRole('heading',{level:1})).toContainText('Willing volunteers')
   await expect(page.locator('.result-cards')).toBeVisible()
+  await expect(page.locator('.result-cards strong')).toHaveText(['70%', '10%', '70%', '15%'])
   await expect(page.locator('.scene-wrap')).toHaveAttribute('data-ready','true')
   await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440)
@@ -90,6 +91,53 @@ test('mock mode works without API',async({page})=>{
   await axe(page,'mock console')
 })
 
+test('mock plan edits clear the old solve and flagged revisions stay flagged',async({page})=>{
+  await page.goto('/console?mock=1')
+  await page.getByRole('button',{name:'Extract roles'}).click()
+  await page.getByRole('button',{name:'Build crew'}).click()
+  await expect(page.getByRole('status').filter({hasText:'READY'}).first()).toBeVisible()
+  await page.locator('.console-nav-item').nth(1).click()
+  await page.locator('.role-editor input').first().fill('Revised team lead')
+  await expect(page.locator('.console-nav-item').nth(2)).toBeDisabled()
+  await page.getByRole('button',{name:'Build crew'}).click()
+  await page.locator('.console-nav-item').nth(3).click()
+  await page.getByRole('textbox',{name:/Host notes/}).fill('Volunteer C worked 5 hours. Volunteer F worked 8 hours.')
+  await page.getByRole('button',{name:'Draft contribution cards'}).click()
+  const flagged=page.locator('.contribution-card').filter({hasText:'Documentation'})
+  await flagged.getByRole('textbox',{name:/Reason for revision/}).fill('Please reconcile the hours with attendance')
+  await flagged.getByRole('button',{name:'Request revision'}).click()
+  await expect(flagged).toContainText('Revision requested')
+  await flagged.getByRole('button',{name:'Redraft cards'}).click()
+  await expect(flagged).toContainText('Flagged')
+  await expect(flagged).toContainText('Claimed 8 h but the attendance sheet shows 5 h')
+})
+
+test('Hindi routes and every console step pass axe',async({page})=>{
+  for(const path of ['/','/console','/volunteer','/districts','/method']){
+    await page.goto(`${path}?mock=1`)
+    await expect(page.getByRole('heading',{level:1})).toBeVisible()
+    if(await page.locator('html').getAttribute('lang') !== 'hi') await page.locator('.language-button').click()
+    await expect(page.locator('html')).toHaveAttribute('lang','hi')
+    await axe(page,`Hindi ${path}`)
+    if(path==='/console'){
+      await page.locator('.panel-actions .button.primary').click()
+      await expect(page.locator('.role-editor').first()).toBeVisible()
+      await axe(page,'Hindi roles')
+      await page.locator('.panel-actions .button.primary').click()
+      await expect(page.locator('.crew-person').first()).toBeVisible()
+      await axe(page,'Hindi crew')
+      for(const [index,name] of [[3,'evidence'],[4,'ledger'],[5,'evaluation']] as const){
+        await page.locator('.console-nav-item').nth(index).click()
+        await page.waitForTimeout(350)
+        await expect(page.locator('.work-panel').first()).toBeVisible()
+        await expect(page.locator('.console-content > div').first()).toHaveCSS('opacity','1')
+        if(name==='evaluation') await expect(page.locator('.eval-metric').first()).toBeVisible()
+        await axe(page,`Hindi ${name}`)
+      }
+    }
+  }
+})
+
 test('reduced motion shows the rendered hero still',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto('/')
@@ -105,7 +153,7 @@ test('phone pages fit and pass axe',async({page})=>{
     if(path==='/console') await expect(page.locator('select').first()).toHaveValue('task-01')
     if(path==='/volunteer') await expect(page.locator('.profile-meta')).toBeVisible()
     if(path==='/districts') { await expect(page.locator('.map-marker')).toHaveCount(20); await expect(page.locator('.district-picker')).toBeVisible(); await expect(page.locator('.district-drive b').first()).not.toHaveText(/Not yet computed|अभी जाँच नहीं हुई/) }
-    if(path==='/') await expect(page.locator('.result-cards')).toBeVisible()
+    if(path==='/') await expect(page.locator('.result-cards strong')).toHaveText(['70%', '10%', '70%', '15%'])
     await page.screenshot({path:shot+`${name}-390x844.png`,fullPage:true})
     const width=await page.evaluate(()=>document.documentElement.scrollWidth)
     expect(width,`${name} horizontal overflow`).toBeLessThanOrEqual(391)
@@ -144,6 +192,9 @@ test('3D stays on landing and static fallbacks work',async({page,browser})=>{
   if(webgl){
     await expect(page.locator('.hero-art canvas')).toBeVisible()
     expect(requests.some(url=>/CrewScene-[^/]+\.js/.test(url))).toBe(true)
+    await page.locator('.scene-wrap canvas').evaluate(canvas => canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true})))
+    await expect(page.locator('.scene-wrap img.hero-fallback')).toBeVisible()
+    await expect(page.locator('.scene-wrap canvas')).toHaveCount(0)
   }
 
   await page.emulateMedia({reducedMotion:'reduce'})

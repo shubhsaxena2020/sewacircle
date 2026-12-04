@@ -55,10 +55,16 @@ const methodKeys: { key: keyof RosterBoth; label: Key }[] = [
   { key: "manual_greedy", label: "methodManual" },
   { key: "random_feasible", label: "methodRandom" },
 ];
-const englishSample =
-  "Saturday morning water and hygiene camp for the village. We need a team lead, a local-language liaison, first-aid support, a logistics volunteer for supplies, a hygiene educator and a documentation volunteer.";
-const hinglishSample =
-  "Saturday subah gaon mein water aur hygiene camp hai. Team lead, local language se baat karne wala, first-aid support, supplies ke liye logistics, hygiene educator aur documentation volunteer chahiye.";
+const englishSample = [
+  "Saturday morning water and hygiene camp for the village.",
+  "We need a team lead, a local-language liaison, first-aid support,",
+  "a logistics volunteer for supplies, a hygiene educator and a documentation volunteer.",
+].join(" ");
+const hinglishSample = [
+  "Saturday subah gaon mein water aur hygiene camp hai.",
+  "Team lead, local language se baat karne wala, first-aid support,",
+  "supplies ke liye logistics, hygiene educator aur documentation volunteer chahiye.",
+].join(" ");
 const safetySkills = new Set([
   "first_aid",
   "disaster_response",

@@ -1,0 +1,12 @@
+captured 01-landing
+captured 02-console-task
+captured 03-console-roles
+captured 04-console-crew-ready
+captured 05-console-crew-not-ready
+captured 06-console-evidence
+captured 07-console-ledger
+captured 08-console-evaluation
+captured 09-volunteer
+captured 10-districts
+captured 11-method
+page errors: none
