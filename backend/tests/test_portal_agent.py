@@ -339,3 +339,15 @@ def test_api_roundtrip(restore_agent_deps):
     agent_api.set_deps(None)
     assert c.post("/api/agent/run", json={"youth_id": "yA"}).status_code == 503
     A.reset_store()
+
+
+def test_passport_survives_javascript_reserialisation():
+    """A JS client turns 8.0 into 8 (JSON.parse + JSON.stringify); the passport must still verify, and tampering must not."""
+    import json
+    rec = record_with("yA", ("Yamuna Cleanup Drive", "Crew lead", 4, ["teamwork"]), ("Reading Circle", None, 4, ["teaching"]))
+    p = passport.issue(rec, "Youth 3F2A")
+    assert '8.0' in json.dumps(p["claims"]) or p["claims"]["hours"] == 8
+    js = json.loads(json.dumps(p).replace(".0,", ",").replace(".0}", "}"))   # what JSON.stringify would emit for whole numbers
+    assert passport.verify(js)["valid"]
+    js["claims"]["hours"] = 9
+    assert not passport.verify(js)["valid"]

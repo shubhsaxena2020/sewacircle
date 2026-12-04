@@ -23,8 +23,20 @@ def _key() -> bytes:
     return os.environ.get("SEWA_PASSPORT_KEY", DEMO_KEY).encode()
 
 
+def _norm(obj: Any) -> Any:
+    """Integral floats become ints (8.0 -> 8), so a passport re-serialised by a JavaScript client
+    (JSON.parse then JSON.stringify drops the '.0') still verifies."""
+    if isinstance(obj, float) and obj.is_integer():
+        return int(obj)
+    if isinstance(obj, dict):
+        return {k: _norm(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_norm(v) for v in obj]
+    return obj
+
+
 def _canon(obj: Any) -> bytes:
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+    return json.dumps(_norm(obj), sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
 
 
 def _sign(body: dict[str, Any]) -> str:
