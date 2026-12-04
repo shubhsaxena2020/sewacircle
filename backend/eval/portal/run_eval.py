@@ -27,7 +27,7 @@ def _load():
     from app.portal.models import Profile, VerifiedEntry, VerifiedRecord
     from .label import load_profiles
     seed.reset()
-    opps = seed.list_opportunities()
+    opps = [o for o in seed.list_opportunities() if not o.id.startswith("opp-scam-sample")]   # synthetic scam samples have no gold labels (see test_scamshield.py)
     labels: dict[tuple[str, str], dict] = {}
     for line in (HERE / "labels.jsonl").read_text(encoding="utf-8").splitlines():
         r = json.loads(line)
