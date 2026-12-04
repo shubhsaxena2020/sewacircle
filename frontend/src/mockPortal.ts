@@ -6,6 +6,7 @@ import { EDUCATION_ORDER } from './portalTypes'
 import { permissionFor, SIM_BASE_DATE } from './pathwayLogic'
 import { HOLD_REASON, HOLD_TITLE, scanPosting } from './scamLogic'
 import type { WhatIfChips, WhatIfResult, WhatIfWay } from './whatifLogic'
+import { mockSchemesCheck } from './mockSchemes'
 
 const TODAY = SIM_BASE_DATE
 const day = (n: number) => { const [y, m, d] = TODAY.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10) }
@@ -479,6 +480,7 @@ async function route(method: string, path: string, q: URLSearchParams, b: Body, 
   if (path === '/portal/whatif' && method === 'POST') return delay(mockWhatIf(b), 40)
   if (path === '/portal/whatif/suggestions') return delay(mockWhatIfChips(q.get('youth_id') ?? '', q.get('lang') === 'hi' ? 'hi' : 'en'), 40)
   if (path === '/portal/whatif/skills') return delay(wiLookup(q.get('q') ?? ''), 20)
+  if (path === '/portal/schemes/check' && method === 'POST') return mockSchemesCheck(b as never, S.profiles[b.youth_id], role)
   if (path === '/portal/response-stats') return delay({ stats: {}, sample_note: '' })          // mock mode: no organiser history, so no badges
   throw new ApiError(404, `mock portal: no handler for ${method} ${path}`)
 }
