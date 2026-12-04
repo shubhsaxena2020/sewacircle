@@ -165,3 +165,30 @@ a{overflow-wrap:anywhere}
 .resp-nudge{margin:0;padding:8px 12px;border-left:3px solid var(--accent);background:var(--surface-2);font-size:14px;color:var(--accent-2)}
 .app-expected{margin:6px 0 0;font-size:13.5px;color:var(--text-muted)}
 .app-expected-overdue{color:var(--danger)}.app-expected a{color:var(--accent-2)}
+
+/* What if... panel (Pathway) */
+.pw-card.is-focus{outline:2px solid var(--accent-2);outline-offset:3px;box-shadow:0 0 0 6px rgba(242,169,59,.14)}
+.wi-panel{display:grid;gap:14px;margin-bottom:22px}
+.wi-panel h2{margin:0;font-size:clamp(20px,2.2vw,28px);font-weight:300;letter-spacing:-.03em}
+.wi-panel h3{margin:6px 0 4px;font:400 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted)}
+.wi-sub{margin:0;font-size:13.5px;color:var(--text-muted);max-width:70ch}
+.wi-controls{display:grid;gap:14px}
+.wi-chips .pick b{color:var(--accent-2);font-weight:600;margin-left:4px}
+.wi-box{position:relative;display:grid;gap:6px}
+.wi-hits{list-style:none;margin:0;padding:6px;display:flex;flex-wrap:wrap;gap:6px;border:1px solid var(--hairline);border-radius:12px;background:var(--surface-2)}
+.wi-picked{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.wi-hours input[type=range]{accent-color:var(--accent);padding:0;min-height:32px;border:0;background:none}
+.wi-hours small{color:var(--text-muted);font-size:12px}
+.wi-hours b{color:var(--accent-2)}
+.wi-result{display:grid;gap:8px;border-top:1px solid var(--hairline);padding-top:12px;transition:opacity .15s}
+.wi-result[data-busy=true]{opacity:.7}
+.wi-head{margin:0;font:300 clamp(22px,2.6vw,32px) var(--sans);letter-spacing:-.02em;color:var(--accent-2)}
+.wi-meta{margin:0;font-size:12.5px;color:var(--text-muted)}
+.wi-unlocked,.wi-changed,.wi-ways{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.wi-unlocked li,.wi-changed li,.wi-ways li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:13.5px;border-left:2px solid var(--hairline);padding-left:10px}
+.wi-unlocked small,.wi-changed small{flex-basis:100%;color:var(--text-muted);font-size:12px}
+.wi-pct,.wi-ba{font-variant-numeric:tabular-nums;color:var(--accent-2)}
+.wi-way-type{font:400 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.wi-none{margin:0;font-size:13px;color:var(--text-muted)}
+@media (prefers-reduced-motion:reduce){.wi-result{transition:none}}
+.wi-hi :is(h3,.pw-type,.wi-way-type,.kicker){letter-spacing:0;text-transform:none;font-family:inherit}

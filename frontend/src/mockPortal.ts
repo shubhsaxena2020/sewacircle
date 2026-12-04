@@ -5,6 +5,7 @@ import type { AgentAction, AgentActionKind, DigestItem, Fact, FactKind, Mandate,
 import { EDUCATION_ORDER } from './portalTypes'
 import { permissionFor, SIM_BASE_DATE } from './pathwayLogic'
 import { HOLD_REASON, HOLD_TITLE, scanPosting } from './scamLogic'
+import type { WhatIfChips, WhatIfResult, WhatIfWay } from './whatifLogic'
 
 const TODAY = SIM_BASE_DATE
 const day = (n: number) => { const [y, m, d] = TODAY.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10) }
@@ -128,7 +129,8 @@ function parseResume(text: string): { lines: string[]; facts: Fact[]; skills: st
 
 // ---- record, match, tailoring ----
 const entries = (id: string) => S.records[id] ?? []
-const hoursOf = (id: string) => Math.round(entries(id).reduce((a, e) => a + e.hours, 0) * 10) / 10
+let hypHours = 0          // extra verified hours of the what-if projection being computed right now (always reset in a finally)
+const hoursOf = (id: string) => Math.round((entries(id).reduce((a, e) => a + e.hours, 0) + hypHours) * 10) / 10
 const recordFacts = (id: string): Fact[] => entries(id).map((e, i) => ({ id: `V${i + 1}`, kind: 'verified', text: `${e.role ?? 'Volunteer'} at ${e.title}, ${e.hours} h, confirmed by host`, skills: e.skills.map(s => s.toLowerCase()), numbers: [String(e.hours)], orgs: [], dates: [e.confirmed_at.slice(0, 10)], source_lines: [], verified: true }))
 const recordOut = (id: string) => ({ youth_id: id, hours: hoursOf(id), entries: entries(id), facts: recordFacts(id) })
 const factsOf = (p: Profile) => [...p.facts, ...recordFacts(p.youth_id)]
@@ -290,6 +292,83 @@ export const mockPortalHandler = async (method: string, fullPath: string, body: 
   try { return await route(method, path, new URLSearchParams(qs), (body ?? {}) as Body, role) } finally { if (method !== 'GET') save() }
 }
 
+
+// ---- skill-gap what-if (mirrors backend whatif.py in shape; a simple deterministic projection over computeMatch on a COPY) ----
+const WI_STRONG = 60
+const WI_ALIAS: Record<string, string> = { excel: 'ms excel', 'ms-excel': 'ms excel', 'first aid': 'first_aid' }
+const wiSkill = (s: string) => { const t = s.trim().toLowerCase().replace(/\s+/g, ' '); return WI_ALIAS[t] ?? t }
+const WI_NOTE = { en: 'This is a projection from the listings open today, not a promise of selection. Organisers decide who is chosen, and listings, seats and deadlines can change.', hi: 'यह आज खुले अवसरों के आधार पर अनुमान है, चयन का वादा नहीं। चयन संस्था तय करती है, और अवसर, सीटें और अंतिम तिथियाँ बदल सकती हैं।' }
+const WI_RULE = { en: 'Opens up = a locked row that becomes open, plus an open row that rises to 60% or more. Scores come from the same match as the Pathway page; only added verified hours can unlock a row.', hi: 'खुलना = बंद पंक्ति का खुल जाना, और खुली पंक्ति का 60% या उससे ऊपर पहुँच जाना। अंक वही हैं जो पाथवे पेज पर दिखते हैं; केवल जोड़े गए सत्यापित घंटे ही बंद पंक्ति खोल सकते हैं।' }
+const wiSummary = (ms: OppMatch[]) => {
+  const open = ms.filter(m => !m.locked), by_type: Record<string, number> = {}
+  open.forEach(m => { by_type[m.type] = (by_type[m.type] ?? 0) + 1 })
+  const top = open.map(m => m.percent).sort((a, c) => c - a).slice(0, 10)
+  return { open: open.length, by_type, strong: open.filter(m => m.percent >= WI_STRONG).length, avg_top10: top.length ? Math.round(top.reduce((a, x) => a + x, 0) / top.length * 10) / 10 : 0 }
+}
+function wiRun(p: Profile, skills: string[], hours: number) {
+  const held = mockScamHeld(), list = allOpps().filter(o => !held.has(o.id))
+  const before = new Map(list.map(o => [o.id, computeMatch(o, p)] as const))
+  hypHours = hours
+  try {
+    const hp: Profile = { ...p, skills: [...p.skills, ...skills] }
+    return { list, before, after: new Map(list.map(o => [o.id, computeMatch(o, hp)] as const)) }
+  } finally { hypHours = 0 }
+}
+const wiWays = (list: Opportunity[], before: Map<string, OppMatch>, skill: string | null, lang: 'en' | 'hi'): WhatIfWay[] => {
+  const kind = { workshop: lang === 'hi' ? 'कार्यशाला' : 'workshop', program: lang === 'hi' ? 'कौशल कार्यक्रम' : 'programme', volunteer_drive: lang === 'hi' ? 'स्वयंसेवा अभियान' : 'volunteer drive' } as Record<string, string>
+  return list.filter(o => (o.type === 'workshop' || o.type === 'program' || o.type === 'volunteer_drive') && isFree(o) && !before.get(o.id)?.locked
+    && (skill === null ? o.type === 'volunteer_drive' : [...o.skills_nice, ...o.keywords].some(t => wiSkill(t) === skill) || o.title.toLowerCase().includes(skill)))
+    .sort((a, c) => (before.get(c.id)!.percent - before.get(a.id)!.percent) || a.id.localeCompare(c.id)).slice(0, 2)
+    .map(o => ({ id: o.id, type: o.type, title: o.title, org_name: orgOf(o)?.name ?? '', percent: before.get(o.id)!.percent, free: true,
+      why: skill === null ? (lang === 'hi' ? 'स्वयंसेवा अभियान जिससे सत्यापित घंटे मिलते हैं' : 'Volunteer drive that earns verified hours') : (lang === 'hi' ? `निःशुल्क ${kind[o.type]} जो यह कौशल सिखाता है` : `Free ${kind[o.type]} that builds it`) }))
+}
+function mockWhatIf(b: Body): WhatIfResult {
+  const p = S.profiles[b.youth_id]; if (!p) throw new ApiError(404, 'no profile for this youth_id: upload a resume first')
+  const lang: 'en' | 'hi' = b.lang === 'hi' ? 'hi' : 'en'
+  const skills = [...new Set<string>((b.add_skills ?? []).map((x: string) => wiSkill(String(x))).filter(Boolean))].slice(0, 5)
+  const hours = Math.max(0, Math.min(24, Number(b.add_verified_hours) || 0))
+  const { list, before, after } = wiRun(p, skills, hours)
+  const have = new Set([...p.skills, ...factsOf(p).flatMap(f => f.skills)].map(s => s.toLowerCase()))
+  const unlocked: WhatIfResult['unlocked'] = [], changed: WhatIfResult['changed'] = []
+  let strongNew = 0
+  for (const o of list) {
+    const bm = before.get(o.id)!, am = after.get(o.id)!
+    if (bm.locked && !am.locked) unlocked.push({ id: o.id, type: o.type, title: o.title, org_name: am.org_name, was_locked: bm.locked, percent: am.percent, strong: am.percent >= WI_STRONG })
+    else if (!bm.locked && !am.locked && bm.percent !== am.percent) {
+      const crosses = bm.percent < WI_STRONG && am.percent >= WI_STRONG
+      if (crosses) strongNew++
+      changed.push({ id: o.id, type: o.type, title: o.title, org_name: am.org_name, before: bm.percent, after: am.percent, delta: am.percent - bm.percent, crosses_strong: crosses,
+        moved: am.parts.flatMap(pt => { const q = bm.parts.find(x => x.key === pt.key); return q && q.score !== pt.score ? [{ key: pt.key, before: q.score, after: pt.score, weight: pt.weight }] : [] }) })
+    }
+  }
+  changed.sort((a, c) => Math.abs(c.delta) - Math.abs(a.delta) || a.title.localeCompare(c.title)); unlocked.sort((a, c) => c.percent - a.percent || a.title.localeCompare(c.title))
+  const sb = wiSummary([...before.values()]), sa = wiSummary([...after.values()])
+  return { youth_id: b.youth_id, lang, as_of: TODAY, request: { add_skills: skills, add_verified_hours: hours, current_verified_hours: hoursOf(b.youth_id) },
+    before: sb, after: sa, delta: { open: sa.open - sb.open, unlocked: unlocked.length, newly_strong: strongNew, opens: unlocked.length + strongNew, avg_top10: Math.round((sa.avg_top10 - sb.avg_top10) * 10) / 10 },
+    unlocked, changed: changed.slice(0, 20), changed_total: changed.length,
+    suggest: { skills: skills.map(s => ({ skill: s, label: s, already_have: have.has(s), known: true, ways: have.has(s) ? [] : wiWays(list, before, s, lang) })), hours: hours > 0 ? wiWays(list, before, null, lang) : [] },
+    rule: WI_RULE[lang], note: WI_NOTE[lang] }
+}
+function mockWhatIfChips(youth_id: string, lang: 'en' | 'hi'): WhatIfChips {
+  const p = S.profiles[youth_id]; if (!p) throw new ApiError(404, 'no profile for this youth_id: upload a resume first')
+  const have = new Set([...p.skills, ...factsOf(p).flatMap(f => f.skills)].map(s => s.toLowerCase()))
+  const held = mockScamHeld(), list = allOpps().filter(o => !held.has(o.id))
+  const cand = [...new Set(list.flatMap(o => [...o.skills_required, ...o.skills_nice].map(wiSkill)))].filter(s => s && !have.has(s))
+  const scored = cand.map(s => {
+    const { before, after } = wiRun(p, [s], 0)
+    let opens = 0, gain = 0
+    for (const [id, bm] of before) { const am = after.get(id)!; if (bm.locked || am.locked) continue; gain += am.percent - bm.percent; if (bm.percent < WI_STRONG && am.percent >= WI_STRONG) opens++ }
+    return { s, opens, gain }
+  }).filter(x => x.opens || x.gain > 0).sort((a, c) => c.opens - a.opens || c.gain - a.gain || a.s.localeCompare(c.s)).slice(0, 5)
+  const h = mockWhatIf({ youth_id, add_skills: [], add_verified_hours: 8, lang })
+  const { before } = wiRun(p, [], 0)
+  return { youth_id, lang, skills: scored.map(x => ({ kind: 'skill' as const, skill: x.s, label: x.s, opens: x.opens, total_gain: x.gain })),
+    hours: { kind: 'hours', add_verified_hours: 8, opens: h.delta.opens, unlocked: h.delta.unlocked, avg_top10: h.delta.avg_top10, reference_hours: 8 }, current: wiSummary([...before.values()]), rule: WI_RULE[lang], note: WI_NOTE[lang] }
+}
+const wiLookup = (q: string) => { const t = q.trim().toLowerCase(); if (!t) return []
+  const all = [...new Set([...LEXICON.map(wiSkill), 'ms excel', 'canva', 'typing', 'computer basics', 'first_aid', ...allOpps().flatMap(o => [...o.skills_required, ...o.skills_nice].map(wiSkill))])]
+  return all.filter(s => s.replace(/_/g, ' ').includes(t)).sort((a, c) => Number(c.startsWith(t)) - Number(a.startsWith(t)) || a.length - c.length).slice(0, 8).map(s => ({ skill: s, label: s.replace(/_/g, ' ') })) }
+
 async function route(method: string, path: string, q: URLSearchParams, b: Body, role: string): Promise<unknown> {
   if (path === '/portal/opportunities' && method === 'GET') return delay(applyFilters(openOpps(), { types: q.getAll('type'), district: q.get('district'), remote_only: q.get('remote_only') === 'true', min_pay: Number(q.get('min_pay') ?? 0), query: q.get('q') }))
   if (path.startsWith('/portal/opportunities/') && method === 'GET') { const o = allOpps().find(x => x.id === path.split('/').pop()); if (!o) throw new ApiError(404, 'unknown opportunity'); if (mockScamHeld().has(o.id)) throw new ApiError(404, 'this posting is on hold for review'); return o }
@@ -397,6 +476,9 @@ async function route(method: string, path: string, q: URLSearchParams, b: Body, 
     if (!p || !p.passport_id || !p.signature || !p.claims) return { valid: false, reason: 'this is not a SevaSetu passport' }
     return delay(sign(p.passport_id, p.claims, p.issued_at) === p.signature ? { valid: true, reason: 'signature matches (demo key)' } : { valid: false, reason: 'signature does not match: the passport was changed after it was issued' })
   }
+  if (path === '/portal/whatif' && method === 'POST') return delay(mockWhatIf(b), 40)
+  if (path === '/portal/whatif/suggestions') return delay(mockWhatIfChips(q.get('youth_id') ?? '', q.get('lang') === 'hi' ? 'hi' : 'en'), 40)
+  if (path === '/portal/whatif/skills') return delay(wiLookup(q.get('q') ?? ''), 20)
   if (path === '/portal/response-stats') return delay({ stats: {}, sample_note: '' })          // mock mode: no organiser history, so no badges
   throw new ApiError(404, `mock portal: no handler for ${method} ${path}`)
 }

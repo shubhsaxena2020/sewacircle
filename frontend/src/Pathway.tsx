@@ -7,6 +7,7 @@ import { fmtPay, PART_LABEL, Ring, TYPE_LABEL, TYPE_ONE } from './pathwayShared'
 import { MoneyPromise } from './TrustBits'
 import { isScamHold } from './scamLogic'
 import { badgeFor, type OrgResponse } from './responseLogic'
+import WhatIf from './WhatIf'
 import { OPP_TYPES, type OppMatch, type Opportunity, type OppType, type Profile } from './portalTypes'
 import './pathway.css'
 
@@ -33,7 +34,7 @@ const L = {
 
 type Row = { m: OppMatch; o: Opportunity | undefined }
 
-function Card({ row, rank, t, lang, onApply, state, onUnlock, kindLabel, resp }: { resp?: OrgResponse; row: Row; rank: number; t: typeof L.en; lang: 'en' | 'hi'; onApply: (r: Row) => void; state: 'idle' | 'busy' | 'done' | string; onUnlock: (need: number | null) => void; kindLabel: string }) {
+function Card({ row, rank, t, lang, onApply, state, onUnlock, kindLabel, resp, focused }: { focused?: boolean; resp?: OrgResponse; row: Row; rank: number; t: typeof L.en; lang: 'en' | 'hi'; onApply: (r: Row) => void; state: 'idle' | 'busy' | 'done' | string; onUnlock: (need: number | null) => void; kindLabel: string }) {
   const { m, o } = row
   const locked = !!m.locked
   const held = isScamHold(m.locked)
@@ -41,7 +42,7 @@ function Card({ row, rank, t, lang, onApply, state, onUnlock, kindLabel, resp }:
   const pay = fmtPay(o?.pay, lang === 'hi')
   const badge = held ? null : badgeFor(resp, lang)
   const verb = m.type === 'volunteer_drive' ? t.optin : m.type === 'workshop' || m.type === 'program' ? t.enrol : t.apply
-  return <article className={`match-card pw-card ${locked ? 'is-locked' : ''}`} data-type={m.type}  data-opp={m.opportunity_id} data-locked={locked ? 'true' : 'false'} aria-label={m.title} data-held={held ? 'true' : 'false'}>
+  return <article tabIndex={-1} className={`match-card pw-card ${locked ? 'is-locked' : ''} ${focused ? 'is-focus' : ''}`} data-focus={focused ? 'true' : 'false'} data-type={m.type}  data-opp={m.opportunity_id} data-locked={locked ? 'true' : 'false'} aria-label={m.title} data-held={held ? 'true' : 'false'}>
     <div className="match-head">
       <span className="match-rank">{String(rank).padStart(2, '0')}</span>
       <div className="match-title"><span className="pw-type">{kindLabel}</span><h3>{m.title}</h3>
@@ -85,6 +86,7 @@ export default function Pathway() {
   const [mine, setMine] = useState<Record<string, string>>({})
   const [notice, setNotice] = useState('')
   const [stats, setStats] = useState<Record<string, OrgResponse>>({})
+  const [focusId, setFocusId] = useState<string | null>(null)
 
   useEffect(() => { portal.opportunities(emptyFilters).then(setBase).catch(e => setError(errText(e))); portal.getProfile(youthId).then(setProfile).catch(e => { setProfile(null); setError(errText(e)) }) }, [youthId])
   useEffect(() => { const id = setTimeout(() => setFilters(f => (f.q === q ? f : { ...f, q })), 250); return () => clearTimeout(id) }, [q])
@@ -115,6 +117,17 @@ export default function Pathway() {
     } catch (e) { setApply(a => ({ ...a, [id]: errText(e) })) }
   }
   const open = rows.filter(r => !r.m.locked).length
+  // "Get it here" in the what-if panel: clear the filters so the card is listed, then scroll to it and flash it
+  const openCard = (id: string) => { setQ(''); setFilters(emptyFilters); setFocusId(id) }
+  useEffect(() => {
+    if (!focusId || busy) return
+    const el = document.querySelector<HTMLElement>(`.pw-card[data-opp="${focusId}"]`)
+    if (!el) return
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    el.focus({ preventScroll: true })
+    const id = setTimeout(() => setFocusId(null), 4000)
+    return () => clearTimeout(id)
+  }, [focusId, busy, rows])
 
   return <div className="page-shell pathway-page">
     <div className="page-intro"><span className="kicker">{t.kicker}</span><h1>{t.title}</h1><p>{t.sub}</p></div>
@@ -133,6 +146,7 @@ export default function Pathway() {
         <p className="small-caveat">{t.note}</p>
       </section>
       <section className="pw-results" aria-labelledby="pw-h">
+        {profile && <WhatIf youthId={youthId} lang={lang} currentHours={hours} onOpenCard={openCard} />}
         <h2 id="pw-h">{busy ? t.loading : t.results(rows.length)}</h2>
         <div aria-live="polite" className="pw-live">
           {error && <div className="callout bad" role="alert">{error}</div>}
@@ -141,7 +155,7 @@ export default function Pathway() {
           {profile && !busy && rows.length === 0 && <p className="empty-state">{t.none}</p>}
           {profile && <p className="sr-only">{open} open, {rows.length - open} locked</p>}
         </div>
-        <div className="match-list">{rows.map((r, i) => <Card key={r.m.opportunity_id} row={r} rank={i + 1} t={t} lang={lang} kindLabel={TYPE_ONE[lang][r.m.type]} onApply={doApply} state={apply[r.m.opportunity_id] ?? (mine[r.m.opportunity_id] ? 'done' : 'idle')} onUnlock={unlock} resp={r.o ? stats[r.o.org_id] : undefined} />)}</div>
+        <div className="match-list">{rows.map((r, i) => <Card key={r.m.opportunity_id} row={r} rank={i + 1} t={t} lang={lang} kindLabel={TYPE_ONE[lang][r.m.type]} onApply={doApply} state={apply[r.m.opportunity_id] ?? (mine[r.m.opportunity_id] ? 'done' : 'idle')} onUnlock={unlock} resp={r.o ? stats[r.o.org_id] : undefined} focused={focusId === r.m.opportunity_id} />)}</div>
       </section>
     </div>
   </div>
