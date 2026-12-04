@@ -317,3 +317,88 @@ def roster_display(task: TaskSpec, roster: RosterResult, lang: Lang) -> RosterDi
                                         task.slot, a.reason_codes))
             for a in roster.assignments],
     )
+
+
+# --- guardian view (portal/guardian.py) -------------------------------------------------------------------------------
+# Fixed sentences for the guardian of an under-18. Short on purpose (about class-8 reading level). Every {placeholder} is
+# filled from a stored field by portal/guardian.py; nothing here states a fact about a particular opportunity.
+
+GUARDIAN_TEXT: dict[str, tuple[str, str]] = {
+    # code: (English, Hindi)
+    "mandate_suggest": ("The agent only suggests. It never applies for someone under 18 by itself.",
+                        "एजेंट सिर्फ सुझाव देता है। 18 साल से कम उम्र के लिए वह अपने आप कभी आवेदन नहीं करता।"),
+    "mandate_one_tap": ("Every application needs one tap from the young person, and the guardian's consent must be on file.",
+                        "हर आवेदन के लिए युवा को एक टैप करना होता है, और अभिभावक की सहमति दर्ज होनी चाहिए।"),
+    "mandate_no_consent": ("Without consent the agent skips every opportunity. Nothing is lined up for a tap.",
+                           "सहमति के बिना एजेंट हर अवसर छोड़ देता है। टैप के लिए कुछ भी तैयार नहीं होता।"),
+    "mandate_hazardous": ("Risky or hazardous work is never shown to anyone under 18.",
+                          "जोखिम भरा या खतरनाक काम 18 साल से कम उम्र वालों को कभी नहीं दिखाया जाता।"),
+    "mandate_inside": ("The agent works only inside SevaSetu. It uses only true facts from the resume and the verified record.",
+                       "एजेंट सिर्फ सेवासेतु के अंदर काम करता है। वह सिर्फ बायोडेटा और सत्यापित रिकॉर्ड की सही बातें इस्तेमाल करता है।"),
+    "mandate_withdraw": ("Anything the agent did can be withdrawn at any time. Consent can be taken back at any time.",
+                         "एजेंट का किया हुआ कोई भी काम कभी भी वापस लिया जा सकता है। सहमति भी कभी भी वापस ली जा सकती है।"),
+    "consent_granted": ("Consent is given. The young person may send the suggestions below with one tap.",
+                        "सहमति दी गई है। युवा नीचे के सुझाव एक टैप से भेज सकता है।"),
+    "consent_revoked": ("Consent was taken back. No application can be sent until it is given again.",
+                        "सहमति वापस ले ली गई है। दोबारा दिए जाने तक कोई आवेदन नहीं भेजा जा सकता।"),
+    "consent_not_given": ("Consent has not been given. No application can be sent.",
+                          "सहमति नहीं दी गई है। कोई आवेदन नहीं भेजा जा सकता।"),
+    "consent_how_to_revoke": ("To take consent back, press the Withdraw consent button on this page. It works at once. "
+                              "Applications already sent are not recalled by it; they can be withdrawn from the agent log.",
+                              "सहमति वापस लेने के लिए इस पेज का 'सहमति वापस लें' बटन दबाइए। यह तुरंत असर करता है। "
+                              "जो आवेदन पहले भेजे जा चुके हैं वे इससे वापस नहीं होते; उन्हें एजेंट लॉग से वापस लिया जा सकता है।"),
+    "consent_how_to_grant": ("To give consent, press the Give consent button on this page. You can take it back at any time.",
+                             "सहमति देने के लिए इस पेज का 'सहमति दें' बटन दबाइए। आप इसे कभी भी वापस ले सकते हैं।"),
+    "no_opportunities": ("The agent has not suggested anything for this young person yet.",
+                         "एजेंट ने अभी तक इस युवा के लिए कुछ सुझाया नहीं है।"),
+    "status_sent": ("Sent after one tap", "एक टैप के बाद भेजा गया"),
+    "status_queued": ("Waiting for one tap", "एक टैप का इंतज़ार"),
+    "status_waiting_consent": ("Waiting for guardian consent", "अभिभावक की सहमति का इंतज़ार"),
+    "money_distrust": ("Do not rely on the money details. Do not pay anything.", "पैसे की जानकारी पर भरोसा न करें। कुछ भी पैसा न दें।"),
+    "status_withdrawn": ("Withdrawn after it was sent", "भेजने के बाद वापस ले लिया गया"),
+    "status_next_run": ("Consent given. The agent will line it up on its next run.", "सहमति दी गई है। एजेंट अगली बार इसे तैयार करेगा।"),
+    "money_free": ("No fee. The listing says it is free.", "कोई फीस नहीं। सूचना में लिखा है कि यह मुफ्त है।"),
+    "money_none_listed": ("No fee is listed.", "कोई फीस नहीं लिखी है।"),
+    "money_fee": ("Costs money: {amount}. The agent never pays. Ask before you agree.",
+                  "पैसे लगते हैं: {amount}। एजेंट कभी पैसे नहीं देता। हाँ कहने से पहले पूछ लीजिए।"),
+    "money_pays": ("No fee. It pays {amount}.", "कोई फीस नहीं। इसमें {amount} मिलते हैं।"),
+    "scam_clear": ("Scam check: no warning signs found ({check}).", "धोखाधड़ी जाँच: कोई चेतावनी नहीं मिली ({check})।"),
+    "scam_flagged": ("Scam check: warning signs found. Do not pay anything. Ask a trusted adult.",
+                     "धोखाधड़ी जाँच: चेतावनी के संकेत मिले। कुछ भी पैसा न दें। किसी भरोसेमंद बड़े से पूछें।"),
+    "check_rules": ("rules-only check", "सिर्फ नियमों से जाँच"),
+    "check_rules_ai": ("rules plus AI check", "नियम और AI से जाँच"),
+    "in_person_yes": ("In person, at the place named.", "आमने-सामने, बताई गई जगह पर।"),
+    "in_person_partly": ("Partly in person, partly online.", "कुछ आमने-सामने, कुछ ऑनलाइन।"),
+    "in_person_no": ("Online. No travel.", "ऑनलाइन। कहीं जाना नहीं।"),
+    "where": ("District: {district}", "ज़िला: {district}"),
+    "where_none": ("District: not stated", "ज़िला: नहीं लिखा"),
+    "when_start": ("Starts {date}", "शुरू: {date}"),
+    "when_slot": ("Time slot: {slot}", "समय: {slot}"),
+    "when_deadline": ("Apply by {date}", "आवेदन की आखिरी तारीख: {date}"),
+    "when_none": ("Dates: not stated", "तारीख: नहीं लिखी"),
+    "hours_weeks": ("Lasts {weeks} weeks", "{weeks} हफ्ते चलता है"),
+    "hours_none": ("Hours: not stated in the listing", "घंटे: सूचना में नहीं लिखे"),
+    "does_intro": ("What the young person would do: {action}.", "युवा क्या करेगा: {action}।"),
+    "does_skills": (" Skills asked for: {skills}.", " माँगे गए हुनर: {skills}।"),
+    "does_no_skills": (" No special skills are listed.", " कोई खास हुनर नहीं लिखा है।"),
+    "type_volunteer_drive": ("join a volunteer drive", "स्वयंसेवक अभियान में शामिल होना"),
+    "type_workshop": ("attend a workshop", "कार्यशाला में भाग लेना"),
+    "type_program": ("take a training programme", "प्रशिक्षण कार्यक्रम में पढ़ना"),
+    "type_internship": ("work as an intern", "इंटर्न के रूप में काम करना"),
+    "type_fellowship": ("take part in a fellowship", "फेलोशिप में भाग लेना"),
+    "type_job": ("do a job", "नौकरी करना"),
+    "period_month": ("a month", "प्रति माह"), "period_total": ("in total", "कुल"),
+    "period_hour": ("an hour", "प्रति घंटा"), "period_year": ("a year", "प्रति वर्ष"),
+}
+
+_PERIOD_CODE = {"month": "period_month", "total": "period_total", "hour": "period_hour", "year": "period_year"}
+
+
+def guardian_text(code: str, lang: Lang, **params: object) -> str:
+    """One fixed guardian sentence with its {placeholders} filled from stored fields. An unknown code is a bug, not a fallback."""
+    en, hi = GUARDIAN_TEXT[code]
+    return (hi if lang == "hi" else en).format(**params)
+
+
+def guardian_period(period: str, lang: Lang) -> str:
+    return guardian_text(_PERIOD_CODE[period], lang)

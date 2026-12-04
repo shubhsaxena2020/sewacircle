@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from ..taxonomy import SLOTS
-from . import profiles, record as record_mod, responsiveness, resume, scamai, scamshield, seed, state, voice, whatif as whatif_mod
+from . import guardian, profiles, record as record_mod, responsiveness, resume, scamai, scamshield, seed, state, voice, whatif as whatif_mod
 from .config import demo_now, demo_today
 from .match import OppFilters, match_all
 from .models import Education, Fact, OppMatch, Opportunity, Org, Profile, VerifiedEntry
@@ -344,3 +344,32 @@ def reset(demo_role: str = Depends(_require("reset_demo"))) -> dict:
     state.reset_all()
     applications.reset()           # applications and passports too, so this matches /api/demo/reset
     return {"ok": True}
+
+
+# ---------------------------------------------------------------- guardian view (under-18 only)
+
+def _guardian(youth_id: str, grant: Optional[bool] = None) -> Any:
+    """404 when there is no profile and 404 'not applicable' for 18+ (a distinct message). Demo identity, not authentication."""
+    try:
+        return guardian.summary_for(youth_id) if grant is None else guardian.set_consent(youth_id, grant)
+    except KeyError as exc:
+        raise HTTPException(404, "no profile for this youth_id") from exc
+    except guardian.NotApplicable as exc:
+        raise HTTPException(404, "not applicable: the guardian view exists only for profiles under 18") from exc
+
+
+@router.get("/guardian/{youth_id}")
+def guardian_view(youth_id: str) -> Any:
+    """Plain-language summary (EN and HI) of what the agent suggested, its mandate, and the consent state. Stored fields only."""
+    return _guardian(youth_id)
+
+
+@router.post("/guardian/{youth_id}/consent/grant")
+def guardian_grant(youth_id: str) -> Any:
+    return _guardian(youth_id, True)
+
+
+@router.post("/guardian/{youth_id}/consent/revoke")
+def guardian_revoke(youth_id: str) -> Any:
+    """Takes effect on the next approve: agent.approve() reads the profile's consent at the moment of the tap."""
+    return _guardian(youth_id, False)
