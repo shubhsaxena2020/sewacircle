@@ -239,9 +239,25 @@ try {
   const hiSkills = (await yt.getByTestId('mate').locator('small').allInnerTexts()).join(' | ')
   expect(/[ऀ-ॿ]/.test(hiSkills), 'Hindi mates skills are in Hindi: ' + hiSkills)
   await stray('your team', yt, [oppTitle])
+  await stray('site nav and header', page.locator('header.site-header'))
+  await stray('site footer', page.locator('footer.site-footer'))
+  expect(/[ऀ-ॿ]/.test(await page.locator('footer.site-footer').innerText()), 'the footer is in Hindi')
+  expect(await page.getByRole('navigation').getByRole('link', { name: 'परियोजनाएँ खोजें' }).count() === 1, 'the nav link is in Hindi')
   await yt.scrollIntoViewIfNeeded(); await shot('11-your-team-hi')
   step(`8 teams (youth): "Your team" with ${mates} teammates; skills en [${enSkills}] hi [${hiSkills}]`)
   await lang('en')
+  // the mock /meta serves the skill labels, so Find projects offers skill chips
+  const skillChips = page.locator('fieldset.chips', { has: page.locator('legend', { hasText: 'Skills you have' }) }).locator('button.pick')
+  await skillChips.first().waitFor()
+  const nChips = await skillChips.count()
+  expect(nChips >= 20, 'Find projects shows skill chips in mock mode: ' + nChips)
+  // a full page load (go() reloads the app) keeps the formed and confirmed teams: the mock team store persists
+  await go('/youth')
+  await yt.waitFor()
+  expect(await yt.getByTestId('mate').count() === mates, 'teams survive a reload: still ' + mates + ' teammates')
+  await go('/applicants')
+  await page.getByTestId('teams-confirmed').waitFor()
+  step('8b nav/footer in Hindi, ' + nChips + ' skill chips, teams survive a reload (youth card and confirmed organiser panel)')
   noApi('teams')
 
   // 9. VOICE, English: type, read, remove a chip, confirm

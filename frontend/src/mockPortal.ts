@@ -6,7 +6,7 @@ import { EDUCATION_ORDER } from './portalTypes'
 import { permissionFor, SIM_BASE_DATE } from './pathwayLogic'
 import { mockInterview } from './mockInterview'
 import { HOLD_REASON, HOLD_TITLE, scanPosting } from './scamLogic'
-import { mockTeamsRoute } from './mockTeams'
+import { mockTeamsRoute, resetMockTeams } from './mockTeams'
 import type { WhatIfChips, WhatIfResult, WhatIfWay } from './whatifLogic'
 import { keepGoodChips, mergeVoiceChips, mockVoiceExtract, normalizeText } from './voiceLogic'
 import { mockSchemesCheck } from './mockSchemes'
@@ -439,7 +439,7 @@ async function route(method: string, path: string, q: URLSearchParams, b: Body, 
     return delay(appOf(b.youth_id, id))
   }
   if (path === '/youth/applications') return delay(S.applied.map(id => appOf(q.get('youth_id') ?? '', id)))
-  if (path === '/portal/reset') { S = fresh(); return { ok: true } }
+  if (path === '/portal/reset') { S = fresh(); resetMockTeams(); return { ok: true } }
   // ---- agent
   if (path === '/agent/mandate' && method === 'PUT') {
     if (!b.consent_text || !b.consented_at) throw new ApiError(422, 'the mandate needs a consent text and a consent time')
