@@ -38,6 +38,7 @@ from pydantic import BaseModel, Field
 
 from .evidence import badges, ledger as ledger_mod, rules, transitions
 from .llm import extract as llm_extract
+from .llm import client as llm_client
 from .llm.client import LLMError
 from .schemas import (Assignment, AttendanceRow, CapabilitySet, ContributionCard, Counterfactual, DropoutResult,
                       DriveShareSummary, DriveStatus, DriveStatusRow, EvalReport, ExtractionResult, Flag, LedgerEntry,
@@ -233,7 +234,7 @@ def _save_cards() -> None:
 
 @app.get("/api/health")
 def health() -> dict:
-    return {"ok": True, "disclaimer": DISCLAIMER, "model": os.environ.get("SEWA_LLM_MODEL", "cc/claude-sonnet-5-5"),
+    return {"ok": True, "disclaimer": DISCLAIMER, "model": llm_client.active_model(),
             "llm_mode": os.environ.get("SEWA_LLM_MODE", "record"),
             "public_demo": demo_mode.public_demo_enabled()}
 

@@ -5,6 +5,8 @@ Default model: Claude Sonnet 5.5 via 9Router (OpenAI-compatible). If it errors (
 SEWA_LLM_FALLBACK_MODELS (comma list, default DeepSeek v4.1 Flash via Nilabh) is tried in order before giving up.
 DeepSeek is a reasoning model: it returns empty content at low max_tokens, but works at the 3000 used here
 (extraction eval recall 0.983; live drafting verified 2026-11-19). meta["model"] always names the model that answered.
+OpenAI switch (hackathon credits): LLM_PROVIDER=openai + OPENAI_API_KEY + OPENAI_MODEL (+ optional OPENAI_BASE_URL,
+OPENAI_FALLBACK_MODELS). Same function, cache, retries and 120 s timeout; callers redact before calling, so nothing changes there.
 """
 from __future__ import annotations
 
@@ -25,14 +27,43 @@ class LLMError(RuntimeError):
     pass
 
 
+OPENAI_DEFAULT_BASE = "https://api.openai.com/v1"
+
+
 def _cfg() -> dict[str, str]:
+    """Provider settings from the environment. LLM_PROVIDER=openai switches to the OpenAI provider (OPENAI_API_KEY,
+    OPENAI_MODEL, optional OPENAI_BASE_URL / OPENAI_FALLBACK_MODELS); anything else keeps the gateway defaults."""
+    mode = os.environ.get("SEWA_LLM_MODE", "record")
+    if os.environ.get("LLM_PROVIDER", "").strip().lower() == "openai":
+        return {
+            "provider": "openai",
+            "base": (os.environ.get("OPENAI_BASE_URL", "").strip() or OPENAI_DEFAULT_BASE).rstrip("/"),
+            "key": os.environ.get("OPENAI_API_KEY", ""),
+            "model": os.environ.get("OPENAI_MODEL", "").strip(),
+            "fallbacks": os.environ.get("OPENAI_FALLBACK_MODELS", ""),
+            "mode": mode,
+        }
     return {
+        "provider": "gateway",
         "base": os.environ.get("SEWA_LLM_BASE_URL", "http://127.0.0.1:20128/v1"),
         "key": os.environ.get("SEWA_LLM_API_KEY") or os.environ.get("NINEROUTER_API_KEY", ""),
         "model": os.environ.get("SEWA_LLM_MODEL", "cc/claude-sonnet-5-5"),
         "fallbacks": os.environ.get("SEWA_LLM_FALLBACK_MODELS", "nilabh/Deepseek-v4.1-Flash"),
-        "mode": os.environ.get("SEWA_LLM_MODE", "record"),
+        "mode": mode,
     }
+
+
+def active_model() -> str:
+    """Model name the app would call first (used by /api/health)."""
+    return _cfg()["model"]
+
+
+def _request_body(provider: str, model: str, system: str, user: str, max_tokens: int) -> dict[str, Any]:
+    messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+    if provider == "openai":
+        # Current OpenAI models take max_completion_tokens and reject a non-default temperature, so neither is sent as before.
+        return {"model": model, "stream": False, "max_completion_tokens": max_tokens, "messages": messages}
+    return {"model": model, "stream": False, "max_tokens": max_tokens, "temperature": 0, "messages": messages}
 
 
 def extract_json(text: str) -> Any:
@@ -64,6 +95,8 @@ def _key(model: str, system: str, user: str, max_tokens: int) -> str:
 def complete_json(purpose: str, system: str, user: str, max_tokens: int = 3000, retries: int = 2) -> tuple[Any, dict[str, Any]]:
     """Return (parsed_json, meta). meta: {cached, model, ms, purpose}."""
     c = _cfg()
+    if c["provider"] == "openai" and not c["model"]:
+        raise LLMError("LLM_PROVIDER=openai needs OPENAI_MODEL to be set")
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     models = list(dict.fromkeys([c["model"], *[m.strip() for m in c["fallbacks"].split(",") if m.strip()]]))
     paths = {m: CACHE_DIR / f"{purpose}-{_key(m, system, user, max_tokens)[:24]}.json" for m in models}
@@ -74,12 +107,11 @@ def complete_json(purpose: str, system: str, user: str, max_tokens: int = 3000, 
                 return d["json"], {"cached": True, "model": d.get("model", m), "ms": 0, "purpose": purpose}
     if c["mode"] == "replay":
         raise LLMError(f"replay mode: cache miss for {purpose}")
+    if c["provider"] == "openai" and not c["key"]:
+        raise LLMError("LLM_PROVIDER=openai needs OPENAI_API_KEY to be set")
     errors: list[str] = []
     for model in models:
-        body = {
-            "model": model, "stream": False, "max_tokens": max_tokens, "temperature": 0,
-            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
-        }
+        body = _request_body(c["provider"], model, system, user, max_tokens)
         last: Exception | None = None
         for attempt in range(retries + 1):
             t0 = time.time()
