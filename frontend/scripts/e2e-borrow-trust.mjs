@@ -101,10 +101,12 @@ try {
   await page.getByRole('heading', { name: 'Held drives', exact: true }).waitFor()
   await page.locator('.trust-item', { hasText: TITLE }).waitFor({ timeout: 10000 })
   check((await page.locator('.trust-page').innerText()).includes('They asked for 200 rupees at the gate'), 'report note missing on /trust')
-  const resolution = page.getByRole('textbox', { name: 'Resolution note (required)' })
+  // scope to the held-drives section: the scam-shield section has its own release boxes with the same labels
+  const heldDrives = page.locator('section', { has: page.getByRole('heading', { name: 'Held drives', exact: true }) })
+  const resolution = heldDrives.getByRole('textbox', { name: 'Resolution note (required)' })
   await resolution.fill('Called the district office; the drive is genuine and free.')
   await shot('b3-reports-page')
-  await page.getByRole('button', { name: 'Release', exact: true }).click()
+  await heldDrives.getByRole('button', { name: 'Release', exact: true }).click()
   await page.getByText('No drive is on hold.').waitFor({ timeout: 10000 })
   ok('released on /trust')
 
