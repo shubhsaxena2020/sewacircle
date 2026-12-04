@@ -3,7 +3,7 @@ from datetime import timedelta
 
 import pytest
 
-from app import main, youth
+from app import main, trust, youth
 from app.portal import config, record, seed, state
 from app.portal.match import OppFilters, match_all, profile_to_youth
 from app.portal.models import Opportunity, Pay, Profile
@@ -30,6 +30,7 @@ def by_id(ms):
 
 
 def run(p, lang="en", **kw):
+    kw.setdefault("held", trust.held_map())      # the seeded synthetic scam samples are held at load
     return match_all(p, seed.list_opportunities(), record.get_record(p.youth_id), lang, TODAY, **kw)
 
 

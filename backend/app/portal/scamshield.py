@@ -57,8 +57,9 @@ _FEE_WORDS = (r"(?:fee|fees|charge|charges|amount|money|payment)")
 _FEE_PATTERNS = [
     re.compile(rf"\bregistration\s+{_FEE_WORDS}\b"),
     re.compile(r"\b(?:security|refundable|caution)\s+(?:deposit|money|amount)\b"),
-    re.compile(rf"\b(?:processing|training|joining|kit|id\s*card|uniform|admission|application|verification|enrol+ment|certificate|"
-               rf"document|laptop|course|booking|activation)\s+{_FEE_WORDS}\b"),
+    re.compile(rf"\b(?:processing|joining|kit|id\s*card|uniform|verification|document|laptop|booking|activation)\s+{_FEE_WORDS}\b"),
+    re.compile(rf"\b(?:training|admission|application|enrol+ment|certificate|course)\s+{_FEE_WORDS}\b"),   # index 3: a disclosed fee is normal for a paid programme
+    re.compile(r"\bpay\b[^.!?\n]{0,15}?\bto\s+(?:confirm|book|reserve|secure|activate)\b"),
     re.compile(r"\b(?:pay|deposit|send|transfer|submit)\b[^.!?\n]{0,25}?\d[\d]*[^.!?\n]{0,25}?\b"
                r"(?:to\s+(?:confirm|book|reserve|join|activate|secure|get|register)|for\s+(?:registration|confirmation|verification|kit|id\s*card))"),
     re.compile(r"\b(?:panjikaran|registration|pariksha|prashikshan|training|kit)\s+(?:shulk|shulka|fees?|fee)\b"),
@@ -111,8 +112,13 @@ def _negated(text: str, start: int, end: int) -> bool:
     return bool(_LATIN_NEG.search(around)) or any(w in around for w in _DEV_NEG)
 
 
-def _find_fee(text: str) -> Optional[str]:
-    for pat in _FEE_PATTERNS:
+_PAID_PROGRAMME_OK = 3     # _FEE_PATTERNS index skipped for programmes and workshops (they may disclose a course fee)
+
+
+def _find_fee(text: str, typ: str = "") -> Optional[str]:
+    for n, pat in enumerate(_FEE_PATTERNS):
+        if n == _PAID_PROGRAMME_OK and typ in ("program", "workshop", "volunteer_drive"):
+            continue
         for m in pat.finditer(text):
             if not _negated(text, m.start(), m.end()):
                 return m.group(0).strip()
@@ -189,7 +195,7 @@ def _urgency(text: str) -> Optional[str]:
 def _scan(typ: str, title: str, summary: str, keywords: tuple, pay: Optional[tuple], weeks: Optional[int], edu: str) -> dict[str, Any]:
     text = _norm(" . ".join([title, summary, " . ".join(keywords)]))
     found: dict[str, str] = {}
-    fee = _find_fee(text)
+    fee = _find_fee(text, typ)
     if fee:
         found["fee"] = fee
     elif pay and pay[0] == "fee" and typ in ("internship", "job", "fellowship"):
