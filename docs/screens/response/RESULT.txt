@@ -1,0 +1,8 @@
+ok  1 reset and youth profile
+ok  2 Pathway shows green and red badges, tooltip says sample, the red card shows its -3 line: green,amber,red
+ok  3 youth applied; timeline says: Expected reply by 9 Dec 2026 (based on this organiser's history)
+ok  4 Hindi: expected-reply line, badges and the nudge line
+ok  5 organiser saw "Reply to 1 waiting applicant to improve your badge", decided in_crew, and the nudge cleared
+ok  6 youth timeline shows the reply and no more "expected"
+ok  7 the live reply is counted (n_live 1, basis "sample history + live")
+PASSED
