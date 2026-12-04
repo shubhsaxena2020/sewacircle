@@ -1,0 +1,212 @@
+"""Pre-warm the AI answer cache with the exact demo inputs, through the real API.
+
+Run it on the stage laptop BEFORE going on, with the backend already running in SEWA_LLM_MODE=record (ops\\start.ps1 does that
+when .env says so). It starts nothing. A new input is a live model call (a few seconds); a repeated input is a cache hit
+(under a second), so after one pass the stage run waits on nothing. Safe to run twice: the second pass should show every
+AI call as saved.
+
+Inputs: ops/demo-inputs.json (the same text the demo script uses). Usage:
+    python ops/prewarm.py [--api http://127.0.0.1:8010] [--inputs ops/demo-inputs.json] [--reset]
+--reset calls POST /api/demo/reset at the end, which removes the cards, postings and profile this script created (the cache stays).
+Standard library only. All data is synthetic.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CACHE_DIR = ROOT / "backend" / "data" / "llm_cache"
+SAFETY_SKILLS = {"first_aid", "disaster_response", "driving_transport"}   # same set as frontend/src/Console.tsx
+TIMEOUT_S = 180
+
+
+class Api:
+    def __init__(self, base: str) -> None:
+        self.base = base.rstrip("/")
+
+    def call(self, method: str, path: str, body: object = None, role: str = "organiser") -> object:
+        headers = {"X-Demo-Role": role}
+        token = os.environ.get("SEWA_OPERATOR_TOKEN", "")
+        if token:
+            headers["X-Operator-Token"] = token
+        data = None
+        if body is not None:
+            data = json.dumps(body).encode("utf-8")
+            headers["Content-Type"] = "application/json"
+        req = urllib.request.Request(self.base + path, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", "replace")[:200]
+            raise RuntimeError(f"HTTP {e.code} {detail}") from None
+        except urllib.error.URLError as e:
+            raise RuntimeError(f"cannot reach {self.base}: {e.reason}") from None
+
+
+def cache_files() -> set[str]:
+    return {p.name for p in CACHE_DIR.glob("*.json")} if CACHE_DIR.is_dir() else set()
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--api", default=os.environ.get("PREWARM_API", "http://127.0.0.1:8010"))
+    ap.add_argument("--inputs", default=str(ROOT / "ops" / "demo-inputs.json"))
+    ap.add_argument("--reset", action="store_true", help="POST /api/demo/reset at the end")
+    args = ap.parse_args()
+    inp = json.loads(Path(args.inputs).read_text(encoding="utf-8"))
+    api = Api(args.api)
+
+    try:
+        health = api.call("GET", "/api/health")
+    except RuntimeError as e:
+        print(f"Backend not reachable: {e}\nStart it first (ops\\start.ps1); this script starts nothing.")
+        return 2
+    mode = str(health.get("llm_mode"))  # type: ignore[union-attr]
+    print(f"Backend {args.api}  model: {health.get('model')}  llm_mode: {mode}")  # type: ignore[union-attr]
+    if mode != "record":
+        print(f"WARNING: llm_mode is '{mode}', not 'record'. "
+              + ("In replay a miss falls back to rules and nothing is cached; this run only shows what is already saved."
+                 if mode == "replay" else "In live mode every call goes to the model and nothing is reused."))
+
+    rows: list[tuple[str, float, str, str]] = []   # step, seconds, result, cache note
+    failed = 0
+    unwarmed = 0     # AI calls that fell back to rules (no model answer, so nothing was cached)
+
+    def step(name: str, fn):  # type: ignore[no-untyped-def]
+        """Run one call. fn returns (source, detail). Prints one line; a failure is recorded and the run continues."""
+        nonlocal failed, unwarmed
+        before = cache_files()
+        t0 = time.perf_counter()
+        try:
+            source, detail, ai_ok = fn()
+            secs = time.perf_counter() - t0
+            wrote = len(cache_files() - before)
+            note = f"{source}" + (f"; {wrote} new cache file(s)" if wrote else "")
+            if ai_ok is False:
+                unwarmed += 1
+                note += "  <-- NO AI ANSWER (rules fallback, not warmed)"
+            rows.append((name, secs, "ok", note))
+            print(f"  {secs:6.1f} s  {name:<34} {note}" + (f"  [{detail}]" if detail else ""))
+        except Exception as e:  # noqa: BLE001
+            secs = time.perf_counter() - t0
+            failed += 1
+            rows.append((name, secs, "FAILED", str(e)))
+            print(f"  {secs:6.1f} s  {name:<34} FAILED: {e}")
+
+    state: dict = {}
+    print("Calls:")
+
+    def get_task():  # type: ignore[no-untyped-def]
+        tasks = api.call("GET", "/api/tasks?lang=en")
+        state["task"] = tasks[int(inp["extract_roles"].get("task_index", 0))]  # type: ignore[index]
+        return "no model", state["task"]["id"], None
+
+    step("load the task (Hindi sample brief)", get_task)
+    if "task" not in state:
+        print("Cannot continue without the task list.")
+        return 1
+    task = state["task"]
+
+    def extract():  # type: ignore[no-untyped-def]
+        brief = inp["extract_roles"].get("brief_text") or task["brief_text"]
+        r = api.call("POST", "/api/extract-roles", {"brief_text": brief})
+        state["extracted"] = r
+        return f"ai_source={r.get('ai_source')}", f"{len(r['roles'])} roles, model {r.get('model')}", r.get("ai_source") != "rules"  # type: ignore[index]
+
+    step("extract roles (Hindi sample)", extract)
+
+    def roster():  # type: ignore[no-untyped-def]
+        ex = state.get("extracted")
+        brief = inp["extract_roles"].get("brief_text") or task["brief_text"]
+        roles = task["roles"]   # the console falls back to the task's own roles if extraction fails
+        if ex:
+            roles = [{"id": f"role-{i + 1:02d}", "role": r["role"], "count": r["count"], "required_skills": r["required_skills"],
+                      "min_level": 1, "priority": "must", "needs_experienced": False, "evidence_span": r.get("evidence_span", ""),
+                      "confidence": r.get("confidence", "high"), "unresolved": bool(r.get("unresolved")),
+                      "safety_critical": any(s in SAFETY_SKILLS for s in r["required_skills"])} for i, r in enumerate(ex["roles"])]
+        options = {"fairness": True, "resilience": True, "mentor_pairing": True, "forced_in": [], "forced_out": [],
+                   "opted_in_only": True, "time_limit_s": 10, "seed": 7}   # frontend/src/api.ts defaultOptions
+        state["task_sent"] = {**task, "brief_text": brief, "roles": roles}
+        r = api.call("POST", "/api/roster", {"task": state["task_sent"], "options": options, "lang": "en"})
+        state["assignments"] = r["cp_sat"]["assignments"]  # type: ignore[index]
+        return "no model (solver)", f"{len(state['assignments'])} assignments", None
+
+    step("build crew (solver, no model)", roster)
+
+    def draft():  # type: ignore[no-untyped-def]
+        if "assignments" not in state:
+            raise RuntimeError("skipped: no roster")
+        ev = inp["evidence"]
+        rows_ = [{"volunteer_id": a["volunteer_id"], "task_id": task["id"], "hours": ev["attendance_hours"]} for a in state["assignments"]]
+        cards = api.call("POST", "/api/evidence/draft", {"task": state["task_sent"], "host_notes": ev["host_notes"],
+                                                           "attendance_rows": rows_, "assignments": state["assignments"]})
+        by = sorted({c["drafted_by"] for c in cards})  # type: ignore[index]
+        return f"drafted_by={','.join(by)} (no live/saved flag in this API; see new cache files)", f"{len(cards)} cards", "human" not in by  # type: ignore[arg-type]
+
+    step("evidence draft (host notes)", draft)
+
+    uid = inp["youth_id"]
+
+    def voice():  # type: ignore[no-untyped-def]
+        api.call("PUT", "/api/portal/profile", {"youth_id": uid, "age": 19}, role="volunteer")
+        r = api.call("POST", "/api/portal/profile/voice/extract", {"youth_id": uid, "text": inp["voice"]["text"], "lang": inp["voice"]["lang"]}, role="volunteer")
+        return f"ai_source={r.get('ai_source')}", f"{len(r['chips'])} chips", r.get("ai_source") != "rules"  # type: ignore[index]
+
+    step("voice: Read my words", voice)
+
+    def iq():  # type: ignore[no-untyped-def]
+        r = api.call("POST", "/api/portal/interview/questions", {"youth_id": uid, "opportunity_id": inp["interview"]["opportunity_id"]}, role="volunteer")
+        state["qid"] = r["questions"][0]["id"]  # type: ignore[index]
+        return f"ai_source={r.get('ai_source')}", f"{len(r['questions'])} questions", r.get("ai_source") != "rules"  # type: ignore[index,arg-type]
+
+    step("interview: questions", iq)
+
+    def isc():  # type: ignore[no-untyped-def]
+        if "qid" not in state:
+            raise RuntimeError("skipped: no questions")
+        r = api.call("POST", "/api/portal/interview/score", {"youth_id": uid, "opportunity_id": inp["interview"]["opportunity_id"],
+                                                              "question_id": state["qid"], "answer": inp["interview"]["answer"],
+                                                              "lang": inp["interview"]["lang"]}, role="volunteer")
+        return f"ai_source={r.get('ai_source')}", f"score {r.get('score')}", r.get("ai_source") != "rules"
+
+    step("interview: score the demo answer", isc)
+
+    def scam():  # type: ignore[no-untyped-def]
+        posting = json.loads((ROOT / inp["scam"]["posting_file"]).read_text(encoding="utf-8"))
+        r = api.call("POST", "/api/portal/opportunities", posting)
+        return f"scam_check='{r.get('scam_check')}', ai_source={r.get('scam_ai_source')}", f"held={r.get('held')}", r.get("scam_check") == "rules + AI check"  # type: ignore[union-attr]
+
+    step("scam shield: self-test posting", scam)
+
+    if args.reset:
+        try:
+            api.call("POST", "/api/demo/reset")
+            print("Reset done (cards, postings and the prewarm profile removed; the AI cache is kept).")
+        except RuntimeError as e:
+            print(f"Reset failed: {e}")
+            failed += 1
+
+    total = sum(r[1] for r in rows)
+    print(f"\n{len(rows)} calls, {total:.1f} s total, {failed} failed, {unwarmed} without an AI answer.")
+    if failed:
+        print("Fix the failures above (model key, mode, network) and run again.")
+        return 1
+    if unwarmed:
+        print("Some AI calls got no model answer, so they are NOT warmed. Check the key, mode and network, then run again."
+              + ("" if mode == "record" else " (Expected outside record mode.)"))
+        return 1 if mode == "record" else 0
+    print("Run it a second time: every AI row should now say ai_source=saved and take well under a second."
+          + ("" if args.reset else "\nBefore going on stage run POST /api/demo/reset (or re-run with --reset) to clear the cards and postings made here."))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
