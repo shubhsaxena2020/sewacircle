@@ -12,3 +12,5 @@ logs/
 backend/data/state/
 backend/data/state*/
 kaggle/*/output/
+.env
+.env.local
