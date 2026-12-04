@@ -21,7 +21,7 @@ from . import seed
 from .agent import gap_candidates
 from .match import VERIFIED_HOURS_REF, match_all
 from .models import Opportunity, OppMatch, Profile, VerifiedEntry, VerifiedRecord
-from .skilllex import canon, lexicon_terms
+from .skilllex import canon, lexicon_terms, variants
 
 STRONG_MATCH = 60
 MAX_HOURS = 24
@@ -141,7 +141,7 @@ def _closers(opps: list[Opportunity], before: dict[str, OppMatch], held: set[str
         cands = gap_candidates(opps, before, [], True, profile.age, done=held, free_only=True)
         way_en, way_hi = "Volunteer drive that earns verified hours", "स्वयंसेवा अभियान जिससे सत्यापित घंटे मिलते हैं"
     else:
-        missing = list({skill, skill.replace("_", " "), SKILLS.get(skill, skill), skill_label(skill, "en")})
+        missing = sorted({skill.replace("_", " "), SKILLS.get(skill, skill), *variants(skill)})
         cands = gap_candidates(opps, before, missing, False, profile.age, done=held, free_only=True, teaches_only=True)
         way_en, way_hi = "Free " + "{kind}" + " that builds it", "निःशुल्क {kind} जो यह कौशल सिखाता है"
     kind_en = {"workshop": "workshop", "program": "programme", "volunteer_drive": "volunteer drive"}
