@@ -17,6 +17,38 @@ A personal agent works under a standing mandate the user sets once:
 The user gets a morning digest and can withdraw any application with one tap. Every line of a tailored resume traces back to
 a line in the source resume or the verified record, and a no-invented-facts check gates every submission.
 
+## 1a. Devil's-advocate scores and the framing they force
+Four persona reviews scored each variant on the 6 official criteria. These are judgement on the published criteria, not an
+official rubric.
+
+| Variant | Total /60 |
+|---|---|
+| V0: current SevaSetu (crew solver, READY verdict, verified contributions) | **44** |
+| V3-thin: V0 core plus a thin pathway | 39 |
+| V3 full: six types built out | ~32 |
+| V2: youth opportunities portal | 31 |
+| V1: pure job portal plus auto-apply | 16 |
+
+**The pitch therefore leads with V0.** The crew solver, READY verdict, safety roles and host-verified contributions come
+first: "verified records for a whole crew". V3 enters only as what the verified record unlocks next, through the Seva
+Passport and the skill-gap closer. The non-drive types stay thin:
+- at most 90 seconds of the demo;
+- at most 20% of build hours;
+- 3-5 labelled sample rows per type;
+- the word is "pathway", never "portal".
+
+**Honest evidence limits:**
+- **No hard evidence that volunteering gets youth hired.** A UCL study of 824 UK youths found no employment link.
+- **No Indian fellowship we read requires prior community work.** This covers Gandhi, Teach For India and the Young India
+  Fellowship.
+- **What does exist is formal credit for community engagement:**
+  - UGC asks for a 2-credit community engagement course;
+  - Vidyanjali gives 1 credit per 45 h, up to 3;
+  - NSS requires 240 h.
+- **So the claim is "a verified record is what a 17-year-old lacks".**
+- **Equity:** access to volunteering is skewed by social class (UCL). The verified record is a matching **boost**, never a
+  gate, unless an organiser sets a hard minimum.
+
 ## 2. Decisions and how each risk was settled
 | Risk | Evidence | Decision |
 |---|---|---|
@@ -125,6 +157,22 @@ Tailored     id, opportunity_id, lines[{text, fact_ids[], ok, problems[]}], ats_
   - match quality as precision@5 and nDCG@5 against the labels.
 - **Playwright e2e of the full journey:** resume upload → volunteer drive → host confirms → verified record → internship
   unlocked → mandate → run overnight (simulated clock) → digest → withdraw. Run on both laptops.
+
+**Measured so far (5 Dec 2026, synthetic, rubric-labelled; full log in backend/eval/portal/JOURNAL.md):**
+
+| Match eval, 24 synthetic profiles × 34 opportunities | Baseline (R0) | Final (R3) |
+|---|---|---|
+| DEV (16 profiles) precision@10 / nDCG@10 | 0.5625 / 0.8407 | 0.6375 / 0.9632 |
+| BLIND (8 profiles, read once per round, never tuned on) precision@10 / nDCG@10 | 0.6143 / 0.8319 | 0.6571 / 0.9594 |
+| Ineligible opportunity ranked as open | 0 | 0 |
+| Volunteer-drive score parity with the original engine | 0/160 mismatches | 0/160 |
+| Match latency, median / p95 | 15.5 / 18.7 ms | 14.9 / 21.9 ms |
+
+Honest limits: the 816 labels come from a written rubric (rubric.md, fixed before any engine run, 20 labels hand-checked,
+4 corrected by two rule amendments made before the first run), so this measures agreement with stated rules, not real
+user outcomes. Most of the nDCG gain is round 3, which moved the engine toward the rubric's "open entry-level counts as
+plausible" assumption. With 8 BLIND profiles, differences near 0.01 are noise. The precision@10 ceiling is about 0.70
+because most profiles have fewer than 10 relevant rows.
 
 ## 7. Demo script (3-5 min) - outline
 1. A 19-year-old in Kanpur Dehat uploads a resume. The parsed facts appear, each with its source line; the strength meter
