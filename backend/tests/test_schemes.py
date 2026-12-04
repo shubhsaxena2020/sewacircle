@@ -173,7 +173,8 @@ def test_check_groups_questions_and_counts():
         for sid in x["needed_by"]:
             assert next(s for s in out["schemes"] if s["id"] == sid)["verdict"] == "need_info"
     answered = schemes.check(prof(age=19), {"bank_account": "yes", "student": "no", "income_band": "up_to_2_5l", "category": "sc", "gender": "female"})
-    assert answered["questions"] == [] and answered["counts"]["need_info"] == 0
+    assert answered["counts"]["need_info"] == 0
+    assert {x["field"] for x in answered["questions"]} == set(schemes.DECLARED_FIELDS) and all(x["needed_by"] == [] for x in answered["questions"])   # kept so an answer can be changed
 
 
 def test_under_18_fails_the_age_rules_without_special_handling():
@@ -266,7 +267,7 @@ def test_declared_answers_change_the_verdict_but_are_never_stored(client):
     declared = {"income_band": "2_5l_to_8l", "category": "sc", "gender": "female", "student": "no", "bank_account": "yes"}
     base = client.post("/api/portal/schemes/check", json={"youth_id": "y1"}).json()
     full = client.post("/api/portal/schemes/check", json={"youth_id": "y1", "declared": declared}).json()
-    assert full["counts"] != base["counts"] and full["questions"] == []
+    assert full["counts"] != base["counts"] and all(q["needed_by"] == [] for q in full["questions"])
     # the next call without answers is back to need-info: the server kept nothing
     again = client.post("/api/portal/schemes/check", json={"youth_id": "y1"}).json()
     assert again == base

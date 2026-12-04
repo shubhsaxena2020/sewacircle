@@ -193,13 +193,26 @@ def evaluate_scheme(scheme: Mapping[str, Any], profile: Profile, declared: Mappi
             "source_url": scheme["source_url"], "checked": scheme["checked"]}
 
 
-def questions(results: list[dict[str, Any]], lang: Lang, data: Mapping[str, Any] | None = None) -> list[dict[str, Any]]:
-    """The extra facts worth asking for: only fields that a still-undecided (need_info) scheme is waiting for."""
+def rule_fields(rule: Mapping[str, Any]) -> tuple[str, ...]:
+    """The self-declared fields a rule can read."""
+    t = rule["type"]
+    return (("income_band",) if t == "income_max" else ("category",) + (("gender",) if rule.get("or_gender") else ()) if t == "category_in"
+            else ("student",) if t == "student_status" else ("bank_account",) if t == "bank_account" else ())
+
+
+def questions(results: list[dict[str, Any]], lang: Lang, data: Mapping[str, Any] | None = None,
+              declared: Mapping[str, str] | None = None) -> list[dict[str, Any]]:
+    """The extra facts worth asking for: fields a still-undecided (need_info) scheme is waiting for (``needed_by`` lists them),
+    plus fields the youth already answered (``needed_by`` empty) so an answer can be changed or cleared."""
     data = data or load()
     asked: dict[str, list[str]] = {}
     for r in results:
         for f in r["missing_fields"]:
             asked.setdefault(f, []).append(r["id"])
+    used = {f for s in data["schemes"] for r in s["rules"] for f in rule_fields(r)}
+    for f in (declared or {}):
+        if f in used:
+            asked.setdefault(f, [])
     return [{"field": f, "label": data["fields"][f]["label"][lang], "options": [{"value": o["value"], "label": o[lang]} for o in data["fields"][f]["options"]],
              "needed_by": asked[f]} for f in DECLARED_FIELDS if f in asked]
 
@@ -211,4 +224,4 @@ def check(profile: Profile, declared: Mapping[str, str] | None = None, lang: Lan
     results = [evaluate_scheme(s, profile, decl, lang, data) for s in data["schemes"]]
     counts = {v: sum(1 for r in results if r["verdict"] == v) for v in ("eligible", "need_info", "not_eligible")}
     return {"youth_id": profile.youth_id, "lang": lang, "disclaimer": data["disclaimer"][lang], "privacy": data["privacy"][lang], "counts": counts,
-            "schemes": results, "questions": questions(results, lang, data), "stored": False}
+            "schemes": results, "questions": questions(results, lang, data, decl), "stored": False}
