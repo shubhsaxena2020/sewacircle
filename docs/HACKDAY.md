@@ -29,7 +29,7 @@ Merge rule: Shubh merges; only Shubh edits `schemas.py`, `taxonomy.py`, `llm/cli
 Edit `.env`, then restart `ops\start.ps1`. Full variable list: `.env.example`.
 | Goal | Set |
 |---|---|
-| Offline demo, no key (cached answers for the sample briefs) | `SEWA_LLM_MODE=replay` (default) |
+| Offline demo, no key (cached answers for the sample briefs) | `SEWA_LLM_MODE=replay` (the default in `.env.example` and `ops\start.ps1`, so a fresh clone runs offline). **On stage set `SEWA_LLM_MODE=record`** in `.env`, see "Live vs saved AI answers" below |
 | **OpenAI** | `LLM_PROVIDER=openai`, `OPENAI_API_KEY=...`, `OPENAI_MODEL=<name from organisers>`, `SEWA_LLM_MODE=record` (cache then live) or `live`; optional `OPENAI_BASE_URL` (Azure/proxy; default `https://api.openai.com/v1`), `OPENAI_FALLBACK_MODELS=a,b` |
 | Back to the gateway | clear `LLM_PROVIDER`; uses `SEWA_LLM_BASE_URL`, `SEWA_LLM_API_KEY`, `SEWA_LLM_MODEL` |
 Check: `/api/health` reports the active `model` and `llm_mode`. A missing key or model fails fast with a clear error before any network call. The OpenAI request sends `max_completion_tokens` (no `temperature`) so current models accept it; if an organiser model rejects something, adjust `_request_body` in `llm/client.py`. Phone/email/ID numbers and person names are masked before every call (both providers). Live OpenAI calls were **not** tested (no key before the event): run one real extraction first thing, with `SEWA_LLM_MODE=record`, and watch the first error text.
