@@ -1,0 +1,498 @@
+{
+ "_comment": "Curated offline notes for Job 1 research. Sources are well-known public pages marked 'curated, verify': open them to confirm current details. No statistics are stated.",
+ "roles": [
+  {
+   "role": "web developer",
+   "aliases": [
+    "frontend developer",
+    "website developer",
+    "full stack developer"
+   ],
+   "summary": "Builds and maintains websites; entry roles usually ask for HTML, CSS, JavaScript and a small portfolio.",
+   "typical_skills": [
+    "html",
+    "css",
+    "javascript",
+    "git",
+    "react"
+   ],
+   "skill_notes": {
+    "html": "structure of every web page",
+    "css": "layout and styling",
+    "javascript": "interactivity; the main language of the browser",
+    "git": "version control, expected on any team",
+    "react": "a common library listed in entry-level job posts"
+   },
+   "sources": [
+    {
+     "title": "MDN Web Docs",
+     "url": "https://developer.mozilla.org/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "freeCodeCamp (free, public curriculum)",
+     "url": "https://www.freecodecamp.org/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "NASSCOM FutureSkills Prime",
+     "url": "https://futureskillsprime.com/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "National Career Service (NCS) portal",
+     "url": "https://www.ncs.gov.in/",
+     "note": "curated, verify"
+    }
+   ]
+  },
+  {
+   "role": "data analyst",
+   "aliases": [
+    "data analytics",
+    "business analyst",
+    "mis executive"
+   ],
+   "summary": "Cleans data, builds reports and charts and explains findings; spreadsheets and SQL come first.",
+   "typical_skills": [
+    "excel",
+    "sql",
+    "python",
+    "data analysis",
+    "statistics",
+    "tableau"
+   ],
+   "skill_notes": {
+    "excel": "most entry-level analyst work starts in spreadsheets",
+    "sql": "asking questions of databases",
+    "python": "automation and analysis once spreadsheets are not enough",
+    "data analysis": "turning raw numbers into a decision",
+    "statistics": "averages, spread and sampling basics",
+    "tableau": "dashboards (Power BI is a common alternative)"
+   },
+   "sources": [
+    {
+     "title": "NASSCOM FutureSkills Prime",
+     "url": "https://futureskillsprime.com/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "NPTEL",
+     "url": "https://nptel.ac.in/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "SWAYAM (free online courses, Government of India)",
+     "url": "https://swayam.gov.in/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "National Career Service (NCS) portal",
+     "url": "https://www.ncs.gov.in/",
+     "note": "curated, verify"
+    }
+   ]
+  },
+  {
+   "role": "digital marketing",
+   "aliases": [
+    "social media executive",
+    "seo executive",
+    "marketing associate"
+   ],
+   "summary": "Plans and runs online campaigns, content and search optimisation for a small business or NGO.",
+   "typical_skills": [
+    "social media",
+    "seo",
+    "content writing",
+    "canva",
+    "communication"
+   ],
+   "skill_notes": {
+    "social media": "posting, scheduling and reading platform reports",
+    "seo": "getting a site found in search",
+    "content writing": "clear short copy in Hindi and English",
+    "canva": "quick posters and post designs",
+    "communication": "working with clients and teammates"
+   },
+   "sources": [
+    {
+     "title": "NASSCOM FutureSkills Prime",
+     "url": "https://futureskillsprime.com/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "Media & Entertainment Skills Council",
+     "url": "https://mescindia.org/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "National Career Service (NCS) portal",
+     "url": "https://www.ncs.gov.in/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "Skill India Digital Hub",
+     "url": "https://www.skillindiadigital.gov.in/",
+     "note": "curated, verify"
+    }
+   ]
+  },
+  {
+   "role": "teaching assistant",
+   "aliases": [
+    "tutor",
+    "school assistant teacher",
+    "coaching assistant"
+   ],
+   "summary": "Supports teachers with classes, doubt-solving, material and student records.",
+   "typical_skills": [
+    "teaching",
+    "communication",
+    "english",
+    "hindi",
+    "ms office"
+   ],
+   "skill_notes": {
+    "teaching": "explaining a topic step by step",
+    "communication": "speaking clearly to a class",
+    "english": "spoken and written English",
+    "hindi": "mother-tongue explanation for first-generation learners",
+    "ms office": "worksheets, attendance and reports"
+   },
+   "sources": [
+    {
+     "title": "DIKSHA (teachers' resources, Government of India)",
+     "url": "https://diksha.gov.in/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "SWAYAM (free online courses, Government of India)",
+     "url": "https://swayam.gov.in/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "National Career Service (NCS) portal",
+     "url": "https://www.ncs.gov.in/",
+     "note": "curated, verify"
+    }
+   ]
+  },
+  {
+   "role": "community health worker",
+   "aliases": [
+    "asha worker",
+    "health volunteer",
+    "public health assistant"
+   ],
+   "summary": "Works in a village or ward on health awareness, first-level care support and record keeping.",
+   "typical_skills": [
+    "first aid",
+    "community health",
+    "communication",
+    "survey",
+    "hindi"
+   ],
+   "skill_notes": {
+    "first aid": "basic response before a clinic is reached",
+    "community health": "awareness of nutrition, immunisation and hygiene",
+    "communication": "counselling families in the local language",
+    "survey": "household visits and simple data collection",
+    "hindi": "local-language outreach"
+   },
+   "sources": [
+    {
+     "title": "National Health Mission",
+     "url": "https://nhm.gov.in/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "Healthcare Sector Skill Council",
+     "url": "https://www.healthcare-ssc.in/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "National Career Service (NCS) portal",
+     "url": "https://www.ncs.gov.in/",
+     "note": "curated, verify"
+    }
+   ]
+  },
+  {
+   "role": "accounts assistant",
+   "aliases": [
+    "accountant",
+    "bookkeeper",
+    "accounts executive"
+   ],
+   "summary": "Records transactions, prepares vouchers and bank reconciliations and supports GST filing.",
+   "typical_skills": [
+    "tally",
+    "excel",
+    "accounting",
+    "gst",
+    "bookkeeping"
+   ],
+   "skill_notes": {
+    "tally": "widely used accounting package in small businesses",
+    "excel": "reconciliation and reports",
+    "accounting": "debit and credit basics",
+    "gst": "invoice and return basics",
+    "bookkeeping": "day-to-day entries"
+   },
+   "sources": [
+    {
+     "title": "ICAI (Institute of Chartered Accountants of India)",
+     "url": "https://www.icai.org/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "National Career Service (NCS) portal",
+     "url": "https://www.ncs.gov.in/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "Skill India Digital Hub",
+     "url": "https://www.skillindiadigital.gov.in/",
+     "note": "curated, verify"
+    }
+   ]
+  },
+  {
+   "role": "field surveyor",
+   "aliases": [
+    "survey enumerator",
+    "data collector",
+    "field investigator"
+   ],
+   "summary": "Collects household or site data on a phone or paper form and reports it accurately.",
+   "typical_skills": [
+    "field survey",
+    "data entry",
+    "communication",
+    "hindi",
+    "mobile data collection"
+   ],
+   "skill_notes": {
+    "field survey": "asking standard questions the same way each time",
+    "data entry": "accurate recording",
+    "communication": "building trust at the door",
+    "hindi": "local-language interviewing",
+    "mobile data collection": "form apps such as ODK-style tools"
+   },
+   "sources": [
+    {
+     "title": "National Career Service (NCS) portal",
+     "url": "https://www.ncs.gov.in/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "MY Bharat portal (youth volunteering)",
+     "url": "https://mybharat.gov.in/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "Nehru Yuva Kendra Sangathan (NYKS)",
+     "url": "https://nyks.nic.in/",
+     "note": "curated, verify"
+    }
+   ]
+  },
+  {
+   "role": "customer support",
+   "aliases": [
+    "call centre executive",
+    "customer care executive",
+    "bpo associate"
+   ],
+   "summary": "Answers customer queries by phone, chat or email and resolves or escalates them.",
+   "typical_skills": [
+    "communication",
+    "english",
+    "hindi",
+    "typing",
+    "customer support"
+   ],
+   "skill_notes": {
+    "communication": "listening and clear replies",
+    "english": "written and spoken English for most posts",
+    "hindi": "most regional support is bilingual",
+    "typing": "chat support speed and accuracy",
+    "customer support": "ticket handling and escalation basics"
+   },
+   "sources": [
+    {
+     "title": "National Career Service (NCS) portal",
+     "url": "https://www.ncs.gov.in/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "NSDC - National Skill Development Corporation",
+     "url": "https://nsdcindia.org/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "Telecom Sector Skill Council",
+     "url": "https://tsscindia.com/",
+     "note": "curated, verify"
+    }
+   ]
+  },
+  {
+   "role": "graphic designer",
+   "aliases": [
+    "visual designer",
+    "creative designer",
+    "poster designer"
+   ],
+   "summary": "Makes posters, social posts and brand material; a small portfolio matters more than a certificate.",
+   "typical_skills": [
+    "canva",
+    "photoshop",
+    "illustrator",
+    "figma",
+    "communication"
+   ],
+   "skill_notes": {
+    "canva": "fast layouts for small organisations",
+    "photoshop": "photo editing",
+    "illustrator": "logos and vector art",
+    "figma": "screen and layout design",
+    "communication": "understanding a client brief"
+   },
+   "sources": [
+    {
+     "title": "Media & Entertainment Skills Council",
+     "url": "https://mescindia.org/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "Skill India Digital Hub",
+     "url": "https://www.skillindiadigital.gov.in/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "National Career Service (NCS) portal",
+     "url": "https://www.ncs.gov.in/",
+     "note": "curated, verify"
+    }
+   ]
+  },
+  {
+   "role": "ngo programme assistant",
+   "aliases": [
+    "programme coordinator",
+    "field coordinator",
+    "project assistant"
+   ],
+   "summary": "Helps run community programmes: scheduling, volunteers, reports and small events.",
+   "typical_skills": [
+    "project management",
+    "communication",
+    "volunteer coordination",
+    "excel",
+    "hindi"
+   ],
+   "skill_notes": {
+    "project management": "plans, dates and follow-up",
+    "communication": "working with communities and partners",
+    "volunteer coordination": "rosters and briefing volunteers",
+    "excel": "attendance and reports",
+    "hindi": "field work language"
+   },
+   "sources": [
+    {
+     "title": "MY Bharat portal (youth volunteering)",
+     "url": "https://mybharat.gov.in/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "Nehru Yuva Kendra Sangathan (NYKS)",
+     "url": "https://nyks.nic.in/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "National Career Service (NCS) portal",
+     "url": "https://www.ncs.gov.in/",
+     "note": "curated, verify"
+    }
+   ]
+  },
+  {
+   "role": "electrician apprentice",
+   "aliases": [
+    "electrician",
+    "wireman",
+    "assistant electrician"
+   ],
+   "summary": "Learns wiring, fitting and safe repair under a licensed electrician; ITI trade certificates help.",
+   "typical_skills": [
+    "electrician",
+    "first aid",
+    "communication"
+   ],
+   "skill_notes": {
+    "electrician": "wiring, fault finding and safe practice",
+    "first aid": "shock and burn response",
+    "communication": "reading a job card and reporting"
+   },
+   "sources": [
+    {
+     "title": "NCVT / ITI (DGT) portal",
+     "url": "https://ncvtmis.gov.in/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "Skill India Digital Hub",
+     "url": "https://www.skillindiadigital.gov.in/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "NSDC - National Skill Development Corporation",
+     "url": "https://nsdcindia.org/",
+     "note": "curated, verify"
+    }
+   ]
+  },
+  {
+   "role": "retail associate",
+   "aliases": [
+    "sales associate",
+    "store executive",
+    "counter sales"
+   ],
+   "summary": "Serves customers on the shop floor, handles billing and keeps stock tidy.",
+   "typical_skills": [
+    "communication",
+    "customer service",
+    "negotiation",
+    "excel",
+    "hindi"
+   ],
+   "skill_notes": {
+    "communication": "greeting and explaining products",
+    "customer service": "handling returns and complaints politely",
+    "negotiation": "discounts within store rules",
+    "excel": "stock sheets in larger stores",
+    "hindi": "local customers"
+   },
+   "sources": [
+    {
+     "title": "Retailers Association's Skill Council of India (RASCI)",
+     "url": "https://rasci.in/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "NSDC - National Skill Development Corporation",
+     "url": "https://nsdcindia.org/",
+     "note": "curated, verify"
+    },
+    {
+     "title": "National Career Service (NCS) portal",
+     "url": "https://www.ncs.gov.in/",
+     "note": "curated, verify"
+    }
+   ]
+  }
+ ]
+}
