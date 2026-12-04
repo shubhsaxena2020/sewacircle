@@ -33,7 +33,8 @@ export default function Schemes() {
     <ul className="sc-rules" aria-label={t.rules}>{s.rules.map((r, i) => <li key={i} data-status={r.status} data-rule={r.type}>
       <span className={`sc-st st-${r.status}`}>{t.status[r.status]}</span> <span className="sc-text">{r.text}</span>{r.approximate && <em className="sc-approx"> ({t.approx})</em>}</li>)}</ul>
     <p className="sc-docs"><b>{t.docs}:</b> {s.documents.join(', ')}</p>
-    <p className="sc-link"><a href={s.source_url} target="_blank" rel="noopener noreferrer" data-testid="scheme-site">{t.site}: {s.source_url.replace(/^https:\/\//, '')}</a> <small>· {t.unchecked}</small></p>
+    <p className="sc-link"><a href={s.source_url} target="_blank" rel="noopener noreferrer" data-testid="scheme-site">{t.site}: {s.source_url.replace(/^https:\/\//, '')}</a> <small>· {s.checked ? t.checkedOn(s.checked_on) : `${t.unchecked} (${s.checked_on})`} · <a href={s.source_page} target="_blank" rel="noopener noreferrer" data-testid="scheme-page">{t.pageLink}</a></small></p>
+    {s.status_note && <p className="sc-status small-caveat" data-testid="scheme-status-note">{s.status_note}</p>}
   </article>
 
   return <div className="page-shell schemes-page">
