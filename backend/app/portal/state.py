@@ -1,7 +1,7 @@
 """One place to reset every in-memory portal store (used by /api/demo/reset and /api/portal/reset)."""
 from __future__ import annotations
 
-from . import agent, profiles, record, scamshield, seed
+from . import agent, profiles, record, scamshield, seed, teams
 
 
 def reset_all() -> None:
@@ -9,4 +9,5 @@ def reset_all() -> None:
     profiles.reset()
     record.reset()
     agent.reset_store()
+    teams.reset()
     scamshield.reset()           # scam-shield releases belong to the postings they released

@@ -807,9 +807,10 @@ def run_eval() -> Any:
 
 from .portal.api import router as portal_router  # noqa: E402
 app.include_router(portal_router)
-from .portal import agent_api, wiring  # noqa: E402
+from .portal import agent_api, teams_api, wiring  # noqa: E402
 agent_api.set_deps(wiring.build_deps())
 app.include_router(agent_api.router)
+app.include_router(teams_api.router)
 
 
 # Serve the production frontend build (npm run build) when present: one command demo.
