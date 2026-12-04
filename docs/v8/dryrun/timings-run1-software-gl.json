@@ -1,0 +1,257 @@
+{
+  "base": "http://localhost:5283",
+  "mode": "mock (?mock=1, frontend only)",
+  "viewport": "1440x900 headless chromium",
+  "total_ms": 53355,
+  "steps": [
+    {
+      "beat": "1 V0 story",
+      "step": "open / (Story)",
+      "ms": 986,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "1 V0 story",
+      "step": "click \"Plan the crew\" -> crew shown",
+      "ms": 1254,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "1 V0 story",
+      "step": "verdict section visible (READY)",
+      "ms": 5976,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "1 V0 story",
+      "step": "gap section: NOT READY + recruit request",
+      "ms": 17015,
+      "ok": false,
+      "error": "locator.waitFor: Timeout 15000ms exceeded.",
+      "workaround": null
+    },
+    {
+      "beat": "1 V0 story",
+      "step": "click drop a volunteer -> result",
+      "ms": 8111,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "1b V0 console",
+      "step": "open /console",
+      "ms": 1470,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "1b V0 console",
+      "step": "Hindi sample -> Extract roles -> draft shown",
+      "ms": 1589,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "1b V0 console",
+      "step": "Build crew -> crew board",
+      "ms": 1518,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "1b V0 console",
+      "step": "Evidence tab -> Draft contribution cards",
+      "ms": 2098,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "1b V0 console",
+      "step": "host role: Confirm first card",
+      "ms": 342,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "1b V0 console",
+      "step": "Ledger tab -> Verify hash chain -> \"Chain verified\"",
+      "ms": 750,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "2 pathway",
+      "step": "open /profile, fill age and interests",
+      "ms": 699,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "2 pathway",
+      "step": "upload resume -> facts",
+      "ms": 1081,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "2 pathway",
+      "step": "open /pathway: 6 types, locked fellowship",
+      "ms": 1075,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "2 pathway",
+      "step": "join a drive",
+      "ms": 220,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "2 pathway",
+      "step": "what-if: click first skill chip -> result",
+      "ms": 431,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "2 pathway",
+      "step": "host confirms 14 h (role switch + form)",
+      "ms": 1099,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "2 pathway",
+      "step": "/pathway: fellowship unlocked",
+      "ms": 1071,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "3 scam shield",
+      "step": "open /trust: held scam-pattern postings",
+      "ms": 544,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "3 scam shield",
+      "step": "\"rules + AI check\" badge visible (expected NOT in mock)",
+      "ms": 3,
+      "ok": false,
+      "error": "no scam-check badge in mock mode (the AI layer needs a live model)",
+      "workaround": "cannot be shown in mock; needs live model (see DEMO-SCRIPT)"
+    },
+    {
+      "beat": "4 passport",
+      "step": "/profile: Issue my passport -> QR",
+      "ms": 1083,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "4 passport",
+      "step": "open verify link -> Valid",
+      "ms": 1062,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "5 agent + truth gate",
+      "step": "open /agent, tick consent, save mandate",
+      "ms": 792,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "5 agent + truth gate",
+      "step": "Research my field (offline provider)",
+      "ms": 894,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "5 agent + truth gate",
+      "step": "Run overnight -> digest",
+      "ms": 1037,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "5 agent + truth gate",
+      "step": "held (fabricated) resume: red line + HELD badge",
+      "ms": 342,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "5 agent + truth gate",
+      "step": "applied resume: PASS + fact chip hover",
+      "ms": 365,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    },
+    {
+      "beat": "5 agent + truth gate",
+      "step": "withdraw one application",
+      "ms": 448,
+      "ok": true,
+      "error": null,
+      "workaround": null
+    }
+  ],
+  "over_3s": [
+    {
+      "step": "verdict section visible (READY)",
+      "ms": 5976
+    },
+    {
+      "step": "gap section: NOT READY + recruit request",
+      "ms": 17015
+    },
+    {
+      "step": "click drop a volunteer -> result",
+      "ms": 8111
+    }
+  ],
+  "failed": [
+    {
+      "step": "gap section: NOT READY + recruit request",
+      "error": "locator.waitFor: Timeout 15000ms exceeded."
+    },
+    {
+      "step": "\"rules + AI check\" badge visible (expected NOT in mock)",
+      "error": "no scam-check badge in mock mode (the AI layer needs a live model)"
+    }
+  ],
+  "page_problems": []
+}
