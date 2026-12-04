@@ -6,7 +6,7 @@ import path from 'node:path'
 const base = process.env.BASE_URL ?? 'http://127.0.0.1:5173'
 const out = path.resolve(process.env.SCREENSHOT_DIR ?? path.join('..', 'docs', 'screens', 'v5', '..', 'v6'))
 await mkdir(out, { recursive: true })
-const browser = await chromium.launch({ headless: true })
+const browser = await chromium.launch({ headless: true, args: process.env.E2E_GPU === '0' ? [] : ['--use-angle=d3d11', '--enable-gpu-rasterization', '--ignore-gpu-blocklist'] })   // GPU, not software GL: the 3D scene overheated laptop 2
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })
 await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base })
 const page = await context.newPage()
