@@ -6,10 +6,11 @@ ok  5 organiser saw the breakdown and decided in_crew for both
 ok  6 youth confirmed both
 ok  7 host attended and confirmed both: 8 verified hours
 ok  8 internship unlocked
-ok  9 passport SP-B2AB964337 issued, QR rendered, /passport page Valid, tampered copy Not valid
+ok  9 passport SP-C8A88B792D issued, QR rendered, /passport page Valid, tampered copy Not valid
 ok  10 agent: mandate saved, overnight run, digest has applied, enrolled, queued and skipped with reasons
 ok  11 tailored resume: ATS bars, 8 lines each citing facts
 ok  12 withdrew "Sample: Remote web content internship (modelled on AICTE internship portal)", approved the queued fellowship (it is now applied)
 ok  13 internship applicants view shows a valid Seva Passport
 ok  14 Hindi on agent and pathway pages: no layout break
+ok  15 final demo reset leaves no posted opportunities
 PASSED
