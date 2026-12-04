@@ -1,5 +1,5 @@
 // Organiser panel: form balanced teams for a community project, read why each person was placed, lock or swap people and re-solve, confirm.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ApiError } from './api'
 import { useUi } from './ui-context'
 import { teamsApi } from './teamsApi'
@@ -15,9 +15,11 @@ export default function Teams({ opportunityId }: { opportunityId?: string }) {
   const [view, setView] = useState<TeamsView | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const lastProp = useRef('')
 
   useEffect(() => { teamsApi.opportunities().then(r => setOpps(r.opportunities)).catch(e => setError((e as Error).message)) }, [])
-  useEffect(() => { if (opportunityId && opps.some(o => o.id === opportunityId)) setOppId(opportunityId) }, [opportunityId, opps])
+  // follow the page's own drive picker, but only when IT changes (a refreshed list must not undo the organiser's choice here)
+  useEffect(() => { if (opportunityId && opportunityId !== lastProp.current && opps.some(o => o.id === opportunityId)) { lastProp.current = opportunityId; setOppId(opportunityId) } }, [opportunityId, opps])
   useEffect(() => { if (!oppId && opps.length) setOppId(opps[0].id) }, [oppId, opps])
   useEffect(() => {
     if (!oppId) return

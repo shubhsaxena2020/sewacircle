@@ -32,30 +32,30 @@ and can only improve its own objective; it is not guaranteed to improve every in
 |---|---|---|---|---|---|---|---|---|
 | n12 flat, 2 districts, 35% exp | random | 0.50 | 0.33 | 0.67 | 2.00 | 0.00 | 0.00 | 0 |
 |  | greedy | 0.50 | 0.33 | 0.33 | 1.44 | 1.67 | 0.00 | 0 |
-|  | solver | 0.53 | 0.00 | 0.33 | 1.44 | 1.67 | 0.00 | 47 |
+|  | solver | 0.53 | 0.00 | 0.33 | 1.44 | 1.67 | 0.00 | 45 |
 | n24 flat, 3 districts, 25% exp | random | 0.58 | 0.67 | 1.67 | 2.44 | 0.33 | 0.00 | 0 |
 |  | greedy | 0.69 | 1.00 | 1.00 | 1.56 | 3.00 | 0.00 | 0 |
-|  | solver | 0.75 | 1.33 | 1.00 | 1.33 | 4.00 | 0.00 | 2025 |
+|  | solver | 0.75 | 1.33 | 1.00 | 1.33 | 4.00 | 0.00 | 2022 |
 | n24 skewed, 3 districts, 25% exp | random | 0.32 | 0.00 | 2.33 | 2.33 | 0.67 | 0.00 | 0 |
 |  | greedy | 0.38 | 0.00 | 1.33 | 1.61 | 2.67 | 0.00 | 0 |
-|  | solver | 0.38 | 0.00 | 1.33 | 1.33 | 4.00 | 0.00 | 2022 |
+|  | solver | 0.38 | 0.00 | 1.33 | 1.33 | 4.00 | 0.00 | 2018 |
 | n48 skewed, 4 districts, 15% exp | random | 0.37 | 0.00 | 5.33 | 2.75 | 0.33 | 0.00 | 0 |
 |  | greedy | 0.41 | 0.00 | 4.67 | 1.75 | 3.67 | 0.00 | 1 |
-|  | solver | 0.42 | 0.67 | 4.67 | 1.69 | 4.33 | 0.00 | 2054 |
+|  | solver | 0.42 | 0.67 | 4.67 | 1.69 | 4.33 | 0.00 | 2061 |
 | n96 skewed, 4 districts, 30% exp | random | 0.33 | 0.33 | 5.67 | 2.76 | 0.67 | 0.00 | 0 |
-|  | greedy | 0.37 | 0.00 | 0.00 | 1.57 | 11.33 | 0.00 | 3 |
-|  | solver | 0.37 | 0.00 | 0.00 | 1.56 | 11.67 | 0.00 | 2198 |
+|  | greedy | 0.37 | 0.00 | 0.00 | 1.57 | 11.33 | 0.00 | 9 |
+|  | solver | 0.37 | 0.00 | 0.00 | 1.56 | 11.67 | 0.00 | 2214 |
 | n24 skewed, 4 districts, 25% exp (remote) | random | 0.39 | 0.00 | 1.67 | 2.61 | 0.00 | 0.00 | 0 |
 |  | greedy | 0.42 | 0.00 | 0.67 | 3.11 | 0.00 | 0.00 | 0 |
-|  | solver | 0.42 | 0.00 | 0.67 | 3.22 | 0.00 | 0.00 | 2022 |
+|  | solver | 0.42 | 0.00 | 0.67 | 3.22 | 0.00 | 0.00 | 2021 |
 
 ## Per-scenario comparison (generated from the table above)
 
 - n12 flat, 2 districts, 35% exp: skill coverage: solver better than greedy (0.53 vs 0.50, random 0.50); teams without an experienced member: solver ties greedy (0.33 vs 0.33, random 0.67); size variance: solver ties greedy (0.00 vs 0.00, random 0.00); district rule (co-locate): solver ties greedy (1.44 vs 1.44, random 2.00).
 - n24 flat, 3 districts, 25% exp: skill coverage: solver better than greedy (0.75 vs 0.69, random 0.58); teams without an experienced member: solver ties greedy (1.00 vs 1.00, random 1.67); size variance: solver ties greedy (0.00 vs 0.00, random 0.00); district rule (co-locate): solver better than greedy (1.33 vs 1.56, random 2.44).
 - n24 skewed, 3 districts, 25% exp: skill coverage: solver ties greedy (0.38 vs 0.38, random 0.32); teams without an experienced member: solver ties greedy (1.33 vs 1.33, random 2.33); size variance: solver ties greedy (0.00 vs 0.00, random 0.00); district rule (co-locate): solver better than greedy (1.33 vs 1.61, random 2.33).
-- n48 skewed, 4 districts, 15% exp: skill coverage: solver better than greedy (0.42 vs 0.41, random 0.37); teams without an experienced member: solver ties greedy (4.67 vs 4.67, random 5.33); size variance: solver ties greedy (0.00 vs 0.00, random 0.00); district rule (co-locate): solver better than greedy (1.69 vs 1.75, random 2.75).
-- n96 skewed, 4 districts, 30% exp: skill coverage: solver ties greedy (0.37 vs 0.37, random 0.33); teams without an experienced member: solver ties greedy (0.00 vs 0.00, random 5.67); size variance: solver ties greedy (0.00 vs 0.00, random 0.00); district rule (co-locate): solver better than greedy (1.56 vs 1.57, random 2.76).
+- n48 skewed, 4 districts, 15% exp: skill coverage: solver ties greedy (0.42 vs 0.41, random 0.37); teams without an experienced member: solver ties greedy (4.67 vs 4.67, random 5.33); size variance: solver ties greedy (0.00 vs 0.00, random 0.00); district rule (co-locate): solver better than greedy (1.69 vs 1.75, random 2.75).
+- n96 skewed, 4 districts, 30% exp: skill coverage: solver ties greedy (0.37 vs 0.37, random 0.33); teams without an experienced member: solver ties greedy (0.00 vs 0.00, random 5.67); size variance: solver ties greedy (0.00 vs 0.00, random 0.00); district rule (co-locate): solver ties greedy (1.56 vs 1.57, random 2.76).
 - n24 skewed, 4 districts, 25% exp (remote): skill coverage: solver ties greedy (0.42 vs 0.42, random 0.39); teams without an experienced member: solver ties greedy (0.67 vs 0.67, random 1.67); size variance: solver ties greedy (0.00 vs 0.00, random 0.00); district rule (mix): solver better than greedy (3.22 vs 3.11, random 2.61).
 
 ## Caveats
@@ -66,6 +66,8 @@ and can only improve its own objective; it is not guaranteed to improve every in
 - Greedy uses the solver's own weights and the solver is warm-started from the greedy assignment, so ties are expected wherever greedy is
   already near-optimal for the solver's objective. Read the generated comparison above for where the solver is strictly better, tied or worse;
   "worse" on a single metric can happen because the solver optimises one weighted sum (it may give up a little of one metric for another).
+- "Full-cover teams" is not optimised directly: the solver maximises the number of (team, required skill) pairs covered, so it can have a higher mean
+  coverage with fewer fully covered teams (compare the two columns). Differences below 0.02 count as ties in the generated comparison.
 - The solver can return a FEASIBLE rather than OPTIMAL answer when the 2 s limit is reached (largest pool); the quality numbers are for
   what it returned.
 - The skill and experience definitions are the product's own (verified hours, canonical skill terms); the metrics measure how well teams

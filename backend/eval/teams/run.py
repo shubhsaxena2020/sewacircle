@@ -20,6 +20,7 @@ from app.portal.teams import EXPERIENCED_HOURS, Member, greedy_assign, solve, te
 SEEDS = (1, 2, 3)
 TARGET_SIZE = 4
 TIME_LIMIT_S = 2.0
+TIE = 0.02          # differences smaller than this (in the table's own units) are reported as ties
 UNIVERSE = ["documentation_reporting", "event_coordination", "photography_video", "graphic_design", "teaching_literacy",
             "first_aid", "community_mobilisation", "tech_digital_support", "team_leadership", "hindi_fluent"]
 TARGETS = UNIVERSE[:4]
@@ -120,15 +121,15 @@ def verdicts(results: dict) -> list[str]:
         for key, label, higher_better in (("coverage_avg", "skill coverage", True), ("teams_without_experienced", "teams without an experienced member", False),
                                           ("size_variance", "size variance", False)):
             d = s[key] - g[key]
-            better = d > 1e-9 if higher_better else d < -1e-9
-            worse = d < -1e-9 if higher_better else d > 1e-9
+            better = d > TIE if higher_better else d < -TIE
+            worse = d < -TIE if higher_better else d > TIE
             notes.append(f"{label}: " + ("solver better than greedy" if better else "solver WORSE than greedy" if worse else "solver ties greedy")
                          + f" ({s[key]:.2f} vs {g[key]:.2f}, random {r[key]:.2f})")
         key = "districts_per_team_avg"
         want_low = mode == "onsite"
         d = s[key] - g[key]
-        better = d < -1e-9 if want_low else d > 1e-9
-        worse = d > 1e-9 if want_low else d < -1e-9
+        better = d < -TIE if want_low else d > TIE
+        worse = d > TIE if want_low else d < -TIE
         notes.append("district rule (" + ("co-locate" if want_low else "mix") + "): " + ("solver better than greedy" if better else "solver WORSE than greedy" if worse else "solver ties greedy")
                      + f" ({s[key]:.2f} vs {g[key]:.2f}, random {r[key]:.2f})")
         out.append(f"- {name}: " + "; ".join(notes) + ".")
@@ -179,6 +180,8 @@ and can only improve its own objective; it is not guaranteed to improve every in
 - Greedy uses the solver's own weights and the solver is warm-started from the greedy assignment, so ties are expected wherever greedy is
   already near-optimal for the solver's objective. Read the generated comparison above for where the solver is strictly better, tied or worse;
   "worse" on a single metric can happen because the solver optimises one weighted sum (it may give up a little of one metric for another).
+- "Full-cover teams" is not optimised directly: the solver maximises the number of (team, required skill) pairs covered, so it can have a higher mean
+  coverage with fewer fully covered teams (compare the two columns). Differences below {tie:g} count as ties in the generated comparison.
 - The solver can return a FEASIBLE rather than OPTIMAL answer when the {limit:g} s limit is reached (largest pool); the quality numbers are for
   what it returned.
 - The skill and experience definitions are the product's own (verified hours, canonical skill terms); the metrics measure how well teams
@@ -199,7 +202,7 @@ def main() -> None:
     if not args.no_write:
         out = Path(__file__).resolve().parents[3] / "docs" / "TEAMS-EVAL.md"
         out.write_text(DOC.format(seeds=", ".join(map(str, SEEDS)), nseeds=len(SEEDS), limit=TIME_LIMIT_S, size=TARGET_SIZE,
-                                  hours=EXPERIENCED_HOURS, table=tbl, verdicts=ver), encoding="utf-8")
+                                  hours=EXPERIENCED_HOURS, tie=TIE, table=tbl, verdicts=ver), encoding="utf-8")
         print(f"\nwrote {out}")
 
 
