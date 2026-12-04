@@ -26,6 +26,11 @@ export function simNow(counter: number, base = SIM_BASE_DATE): string {
   const day = new Date(Date.UTC(y, m - 1, d + Math.max(0, counter) + 1))
   return `${day.toISOString().slice(0, 10)}T06:00:00+05:30`
 }
+/** "Simulated night of 8 Dec 2026" for the agent's simulated clock at `counter` (the night before simNow(counter)). */
+export const simNightDate = (counter: number, base = SIM_BASE_DATE) => {
+  const [y, m, d] = base.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d + Math.max(0, counter))).toISOString()
+}
 export const stepClock = (counter: number) => Math.max(0, counter) + 1
 
 // ---- passport as a URL ----
@@ -42,6 +47,10 @@ export function b64urlDecode(text: string): string {
 }
 /** `raw` is the passport JSON text exactly as the server issued it (see portalApi.issuePassport). */
 export const passportUrl = (origin: string, passportId: string, raw: string) => `${origin}/passport/${passportId}#${b64urlEncode(raw)}`
+/** Base URL a phone can reach: the server's PUBLIC_BASE_URL when set, else the page's own origin. */
+export const publicBase = (configured: string | null | undefined, origin: string) => (configured?.trim() || origin).replace(/\/+$/, '')
+/** The verify link the QR carries: only the passport id (a full passport in the URL would make a QR of version 16 and up). */
+export const passportIdUrl = (configured: string | null | undefined, origin: string, passportId: string) => `${publicBase(configured, origin)}/passport/${encodeURIComponent(passportId)}`
 /** Returns the raw JSON text and the parsed passport, or null when the hash is not a passport. */
 export function parsePassportHash(hash: string): { passport: Passport; raw: string } | null {
   try {
@@ -93,4 +102,25 @@ export const clampDays = (d: number) => Math.max(1, Math.min(MAX_MANDATE_DAYS, M
 export function expiryFrom(startIso: string, days: number): string {
   const t = new Date(startIso).getTime() + clampDays(days) * 86400000
   return new Date(t).toISOString()
+}
+
+// ---- real-world times are shown in India time (IST), whatever the browser's own zone ----
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const IST_PARTS = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+function istParts(iso: string) {
+  // A timestamp without a zone is a server UTC value from an older build; treat it as UTC, never as the viewer's local time.
+  const d = new Date(/(Z|[+-]\d\d:?\d\d)$/i.test(iso) ? iso : iso + 'Z')
+  if (Number.isNaN(d.getTime())) return null
+  const p = Object.fromEntries(IST_PARTS.formatToParts(d).map(x => [x.type, x.value])) as Record<string, string>
+  return { day: Number(p.day), month: MONTHS[Number(p.month) - 1], year: p.year, hour: p.hour, minute: p.minute }
+}
+/** "5 Dec 2026, 02:30 IST" */
+export function formatIst(iso: string): string {
+  const p = istParts(iso)
+  return p ? `${p.day} ${p.month} ${p.year}, ${p.hour}:${p.minute} IST` : iso
+}
+/** "5 Dec 2026" (the IST calendar day) */
+export function formatIstDate(iso: string): string {
+  const p = istParts(iso)
+  return p ? `${p.day} ${p.month} ${p.year}` : iso
 }

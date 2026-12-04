@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useUi } from './ui-context'
-import { agent, errText, getYouthId, portal } from './portalApi'
-import { passportUrl } from './pathwayLogic'
+import { agent, errText, getYouthId, MOCK, portal, publicBaseUrl } from './portalApi'
+import { formatIst, passportIdUrl, passportUrl } from './pathwayLogic'
 import { fileToBase64 } from './pathwayShared'
 import type { Education, Fact, Opportunity, Passport, Profile as ProfileT, VerifiedRecord } from './portalTypes'
 import StrengthMeter from './StrengthMeter'
@@ -99,7 +99,8 @@ export default function Profile() {
   const issue = () => run('issue', async () => {
     const { passport: p, raw } = await agent.issuePassport(youthId)
     setPassport(p)
-    const url = passportUrl(location.origin, p.passport_id, raw)
+    // Mock mode has no server to look the id up on, so it keeps the passport in the URL hash; the real stack carries only the id.
+    const url = MOCK ? passportUrl(location.origin, p.passport_id, raw) : passportIdUrl(await publicBaseUrl(), location.origin, p.passport_id)
     try { const QR = await import('qrcode'); setQr({ url, img: await QR.toDataURL(url, { width: 240, margin: 1, errorCorrectionLevel: 'L' }) }) } catch { setQr({ url, img: null }) }
   })
 
@@ -160,7 +161,7 @@ export default function Profile() {
           <div><span className="kicker">SevaSetu · {t.passport}</span>
             <p>{t.passportId}: <b data-testid="passport-id">{passport.passport_id}</b></p>
             <p>{t.total}: <b>{passport.claims.hours ?? record?.hours ?? 0}</b> · {passport.claims.label ?? profile?.label ?? ''}</p>
-            <p>{t.issued}: {passport.issued_at.slice(0, 10)}</p>
+            <p>{t.issued}: <span data-testid="passport-issued">{formatIst(passport.issued_at)}</span></p>
             <p className="pf-verify">{t.verifyLink}: <a href={qr.url} data-testid="verify-link">{qr.url.slice(0, 70)}…</a></p></div>
           {qr.img ? <img src={qr.img} width={240} height={240} alt={t.qrAlt} data-testid="passport-qr" /> : <p className="callout" role="status">{t.qrFail}<br /><code className="pf-url">{qr.url}</code></p>}
         </div>}

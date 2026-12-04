@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { useUi } from './ui-context'
 import { agent, errText, getYouthId, portal } from './portalApi'
-import { atsBar, clampDays, expiryFrom, groupByKind, MAX_MANDATE_DAYS, PERMISSION_TABLE, permissionFor, SIM_BASE_DATE, simNow, stepClock } from './pathwayLogic'
+import { atsBar, clampDays, expiryFrom, formatIst, formatIstDate, groupByKind, simNightDate, MAX_MANDATE_DAYS, PERMISSION_TABLE, permissionFor, SIM_BASE_DATE, simNow, stepClock } from './pathwayLogic'
 import { KIND_LABEL, TYPE_LABEL, TYPE_ONE } from './pathwayShared'
 import { OPP_TYPES, type Digest, type DigestItem, type Fact, type Mandate, type OppType, type Profile, type ResearchResult, type TailoredResume } from './portalTypes'
 import './pathway.css'
@@ -18,7 +18,7 @@ const L = {
     consentTick: 'I have read this and I agree', save: 'Save mandate', saving: 'Saving…', saved: 'Mandate saved', consentNeeded: 'Tick the agreement first.', noTypes: 'Choose at least one type.',
     minorNote: 'Under 18: your agent only suggests; you tap to apply, with guardian consent.', permTitle: 'What is automatic and what needs your tap', permType: 'Type', permAdult: '18 and over', permMinor: 'Under 18', auto: 'Automatic', one_tap: 'One tap from you', suggest_only: 'Suggest only', hidden: 'Hidden',
     research: 'Job 1: research your field', researchSub: 'Reads about roles and skills in your target field. It never searches for you as a person.', researchBtn: 'Research my field', researching: 'Researching…', provider: 'Source', gaps: 'Skill gaps', roles: 'Roles to look at', sources: 'Sources',
-    run: 'Job 2: run overnight', runSub: 'Simulates the agent working while you sleep. The clock below is simulated, not real.', simLabel: 'Simulated time', runBtn: 'Run overnight', running: 'Running…', ranNone: 'Nothing new to do tonight.', ranCount: (n: number) => `${n} actions in the log`,
+    run: 'Job 2: run overnight', runSub: 'Simulates the agent working while you sleep. The clock below is simulated, not real.', simLabel: 'Simulated clock', simNight: 'Simulated night of', simSends: 'agent sends at', simTag: 'simulated', logAt: 'Log shown at (real time)', runBtn: 'Run overnight', running: 'Running…', ranNone: 'Nothing new to do tonight.', ranCount: (n: number) => `${n} actions in the log`,
     digest: 'Night Shift log', digestEmpty: 'No actions yet. Save a mandate and run overnight.', caps: 'Daily cap', used: 'used', left: 'left', expires: 'Mandate expires', undo: 'Undo last night', withdraw: 'Withdraw', withdrawn: 'Withdrawn', approve: 'Approve (one tap)', view: 'View tailored resume',
     viewer: 'Tailored resume', close: 'Close', gate: 'Truth gate', pass: 'PASS', held: 'HELD', ats: 'ATS keyword coverage', before: 'before', after: 'after', gapsTitle: 'Keywords you have no true fact for (never added)', gapsNone: 'None. Every keyword is backed by a fact.',
     chipHint: 'Hover or select a fact chip to see the true fact behind the line.', factText: 'Fact', problems: 'Problems', heldNote: 'This line was blocked: it claims something not in your facts. It will not be sent.', onlyTrue: 'Lines may only reword your true facts.',
@@ -33,7 +33,7 @@ const L = {
     consentTick: 'मैंने पढ़ लिया और मैं सहमत हूँ', save: 'अनुमति सहेजें', saving: 'सहेज रहे हैं…', saved: 'अनुमति सहेजी गई', consentNeeded: 'पहले सहमति पर टिक करें।', noTypes: 'कम से कम एक प्रकार चुनें।',
     minorNote: '18 से कम: आपका एजेंट केवल सुझाव देता है; आप अभिभावक की सहमति से स्वयं टैप करके आवेदन करते हैं।', permTitle: 'क्या अपने-आप होगा और किसमें आपका टैप चाहिए', permType: 'प्रकार', permAdult: '18 और अधिक', permMinor: '18 से कम', auto: 'स्वचालित', one_tap: 'आपका एक टैप', suggest_only: 'केवल सुझाव', hidden: 'छिपा',
     research: 'काम 1: अपने क्षेत्र पर शोध', researchSub: 'लक्षित क्षेत्र की भूमिकाओं और कौशल के बारे में पढ़ता है। आप पर कभी खोज नहीं करता।', researchBtn: 'मेरे क्षेत्र पर शोध करें', researching: 'शोध हो रहा है…', provider: 'स्रोत', gaps: 'कौशल अंतर', roles: 'देखने योग्य भूमिकाएँ', sources: 'स्रोत',
-    run: 'काम 2: रात भर चलाएँ', runSub: 'एजेंट के रात में काम करने का अनुकरण। नीचे की घड़ी नकली है।', simLabel: 'अनुकरणित समय', runBtn: 'रात भर चलाएँ', running: 'चल रहा है…', ranNone: 'आज रात करने को कुछ नया नहीं।', ranCount: (n: number) => `लॉग में ${n} कार्य`,
+    run: 'काम 2: रात भर चलाएँ', runSub: 'एजेंट के रात में काम करने का अनुकरण। नीचे की घड़ी नकली है।', simLabel: 'अनुकरणित घड़ी', simNight: 'अनुकरणित रात', simSends: 'एजेंट भेजता है', simTag: 'अनुकरणित', logAt: 'लॉग का समय (असली)', runBtn: 'रात भर चलाएँ', running: 'चल रहा है…', ranNone: 'आज रात करने को कुछ नया नहीं।', ranCount: (n: number) => `लॉग में ${n} कार्य`,
     digest: 'रात की पाली का लॉग', digestEmpty: 'अभी कोई कार्य नहीं। अनुमति सहेजें और रात भर चलाएँ।', caps: 'दैनिक सीमा', used: 'उपयोग', left: 'शेष', expires: 'अनुमति समाप्त', undo: 'पिछली रात पलटें', withdraw: 'वापस लें', withdrawn: 'वापस लिया', approve: 'स्वीकृत करें (एक टैप)', view: 'अनुकूलित रिज़्यूमे देखें',
     viewer: 'अनुकूलित रिज़्यूमे', close: 'बंद करें', gate: 'सत्य-जाँच', pass: 'पास', held: 'रोका', ats: 'ATS कीवर्ड कवरेज', before: 'पहले', after: 'बाद', gapsTitle: 'ऐसे कीवर्ड जिनका आपके पास सच्चा तथ्य नहीं (कभी नहीं जोड़े जाते)', gapsNone: 'कोई नहीं। हर कीवर्ड किसी तथ्य पर टिका है।',
     chipHint: 'पंक्ति के पीछे का सच्चा तथ्य देखने के लिए तथ्य-चिप पर जाएँ या चुनें।', factText: 'तथ्य', problems: 'समस्याएँ', heldNote: 'यह पंक्ति रोकी गई: इसमें ऐसा दावा है जो आपके तथ्यों में नहीं। यह नहीं भेजी जाएगी।', onlyTrue: 'पंक्तियाँ केवल आपके सच्चे तथ्यों को नए शब्दों में कह सकती हैं।',
@@ -84,14 +84,16 @@ export default function Agent() {
   const [mandateSaved, setMandateSaved] = useState(false)
   const [research, setResearch] = useState<ResearchResult | null>(null)
   const [counter, setCounter] = useState(readCounter)
-  const [digest, setDigest] = useState<Digest | null>(null)
+  const [digest, setDigestState] = useState<Digest | null>(null)
+  const [logAt, setLogAt] = useState(() => new Date().toISOString())
+  const setDigest = useCallback((d: Digest | null) => { setDigestState(d); setLogAt(new Date().toISOString()) }, [])
   const [facts, setFacts] = useState<Map<string, Fact>>(new Map())
   const [viewing, setViewing] = useState<{ tr: TailoredResume; title: string } | null>(null)
   const [busy, setBusy] = useState('')
   const [msg, setMsg] = useState('')
   const [error, setError] = useState('')
 
-  const refresh = useCallback(async (c?: number) => { const n = c ?? readCounter(); setDigest(await agent.digest(youthId, n > 0 ? simNow(n - 1) : undefined)) }, [youthId])
+  const refresh = useCallback(async (c?: number) => { const n = c ?? readCounter(); setDigest(await agent.digest(youthId, n > 0 ? simNow(n - 1) : undefined)) }, [youthId, setDigest])
   useEffect(() => {
     let live = true
     portal.getProfile(youthId).then(p => { if (live) { setProfile(p); if (p) setFacts(m => new Map([...m, ...p.facts.map(f => [f.id, f] as const)])) } }).catch(e => { setProfile(null); setError(errText(e)) })
@@ -185,13 +187,13 @@ export default function Agent() {
 
       <section className="work-panel" aria-labelledby="ag-run">
         <h2 id="ag-run">{t.run}</h2><p className="small-caveat">{t.runSub}</p>
-        <p className="sim-clock">{t.simLabel}: <b data-testid="sim-time">{simNow(counter).replace('T', ' ').replace(':00+05:30', ' IST')}</b></p>
+        <p className="sim-clock">{t.simLabel}: <b data-testid="sim-time">{t.simNight} {formatIstDate(simNightDate(counter))} · {t.simSends} {formatIst(simNow(counter))} ({t.simTag})</b></p>
         <button type="button" className="btn" onClick={runNight} disabled={busy !== '' || !mandateSaved || !profile}>{busy === 'run' ? t.running : t.runBtn}</button>
       </section>
 
       <section className="work-panel ag-digest" aria-labelledby="ag-d">
-        <div className="ag-digest-head"><h2 id="ag-d">{t.digest}</h2><button type="button" className="btn ghost" onClick={undo} disabled={busy !== '' || !digest?.items.some(a => !a.withdrawn)}>{t.undo}</button></div>
-        {caps && <p className="caps" data-testid="caps">{t.caps}: <b>{caps.used_today}</b> / {caps.max_per_day} {t.used}, <b>{Math.max(0, caps.max_per_day - caps.used_today)}</b> {t.left}{digest?.mandate && <> · {t.expires}: {digest.mandate.expires_at.slice(0, 10)}</>}</p>}
+        <div className="ag-digest-head"><div><h2 id="ag-d">{t.digest}</h2><small className="small-caveat" data-testid="digest-real-time">{t.logAt}: {formatIst(logAt)}</small></div><button type="button" className="btn ghost" onClick={undo} disabled={busy !== '' || !digest?.items.some(a => !a.withdrawn)}>{t.undo}</button></div>
+        {caps && <p className="caps" data-testid="caps">{t.caps}: <b>{caps.used_today}</b> / {caps.max_per_day} {t.used}, <b>{Math.max(0, caps.max_per_day - caps.used_today)}</b> {t.left}{digest?.mandate && <> · {t.expires} ({t.simTag}): {formatIstDate(digest.mandate.expires_at)}</>}</p>}
         <div aria-live="polite">
           {groups.length === 0 && <p className="empty-state">{t.digestEmpty}</p>}
           {groups.map(g => <div key={g.kind} className={`dg dg-${g.kind}`} data-kind={g.kind}><h3>{KIND_LABEL[lang][g.kind]} <span>{g.items.length}</span></h3>

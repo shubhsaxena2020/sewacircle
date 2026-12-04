@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useParams } from 'react-router'
 import { useUi } from './ui-context'
-import { agent, errText } from './portalApi'
-import { parsePassportHash } from './pathwayLogic'
+import { agent, errText, MOCK, passportById } from './portalApi'
+import { formatIst, parsePassportHash } from './pathwayLogic'
 import type { Passport } from './portalTypes'
 import './pathway.css'
 
@@ -21,13 +21,18 @@ export default function PassportVerify() {
   const [result, setResult] = useState<{ valid: boolean; reason: string } | null>(null)
   useEffect(() => {
     let live = true
+    setPass(null); setResult(null)
+    // A link with a hash carries the passport itself (mock mode, older links). A bare /passport/:id link, as the QR carries, is
+    // fetched from the server by id; either way the signature is then checked server-side.
     const parsed = parsePassportHash(hash)
-    const p = parsed?.passport ?? null
-    setPass(p); setResult(null)
-    if (!p) { setResult({ valid: false, reason: t.unreadable }); return }
-    agent.verifyPassport(parsed!.raw).then(r => { if (live) setResult(r) }).catch(e => { if (live) setResult({ valid: false, reason: errText(e) }) })
+    const source = parsed ? Promise.resolve(parsed) : (id && !MOCK ? passportById(id) : Promise.reject(new Error(t.unreadable)))
+    source.then(got => {
+      if (!live) return
+      setPass(got.passport)
+      return agent.verifyPassport(got.raw).then(r => { if (live) setResult(r) })
+    }).catch(e => { if (live) setResult({ valid: false, reason: errText(e) }) })
     return () => { live = false }
-  }, [hash, t.unreadable])
+  }, [hash, id, t.unreadable])
   const claims = (pass?.claims ?? {}) as { label?: string; hours?: number; entries?: (Entry & { skills?: string[] })[]; skills?: string[] }
   const skills = claims.skills ?? [...new Set((claims.entries ?? []).flatMap(e => e.skills ?? []))]
   return <div className="page-shell passport-page">
@@ -40,7 +45,7 @@ export default function PassportVerify() {
         <div><dt>{t.id}</dt><dd>{pass.passport_id || id}</dd></div>
         {claims.label && <div><dt>{t.label}</dt><dd>{claims.label}</dd></div>}
         {claims.hours != null && <div><dt>{t.hours}</dt><dd>{claims.hours}</dd></div>}
-        <div><dt>{t.issued}</dt><dd>{String(pass.issued_at).slice(0, 10)}</dd></div>
+        <div><dt>{t.issued}</dt><dd><span data-testid="passport-issued">{formatIst(String(pass.issued_at))}</span></dd></div>
         {claims.entries && claims.entries.length > 0 && <div><dt>{t.entries}</dt><dd><ul>{claims.entries.map((e, i) => <li key={i}>{e.title} · {e.role ?? 'Volunteer'} · {e.hours} h</li>)}</ul></dd></div>}
         {skills.length > 0 && <div><dt>{t.skills}</dt><dd>{skills.join(', ')}</dd></div>}
       </dl>}

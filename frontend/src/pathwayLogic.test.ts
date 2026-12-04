@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { atsBar, b64urlDecode, b64urlEncode, buildOppQuery, clampDays, emptyFilters, expiryFrom, groupByKind, parseLocked, parsePassportHash, passportUrl, permissionFor, simNow, stepClock } from './pathwayLogic'
+import { atsBar, b64urlDecode, b64urlEncode, buildOppQuery, clampDays, emptyFilters, expiryFrom, groupByKind, parseLocked, parsePassportHash, passportIdUrl, passportUrl, permissionFor, publicBase, formatIst, formatIstDate, simNightDate, simNow, stepClock } from './pathwayLogic'
 
 describe('permission table', () => {
   it('adults: internships auto, fellowships one tap, paid programmes one tap', () => {
@@ -38,6 +38,29 @@ describe('passport encoding', () => {
     expect(parsePassportHash(passportUrl('http://x.test', 'SP-1', raw).split('#')[1])?.raw).toBe(raw)
     expect(parsePassportHash('#!!!')).toBeNull()
     expect(parsePassportHash('')).toBeNull()
+  })
+})
+describe('verify link base', () => {
+  it('uses the configured public base, else the page origin, and carries only the id', () => {
+    expect(passportIdUrl('http://192.168.1.20:5173', 'http://localhost:5197', 'SP-1A2B')).toBe('http://192.168.1.20:5173/passport/SP-1A2B')
+    expect(passportIdUrl('http://192.168.1.20:5173/', 'http://localhost:5197', 'SP-1A2B')).toBe('http://192.168.1.20:5173/passport/SP-1A2B')
+    expect(passportIdUrl(null, 'http://localhost:5197', 'SP-1A2B')).toBe('http://localhost:5197/passport/SP-1A2B')
+    expect(passportIdUrl('  ', 'http://localhost:5197', 'SP-1A2B')).toBe('http://localhost:5197/passport/SP-1A2B')
+    expect(publicBase(undefined, 'http://x.test')).toBe('http://x.test')
+  })
+})
+describe('IST display', () => {
+  it('turns UTC 21:00 on 4 Dec into 5 Dec 2026, 02:30 IST', () => {
+    expect(formatIst('2026-12-04T21:00:00+00:00')).toBe('5 Dec 2026, 02:30 IST')
+    expect(formatIst('2026-12-04T21:00:00Z')).toBe('5 Dec 2026, 02:30 IST')
+    expect(formatIst('2026-12-04T21:00:00')).toBe('5 Dec 2026, 02:30 IST')          // no zone: server UTC, not the viewer's zone
+    expect(formatIst('2026-12-05T02:31:00+05:30')).toBe('5 Dec 2026, 02:31 IST')
+    expect(formatIstDate('2026-12-04T21:00:00+00:00')).toBe('5 Dec 2026')
+    expect(formatIst('not a date')).toBe('not a date')
+  })
+  it('labels the simulated night', () => {
+    expect(formatIstDate(simNightDate(0))).toBe('8 Dec 2026')
+    expect(formatIst(simNow(0))).toBe('9 Dec 2026, 06:00 IST')
   })
 })
 describe('filters to query', () => {

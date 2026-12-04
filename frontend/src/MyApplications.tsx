@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, type Application } from './api'
 import { canConfirm, canWithdraw, computeTimeline, getYouthId, type StepKey } from './applyLogic'
+import { formatIst } from './pathwayLogic'
 import { useUi } from './ui-context'
 import './apply.css'
 
@@ -49,7 +50,7 @@ export default function MyApplications() {
         <div className="app-item-head"><div><h3>{a.task_title}</h3><small>{a.district} · {a.match?.percent ?? a.percent ?? 0}%</small></div>
           <span className={`app-pill ${a.status === 'not_needed' ? 'neg' : closed ? 'off' : ''}`}>{closed ? t.withdrawn : label(a.status === 'in_crew' || a.status === 'standby' || a.status === 'not_needed' ? 'decision' : (a.status as StepKey), a.status)}</span></div>
         <ol className="tl" aria-label={t.title}>{steps.map(s => <li key={s.key} className={s.state} data-step={s.key} data-state={s.state}>
-          <b>{label(s.key, s.status)}</b>{s.state === 'current' && <small>{t.waiting}</small>}{s.at && <small>{new Date(s.at).toLocaleString(lang === 'hi' ? 'hi-IN' : 'en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</small>}
+          <b>{label(s.key, s.status)}</b>{s.state === 'current' && <small>{t.waiting}</small>}{s.at && <small>{formatIst(s.at)}</small>}
           {s.state === 'negative' && s.note && <small>{t.reasonLabel}: {s.note}</small>}</li>)}</ol>
         <div className="app-actions">
           {canConfirm(a.status) && <button className="btn" disabled={busy === a.id} onClick={() => act(a.id, () => api.confirmApplication(a.id, id))}>{t.confirm}</button>}

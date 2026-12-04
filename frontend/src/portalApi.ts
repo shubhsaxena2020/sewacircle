@@ -77,4 +77,17 @@ export const agent = {
   },
 }
 
+/** The address a phone can reach (backend env PUBLIC_BASE_URL), or null. Never throws: the QR falls back to the page origin. */
+export async function publicBaseUrl(): Promise<string | null> {
+  if (MOCK) return null
+  try { const r = await fetch('/api/config/public'); return r.ok ? ((await r.json()).public_base_url ?? null) : null } catch { return null }
+}
+/** A passport by id, as the server issued it (raw text kept so the signature check sees the server's own bytes). */
+export async function passportById(id: string): Promise<{ passport: Passport; raw: string }> {
+  const response = await fetch('/api/passport/' + encodeURIComponent(id))
+  if (!response.ok) throw new ApiError(response.status, response.status === 404 ? 'This passport was not issued by this server, or the demo was reset.' : response.statusText)
+  const raw = await response.text()
+  return { passport: JSON.parse(raw) as Passport, raw }
+}
+
 export const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
