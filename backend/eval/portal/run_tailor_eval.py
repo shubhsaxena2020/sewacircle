@@ -417,6 +417,7 @@ def render_md(res: dict) -> str:
     out += ["## Run details", "", f"- LLM status: {res['llm']['status']}",
             f"- Models that answered (response metadata): {res['llm'].get('models') or 'n/a'}",
             f"- Live (non-cached) LLM calls this run: {res['llm'].get('live_calls', 0)}; cached responses used: {res['llm'].get('cached_calls', 0)}",
+            f"- Live calls made by the original record run (this run re-read the cache): {res['llm'].get('recorded_live_calls')}",
             f"- LLM pairs per condition: {res['llm'].get('pairs_run', 0)} (cap {LLM_CAP_PER_CONDITION})",
             f"- Failures: {res['llm'].get('failures') or 'none'}", "",
             "### Condition D prompt (verbatim)", "", "```", "SYSTEM: " + D_SYSTEM, "USER: " + D_USER_TEMPLATE, "```", "",
@@ -430,6 +431,7 @@ def main():
     ap.add_argument("--no-llm", action="store_true")
     ap.add_argument("--no-write", action="store_true")
     ap.add_argument("--compare", default=None)
+    ap.add_argument("--recorded-live-calls", type=int, default=None, help="live calls made by the original record run (shown when re-rendering from the cache)")
     a = ap.parse_args()
     os.environ.setdefault("SEWA_LLM_MODE", "record")
     if os.environ["SEWA_LLM_MODE"] not in ("record", "replay"):
@@ -464,7 +466,8 @@ def main():
                                                            if (pid, oid) in keep[s]] for s in rowsA})
                 res["llm"] = {"status": "run" if n_ran == sum(len(v) for v in subset.values()) else f"partial ({n_ran} pairs; stopped after repeated failures)",
                               "models": log.models(), "live_calls": log.live(), "cached_calls": len(log.metas) - log.live(),
-                              "pairs_run": n_ran, "failures": log.failures, "mode": os.environ["SEWA_LLM_MODE"]}
+                              "pairs_run": n_ran, "failures": log.failures, "mode": os.environ["SEWA_LLM_MODE"],
+                              "recorded_live_calls": a.recorded_live_calls}
     numbers = {"table1": res["table1"], "table2": res["table2"], "n_pairs": res["n_pairs"]}
     if a.compare:
         ref = json.loads(Path(a.compare).read_text(encoding="utf-8"))

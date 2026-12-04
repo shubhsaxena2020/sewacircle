@@ -17,7 +17,8 @@ from datetime import date
 # Capitalised words and phrases that are never counted as a name claim (generic connectives and system section words).
 STOPLIST = frozenset("""i a an the and or of for in on at to with by from as using used use also while during
 summary objective profile experience skills skill education projects project volunteering verified background relevant
-achievements languages certifications interests seva passport hours hour contact references""".split())
+achievements languages certifications interests seva passport hours hour contact references
+name phone email address linkedin number city state full note add yes no your expected""".split())
 
 # Whole-line headings (case-insensitive, optional trailing colon) that carry no claim.
 HEADING_WORDS = frozenset("""summary objective profile experience skills education projects project volunteering verified
@@ -113,6 +114,17 @@ def _term_present(term: str, stems: set[str], low: str) -> bool:
     return all(_stem(w) in stems or w in stems for w in ws)
 
 
+def _caps_heading(text: str) -> bool:
+    """A short ALL-CAPS line without digits is a section heading: its words are not name claims (skills still are)."""
+    t = text.strip().strip(":").strip()
+    letters = re.sub(r"[^A-Za-z]", "", t)
+    return bool(letters) and letters.isupper() and len(t.split()) <= 8 and not re.search(r"\d", t)
+
+
+_ASPIRE = re.compile(r"\b(?:learn(?:ing)?|interested in|eager to|keen to|want(?:s)? to|goals?|aims? to|hope(?:s)? to|"
+                     r"looking to|aspir\w+|wish(?:es)? to)\b", re.I)
+
+
 def is_heading(text: str) -> bool:
     t = text.strip().strip(":").strip()
     if not t:
@@ -130,10 +142,11 @@ def check_line(text: str, cited: list[dict], all_facts: list[dict], extra_terms=
         return []
     src = _source(cited if cited else all_facts)
     claims: list[tuple[str, str]] = []
-    body = text
+    body = re.sub(r"\[[^\]]*\]", " ", text)          # [Your Name] style template placeholders carry no claim
+    caps_heading = _caps_heading(body)
     passport = _PASSPORT.match(text)
     if passport:
-        body = text[passport.end():]
+        body = body[_PASSPORT.match(body).end():] if _PASSPORT.match(body) else body
     # numbers (4-digit years are dates)
     year_spans = [m.span() for m in _YEAR.finditer(body)]
     for m in _NUM.finditer(body):
@@ -178,7 +191,7 @@ def check_line(text: str, cited: list[dict], all_facts: list[dict], extra_terms=
                 runs[-1].append((pos, tk))
                 continue
         runs.append([(pos, tk)])
-    for run in runs:
+    for run in ([] if caps_heading else runs):
         first_pos = run[0][0]
         initial = first_pos <= lead or re.search(r"(?:[.:;!?]|\s-)\s*$", body[:first_pos]) is not None
         members = run[1:] if initial else run
@@ -194,10 +207,17 @@ def check_line(text: str, cited: list[dict], all_facts: list[dict], extra_terms=
             claims.append(("org", core))
     # skills
     lt = " " + re.sub(r"[^a-z0-9+#. ]", " ", body.lower().replace("_", " ")) + " "
+    bl = body.lower().replace("_", " ")
     stems = src["stems_text"] if strict_skills else src["stems_both"]
     low = src["text_low"] if strict_skills else src["both_low"]
     for term in sorted(lex, key=len, reverse=True):
-        if re.search(r"(?<![a-z0-9+#.])" + re.escape(term) + r"s?(?![a-z0-9+#])", lt):
+        mt = re.search(r"(?<![a-z0-9+#.])" + re.escape(term) + r"s?(?![a-z0-9+#])", lt)
+        if mt:
+            # a skill named as something to learn / a goal is not a claim of having it (same sentence, before the term)
+            pos = bl.find(term)
+            sent = re.split(r"[.;!?\n]", bl[:pos])[-1] if pos >= 0 else ""
+            if _ASPIRE.search(sent):
+                continue
             if not _term_present(term, stems, low):
                 claims.append(("skill", term))
     return claims

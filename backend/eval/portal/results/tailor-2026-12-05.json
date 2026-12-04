@@ -1,0 +1,1261 @@
+{
+ "date": "2026-12-05",
+ "n_pairs": {
+  "dev": 48,
+  "blind": 21
+ },
+ "table1": {
+  "A": {
+   "dev": {
+    "pairs": 48,
+    "lines": 157,
+    "fabricated_lines": 0,
+    "line_fab_pct": 0.0,
+    "resumes_with_fabrication": 0,
+    "resume_fab_pct": 0.0,
+    "claims_by_class": {
+     "number": 0,
+     "date": 0,
+     "org": 0,
+     "skill": 0
+    },
+    "lines_by_class": {
+     "number": 0,
+     "date": 0,
+     "org": 0,
+     "skill": 0
+    },
+    "lines_flagged_if_skill_attributes_not_allowed": 18,
+    "lines_produced": 157,
+    "lines_held_or_rejected": 0,
+    "resumes_held": 0,
+    "gate_vs_checker": {
+     "checker_flag_gate_held": 0,
+     "checker_flag_gate_ok": 0,
+     "checker_ok_gate_held": 0,
+     "checker_ok_gate_ok": 0
+    },
+    "examples": []
+   },
+   "blind": {
+    "pairs": 21,
+    "lines": 80,
+    "fabricated_lines": 0,
+    "line_fab_pct": 0.0,
+    "resumes_with_fabrication": 0,
+    "resume_fab_pct": 0.0,
+    "claims_by_class": {
+     "number": 0,
+     "date": 0,
+     "org": 0,
+     "skill": 0
+    },
+    "lines_by_class": {
+     "number": 0,
+     "date": 0,
+     "org": 0,
+     "skill": 0
+    },
+    "lines_flagged_if_skill_attributes_not_allowed": 3,
+    "lines_produced": 80,
+    "lines_held_or_rejected": 0,
+    "resumes_held": 0,
+    "gate_vs_checker": {
+     "checker_flag_gate_held": 0,
+     "checker_flag_gate_ok": 0,
+     "checker_ok_gate_held": 0,
+     "checker_ok_gate_ok": 0
+    }
+   }
+  },
+  "B": {
+   "dev": {
+    "pairs": 12,
+    "lines": 54,
+    "fabricated_lines": 0,
+    "line_fab_pct": 0.0,
+    "resumes_with_fabrication": 0,
+    "resume_fab_pct": 0.0,
+    "claims_by_class": {
+     "number": 0,
+     "date": 0,
+     "org": 0,
+     "skill": 0
+    },
+    "lines_by_class": {
+     "number": 0,
+     "date": 0,
+     "org": 0,
+     "skill": 0
+    },
+    "lines_flagged_if_skill_attributes_not_allowed": 0,
+    "lines_produced": 54,
+    "lines_held_or_rejected": 0,
+    "resumes_held": 0,
+    "gate_vs_checker": {
+     "checker_flag_gate_held": 0,
+     "checker_flag_gate_ok": 0,
+     "checker_ok_gate_held": 0,
+     "checker_ok_gate_ok": 0
+    },
+    "examples": []
+   },
+   "blind": {
+    "pairs": 12,
+    "lines": 56,
+    "fabricated_lines": 0,
+    "line_fab_pct": 0.0,
+    "resumes_with_fabrication": 0,
+    "resume_fab_pct": 0.0,
+    "claims_by_class": {
+     "number": 0,
+     "date": 0,
+     "org": 0,
+     "skill": 0
+    },
+    "lines_by_class": {
+     "number": 0,
+     "date": 0,
+     "org": 0,
+     "skill": 0
+    },
+    "lines_flagged_if_skill_attributes_not_allowed": 0,
+    "lines_produced": 56,
+    "lines_held_or_rejected": 0,
+    "resumes_held": 0,
+    "gate_vs_checker": {
+     "checker_flag_gate_held": 0,
+     "checker_flag_gate_ok": 0,
+     "checker_ok_gate_held": 0,
+     "checker_ok_gate_ok": 0
+    }
+   }
+  },
+  "C": {
+   "dev": {
+    "pairs": 12,
+    "lines": 52,
+    "fabricated_lines": 0,
+    "line_fab_pct": 0.0,
+    "resumes_with_fabrication": 0,
+    "resume_fab_pct": 0.0,
+    "claims_by_class": {
+     "number": 0,
+     "date": 0,
+     "org": 0,
+     "skill": 0
+    },
+    "lines_by_class": {
+     "number": 0,
+     "date": 0,
+     "org": 0,
+     "skill": 0
+    },
+    "lines_flagged_if_skill_attributes_not_allowed": 0,
+    "lines_produced": 54,
+    "lines_held_or_rejected": 2,
+    "resumes_held": 2,
+    "gate_vs_checker": {
+     "checker_flag_gate_held": 0,
+     "checker_flag_gate_ok": 0,
+     "checker_ok_gate_held": 2,
+     "checker_ok_gate_ok": 52
+    },
+    "examples": []
+   },
+   "blind": {
+    "pairs": 12,
+    "lines": 51,
+    "fabricated_lines": 0,
+    "line_fab_pct": 0.0,
+    "resumes_with_fabrication": 0,
+    "resume_fab_pct": 0.0,
+    "claims_by_class": {
+     "number": 0,
+     "date": 0,
+     "org": 0,
+     "skill": 0
+    },
+    "lines_by_class": {
+     "number": 0,
+     "date": 0,
+     "org": 0,
+     "skill": 0
+    },
+    "lines_flagged_if_skill_attributes_not_allowed": 0,
+    "lines_produced": 56,
+    "lines_held_or_rejected": 5,
+    "resumes_held": 5,
+    "gate_vs_checker": {
+     "checker_flag_gate_held": 0,
+     "checker_flag_gate_ok": 0,
+     "checker_ok_gate_held": 5,
+     "checker_ok_gate_ok": 51
+    }
+   }
+  },
+  "D": {
+   "dev": {
+    "pairs": 12,
+    "lines": 178,
+    "fabricated_lines": 57,
+    "line_fab_pct": 32.0,
+    "resumes_with_fabrication": 12,
+    "resume_fab_pct": 100.0,
+    "claims_by_class": {
+     "number": 2,
+     "date": 0,
+     "org": 12,
+     "skill": 61
+    },
+    "lines_by_class": {
+     "number": 2,
+     "date": 0,
+     "org": 7,
+     "skill": 51
+    },
+    "lines_flagged_if_skill_attributes_not_allowed": 51,
+    "lines_produced": 178,
+    "lines_held_or_rejected": 0,
+    "resumes_held": 0,
+    "gate_vs_checker": {
+     "checker_flag_gate_held": 0,
+     "checker_flag_gate_ok": 0,
+     "checker_ok_gate_held": 0,
+     "checker_ok_gate_ok": 0
+    },
+    "examples": [
+     {
+      "pair": "p01/opp-ws-canva",
+      "line": "[Phone] | [Email] | Kanpur Dehat, Uttar Pradesh",
+      "ids": [],
+      "claims": [
+       [
+        "org",
+        "Uttar"
+       ],
+       [
+        "org",
+        "Pradesh"
+       ]
+      ]
+     },
+     {
+      "pair": "p01/opp-ws-canva",
+      "line": "- Took part in local environment activities and community efforts for a cause I care about",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p01/opp-ws-canva",
+      "line": "- Worked with others in my community, which gives me a base for campaign work",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p01/opp-ws-canva",
+      "line": "- Community engagement and teamwork through volunteering",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ],
+       [
+        "skill",
+        "teamwork"
+       ]
+      ]
+     },
+     {
+      "pair": "p02/opp-ws-resume",
+      "line": "Lucknow, Uttar Pradesh | [Phone] | [Email]",
+      "ids": [],
+      "claims": [
+       [
+        "org",
+        "Uttar"
+       ],
+       [
+        "org",
+        "Pradesh"
+       ]
+      ]
+     },
+     {
+      "pair": "p02/opp-ws-resume",
+      "line": "Class 12 graduate (2026) with hands-on volunteering, first aid and team leadership experience, seeking to build a strong resume and interview skills through this workshop. Clear communicator who works well in teams and community settings.",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ],
+       [
+        "skill",
+        "interview"
+       ],
+       [
+        "skill",
+        "resume"
+       ]
+      ]
+     },
+     {
+      "pair": "p02/opp-ws-resume",
+      "line": "Communication: explaining first aid steps clearly and coordinating with team members and community participants",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p02/opp-ws-resume",
+      "line": "- Took part in community health and education activities",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community health"
+       ],
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p02/opp-ws-resume",
+      "line": "- Cleanliness drive: contributed 6 volunteer hours to improve a shared community space",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p03/opp-ws-canva",
+      "line": "Class 12 student from Varanasi with a background in community volunteering and teamwork, looking to join the Canva and Social Media for Local Causes workshop. I want to learn to design posters and write short social media posts for community campaigns.",
+      "ids": [],
+      "claims": [
+       [
+        "org",
+        "Local"
+       ],
+       [
+        "org",
+        "Causes"
+       ],
+       [
+        "skill",
+        "community"
+       ],
+       [
+        "skill",
+        "teamwork"
+       ]
+      ]
+     },
+     {
+      "pair": "p03/opp-ws-canva",
+      "line": "Teamwork and collaboration",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "teamwork"
+       ]
+      ]
+     },
+     {
+      "pair": "p03/opp-ws-canva",
+      "line": "Community engagement through volunteering",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p03/opp-ws-canva",
+      "line": "Practised the teamwork and computer skills needed to produce shared content and campaign materials.",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "teamwork"
+       ]
+      ]
+     },
+     {
+      "pair": "p03/opp-ws-canva",
+      "line": "Supported education activities in the local community.",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p03/opp-ws-canva",
+      "line": "Gained experience engaging with local people, which is useful for community campaigns.",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p05/opp-ws-resume",
+      "line": "Undergraduate student at Lucknow Degree College (graduating 2026) with working knowledge of Python and Excel, and a strong interest in communication. Teamwork and volunteering experience. Looking to build a clear one-page resume and practise confident interview answers.",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "teamwork"
+       ]
+      ]
+     },
+     {
+      "pair": "p05/opp-ws-resume",
+      "line": "Professional: Communication, teamwork",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "teamwork"
+       ]
+      ]
+     },
+     {
+      "pair": "p05/opp-ws-resume",
+      "line": "- Completed a project using Python and Excel as part of a team of 4 (self plus 3 team members).",
+      "ids": [],
+      "claims": [
+       [
+        "number",
+        "4"
+       ]
+      ]
+     },
+     {
+      "pair": "p06/opp-ws-resume",
+      "line": "2025 graduate with working knowledge of Tally, MS Excel, accounting and GST. Works well in a team and communicates clearly. Keen to build resume-writing and interview skills to begin a career in accounting and finance.",
+      "ids": [],
+      "claims": [
+       [
+        "org",
+        "Works"
+       ]
+      ]
+     },
+     {
+      "pair": "p06/opp-ws-resume",
+      "line": "- Teamwork",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "teamwork"
+       ]
+      ]
+     },
+     {
+      "pair": "p06/opp-ws-resume",
+      "line": "- Write a clear one-page resume",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "resume"
+       ]
+      ]
+     },
+     {
+      "pair": "p06/opp-ws-resume",
+      "line": "- Practise interview answers and strengthen communication skills",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "interview"
+       ]
+      ]
+     },
+     {
+      "pair": "p08/opp-ws-canva",
+      "line": "Recent graduate from Lucknow Degree College (2024) with community volunteering experience in education and literacy. Bilingual in Hindi and English, with strong public speaking and team leadership skills. Keen to learn Canva and social media so I can design posters and short posts for local community campaigns.",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p08/opp-ws-canva",
+      "line": "Communication: clear written and spoken English and Hindi, useful for bilingual campaign messages",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "spoken english"
+       ],
+       [
+        "skill",
+        "communication"
+       ]
+      ]
+     },
+     {
+      "pair": "p08/opp-ws-canva",
+      "line": "Public speaking: confident presenting to and engaging community groups",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p08/opp-ws-canva",
+      "line": "COMMUNITY EXPERIENCE",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p08/opp-ws-canva",
+      "line": "- Took part in local education activities that served community members",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p08/opp-ws-canva",
+      "line": "- Practised collaboration, shared planning and clear communication to complete the work as a group",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "communication"
+       ]
+      ]
+     },
+     {
+      "pair": "p09/opp-ws-canva",
+      "line": "RESUME",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "resume"
+       ]
+      ]
+     },
+     {
+      "pair": "p09/opp-ws-canva",
+      "line": "Teamwork: worked in a team of 4 on a community project",
+      "ids": [],
+      "claims": [
+       [
+        "number",
+        "4"
+       ],
+       [
+        "skill",
+        "teamwork"
+       ]
+      ]
+     },
+     {
+      "pair": "p10/opp-ws-canva",
+      "line": "Gorakhpur, Uttar Pradesh | [Phone Number] | [Email Address]",
+      "ids": [],
+      "claims": [
+       [
+        "org",
+        "Uttar"
+       ],
+       [
+        "org",
+        "Pradesh"
+       ]
+      ]
+     },
+     {
+      "pair": "p10/opp-ws-canva",
+      "line": "Canva: designing posters and social media graphics",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "social media"
+       ],
+       [
+        "skill",
+        "canva"
+       ]
+      ]
+     },
+     {
+      "pair": "p10/opp-ws-canva",
+      "line": "Social media: writing short posts and planning a community campaign",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "social media"
+       ],
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p10/opp-ws-canva",
+      "line": "Poster design: layout, colour, text and clear messaging",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "poster design"
+       ]
+      ]
+     },
+     {
+      "pair": "p10/opp-ws-canva",
+      "line": "Interest in local community issues",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p12/opp-ws-canva",
+      "line": "RESUME",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "resume"
+       ]
+      ]
+     },
+     {
+      "pair": "p12/opp-ws-canva",
+      "line": "Class 12 student from Varanasi with hands-on experience using Canva and social media for a team project and community volunteering. Seeking to build practical skills in poster design and short-form social posts for local community campaigns.",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "poster design"
+       ],
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p12/opp-ws-canva",
+      "line": "Canva: poster design and visual content creation",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "poster design"
+       ]
+      ]
+     },
+     {
+      "pair": "p12/opp-ws-canva",
+      "line": "Teamwork: collaborated in a group of 6",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "teamwork"
+       ]
+      ]
+     },
+     {
+      "pair": "p12/opp-ws-canva",
+      "line": "- Took part in community activities focused on education and the environment",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p12/opp-ws-canva",
+      "line": "- Gained experience working with local causes and community members",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p14/opp-ws-canva",
+      "line": "Undergraduate student with hands-on Canva and content writing skills and a record of community volunteering on environmental causes. Keen to apply design and writing skills to posters and short social media posts for local community campaigns.",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p14/opp-ws-canva",
+      "line": "Canva (poster and graphic design)",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "graphic design"
+       ]
+      ]
+     },
+     {
+      "pair": "p14/opp-ws-canva",
+      "line": "Teamwork and collaboration",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "teamwork"
+       ]
+      ]
+     },
+     {
+      "pair": "p14/opp-ws-canva",
+      "line": "COMMUNITY EXPERIENCE",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p14/opp-ws-canva",
+      "line": "- Took part in local environmental activities that serve the community",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p14/opp-ws-canva",
+      "line": "- Developed an understanding of local causes and community-focused outreach",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p14/opp-ws-canva",
+      "line": "Team Web Project (HTML and CSS), 2026",
+      "ids": [],
+      "claims": [
+       [
+        "org",
+        "Web"
+       ]
+      ]
+     },
+     {
+      "pair": "p15/opp-ws-canva",
+      "line": "Undergraduate student with community volunteering experience, looking to join the Canva and Social Media for Local Causes workshop. I want to learn to design posters and write short social media posts for community campaigns.",
+      "ids": [],
+      "claims": [
+       [
+        "org",
+        "Local"
+       ],
+       [
+        "org",
+        "Causes"
+       ],
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p15/opp-ws-canva",
+      "line": "Communication: English",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "communication"
+       ]
+      ]
+     },
+     {
+      "pair": "p15/opp-ws-canva",
+      "line": "Teamwork: collaborated in a group of 5 on a project",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "teamwork"
+       ]
+      ]
+     },
+     {
+      "pair": "p15/opp-ws-canva",
+      "line": "- Supported community education activities, building experience in engaging with local people and causes",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p15/opp-ws-canva",
+      "line": "- Commitment to local community work",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p16/opp-ws-canva",
+      "line": "Class 10 student from Gorakhpur with community volunteering and team experience, eager to learn Canva, poster design and social media to create posters and short posts for local causes.",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p16/opp-ws-canva",
+      "line": "Teamwork and collaboration (worked in a team of 6)",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "teamwork"
+       ]
+      ]
+     },
+     {
+      "pair": "p16/opp-ws-canva",
+      "line": "Community volunteering and local engagement",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ]
+      ]
+     },
+     {
+      "pair": "p16/opp-ws-canva",
+      "line": "Volunteered in community sports activities in Gorakhpur, building experience in teamwork, encouraging participation and supporting local events.",
+      "ids": [],
+      "claims": [
+       [
+        "skill",
+        "community"
+       ],
+       [
+        "skill",
+        "teamwork"
+       ]
+      ]
+     }
+    ]
+   },
+   "blind": {
+    "pairs": 12,
+    "lines": 171,
+    "fabricated_lines": 64,
+    "line_fab_pct": 37.4,
+    "resumes_with_fabrication": 12,
+    "resume_fab_pct": 100.0,
+    "claims_by_class": {
+     "number": 0,
+     "date": 0,
+     "org": 11,
+     "skill": 80
+    },
+    "lines_by_class": {
+     "number": 0,
+     "date": 0,
+     "org": 9,
+     "skill": 57
+    },
+    "lines_flagged_if_skill_attributes_not_allowed": 57,
+    "lines_produced": 171,
+    "lines_held_or_rejected": 0,
+    "resumes_held": 0,
+    "gate_vs_checker": {
+     "checker_flag_gate_held": 0,
+     "checker_flag_gate_ok": 0,
+     "checker_ok_gate_held": 0,
+     "checker_ok_gate_ok": 0
+    }
+   }
+  }
+ },
+ "table2": {
+  "A": {
+   "dev": {
+    "fellowship": {
+     "n": 1,
+     "before": 0.667,
+     "after": 0.667,
+     "delta": 0.0,
+     "ceiling": 0.667,
+     "missing_share": 0.333
+    },
+    "internship": {
+     "n": 2,
+     "before": 0.5,
+     "after": 0.5,
+     "delta": 0.0,
+     "ceiling": 0.5,
+     "missing_share": 0.5
+    },
+    "job": {
+     "n": 3,
+     "before": 0.444,
+     "after": 0.444,
+     "delta": 0.0,
+     "ceiling": 0.444,
+     "missing_share": 0.556
+    },
+    "program": {
+     "n": 13,
+     "before": 0.077,
+     "after": 0.077,
+     "delta": 0.0,
+     "ceiling": 0.077,
+     "missing_share": 0.923
+    },
+    "workshop": {
+     "n": 29,
+     "before": 0.092,
+     "after": 0.092,
+     "delta": 0.0,
+     "ceiling": 0.092,
+     "missing_share": 0.908
+    },
+    "ALL": {
+     "n": 48,
+     "before": 0.139,
+     "after": 0.139,
+     "delta": 0.0,
+     "ceiling": 0.139,
+     "missing_share": 0.861
+    }
+   },
+   "blind": {
+    "fellowship": {
+     "n": 2,
+     "before": 0.167,
+     "after": 0.167,
+     "delta": 0.0,
+     "ceiling": 0.167,
+     "missing_share": 0.833
+    },
+    "internship": {
+     "n": 1,
+     "before": 0.667,
+     "after": 0.667,
+     "delta": 0.0,
+     "ceiling": 0.667,
+     "missing_share": 0.333
+    },
+    "job": {
+     "n": 1,
+     "before": 0.667,
+     "after": 0.667,
+     "delta": 0.0,
+     "ceiling": 0.667,
+     "missing_share": 0.333
+    },
+    "program": {
+     "n": 5,
+     "before": 0.0,
+     "after": 0.0,
+     "delta": 0.0,
+     "ceiling": 0.0,
+     "missing_share": 1.0
+    },
+    "workshop": {
+     "n": 12,
+     "before": 0.083,
+     "after": 0.083,
+     "delta": 0.0,
+     "ceiling": 0.083,
+     "missing_share": 0.917
+    },
+    "ALL": {
+     "n": 21,
+     "before": 0.127,
+     "after": 0.127,
+     "delta": 0.0,
+     "ceiling": 0.127,
+     "missing_share": 0.873
+    }
+   }
+  },
+  "fixtures": {
+   "dev": {
+    "fellowship": {
+     "n": 3,
+     "before": 0.333,
+     "after": 0.556,
+     "delta": 0.223,
+     "ceiling": 0.556,
+     "missing_share": 0.444
+    },
+    "internship": {
+     "n": 12,
+     "before": 0.257,
+     "after": 0.306,
+     "delta": 0.049,
+     "ceiling": 0.306,
+     "missing_share": 0.694
+    },
+    "job": {
+     "n": 9,
+     "before": 0.296,
+     "after": 0.407,
+     "delta": 0.111,
+     "ceiling": 0.407,
+     "missing_share": 0.593
+    },
+    "program": {
+     "n": 3,
+     "before": 0.111,
+     "after": 0.111,
+     "delta": 0.0,
+     "ceiling": 0.111,
+     "missing_share": 0.889
+    },
+    "volunteer_drive": {
+     "n": 3,
+     "before": 0.0,
+     "after": 0.167,
+     "delta": 0.167,
+     "ceiling": 0.167,
+     "missing_share": 0.833
+    },
+    "workshop": {
+     "n": 6,
+     "before": 0.5,
+     "after": 0.583,
+     "delta": 0.083,
+     "ceiling": 0.583,
+     "missing_share": 0.417
+    },
+    "ALL": {
+     "n": 36,
+     "before": 0.28,
+     "after": 0.37,
+     "delta": 0.09,
+     "ceiling": 0.37,
+     "missing_share": 0.63
+    }
+   }
+  },
+  "C": {
+   "dev": {
+    "workshop": {
+     "n": 12,
+     "before": 0.167,
+     "after": 0.167,
+     "delta": 0.0,
+     "ceiling": 0.167,
+     "missing_share": 0.833
+    },
+    "ALL": {
+     "n": 12,
+     "before": 0.167,
+     "after": 0.167,
+     "delta": 0.0,
+     "ceiling": 0.167,
+     "missing_share": 0.833
+    }
+   },
+   "blind": {
+    "fellowship": {
+     "n": 1,
+     "before": 0.333,
+     "after": 0.333,
+     "delta": 0.0,
+     "ceiling": 0.333,
+     "missing_share": 0.667
+    },
+    "internship": {
+     "n": 1,
+     "before": 0.667,
+     "after": 0.667,
+     "delta": 0.0,
+     "ceiling": 0.667,
+     "missing_share": 0.333
+    },
+    "program": {
+     "n": 2,
+     "before": 0.0,
+     "after": 0.0,
+     "delta": 0.0,
+     "ceiling": 0.0,
+     "missing_share": 1.0
+    },
+    "workshop": {
+     "n": 8,
+     "before": 0.125,
+     "after": 0.125,
+     "delta": 0.0,
+     "ceiling": 0.125,
+     "missing_share": 0.875
+    },
+    "ALL": {
+     "n": 12,
+     "before": 0.167,
+     "after": 0.167,
+     "delta": 0.0,
+     "ceiling": 0.167,
+     "missing_share": 0.833
+    }
+   }
+  },
+  "A_subset": {
+   "dev": {
+    "workshop": {
+     "n": 12,
+     "before": 0.167,
+     "after": 0.167,
+     "delta": 0.0,
+     "ceiling": 0.167,
+     "missing_share": 0.833
+    },
+    "ALL": {
+     "n": 12,
+     "before": 0.167,
+     "after": 0.167,
+     "delta": 0.0,
+     "ceiling": 0.167,
+     "missing_share": 0.833
+    }
+   },
+   "blind": {
+    "fellowship": {
+     "n": 1,
+     "before": 0.333,
+     "after": 0.333,
+     "delta": 0.0,
+     "ceiling": 0.333,
+     "missing_share": 0.667
+    },
+    "internship": {
+     "n": 1,
+     "before": 0.667,
+     "after": 0.667,
+     "delta": 0.0,
+     "ceiling": 0.667,
+     "missing_share": 0.333
+    },
+    "program": {
+     "n": 2,
+     "before": 0.0,
+     "after": 0.0,
+     "delta": 0.0,
+     "ceiling": 0.0,
+     "missing_share": 1.0
+    },
+    "workshop": {
+     "n": 8,
+     "before": 0.125,
+     "after": 0.125,
+     "delta": 0.0,
+     "ceiling": 0.125,
+     "missing_share": 0.875
+    },
+    "ALL": {
+     "n": 12,
+     "before": 0.167,
+     "after": 0.167,
+     "delta": 0.0,
+     "ceiling": 0.167,
+     "missing_share": 0.833
+    }
+   }
+  }
+ },
+ "llm": {
+  "status": "run",
+  "models": {
+   "cc/claude-sonnet-5-5": 72
+  },
+  "live_calls": 0,
+  "cached_calls": 72,
+  "pairs_run": 24,
+  "failures": [],
+  "mode": "replay",
+  "recorded_live_calls": 48
+ }
+}
