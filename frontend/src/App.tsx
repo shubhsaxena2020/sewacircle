@@ -3,6 +3,7 @@ import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router'
 import { Context, type UiContext } from './ui-context'
 import { api, MOCK, setDemoRole } from './api'
 import { tr, type Lang } from './i18n'
+import './pathway.css'
 
 const Story = lazy(() => import('./Story'))
 const Console = lazy(() => import('./Console'))
@@ -12,6 +13,11 @@ const Method = lazy(() => import('./Method'))
 const Youth = lazy(() => import('./Youth'))
 const Applicants = lazy(() => import('./Applicants'))
 const Trust = lazy(() => import('./Trust'))
+const Pathway = lazy(() => import('./Pathway'))
+const PathwayProfile = lazy(() => import('./Profile'))
+const PathwayAgent = lazy(() => import('./Agent'))
+const PathwayPost = lazy(() => import('./PostOpportunity'))
+const PassportVerify = lazy(() => import('./PassportVerify'))
 
 function Frame() {
   const [lang, setLang] = useState<Lang>(() => localStorage.getItem('sewa-lang') === 'hi' ? 'hi' : 'en')
@@ -40,10 +46,10 @@ function Frame() {
     {backendDown && <div className="backend-down" role="alert"><b>The SevaSetu backend is not running or not reachable</b>, so drives, crews and numbers cannot load. Start it in a second terminal (see <code>TEAM-HANDOFF.md</code> or run <code>start.ps1</code> / <code>start.sh</code>), or <a href={`${location.pathname}?mock=1`}>open the site with built-in demo data</a>.</div>}
     <header className="site-header">
       <Link to="/" className="logo"><span className="logo-mark">◉</span><span>Seva<span className="logo-accent">Setu</span><small>VOLUNTEER MATCHING</small></span></Link>
-      <nav aria-label="Main navigation"><Link to="/">Story</Link><Link to="/youth">Find projects</Link><Link to="/applicants">Applicants</Link><Link to="/console">Console</Link><Link to="/volunteer">Volunteer</Link><Link to="/districts">Districts</Link><Link to="/method">Method</Link>{actions.includes('read_reports') && <Link to="/trust">Reports</Link>}</nav>
+      <nav aria-label="Main navigation"><Link to="/">Story</Link><Link to="/youth">Find projects</Link><Link to="/applicants">Applicants</Link><Link to="/console">Console</Link><Link to="/volunteer">Volunteer</Link><Link to="/districts">Districts</Link><Link to="/method">Method</Link><Link to="/pathway">Pathway</Link><Link to="/profile">My profile</Link><Link to="/agent">My agent</Link>{role === 'organiser' && <Link to="/post">Post</Link>}{actions.includes('read_reports') && <Link to="/trust">Reports</Link>}</nav>
       <div className="header-actions"><label className="role-switch"><span>Role simulation<br/><small>not authentication · {actions.length} API actions</small></span><select aria-label="Demo role (simulation, not authentication)" value={role} onChange={e => setRole(e.target.value)}><option value="organiser">Organiser</option><option value="host">Host</option><option value="volunteer">Volunteer</option><option value="viewer">Viewer</option></select></label><button className="text-button" aria-pressed={projector} onClick={() => setProjector(v => !v)}>{projector ? 'Standard' : 'Projector'}</button><button className="lang-button" onClick={ctx.toggleLang}>{lang === 'en' ? 'हिन्दी' : 'English'}</button></div>
     </header>
-    <main id="main"><Suspense fallback={<div className="loading-page">SevaSetu · Loading…</div>}><Routes><Route path="/" element={<Story lang={lang} />} /><Route path="/youth" element={<Youth />} /><Route path="/applicants" element={<Applicants />} /><Route path="/console" element={<Console />} /><Route path="/volunteer" element={<Volunteer />} /><Route path="/districts" element={<District />} /><Route path="/method" element={<Method />} /><Route path="/trust" element={<Trust />} /><Route path="/drive/:key" element={<SharePage />} /></Routes></Suspense></main>
+    <main id="main"><Suspense fallback={<div className="loading-page">SevaSetu · Loading…</div>}><Routes><Route path="/" element={<Story lang={lang} />} /><Route path="/youth" element={<Youth />} /><Route path="/applicants" element={<Applicants />} /><Route path="/console" element={<Console />} /><Route path="/volunteer" element={<Volunteer />} /><Route path="/districts" element={<District />} /><Route path="/method" element={<Method />} /><Route path="/trust" element={<Trust />} /><Route path="/pathway" element={<Pathway />} /><Route path="/profile" element={<PathwayProfile />} /><Route path="/agent" element={<PathwayAgent />} /><Route path="/post" element={<PathwayPost />} /><Route path="/passport/:id" element={<PassportVerify />} /><Route path="/drive/:key" element={<SharePage />} /></Routes></Suspense></main>
     <footer className="site-footer"><Link to="/">SevaSetu</Link><span>Synthetic data · Not affiliated with MY Bharat or any government body.</span></footer>
   </Context.Provider>
 }

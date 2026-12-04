@@ -1,0 +1,371 @@
+// In-memory mock of /api/portal/* and /api/agent/* (+ the placeholder endpoints). Used when api.ts MOCK is on (?mock=1).
+// State is kept in memory and mirrored to sessionStorage so a refresh in demo mode does not lose it. All shapes follow models.py.
+import { ApiError } from './api'
+import type { AgentAction, AgentActionKind, DigestAction, Fact, FactKind, Mandate, MatchPart, OppMatch, OppType, Opportunity, Org, Passport, Profile, ResearchResult, TailoredResume, VerifiedEntry } from './portalTypes'
+import { EDUCATION_ORDER } from './portalTypes'
+import { permissionFor, SIM_BASE_DATE } from './pathwayLogic'
+
+const TODAY = SIM_BASE_DATE
+const day = (n: number) => { const [y, m, d] = TODAY.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10) }
+const SRC = {
+  pm: { name: 'PM Internship Scheme', url: 'https://pminternship.mca.gov.in' }, sidh: { name: 'Skill India Digital Hub', url: 'https://www.skillindiadigital.gov.in' },
+  nsdc: { name: 'NSDC programmes', url: 'https://www.nsdcindia.org' }, aicte: { name: 'AICTE internship portal', url: 'https://internship.aicte-india.org' },
+  gandhi: { name: 'Gandhi Fellowship', url: 'https://www.gandhifellowship.org' }, upsdm: { name: 'UP Skill Development Mission', url: 'https://upsdm.gov.in' },
+}
+const org = (id: string, name: string, kind: Org['kind'], district: string | null, src?: { name: string; url: string }, verified = false): Org =>
+  ({ id, name, kind, district, verified_by: verified ? `District Youth Office, ${district ?? ''} (demo verification)` : null, sample: true, modelled_on: src ?? null })
+const ORGS: Org[] = [
+  org('org-dyo-kanpur-dehat', 'District Youth Office Kanpur Dehat (demo)', 'govt', 'Kanpur Dehat', undefined, true),
+  org('org-dyo-kanpur-nagar', 'District Youth Office Kanpur Nagar (demo)', 'govt', 'Kanpur Nagar', undefined, true),
+  org('org-skill', 'Nagar Skill Academy (sample)', 'institute', 'Kanpur Nagar', SRC.sidh), org('org-tech', 'Brightline Data Works (sample)', 'company', null, SRC.pm),
+  org('org-survey', 'Nagar Survey Co (sample)', 'company', 'Kanpur Nagar', SRC.aicte), org('org-web', 'Pixel Pani Studio (sample)', 'company', null, SRC.pm),
+  org('org-fellow', 'Gram Nirman Fellowship Trust (sample)', 'ngo', 'Lucknow', SRC.gandhi), org('org-office', 'Seva Office Services (sample)', 'company', null, SRC.nsdc),
+  org('org-upsdm', 'Uttar Skill Mission Centre (sample)', 'govt', 'Lucknow', SRC.upsdm),
+]
+const ILLUS = " Figures are illustrative, not the programme's."
+const opp = (o: Partial<Opportunity> & Pick<Opportunity, 'id' | 'type' | 'org_id' | 'title'>): Opportunity => ({
+  summary: '', district: null, lat: null, lon: null, mode: 'onsite', skills_required: [], skills_nice: [], interests: [], keywords: [], min_age: 16, max_age: null, education_min: 'none',
+  domicile_up_required: false, min_verified_hours: 0, pay: null, duration_weeks: null, start_date: null, end_date: null, slot: null, seats: null, seats_taken: 0, deadline: null,
+  hazardous: false, sample: true, modelled_on: null, posted_at: `${day(-7)}T09:00:00`, ...o,
+})
+const free = { kind: 'free' as const, amount_min: 0, amount_max: 0, period: 'total' as const }
+const SEED_OPPS: Opportunity[] = [
+  opp({ id: 'drive-1', type: 'volunteer_drive', org_id: 'org-dyo-kanpur-dehat', title: 'Water and hygiene camp (mock drive)', summary: 'Saturday morning water and sanitation camp in a village. Teach handwashing, run registration, first-aid desk.', district: 'Kanpur Dehat', slot: 'sat_morning', skills_required: ['hygiene', 'first aid'], interests: ['health'], keywords: ['community', 'hygiene'], min_age: 16, start_date: day(4), end_date: day(4), seats: 8, seats_taken: 3, pay: free }),
+  opp({ id: 'drive-2', type: 'volunteer_drive', org_id: 'org-dyo-kanpur-nagar', title: 'Digital literacy sathi drive (mock drive)', summary: 'Sunday morning help-desk teaching UPI safety and basic phone use to adults.', district: 'Kanpur Nagar', slot: 'sun_morning', skills_required: ['communication', 'hindi'], interests: ['education'], keywords: ['community', 'teaching'], min_age: 16, start_date: day(5), end_date: day(5), seats: 6, seats_taken: 1, pay: free }),
+  opp({ id: 'ws-1', type: 'workshop', org_id: 'org-skill', title: 'Cyber safety and UPI basics workshop (sample)', summary: 'Two-hour free workshop on safe online payments.' + ILLUS, mode: 'remote', skills_nice: ['communication'], interests: ['education'], keywords: ['upi', 'cyber safety'], min_age: 14, duration_weeks: 1, start_date: day(6), seats: 100, seats_taken: 40, deadline: day(5), pay: free, modelled_on: SRC.sidh }),
+  opp({ id: 'prog-1', type: 'program', org_id: 'org-skill', title: 'Data basics with Excel and SQL (sample)', summary: 'Free 8-week evening programme.' + ILLUS, district: 'Kanpur Nagar', mode: 'hybrid', skills_required: ['excel'], skills_nice: ['sql'], interests: ['education'], keywords: ['excel', 'sql', 'data'], min_age: 16, duration_weeks: 8, start_date: day(14), seats: 30, seats_taken: 12, deadline: day(10), pay: free, modelled_on: SRC.nsdc }),
+  opp({ id: 'prog-2', type: 'program', org_id: 'org-upsdm', title: 'Retail and customer service certificate (sample)', summary: 'Certificate programme with a course fee.' + ILLUS, district: 'Lucknow', skills_nice: ['communication'], keywords: ['customer service', 'retail'], min_age: 17, education_min: 'class10', duration_weeks: 12, start_date: day(20), seats: 40, seats_taken: 8, deadline: day(15), pay: { kind: 'fee', amount_min: 1500, amount_max: 1500, period: 'total' }, modelled_on: SRC.upsdm }),
+  opp({ id: 'int-1', type: 'internship', org_id: 'org-tech', title: 'Remote Python and data intern (sample)', summary: 'Part-time remote internship cleaning data and writing small Python tools.' + ILLUS, mode: 'remote', skills_required: ['python', 'sql'], skills_nice: ['git', 'excel'], interests: ['education'], keywords: ['python', 'sql', 'git', 'excel', 'data analysis'], min_age: 18, education_min: 'ug_student', duration_weeks: 12, start_date: day(16), seats: 5, seats_taken: 1, deadline: day(12), pay: { kind: 'stipend', amount_min: 6000, amount_max: 8000, period: 'month' }, modelled_on: SRC.pm }),
+  opp({ id: 'int-2', type: 'internship', org_id: 'org-survey', title: 'Field survey intern, Kanpur (sample)', summary: 'On-site field surveys across city wards.' + ILLUS, district: 'Kanpur Nagar', skills_required: ['communication', 'hindi'], skills_nice: ['excel'], keywords: ['survey', 'communication', 'excel'], min_age: 18, education_min: 'class12', duration_weeks: 8, start_date: day(12), seats: 10, seats_taken: 2, deadline: day(9), pay: { kind: 'stipend', amount_min: 4000, amount_max: 5000, period: 'month' }, modelled_on: SRC.aicte }),
+  opp({ id: 'int-3', type: 'internship', org_id: 'org-web', title: 'Web design intern, remote (sample)', summary: 'Build simple static pages for small businesses.' + ILLUS, mode: 'remote', skills_required: ['html', 'css'], skills_nice: ['github'], keywords: ['html', 'css', 'github', 'responsive design'], min_age: 18, education_min: 'class12', duration_weeks: 10, start_date: day(15), seats: 3, seats_taken: 0, deadline: day(11), pay: { kind: 'stipend', amount_min: 7000, amount_max: 7500, period: 'month' }, modelled_on: SRC.pm }),
+  opp({ id: 'fel-1', type: 'fellowship', org_id: 'org-fellow', title: 'Community leadership fellowship (sample)', summary: 'Year-long fellowship in a district office. Organiser-set minimum: 12 verified volunteer hours.' + ILLUS, district: 'Lucknow', mode: 'hybrid', skills_required: ['communication'], skills_nice: ['teamwork'], interests: ['education', 'health'], keywords: ['leadership', 'community', 'communication'], min_age: 18, education_min: 'class12', min_verified_hours: 12, duration_weeks: 48, start_date: day(60), seats: 20, seats_taken: 4, deadline: day(30), pay: { kind: 'stipend', amount_min: 20000, amount_max: 24500, period: 'month' }, modelled_on: SRC.gandhi }),
+  opp({ id: 'job-1', type: 'job', org_id: 'org-office', title: 'Data entry operator, remote (sample)', summary: 'Full-time remote data entry with Excel.' + ILLUS, mode: 'remote', skills_required: ['excel'], skills_nice: ['communication'], keywords: ['excel', 'data entry', 'typing'], min_age: 18, education_min: 'class12', start_date: day(10), seats: 4, seats_taken: 0, deadline: day(14), pay: { kind: 'salary', amount_min: 11000, amount_max: 13000, period: 'month' }, modelled_on: SRC.nsdc }),
+]
+// Mock-only: the web intern's tailored resume is "reworded" with an invented claim so the truth gate has something to hold.
+const MOCK_INFLATE = new Set(['int-3'])
+
+type Store = {
+  opps: Opportunity[]; extraOrgs: Org[]; profiles: Record<string, Profile>; records: Record<string, VerifiedEntry[]>; mandates: Record<string, Mandate>
+  actions: AgentAction[]; tailored: Record<string, TailoredResume>; applied: string[]; seq: number
+}
+const fresh = (): Store => ({ opps: [], extraOrgs: [], profiles: {}, records: {}, mandates: {}, actions: [], tailored: {}, applied: [], seq: 0 })
+const KEY = 'sewa-mock-portal'
+let S: Store = (() => { try { const raw = sessionStorage.getItem(KEY); if (raw) return { ...fresh(), ...JSON.parse(raw) } } catch { /* ignore */ } return fresh() })()
+const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(S)) } catch { /* ignore */ } }
+const allOpps = () => [...SEED_OPPS, ...S.opps]
+const allOrgs = () => [...ORGS, ...S.extraOrgs]
+const orgOf = (o: Opportunity) => allOrgs().find(x => x.id === o.org_id)
+const nextId = (p: string) => `${p}-${++S.seq}`
+
+// ---- resume parsing (text only; PDF/DOCX fall back to the built-in sample text because parsing needs the backend) ----
+export const SAMPLE_RESUME = `Asha Verma (synthetic sample)
+Phone: 98765 43210 | Email: asha.sample@example.com | Kanpur
+OBJECTIVE
+BCA student looking for a remote internship in software and data.
+EDUCATION
+BCA (pursuing), ABC College of Computer Studies, Kanpur - 2024 to 2027
+- CGPA 8.2 after 3 semesters
+Class 12, Sample Inter College, Kanpur Dehat - 2023, 86%
+PROJECTS
+Library Book Tracker (Python, SQLite) - Jan 2026
+- Built a command-line tool in Python and SQLite to track 250 books and due dates.
+- Added a report that lists overdue books using SQL queries.
+Portfolio Website - Oct 2025
+- Designed a 4-page site in HTML and CSS and hosted it on GitHub.
+EXPERIENCE
+Student Volunteer at Sample Digital Literacy Camp, Kanpur (Mar 2026)
+- Taught 15 villagers how to use UPI safely.
+SKILLS
+Languages: Python, SQL, HTML, CSS
+Tools: Git, GitHub, MS Excel
+Soft skills: communication, teamwork
+CERTIFICATIONS
+Python Basics course, Sample Online Academy - 2025
+LANGUAGES
+Hindi (native), English (fluent)`
+const LEXICON = ['python', 'sql', 'sqlite', 'html', 'css', 'git', 'github', 'excel', 'communication', 'teamwork', 'hindi', 'english', 'upi', 'hygiene', 'first aid', 'teaching', 'react', 'leadership']
+const skillsIn = (text: string) => LEXICON.filter(k => new RegExp(`(^|[^a-z])${k}([^a-z]|$)`, 'i').test(text))
+const SECTION_KIND: Record<string, FactKind> = { EDUCATION: 'education', PROJECTS: 'project', EXPERIENCE: 'experience', SKILLS: 'skill', CERTIFICATIONS: 'certificate', LANGUAGES: 'language' }
+const b64text = (b64: string) => { try { const bin = atob(b64); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))) } catch { return '' } }
+const hashHex = (s: string) => { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677) } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0') }
+const label = (id: string) => 'Youth ' + hashHex(id).slice(0, 4).toUpperCase()
+
+function parseResume(text: string): { lines: string[]; facts: Fact[]; skills: string[] } {
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => l.replace(/\b\d{5}\s?\d{5}\b/g, '[phone]').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]'))
+  const facts: Fact[] = []
+  let kind: FactKind | null = null
+  let cur: Fact | null = null
+  const push = () => { if (cur) facts.push(cur); cur = null }
+  lines.forEach((line, i) => {
+    const n = i + 1
+    if (SECTION_KIND[line]) { push(); kind = SECTION_KIND[line]; return }
+    if (/^[A-Z ]{4,}$/.test(line)) { push(); kind = null; return }
+    if (!kind) return
+    const open = cur as Fact | null
+    if (line.startsWith('-') && open) { open.text += ' ' + line.replace(/^-\s*/, ''); open.source_lines.push(n) } else { push(); cur = { id: `F${facts.length + 1}`, kind, text: line, skills: [], numbers: [], orgs: [], dates: [], source_lines: [n], verified: false } }
+  })
+  push()
+  facts.forEach((f, i) => {
+    f.id = `F${i + 1}`; f.skills = skillsIn(f.text); f.numbers = f.text.match(/\d+(?:\.\d+)?%?/g) ?? []
+    f.dates = f.text.match(/(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{4}|\b20\d\d\b/g) ?? []
+    f.orgs = [...f.text.matchAll(/(?:at|,)\s+([A-Z][\w ]+?(?:College|Camp|Academy))/g)].map(m => m[1])
+  })
+  return { lines, facts, skills: [...new Set(facts.flatMap(f => f.skills))] }
+}
+
+// ---- record, match, tailoring ----
+const entries = (id: string) => S.records[id] ?? []
+const hoursOf = (id: string) => Math.round(entries(id).reduce((a, e) => a + e.hours, 0) * 10) / 10
+const recordFacts = (id: string): Fact[] => entries(id).map((e, i) => ({ id: `V${i + 1}`, kind: 'verified', text: `${e.role ?? 'Volunteer'} at ${e.title}, ${e.hours} h, confirmed by host`, skills: e.skills.map(s => s.toLowerCase()), numbers: [String(e.hours)], orgs: [], dates: [e.confirmed_at.slice(0, 10)], source_lines: [], verified: true }))
+const recordOut = (id: string) => ({ youth_id: id, hours: hoursOf(id), entries: entries(id), facts: recordFacts(id) })
+const factsOf = (p: Profile) => [...p.facts, ...recordFacts(p.youth_id)]
+const monthly = (o: Opportunity) => !o.pay || o.pay.kind === 'free' || o.pay.kind === 'fee' ? 0 : o.pay.period === 'year' ? Math.round(o.pay.amount_max / 12) : o.pay.amount_max
+const isFree = (o: Opportunity) => !o.pay || o.pay.kind === 'free' || o.pay.amount_max === 0
+
+function lockReason(o: Opportunity, p: Profile): string | null {
+  if (p.age < o.min_age) return `Needs age ${o.min_age}+, you are ${p.age}`
+  if (o.max_age && p.age > o.max_age) return `Age limit is ${o.max_age}`
+  if (EDUCATION_ORDER.indexOf(p.education) < EDUCATION_ORDER.indexOf(o.education_min)) return `Needs education: ${o.education_min.replace('_', ' ')}`
+  if (o.hazardous && p.age < 18) return 'Not open to under-18s (hazardous)'
+  if (o.deadline && o.deadline < TODAY) return 'Deadline has passed'
+  if (o.seats != null && o.seats_taken >= o.seats) return 'No seats left'
+  const h = hoursOf(p.youth_id)
+  if (o.min_verified_hours > h) return `Needs ${o.min_verified_hours} verified hours, you have ${h}`
+  return null
+}
+
+function computeMatch(o: Opportunity, p: Profile): OppMatch {
+  const org = orgOf(o)?.name ?? 'Organisation'
+  const why = lockReason(o, p)
+  const base = { opportunity_id: o.id, type: o.type, title: o.title, org_name: org }
+  if (why) return { ...base, percent: 0, parts: [], reasons: [], improve: null, locked: why }
+  const mine = new Set([...p.skills, ...factsOf(p).flatMap(f => f.skills)].map(s => s.toLowerCase()))
+  const req = o.skills_required.map(s => s.toLowerCase())
+  const got = req.filter(s => mine.has(s)), nice = o.skills_nice.filter(s => mine.has(s.toLowerCase()))
+  const drive = o.type === 'volunteer_drive'
+  const wSkill = 40, sRatio = req.length ? got.length / req.length : 0.6
+  const skills = Math.round(wSkill * Math.min(1, sRatio + (nice.length ? 0.1 : 0)))
+  const ratio = o.interests.length ? o.interests.filter(i => p.interests.includes(i)).length / o.interests.length : 0.5
+  const here = !!o.district && o.district === p.district
+  const parts: MatchPart[] = [{ key: 'skills', score: skills, weight: wSkill }]
+  const reasons: string[] = []
+  if (req.length) reasons.push(got.length ? `You have ${got.join(', ')} (${got.length} of ${req.length} required skills)` : `None of the ${req.length} required skills yet`)
+  if (drive) {
+    const slotOk = !!o.slot && p.slots.includes(o.slot)
+    parts.push({ key: 'availability', score: slotOk ? 25 : 8, weight: 25 }, { key: 'distance', score: here ? 20 : 8, weight: 20 }, { key: 'interests', score: Math.round(15 * ratio), weight: 15 })
+    reasons.push(slotOk ? 'You are free in that time slot' : 'That slot is not in your free times')
+    reasons.push(here ? `In your district, ${o.district}` : `Outside your district${o.district ? ` (${o.district})` : ''}`)
+  } else {
+    const startOk = !o.start_date || o.start_date >= TODAY
+    const loc = o.mode === 'remote' ? 15 : here ? 15 : o.mode === 'hybrid' ? 9 : 5
+    const hrs = hoursOf(p.youth_id)
+    parts.push({ key: 'schedule', score: startOk ? 15 : 6, weight: 15 }, { key: 'location', score: loc, weight: 15 }, { key: 'interests', score: Math.round(10 * ratio), weight: 10 }, { key: 'verified', score: Math.min(20, Math.round(hrs * 1.5)), weight: 20 })
+    reasons.push(o.mode === 'remote' ? 'Remote, no travel needed' : here ? `In your district, ${o.district}` : `On-site in ${o.district ?? 'another district'}`)
+    reasons.push(hrs > 0 ? `Your ${hrs} verified hours count in your favour` : 'No verified hours yet')
+  }
+  const percent = Math.min(100, parts.reduce((a, x) => a + x.score, 0))
+  const miss = req.filter(s => !mine.has(s))
+  const improve = miss.length ? `Add ${miss[0]} to your profile or a project to raise this match` : !drive && hoursOf(p.youth_id) < 12 ? 'Complete more verified volunteer hours to raise this match' : null
+  return { ...base, percent, parts, reasons, improve, locked: null }
+}
+
+function applyFilters(list: Opportunity[], f: { types?: string[]; district?: string | null; remote_only?: boolean; min_pay?: number; query?: string | null }) {
+  const words = (f.query ?? '').toLowerCase().split(/\s+/).filter(Boolean)
+  return list.filter(o => {
+    if (f.types?.length && !f.types.includes(o.type)) return false
+    if (f.district && o.district !== f.district && o.mode !== 'remote') return false
+    if (f.remote_only && o.mode !== 'remote') return false
+    if ((f.min_pay ?? 0) > 0 && monthly(o) < (f.min_pay ?? 0)) return false
+    const hay = `${o.title} ${o.summary} ${o.keywords.join(' ')} ${orgOf(o)?.name ?? ''}`.toLowerCase()
+    return words.every(w => hay.includes(w))
+  })
+}
+
+function tailor(p: Profile, o: Opportunity): TailoredResume {
+  const facts = factsOf(p)
+  const text = p.resume_lines.join(' ').toLowerCase()
+  const supports = (k: string) => facts.filter(f => f.text.toLowerCase().includes(k) || f.skills.includes(k))
+  const hit = o.keywords.filter(k => supports(k).length), missing = o.keywords.filter(k => !supports(k).length)
+  const before = o.keywords.length ? o.keywords.filter(k => text.includes(k)).length / o.keywords.length : 0
+  const lines: TailoredResume['lines'] = []
+  if (hit.length) lines.push({ text: `Relevant skills: ${hit.join(', ')}`, fact_ids: [...new Set(hit.flatMap(k => supports(k).map(f => f.id)))].slice(0, 6), ok: true, problems: [] })
+  const score = (f: Fact) => f.skills.filter(s => o.keywords.includes(s)).length
+  const ranked = facts.filter(f => f.kind !== 'skill' && f.kind !== 'language').sort((a, b) => score(b) - score(a)).slice(0, 3)
+  ranked.forEach((f, i) => {
+    const short = f.text.length > 130 ? f.text.slice(0, 127) + '...' : f.text
+    if (i === 0 && MOCK_INFLATE.has(o.id)) lines.push({ text: `${short} Led a team of 40 and shipped it with React.`, fact_ids: [f.id], ok: false, problems: ['number "40" is not in the cited facts', 'skill "react" is not in the cited facts'] })
+    else lines.push({ text: short, fact_ids: [f.id], ok: true, problems: [] })
+  })
+  const id = nextId('tr')
+  const after = o.keywords.length ? hit.length / o.keywords.length : 0
+  const tr: TailoredResume = { id, youth_id: p.youth_id, opportunity_id: o.id, lines, ats_before: Math.min(before, after), ats_after: after, keywords_hit: hit, keywords_missing: missing, gate: lines.some(l => !l.ok) ? 'held' : 'pass', model: 'rules' }
+  S.tailored[id] = tr
+  return tr
+}
+
+// ---- agent ----
+const KIND_FOR: Record<OppType, AgentActionKind> = { volunteer_drive: 'opted_in', workshop: 'enrolled', program: 'enrolled', internship: 'applied', fellowship: 'applied', job: 'applied' }
+const needsResume = (t: OppType) => t === 'internship' || t === 'job' || t === 'fellowship'
+const dateOf = (iso: string) => iso.slice(0, 10)
+const DONE: AgentActionKind[] = ['applied', 'enrolled', 'opted_in']
+
+function runAgent(youth_id: string, now: string): AgentAction[] {
+  const p = S.profiles[youth_id], m = S.mandates[youth_id]
+  if (!p) throw new ApiError(404, 'no profile for this youth_id: upload a resume first')
+  if (!m || !m.active) throw new ApiError(409, 'no active mandate: set one on the agent page first')
+  if (new Date(now) >= new Date(m.expires_at)) return []
+  const out: AgentAction[] = []
+  const mine = () => S.actions.filter(a => a.youth_id === youth_id)
+  const used = () => mine().filter(a => !a.withdrawn && DONE.includes(a.kind) && dateOf(a.at) === dateOf(now)).length
+  const add = (o: Opportunity, kind: AgentActionKind, reason: string, trId: string | null = null) => {
+    const a: AgentAction = { id: nextId('act'), youth_id, at: now, opportunity_id: o.id, kind, reason, tailored_resume_id: trId, application_id: null, withdrawn: false }
+    out.push(a); S.actions.push(a)
+  }
+  for (const o of allOpps()) {
+    if (!m.types.includes(o.type)) continue
+    if (mine().some(a => a.opportunity_id === o.id)) continue
+    const hay = `${o.title} ${o.keywords.join(' ')} ${o.skills_required.join(' ')}`.toLowerCase()
+    if (m.keywords.length && !m.keywords.some(k => hay.includes(k.toLowerCase()))) continue
+    const perm = permissionFor(o.type, p.age, isFree(o))
+    if (perm === 'hidden') continue
+    if (m.exclude_org_ids.includes(o.org_id)) { add(o, 'skipped', 'Skipped: this organisation is on your excluded list'); continue }
+    if (!m.remote_ok && o.mode === 'remote') { add(o, 'skipped', 'Skipped: remote roles are switched off in your mandate'); continue }
+    if (m.districts.length && o.mode !== 'remote' && !(o.district && m.districts.includes(o.district))) { add(o, 'skipped', `Skipped: ${o.district ?? 'its location'} is outside your chosen districts`); continue }
+    if (m.min_pay > 0 && monthly(o) > 0 && monthly(o) < m.min_pay) { add(o, 'skipped', `Skipped: pay Rs ${monthly(o)} a month is below your minimum Rs ${m.min_pay}`); continue }
+    const mt = computeMatch(o, p)
+    if (mt.locked) { add(o, 'skipped', `Skipped: locked. ${mt.locked}`); continue }
+    if (mt.percent < m.min_match) { add(o, 'skipped', `Skipped: match ${mt.percent}% is below your minimum ${m.min_match}%`); continue }
+    const recent = mine().filter(a => !a.withdrawn && DONE.includes(a.kind) && allOpps().find(x => x.id === a.opportunity_id)?.org_id === o.org_id && new Date(now).getTime() - new Date(a.at).getTime() < m.per_org_days * 86400000)
+    if (perm === 'auto' && recent.length) { add(o, 'skipped', `Skipped: you already acted on this organisation in the last ${m.per_org_days} days`); continue }
+    const tr = needsResume(o.type) ? tailor(p, o) : null
+    if (perm === 'suggest_only' || perm === 'one_tap') {
+      const why = perm === 'suggest_only' ? (p.age < 18 ? 'Under 18: suggested only, you tap to apply' + (p.guardian_consent ? '' : ' (guardian consent needed)') : 'Suggested only') : o.type === 'fellowship' ? 'Fellowship: the agent drafted a resume, you approve with one tap' : 'Has a fee: the agent never commits your money, you approve with one tap'
+      if (tr?.gate === 'held') add(o, 'held_by_truth_gate', 'Held: the tailored resume failed the truth gate', tr.id)
+      else add(o, 'queued_for_approval', why, tr?.id ?? null)
+      continue
+    }
+    if (tr?.gate === 'held') { add(o, 'held_by_truth_gate', 'Held: a tailored line failed the truth gate (invented number or skill), nothing was sent', tr.id); continue }
+    if (used() >= m.max_per_day) { add(o, 'skipped', `Skipped: daily cap of ${m.max_per_day} reached`); continue }
+    const verb = { applied: 'Applied', enrolled: 'Enrolled', opted_in: 'Opted in' }[KIND_FOR[o.type] as 'applied' | 'enrolled' | 'opted_in']
+    add(o, KIND_FOR[o.type], `${verb} at ${mt.percent}% match within your mandate`, tr?.id ?? null)
+  }
+  return out
+}
+
+function digestOf(youth_id: string) {
+  const acts = S.actions.filter(a => a.youth_id === youth_id)
+  const actions: DigestAction[] = acts.map(a => { const o = allOpps().find(x => x.id === a.opportunity_id); return { ...a, title: o?.title ?? a.opportunity_id, org_name: (o && orgOf(o)?.name) || '' } })
+  const counts: Record<string, number> = {}
+  acts.filter(a => !a.withdrawn).forEach(a => { counts[a.kind] = (counts[a.kind] ?? 0) + 1 })
+  const latest = acts.reduce((mx, a) => (a.at > mx ? a.at : mx), '')
+  const used = latest ? acts.filter(a => !a.withdrawn && DONE.includes(a.kind) && dateOf(a.at) === dateOf(latest)).length : 0
+  const mnd = S.mandates[youth_id]
+  return { actions, counts, caps: { used_today: used, max_per_day: mnd?.max_per_day ?? 5 }, mandate_expires_at: mnd?.expires_at ?? null }
+}
+
+const stable = (v: unknown): string => Array.isArray(v) ? `[${v.map(stable).join(',')}]` : v && typeof v === 'object' ? `{${Object.keys(v as object).sort().map(k => `${JSON.stringify(k)}:${stable((v as Record<string, unknown>)[k])}`).join(',')}}` : JSON.stringify(v)
+const sign = (id: string, claims: unknown, at: string) => hashHex(`demo-key|${id}|${stable(claims)}|${at}`)
+
+// ---- router ----
+type Body = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
+const delay = <T,>(v: T, ms = 120) => new Promise<T>(r => setTimeout(() => r(v), ms))
+export const mockPortalHandler = async (method: string, fullPath: string, body: unknown, role: string): Promise<unknown> => {
+  const [path, qs = ''] = fullPath.split('?')
+  try { return await route(method, path, new URLSearchParams(qs), (body ?? {}) as Body, role) } finally { if (method !== 'GET') save() }
+}
+
+async function route(method: string, path: string, q: URLSearchParams, b: Body, role: string): Promise<unknown> {
+  if (path === '/portal/opportunities' && method === 'GET') return delay(applyFilters(allOpps(), { types: q.getAll('type'), district: q.get('district'), remote_only: q.get('remote_only') === 'true', min_pay: Number(q.get('min_pay') ?? 0), query: q.get('q') }))
+  if (path.startsWith('/portal/opportunities/') && method === 'GET') { const o = allOpps().find(x => x.id === path.split('/').pop()); if (!o) throw new ApiError(404, 'unknown opportunity'); return o }
+  if (path === '/portal/opportunities' && method === 'POST') {
+    if (role !== 'organiser') throw new ApiError(403, `the demo role '${role}' may not post_opportunity (demo role switch, not authentication)`)
+    if (!b.title || String(b.title).length < 3) throw new ApiError(422, 'title is too short')
+    if (b.max_age != null && b.min_age != null && b.max_age < b.min_age) throw new ApiError(422, 'max_age is below min_age')
+    let org_id = b.org_id as string | undefined
+    if (!org_id) { if (!b.org_name) throw new ApiError(422, 'give org_id or org_name'); org_id = 'org-posted-' + hashHex(b.org_name).slice(0, 8); if (!allOrgs().some(x => x.id === org_id)) S.extraOrgs.push(org(org_id, b.org_name, b.org_kind ?? 'ngo', b.district ?? null)) }
+    const { org_name: _n, org_kind: _k, ...rest } = b
+    const o = opp({ ...(rest as Partial<Opportunity>), id: nextId('opp-posted'), org_id, type: b.type, title: b.title, posted_at: new Date().toISOString() })
+    S.opps.push(o); return delay(o)
+  }
+  if (path === '/portal/profile/resume') {
+    const text = String(b.filename ?? '').toLowerCase().endsWith('.txt') ? b64text(b.content_base64) : SAMPLE_RESUME
+    if (!text.trim()) throw new ApiError(422, 'the resume has no readable text')
+    const parsed = parseResume(text), old = S.profiles[b.youth_id]
+    S.profiles[b.youth_id] = { youth_id: b.youth_id, label: label(b.youth_id), age: b.age, district: b.district ?? '', lat: null, lon: null, education: b.education ?? 'none', domicile_up: true, skills: parsed.skills,
+      interests: b.interests ?? [], slots: b.slots ?? [], target_roles: old?.target_roles ?? [], resume_lines: parsed.lines, facts: parsed.facts, guardian_consent: b.guardian_consent ?? null }
+    return delay(S.profiles[b.youth_id], 350)
+  }
+  if (path === '/portal/profile' && method === 'PUT') {
+    const old = S.profiles[b.youth_id]
+    if (!old && b.age == null) throw new ApiError(404, 'no profile yet: upload a resume or send an age to create one')
+    const base: Profile = old ?? { youth_id: b.youth_id, label: label(b.youth_id), age: b.age, district: '', lat: null, lon: null, education: 'none', domicile_up: true, skills: [], interests: [], slots: [], target_roles: [], resume_lines: [], facts: [], guardian_consent: null }
+    const { youth_id: _y, ...upd } = b
+    S.profiles[b.youth_id] = { ...base, ...Object.fromEntries(Object.entries(upd).filter(([, v]) => v !== undefined)) } as Profile
+    return delay(S.profiles[b.youth_id])
+  }
+  if (path === '/portal/profile') { const p = S.profiles[q.get('youth_id') ?? '']; if (!p) throw new ApiError(404, 'no profile for this youth_id'); return delay(p) }
+  if (path === '/portal/match') {
+    const p = S.profiles[b.youth_id]; if (!p) throw new ApiError(404, 'no profile for this youth_id: upload a resume first')
+    const f = b.filters ?? {}
+    const list = applyFilters(allOpps(), { types: f.types, district: f.district, remote_only: f.remote_only, min_pay: f.min_pay, query: f.query }).map(o => computeMatch(o, p))
+    return delay([...list.filter(x => !x.locked).sort((a, c) => c.percent - a.percent), ...list.filter(x => x.locked)])
+  }
+  if (path === '/portal/record' && method === 'GET') return delay(recordOut(q.get('youth_id') ?? ''))
+  if (path === '/portal/record/confirm') {
+    if (role !== 'host') throw new ApiError(403, `the demo role '${role}' may not confirm_record: only a host confirms. This is a demo role switch, not authentication.`)
+    const o = allOpps().find(x => x.id === b.opportunity_id); if (!o) throw new ApiError(404, 'unknown opportunity')
+    if (!(b.hours > 0) || b.hours > 200) throw new ApiError(422, 'hours must be between 0 and 200')
+    S.records[b.youth_id] = [...entries(b.youth_id), { opportunity_id: o.id, title: o.title, role: b.role || null, hours: b.hours, skills: b.skills ?? [], confirmed_by: 'host (demo role)', confirmed_at: new Date().toISOString() }]
+    return delay(recordOut(b.youth_id))
+  }
+  if (path === '/portal/apply') { if (!S.applied.includes(b.opportunity_id)) S.applied.push(b.opportunity_id); return delay({ ok: true, opportunity_id: b.opportunity_id, status: 'applied' }) }
+  if (path === '/youth/apply') { if (!S.applied.includes(b.task_id)) S.applied.push(b.task_id); return delay({ id: nextId('app'), youth_id: b.youth_id, task_id: b.task_id, status: 'applied' }) }
+  if (path === '/portal/reset') { S = fresh(); return { ok: true } }
+  // ---- agent
+  if (path === '/agent/mandate' && method === 'PUT') {
+    if (!b.consent_text || !b.consented_at) throw new ApiError(422, 'the mandate needs a consent text and a consent time')
+    if (new Date(b.expires_at).getTime() - new Date(b.starts_at).getTime() > 30 * 86400000 + 1000) throw new ApiError(422, 'a mandate lasts at most 30 days')
+    S.mandates[b.youth_id] = b as Mandate; return delay(b)
+  }
+  if (path === '/agent/mandate') { const m = S.mandates[q.get('youth_id') ?? '']; if (!m) throw new ApiError(404, 'no mandate'); return delay(m) }
+  if (path === '/agent/research') {
+    const p = S.profiles[b.youth_id], m = S.mandates[b.youth_id]
+    if (!p) throw new ApiError(404, 'no profile for this youth_id: upload a resume first')
+    const mine = new Set(factsOf(p).flatMap(f => f.skills))
+    const wanted = [...new Set(allOpps().filter(o => !m || m.types.includes(o.type)).flatMap(o => o.keywords))]
+    const gaps = wanted.filter(k => !mine.has(k) && !factsOf(p).some(f => f.text.toLowerCase().includes(k))).slice(0, 4)
+    const roles = p.target_roles.length ? p.target_roles : ['Junior data analyst', 'Web design intern', 'Field survey associate']
+    const r: ResearchResult = { summary: `Research on the field and roles only, never on you as a person. For roles such as ${roles.slice(0, 2).join(' and ')}, entry-level postings keep asking for ${gaps.slice(0, 3).join(', ') || 'skills you already have'}.`,
+      skill_gaps: gaps.map(g => ({ skill: g, why: `Appears in ${allOpps().filter(o => o.keywords.includes(g)).length} sample opportunities in your pathway`, sources: ['https://www.skillindiadigital.gov.in'] })), roles,
+      sources: [{ title: 'Skill India Digital Hub, courses', url: 'https://www.skillindiadigital.gov.in' }, { title: 'PM Internship Scheme', url: 'https://pminternship.mca.gov.in' }], provider: 'offline' }
+    return delay(r, 600)
+  }
+  if (path === '/agent/run') return delay(runAgent(b.youth_id, b.now), 500)
+  if (path === '/agent/digest') return delay(digestOf(q.get('youth_id') ?? ''))
+  if (/^\/agent\/actions\/[^/]+\/withdraw$/.test(path)) { const a = S.actions.find(x => x.id === path.split('/')[3]); if (!a) throw new ApiError(404, 'unknown action'); a.withdrawn = true; return delay(a) }
+  if (/^\/agent\/actions\/[^/]+\/approve$/.test(path)) {
+    const a = S.actions.find(x => x.id === path.split('/')[3]); if (!a) throw new ApiError(404, 'unknown action')
+    if (a.kind !== 'queued_for_approval') throw new ApiError(409, 'only queued actions can be approved')
+    a.kind = KIND_FOR[allOpps().find(x => x.id === a.opportunity_id)?.type ?? 'internship']; a.reason = 'Approved by you with one tap'; return delay(a)
+  }
+  if (path === '/agent/undo') {
+    const mine = S.actions.filter(a => a.youth_id === b.youth_id && !a.withdrawn)
+    const last = mine.reduce((mx, a) => (a.at > mx ? a.at : mx), '')
+    const hit = mine.filter(a => a.at === last); hit.forEach(a => { a.withdrawn = true }); return delay({ undone: hit.length })
+  }
+  if (path.startsWith('/agent/tailored/')) { const t = S.tailored[path.split('/').pop() ?? '']; if (!t) throw new ApiError(404, 'unknown tailored resume'); return delay(t) }
+  if (path === '/agent/passport/issue') {
+    const p = S.profiles[b.youth_id]; if (!p) throw new ApiError(404, 'no profile for this youth_id: upload a resume first')
+    const e = entries(b.youth_id)
+    const claims = { label: p.label, hours: hoursOf(b.youth_id), entries: e.map(x => ({ title: x.title, role: x.role, hours: x.hours })), skills: [...new Set(e.flatMap(x => x.skills))] }
+    const issued_at = new Date().toISOString(), passport_id = 'SP-' + hashHex(b.youth_id + issued_at).slice(0, 8).toUpperCase()
+    const pass: Passport = { passport_id, claims, issued_at, signature: sign(passport_id, claims, issued_at) }
+    return delay(pass)
+  }
+  if (path === '/agent/passport/verify') {
+    const p = b.passport as Passport | undefined
+    if (!p || !p.passport_id || !p.signature || !p.claims) return { valid: false, reason: 'this is not a SevaSetu passport' }
+    return delay(sign(p.passport_id, p.claims, p.issued_at) === p.signature ? { valid: true, reason: 'signature matches (demo key)' } : { valid: false, reason: 'signature does not match: the passport was changed after it was issued' })
+  }
+  throw new ApiError(404, `mock portal: no handler for ${method} ${path}`)
+}

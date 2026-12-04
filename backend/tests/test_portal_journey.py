@@ -9,6 +9,7 @@ import copy
 from pathlib import Path
 
 import pytest
+from app.portal import match as match_mod
 from fastapi.testclient import TestClient
 
 from app import applications, main
@@ -101,7 +102,10 @@ def test_full_journey(client):
     assert {"applied", "enrolled", "queued_for_approval", "skipped"} <= kinds and all(i["reason"] for i in items)
     by_opp = {i["opportunity_id"]: i for i in items}
     assert by_opp["opp-intern-data"]["kind"] == "applied" and by_opp[fid]["kind"] == "queued_for_approval"
-    assert by_opp["opp-ws-health"]["kind"] == "enrolled"
+    # the agent enrols in the best-ranked open workshop; the others clash on dates and are skipped by the overlap guard
+    ws = {k: v for k, v in by_opp.items() if k.startswith("opp-ws-") and "locked" not in v["reason"]}
+    assert sum(v["kind"] == "enrolled" for v in ws.values()) == 1
+    assert all("overlap" in v["reason"] for v in ws.values() if v["kind"] == "skipped")
     mine = c.get("/api/youth/applications", params={"youth_id": y}).json()
     intern = next(a for a in mine if a["opportunity_id"] == "opp-intern-data")
     assert intern["type"] == "internship" and intern["tailored_id"] and intern["passport_id"].startswith("SP-")
@@ -112,7 +116,7 @@ def test_full_journey(client):
     v = c.get("/api/opportunity/opp-intern-data/applicants", headers=ORG)            # 8
     assert v.status_code == 200
     row = v.json()["applicants"][0]
-    assert row["status"] == "seen" and v.json()["weights"]["verified"] == 20
+    assert row["status"] == "seen" and v.json()["weights"] == {k: w for k, w in match_mod.WEIGHTS.items()}
     assert set(row["parts"]) == {"skills", "schedule", "location", "interests", "verified"} and row["reasons"]
     assert row["passport"]["valid"] is True and row["passport"]["passport_id"] == intern["passport_id"] and row["passport"]["hours"] >= 8
     assert "name" not in row and row["label"].startswith("Youth ")
