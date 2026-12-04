@@ -1,0 +1,7 @@
+ok  1 reset and youth profile
+ok  2 organiser sees the posting held with signals: fee, too_good, whatsapp_only
+ok  3 youth sees it locked with the hold reason, money promise shown, apply 409
+ok  4 Hindi money promise and Hindi hold reason
+ok  5 host gets 403, organiser releases on /trust with a note
+ok  6 after release the posting opens on the Pathway
+PASSED
