@@ -37,7 +37,7 @@ export type TailoredResume = {
 export type AgentActionKind = 'applied' | 'enrolled' | 'opted_in' | 'queued_for_approval' | 'skipped' | 'held_by_truth_gate'
 export type AgentAction = { id: string; youth_id: string; at: string; opportunity_id: string; kind: AgentActionKind; reason: string; tailored_resume_id: string | null; application_id: string | null; withdrawn: boolean; approved: boolean; approves: string | null }
 // One row of GET /agent/digest (the Night Shift log). action_id is the AgentAction id; org is the organisation name.
-export type DigestItem = { action_id: string; at: string; kind: AgentActionKind; opportunity_id: string; title: string; org: string; reason: string; tailored_resume_id: string | null; application_id: string | null; withdrawn: boolean; approved: boolean; approves: string | null }
+export type DigestItem = { action_id: string; at: string; kind: AgentActionKind; opportunity_id: string; title: string; type?: string | null; org: string; reason: string; tailored_resume_id: string | null; application_id: string | null; withdrawn: boolean; approved: boolean; approves: string | null }
 export type Digest = {
   youth_id: string; items: DigestItem[]; counts: Record<string, number>
   caps?: { max_per_day: number; used_today: number; remaining_today: number; per_org_days: number }

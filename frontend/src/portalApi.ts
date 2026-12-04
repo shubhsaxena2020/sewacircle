@@ -2,6 +2,7 @@
 import { ApiError, MOCK } from './api'
 import { mockPortalHandler } from './mockPortal'
 import { buildOppQuery, toMatchFilters, type PathwayFilters } from './pathwayLogic'
+import type { IQuestions, IScore } from './interviewLogic'
 import type { ExpectedReply, OrgResponse } from './responseLogic'
 import type { SkillHit, WhatIfChips, WhatIfResult } from './whatifLogic'
 import type { ApproveResult, Digest, Mandate, MatchFilters, NewOpportunity, OppMatch, Opportunity, Passport, PostedOpportunity, Profile, ProfileUpdate, ResearchResult, ResumeUpload, RunResult, TailoredResume, VerifiedRecord } from './portalTypes'
@@ -54,6 +55,9 @@ export const portal = {
   /** POST /api/portal/apply handles every type, drives included (it maps profile skills to the taxonomy itself). */
   apply: (youth_id: string, opportunity_id: string, lang: string) => call<PortalApplication>('POST', '/portal/apply', { youth_id, opportunity_id, lang }),
   myApplications: (youth_id: string) => call<PortalApplication[]>('GET', `/youth/applications?youth_id=${enc(youth_id)}`),
+  /** Mock interview (private practice; nothing is stored): questions grounded in the posting and the verified record, and a rubric score. */
+  interviewQuestions: (youth_id: string, opportunity_id: string) => call<IQuestions>('POST', '/portal/interview/questions', { youth_id, opportunity_id }),
+  interviewScore: (youth_id: string, opportunity_id: string, question_id: string, answer: string, lang: string) => call<IScore>('POST', '/portal/interview/score', { youth_id, opportunity_id, question_id, answer, lang }),
 }
 
 export const agent = {

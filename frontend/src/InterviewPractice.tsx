@@ -1,0 +1,99 @@
+import { useEffect, useRef, useState } from 'react'
+import { errText, portal } from './portalApi'
+import { appendTranscript, bandOf, deltaFor, history, loadAttempts, MAX_ANSWER_CHARS, practiseAgain, progress, recordResult, saveAttempts, signed, speechLocaleFor, SPEECH_LOCALES, T, type Attempt, type IQuestions, type IScore, type Lang } from './interviewLogic'
+import './interview.css'
+
+type Props = { youthId: string; oppId: string; lang: Lang; onClose: () => void }
+
+// The browser's speech recogniser (Chrome, Edge, Safari). Absent in Firefox: the textarea is always there, so nothing depends on it.
+/* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+const speechCtor = (): any => (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+
+/** Practise-an-interview panel for one opportunity. Private: nothing here touches matching, applying or the record; attempts stay in this tab. */
+export default function InterviewPractice({ youthId, oppId, lang, onClose }: Props) {
+  const t = T[lang]
+  const [data, setData] = useState<IQuestions | null>(null)
+  const [err, setErr] = useState('')
+  const [attempts, setAttempts] = useState<Attempt[]>(() => loadAttempts(youthId, oppId))
+  const [answers, setAnswers] = useState<Record<string, string>>(() => { const a = loadAttempts(youthId, oppId); return Object.fromEntries(Object.entries(a[a.length - 1].results).map(([q, r]) => [q, r.answer])) })
+  const [full, setFull] = useState<Record<string, IScore>>({})
+  const [busy, setBusy] = useState<string | null>(null)
+  const [listening, setListening] = useState<string | null>(null)
+  const [micErr, setMicErr] = useState('')
+  const [locale, setLocale] = useState<string>(speechLocaleFor(lang))
+  const rec = useRef<{ stop: () => void } | null>(null)
+  const root = useRef<HTMLElement>(null)
+  const speech = !!speechCtor()
+  const cur = attempts[attempts.length - 1]
+
+  useEffect(() => { let live = true; setData(null); setErr(''); portal.interviewQuestions(youthId, oppId).then(d => { if (live) setData(d) }).catch(e => { if (live) setErr(errText(e)) }); return () => { live = false } }, [youthId, oppId])
+  useEffect(() => { root.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }) }, [oppId])
+  useEffect(() => saveAttempts(youthId, oppId, attempts), [youthId, oppId, attempts])
+  useEffect(() => () => { try { rec.current?.stop() } catch { /* already stopped */ } }, [])
+
+  const score = async (qid: string) => {
+    const answer = (answers[qid] ?? '').trim()
+    if (!answer) { setErr(t.empty); return }
+    setBusy(qid); setErr('')
+    try {
+      const s = await portal.interviewScore(youthId, oppId, qid, answer, lang)
+      setFull(f => ({ ...f, [qid]: s })); setAttempts(a => recordResult(a, qid, answer, s))
+    } catch (e) { setErr(errText(e)) } finally { setBusy(null) }
+  }
+  const startMic = (qid: string) => {
+    const R = speechCtor(); if (!R) return
+    setMicErr('')
+    try {
+      const r = new R(); r.lang = locale; r.interimResults = false; r.continuous = false
+      /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+      r.onresult = (e: any) => { let heard = ''; for (let i = e.resultIndex ?? 0; i < e.results.length; i++) if (e.results[i].isFinal !== false) heard += ' ' + e.results[i][0].transcript; if (heard.trim()) setAnswers(a => ({ ...a, [qid]: appendTranscript(a[qid] ?? '', heard) })) }
+      r.onerror = () => setMicErr(t.micError)
+      r.onend = () => setListening(null)
+      rec.current = r; setListening(qid); r.start()
+    } catch { setListening(null); setMicErr(t.micError) }
+  }
+  const stopMic = () => { try { rec.current?.stop() } catch { /* already stopped */ } setListening(null) }
+  const again = () => { stopMic(); setAttempts(practiseAgain); setAnswers({}); setFull({}); setErr('') }
+
+  const prog = progress(attempts)
+  const scored = Object.keys(cur.results).length
+  return <section ref={root} className="work-panel mi-panel" data-testid="mi-panel" data-opp={oppId} data-attempt={cur.n} aria-labelledby="mi-h">
+    <div className="mi-head"><div><h2 id="mi-h">{t.title}{data ? `: ${data.opportunity.title}` : ''}</h2></div><button type="button" className="btn ghost" onClick={() => { stopMic(); onClose() }} data-testid="mi-close">{t.close}</button></div>
+    <p className="callout mi-private" role="note" data-testid="mi-private">{t.private}</p>
+    <div aria-live="polite">{err && <div className="callout bad" role="alert" data-testid="mi-error">{err}</div>}</div>
+    {!data && !err && <p className="empty-state">{t.loading}</p>}
+    {data && <>
+      <p className="small-caveat" data-testid="mi-basis">{t.basedOn} · {data.generated_by === 'rules+ai' ? t.ai : t.rules} · {data.has_record ? t.yourRecord : t.noRecord}</p>
+      <div className="mi-bar">
+        <span className="mi-attempt" data-testid="mi-attempt">{t.attempt} {cur.n}</span>
+        {speech ? <fieldset className="chips mi-lang"><legend>{t.micLang}</legend>{(Object.values(SPEECH_LOCALES)).map(l => <button type="button" key={l} className={`pick ${locale === l ? 'on' : ''}`} aria-pressed={locale === l} data-testid={`mi-lang-${l}`} onClick={() => setLocale(l)}>{l}</button>)}</fieldset>
+          : <p className="small-caveat" data-testid="mi-nomic">{t.noMic}</p>}
+      </div>
+      {micErr && <p className="callout bad" role="alert" data-testid="mi-mic-error">{micErr}</p>}
+      {prog.points.length > 0 && <div className="mi-progress" data-testid="mi-progress" data-change={prog.change ?? ''}><b>{t.progress}</b>
+        {prog.points.map((p, i) => <span key={p.n}>{i > 0 && ' → '}{t.attempt} {p.n}: <b>{p.avg}</b></span>)}{prog.change !== null && <span className="mi-change"> ({t.change} {signed(prog.change)})</span>}</div>}
+      <ol className="mi-questions">{data.questions.map(q => {
+        const res = cur.results[q.id], f = full[q.id], d = deltaFor(attempts, q.id), h = history(attempts, q.id)
+        return <li key={q.id} className="mi-q" data-testid="mi-q" data-qid={q.id} data-kind={q.kind}>
+          <p className="mi-text" data-testid="mi-text">{q.text[lang]}</p>
+          <p className="mi-source" data-testid="mi-source" data-source-kind={q.source.kind} data-field={q.source.field}>{t.from}: <b>{q.source.kind === 'record' ? t.fromRecord : t.fromPosting}</b> ({q.source.label[lang]}){q.source.quote && <> · <q>{q.source.quote}</q></>}{q.source.fact_id && <> · {q.source.fact_id}</>}</p>
+          <label className="field"><span>{t.answerLabel}</span>
+            <textarea rows={4} maxLength={MAX_ANSWER_CHARS} value={answers[q.id] ?? ''} data-testid="mi-answer" onChange={e => setAnswers(a => ({ ...a, [q.id]: e.target.value }))} /></label>
+          <div className="mi-actions">
+            {speech && (listening === q.id ? <button type="button" className="btn ghost" data-testid="mi-stop" onClick={stopMic}>{t.stop}</button> : <button type="button" className="btn ghost" data-testid="mi-mic" onClick={() => startMic(q.id)} disabled={listening !== null}>🎤 {t.mic}</button>)}
+            <button type="button" className="btn" data-testid="mi-score" onClick={() => score(q.id)} disabled={busy !== null}>{busy === q.id ? t.scoring : t.score}</button>
+          </div>
+          {res && <div className={`mi-result band-${res.band}`} data-testid="mi-result" data-score={res.score} data-band={res.band}>
+            <p className="mi-score"><b data-testid="mi-score-value">{res.score}</b> <small>{t.outOf}</small> · <span className="mi-band">{t[bandOf(res.score)]}</span>
+              {d !== null && <span className="mi-delta" data-testid="mi-delta" data-delta={d}> · {signed(d)} {t.was}: {h[h.length - 2].score}</span>}</p>
+            {f && <ul className="mi-rubric" aria-label={t.rubricTitle}>{f.rubric.map(r => <li key={r.key}><span>{r.label[lang]}</span><i className="mi-meter"><i style={{ width: `${(r.score / r.max) * 100}%` }} /></i><b>{r.score}/{r.max}</b></li>)}</ul>}
+            <h4>{t.tips}</h4>
+            <ul className="mi-tips" data-testid="mi-tips">{res.tips.map((x, i) => <li key={i}>{x[lang]}</li>)}</ul>
+            {res.comment && <p className="small-caveat" data-testid="mi-comment">{res.comment[lang]} · {t.fromModel}</p>}
+          </div>}
+        </li>
+      })}</ol>
+      <div className="mi-foot"><button type="button" className="btn" data-testid="mi-again" onClick={again} disabled={scored === 0}>{t.again}</button></div>
+    </>}
+  </section>
+}

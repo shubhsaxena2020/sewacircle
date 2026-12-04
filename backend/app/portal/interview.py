@@ -282,7 +282,7 @@ def score_answer(question: dict[str, Any], answer: str) -> dict[str, Any]:
                 gaps.append((0.35, _tip("Finish with the result or what you learned, for example \"so the camp finished on time\".", "नतीजे या सीख के साथ खत्म करें, जैसे \"इसलिए शिविर समय पर पूरा हुआ\"।")))
             if not s:
                 gaps.append((0.25, _tip("Start with the situation in one line: what was the problem or task?", "एक पंक्ति में स्थिति बताएँ: समस्या या काम क्या था?")))
-        if length < DIMS["length"]:
+        if n_words < 30 or n_words > 150:
             gaps.append((0.8 if n_words > 150 else (DIMS["length"] - length) / DIMS["length"] * 0.5, _tip(
                 "Too long: keep it to about a minute, 30 to 100 words." if n_words > 150 else "Too short: aim for 3 to 5 sentences, about 30 to 60 words.",
                 "बहुत लंबा: लगभग एक मिनट, 30 से 100 शब्दों में रखें।" if n_words > 150 else "बहुत छोटा: 3 से 5 वाक्य, लगभग 30 से 60 शब्द रखें।")))
