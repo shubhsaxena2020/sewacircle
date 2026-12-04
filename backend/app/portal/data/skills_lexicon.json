@@ -1,0 +1,48 @@
+{
+  "note": "Common tech and soft skill terms for the rule-based resume parser. Lower-case. 'aliases' maps variants to a canonical term; 'taxonomy' maps a canonical term to a SewaCircle taxonomy skill id so drive matching can reuse youth.py.",
+  "tech": [
+    "python", "java", "javascript", "typescript", "c programming", "c++", "c#", "r programming", "sql", "mysql", "postgresql",
+    "mongodb", "sqlite", "html", "css", "react", "angular", "vue", "node.js", "django", "flask", "fastapi", "spring boot",
+    "php", "kotlin", "swift", "android development", "flutter", "git", "github", "linux", "docker", "aws", "azure",
+    "machine learning", "deep learning", "data analysis", "data science", "data visualisation", "pandas", "numpy", "tensorflow",
+    "pytorch", "power bi", "tableau", "ms excel", "ms word", "ms powerpoint", "google sheets", "ms office", "typing",
+    "data entry", "computer basics", "internet research", "web development", "app development", "ui design", "ux design",
+    "figma", "canva", "photoshop", "illustrator", "video editing", "photography", "videography", "content writing",
+    "copywriting", "blogging", "social media", "digital marketing", "seo", "email marketing", "tally", "accounting", "gst",
+    "bookkeeping", "financial analysis", "testing", "manual testing", "automation testing", "selenium", "api design",
+    "networking", "cybersecurity", "cloud computing", "iot", "arduino", "embedded systems", "3d modelling", "autocad",
+    "excel formulas", "pivot tables", "report writing", "documentation", "research", "survey design", "field survey",
+    "data collection", "first aid", "cpr", "nursing basics", "health education", "hygiene promotion", "sports coaching",
+    "yoga", "cooking", "driving", "tailoring", "customer service", "sales", "retail", "inventory management", "logistics"
+  ],
+  "soft": [
+    "communication", "public speaking", "teamwork", "leadership", "team leadership", "time management", "problem solving",
+    "critical thinking", "creativity", "adaptability", "event coordination", "event management", "project management",
+    "volunteer management", "community outreach", "community mobilisation", "fundraising", "teaching", "tutoring",
+    "mentoring", "counselling", "negotiation", "presentation", "negotiation skills", "conflict resolution", "empathy",
+    "planning", "organising", "attention to detail", "hindi", "english", "urdu", "awadhi", "bhojpuri", "punjabi", "bengali"
+  ],
+  "aliases": {
+    "excel": "ms excel", "microsoft excel": "ms excel", "ms-excel": "ms excel", "word": "ms word", "microsoft word": "ms word",
+    "powerpoint": "ms powerpoint", "microsoft powerpoint": "ms powerpoint", "ppt": "ms powerpoint", "microsoft office": "ms office",
+    "reactjs": "react", "react.js": "react", "nodejs": "node.js", "js": "javascript", "ml": "machine learning",
+    "dl": "deep learning", "powerbi": "power bi", "power-bi": "power bi", "postgres": "postgresql", "c language": "c programming",
+    "android": "android development", "photo editing": "photoshop", "adobe photoshop": "photoshop", "adobe illustrator": "illustrator",
+    "social media marketing": "digital marketing", "team lead": "team leadership", "team leader": "team leadership",
+    "event organising": "event coordination", "event organization": "event coordination", "events": "event coordination",
+    "door-to-door outreach": "community outreach", "outreach": "community outreach", "teaching assistant": "teaching",
+    "english speaking": "english", "hindi typing": "typing", "report-writing": "report writing", "ui/ux": "ui design"
+  },
+  "taxonomy": {
+    "first aid": "first_aid", "cpr": "first_aid", "health education": "health_education", "hygiene promotion": "hygiene_promotion",
+    "logistics": "logistics_supplies", "inventory management": "logistics_supplies", "driving": "driving_transport",
+    "awadhi": "dialect_awadhi", "bhojpuri": "dialect_bhojpuri", "hindi": "hindi_fluent", "english": "english_fluent",
+    "urdu": "urdu_fluent", "community outreach": "community_mobilisation", "community mobilisation": "community_mobilisation",
+    "team leadership": "team_leadership", "leadership": "team_leadership", "event coordination": "event_coordination",
+    "event management": "event_coordination", "documentation": "documentation_reporting", "report writing": "documentation_reporting",
+    "photography": "photography_video", "videography": "photography_video", "video editing": "photography_video",
+    "canva": "graphic_design", "photoshop": "graphic_design", "illustrator": "graphic_design", "teaching": "teaching_literacy",
+    "tutoring": "teaching_literacy", "counselling": "counselling_support", "sports coaching": "sports_coaching",
+    "computer basics": "tech_digital_support", "cooking": "food_distribution", "fundraising": "fundraising_outreach"
+  }
+}

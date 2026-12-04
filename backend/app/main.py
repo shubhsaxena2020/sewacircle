@@ -45,6 +45,7 @@ from .schemas import (Assignment, AttendanceRow, CapabilitySet, ContributionCard
                       LedgerVerification, RosterOptions, RosterResult, ShareLink, SharedRoleCount, TaskSpec, Volunteer)
 from . import capabilities, demo_mode, i18n, share
 from . import youth as youth_mod
+from .portal import state as portal_state
 from .solver import api as solver
 from .taxonomy import DISCLAIMER, SKILLS
 
@@ -629,6 +630,7 @@ def demo_reset(demo_role: str = Depends(_require_demo("reset_demo"))) -> dict:
         S.share_snapshots = None
         S.latest_plan = None
         S.attendance_rows = None
+        portal_state.reset_all()
     return {"ok": True, "archived": archived}
 
 
@@ -783,6 +785,10 @@ def export_credential(card_id: str, demo_role: str = Depends(_require_demo("expo
 def run_eval() -> Any:
     from eval import harness  # lane A: backend/eval/harness.py
     return _guard(lambda: harness.run_eval(volunteers(), tasks()))
+
+
+from .portal.api import router as portal_router  # noqa: E402
+app.include_router(portal_router)
 
 
 # Serve the production frontend build (npm run build) when present: one command demo.

@@ -1,0 +1,231 @@
+"""Portal HTTP API, prefix /api/portal.
+
+Identity: ``youth_id`` is a DEMO identity chosen by the caller. Profiles and verified records live in memory keyed by it;
+there is no login, so anyone sending the same id sees the same data. Roles use the same X-Demo-Role switch as the rest of
+the app (capabilities.py), which is a demo switch, NOT authentication. Data is lost on restart and on reset.
+"""
+from __future__ import annotations
+
+import base64
+import binascii
+import hashlib
+from datetime import datetime
+from typing import Any, Callable, Literal, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from pydantic import BaseModel, Field
+
+from ..taxonomy import SLOTS
+from . import profiles, record as record_mod, resume, seed, state
+from .config import demo_now, demo_today
+from .match import OppFilters, match_all
+from .models import Education, Fact, OppMatch, Opportunity, Org, Profile, VerifiedEntry
+from .. import youth as youth_mod
+
+router = APIRouter(prefix="/api/portal", tags=["portal"])
+
+
+def _require(action: str) -> Callable[[Request], str]:
+    """Same dependency as main._require_demo (operator token, then demo role, then capability matrix); imported lazily."""
+    def dependency(request: Request) -> str:
+        from .. import main
+        return main._require_demo(action)(request)
+    return dependency
+
+
+# ---------------------------------------------------------------- opportunities
+
+@router.get("/opportunities", response_model=list[Opportunity])
+def list_opportunities(type: list[str] = Query(default_factory=list), district: Optional[str] = None, remote_only: bool = False,
+                       min_pay: int = 0, q: Optional[str] = None) -> Any:
+    from .match import apply_filters
+    return apply_filters(seed.list_opportunities(), OppFilters(types=type, district=district, remote_only=remote_only,
+                                                               min_pay=min_pay, query=q))
+
+
+@router.get("/opportunities/{opp_id}", response_model=Opportunity)
+def get_opportunity(opp_id: str) -> Any:
+    opp = seed.get_opportunity(opp_id)
+    if not opp:
+        raise HTTPException(404, "unknown opportunity")
+    return opp
+
+
+class NewOpportunity(Opportunity):
+    """Organiser posting: id and posted_at are optional (server fills them); org_id may be replaced by org_name."""
+    id: Optional[str] = None            # type: ignore[assignment]
+    org_id: Optional[str] = None        # type: ignore[assignment]
+    posted_at: Optional[datetime] = None  # type: ignore[assignment]
+    org_name: Optional[str] = Field(default=None, max_length=120)
+    org_kind: Literal["govt", "ngo", "company", "institute", "college"] = "ngo"
+    title: str = Field(min_length=3, max_length=160)
+
+
+@router.post("/opportunities", response_model=Opportunity)
+def post_opportunity(body: NewOpportunity, demo_role: str = Depends(_require("post_opportunity"))) -> Any:
+    data = body.model_dump(exclude={"org_name", "org_kind"})
+    if body.seats is not None and body.seats_taken > body.seats:
+        raise HTTPException(422, "seats_taken cannot exceed seats")
+    if body.max_age is not None and body.max_age < body.min_age:
+        raise HTTPException(422, "max_age is below min_age")
+    org: Optional[Org] = None
+    if not body.org_id:
+        if not body.org_name:
+            raise HTTPException(422, "give org_id or org_name")
+        org = Org(id="org-posted-" + hashlib.sha256(body.org_name.encode()).hexdigest()[:8], name=body.org_name, kind=body.org_kind,
+                  district=body.district, sample=True)
+        data["org_id"] = org.id
+    if body.type == "volunteer_drive" and body.slot is not None and body.slot not in SLOTS:
+        raise HTTPException(422, f"unknown slot {body.slot}")
+    data["id"] = body.id or seed.next_posted_id()
+    data["posted_at"] = body.posted_at or demo_now()
+    try:
+        return seed.add_opportunity(Opportunity(**data), org)
+    except ValueError as exc:
+        raise HTTPException(409 if "exists" in str(exc) else 422, str(exc)) from exc
+
+
+# ---------------------------------------------------------------- profile
+
+class ResumeReq(BaseModel):
+    youth_id: str = Field(min_length=1, max_length=64)
+    filename: str = Field(max_length=200)
+    content_base64: str
+    age: int = Field(ge=10, le=60)
+    district: str = ""
+    education: Education = "none"
+    interests: list[str] = Field(default_factory=list)
+    slots: list[str] = Field(default_factory=list)
+    guardian_consent: Optional[bool] = None
+
+
+def _label(youth_id: str) -> str:
+    return "Youth " + hashlib.sha256(youth_id.encode()).hexdigest()[:4].upper()
+
+
+@router.post("/profile/resume", response_model=Profile)
+def upload_resume(req: ResumeReq) -> Any:
+    try:
+        data = base64.b64decode(req.content_base64, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise HTTPException(400, "content_base64 is not valid base64") from exc
+    try:
+        text = resume.extract_text(req.filename, data)
+    except resume.ResumeError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    parsed = resume.parse_resume(text, req.youth_id)
+    old = profiles.get_profile(req.youth_id)
+    coords = seed.district_coords(req.district)
+    prof = Profile(youth_id=req.youth_id, label=_label(req.youth_id), age=req.age, district=req.district,
+                   lat=coords[0] if coords else None, lon=coords[1] if coords else None, education=req.education,
+                   domicile_up=old.domicile_up if old else True, skills=parsed.skills,
+                   interests=[i for i in req.interests if i in youth_mod.INTERESTS], slots=[s for s in req.slots if s in SLOTS],
+                   target_roles=old.target_roles if old else [], resume_lines=parsed.resume_lines, facts=parsed.facts,
+                   guardian_consent=req.guardian_consent)
+    return profiles.put_profile(prof)
+
+
+class ProfileUpdate(BaseModel):
+    youth_id: str = Field(min_length=1, max_length=64)
+    age: Optional[int] = Field(default=None, ge=10, le=60)
+    district: Optional[str] = None
+    education: Optional[Education] = None
+    domicile_up: Optional[bool] = None
+    skills: Optional[list[str]] = None
+    interests: Optional[list[str]] = None
+    slots: Optional[list[str]] = None
+    target_roles: Optional[list[str]] = None
+    guardian_consent: Optional[bool] = None
+
+
+@router.put("/profile", response_model=Profile)
+def put_profile(body: ProfileUpdate) -> Any:
+    prof = profiles.get_profile(body.youth_id)
+    if prof is None:
+        if body.age is None:
+            raise HTTPException(404, "no profile yet: upload a resume or send an age to create one")
+        prof = Profile(youth_id=body.youth_id, label=_label(body.youth_id), age=body.age)
+    upd = body.model_dump(exclude_unset=True, exclude={"youth_id"})
+    if "interests" in upd and upd["interests"] is not None:
+        upd["interests"] = [i for i in upd["interests"] if i in youth_mod.INTERESTS]
+    if "slots" in upd and upd["slots"] is not None:
+        upd["slots"] = [s for s in upd["slots"] if s in SLOTS]
+    upd = {k: v for k, v in upd.items() if v is not None or k == "guardian_consent"}
+    prof = prof.model_copy(update=upd)
+    if "district" in upd:
+        c = seed.district_coords(prof.district)
+        prof = prof.model_copy(update={"lat": c[0] if c else None, "lon": c[1] if c else None})
+    return profiles.put_profile(Profile.model_validate(prof.model_dump()))
+
+
+@router.get("/profile", response_model=Profile)
+def get_profile(youth_id: str) -> Any:
+    prof = profiles.get_profile(youth_id)
+    if not prof:
+        raise HTTPException(404, "no profile for this youth_id")
+    return prof
+
+
+# ---------------------------------------------------------------- match
+
+class MatchReq(BaseModel):
+    youth_id: str
+    lang: Literal["en", "hi"] = "en"
+    filters: Optional[OppFilters] = None
+
+
+@router.post("/match", response_model=list[OppMatch])
+def match(req: MatchReq) -> Any:
+    prof = profiles.get_profile(req.youth_id)
+    if not prof:
+        raise HTTPException(404, "no profile for this youth_id: upload a resume first")
+    return match_all(prof, seed.list_opportunities(), record_mod.get_record(req.youth_id), req.lang, demo_today(), req.filters)
+
+
+# ---------------------------------------------------------------- verified record
+
+class RecordOut(BaseModel):
+    youth_id: str
+    hours: float
+    entries: list[VerifiedEntry]
+    facts: list[Fact]
+
+
+def _record_out(youth_id: str) -> RecordOut:
+    r = record_mod.get_record(youth_id)
+    return RecordOut(youth_id=youth_id, hours=r.hours, entries=r.entries, facts=record_mod.record_facts(youth_id))
+
+
+@router.get("/record", response_model=RecordOut)
+def get_record(youth_id: str) -> Any:
+    return _record_out(youth_id)
+
+
+class ConfirmReq(BaseModel):
+    youth_id: str = Field(min_length=1, max_length=64)
+    opportunity_id: str
+    hours: float = Field(gt=0, le=200)
+    role: Optional[str] = Field(default=None, max_length=80)
+    skills: list[str] = Field(default_factory=list)
+
+
+@router.post("/record/confirm", response_model=RecordOut)
+def confirm_record(req: ConfirmReq, demo_role: str = Depends(_require("confirm_record"))) -> Any:
+    """Demo shortcut until the apply loop calls record.on_host_confirmed itself.
+
+    Host role only: the capability is also listed for organiser (the matrix test requires organiser to hold every action),
+    so the route itself refuses any role but host. Demo role switch, not authentication.
+    """
+    if demo_role != "host":
+        raise HTTPException(403, f"the demo role {demo_role!r} may not confirm_record: only a host confirms. "
+                                 "This is a demo role switch, not authentication.")
+    if not seed.get_opportunity(req.opportunity_id):
+        raise HTTPException(404, "unknown opportunity")
+    record_mod.on_host_confirmed(req.youth_id, req.opportunity_id, req.hours, req.role, req.skills)
+    return _record_out(req.youth_id)
+
+
+@router.post("/reset")
+def reset(demo_role: str = Depends(_require("reset_demo"))) -> dict:
+    state.reset_all()
+    return {"ok": True}

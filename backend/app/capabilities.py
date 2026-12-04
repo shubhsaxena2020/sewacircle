@@ -58,12 +58,12 @@ CAPABILITIES: dict[str, dict[str, tuple[str, ...]]] = {
         "screens": ("roster", "evidence", "ledger", "evaluation", "drive_summary", "capabilities"),
         "actions": ("read_roster", "read_cards", "read_ledger", "read_eval", "read_drive_summary", "read_volunteers",
                     "draft_cards", "confirm_card", "correct_card", "reject_card", "request_revision",
-                    "export_credential", "share_drive", "reset_demo"),
+                    "export_credential", "share_drive", "reset_demo", "post_opportunity", "confirm_record"),
     },
     "host": {
         "screens": ("evidence", "ledger", "evaluation", "drive_summary", "capabilities"),
         "actions": ("read_cards", "read_ledger", "read_eval", "read_drive_summary", "confirm_card", "correct_card",
-                    "reject_card", "request_revision", "export_credential"),
+                    "reject_card", "request_revision", "export_credential", "confirm_record"),
     },
     "volunteer": {
         "screens": ("drive_summary", "capabilities"),

@@ -1,0 +1,68 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1277 >>
+stream
+BT
+/F1 9 Tf
+11 TL
+40 800 Td
+(Asha Verma \(synthetic sample\)) Tj T*
+(Phone: 98765 43210 | Email: asha.sample@example.com | Kanpur) Tj T*
+() Tj T*
+(OBJECTIVE) Tj T*
+(BCA student looking for a remote internship in software and data.) Tj T*
+() Tj T*
+(EDUCATION) Tj T*
+(BCA \(pursuing\), ABC College of Computer Studies, Kanpur - 2024 to 2027) Tj T*
+(- CGPA 8.2 after 3 semesters) Tj T*
+(Class 12, Sample Inter College, Kanpur Dehat - 2023, 86%) Tj T*
+() Tj T*
+(PROJECTS) Tj T*
+(Library Book Tracker \(Python, SQLite\) - Jan 2026) Tj T*
+(- Built a command-line tool in Python and SQLite to track 250 books and due dates.) Tj T*
+(- Added a report that lists overdue books using SQL queries.) Tj T*
+(Portfolio Website - Oct 2025) Tj T*
+(- Designed a 4-page site in HTML and CSS and hosted it on GitHub.) Tj T*
+() Tj T*
+(EXPERIENCE) Tj T*
+(Student Volunteer at Sample Digital Literacy Camp, Kanpur \(Mar 2026\)) Tj T*
+(- Taught 15 villagers how to use UPI safely.) Tj T*
+() Tj T*
+(SKILLS) Tj T*
+(Languages: Python, SQL, HTML, CSS) Tj T*
+(Tools: Git, GitHub, MS Excel) Tj T*
+(Soft skills: communication, teamwork) Tj T*
+() Tj T*
+(CERTIFICATIONS) Tj T*
+(Python Basics course, Sample Online Academy - 2025) Tj T*
+() Tj T*
+(LANGUAGES) Tj T*
+(Hindi \(native\), English \(fluent\)) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001570 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1640
+%%EOF
