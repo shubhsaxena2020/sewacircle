@@ -1,0 +1,10 @@
+ok  1 demo reset
+ok  2 sample resume uploaded (9 facts)
+ok  3 typed a Hinglish utterance, no voice request yet
+ok  4 chips with spans: experience:tuition padhaya | skill:tutoring | skill:ms excel | location:Kanpur Nagar
+ok  5 removed the Excel chip
+ok  6 confirm saved 2 self-reported facts, not the Excel chip; district Kanpur Nagar
+ok  7 Hindi labels and a Devanagari utterance: experience:ट्यूशन पढ़ाया | skill:tutoring | skill:ms excel | skill:tally | location:Lucknow
+ok  8 stub microphone filled the box, nothing sent until Read my words
+ok  9 mic denied and mic unsupported: message shown, typed box still reads
+PASSED
