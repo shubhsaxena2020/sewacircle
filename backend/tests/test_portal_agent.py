@@ -341,6 +341,52 @@ def test_api_roundtrip(restore_agent_deps):
     A.reset_store()
 
 
+def test_one_clock_run_digest_mandate_status_and_approve_read_the_same_simulated_time(restore_agent_deps):
+    """Stage bug: the run used the simulated time but the digest and GET /mandate used the wall clock, so after a
+    simulated night they could say 'nothing applied today' or 'not started'. T is years from any wall clock, so a
+    wall-clock read cannot agree by luck."""
+    T = datetime(2030, 1, 15, 0, 30)
+    w = world_a()
+    agent_api.set_deps(w.deps())
+    A.reset_store()
+    app = FastAPI()
+    app.include_router(agent_api.router)
+    c = TestClient(app)
+    m = mandate(starts_at=T - timedelta(hours=2), consented_at=T - timedelta(hours=2), expires_at=T + timedelta(days=14),
+                max_per_day=4, min_match=0)
+    assert c.put("/api/agent/mandate", json=m.model_dump(mode="json")).status_code == 200
+    assert c.get("/api/agent/mandate", params={"youth_id": "yA"}).json()["inactive_reason"] == "mandate has not started"  # demo clock, before T
+    r = c.post("/api/agent/run", json={"youth_id": "yA", "now": T.isoformat()}).json()
+    auto = [a for a in r["actions"] if a["kind"] in A.AUTO_KINDS]
+    assert auto
+    d = c.get("/api/agent/digest", params={"youth_id": "yA"}).json()                     # no time given: reads T
+    assert d == r["digest"]
+    assert d["caps"]["used_today"] == len(auto) and d["mandate"]["inactive_reason"] is None and d["mandate"]["days_left"] == 14
+    assert c.get("/api/agent/mandate", params={"youth_id": "yA"}).json()["inactive_reason"] is None
+    # a later simulated night past expiry: the run does nothing, and the reads agree it has expired
+    T2 = T + timedelta(days=15)
+    assert c.post("/api/agent/run", json={"youth_id": "yA", "now": T2.isoformat()}).json()["actions"] == []
+    assert c.get("/api/agent/mandate", params={"youth_id": "yA"}).json()["inactive_reason"] == "mandate expired"
+    d2 = c.get("/api/agent/digest", params={"youth_id": "yA"}).json()
+    assert d2["mandate"]["inactive_reason"] == "mandate expired" and d2["caps"]["used_today"] == 0
+    # an explicit time still wins
+    assert c.get("/api/agent/digest", params={"youth_id": "yA", "now": T.isoformat()}).json()["caps"]["used_today"] == len(auto)
+    A.reset_store()
+
+
+def test_approve_without_a_time_is_stamped_with_the_agent_clock(st):
+    T = datetime(2030, 1, 15, 0, 30)
+    opps = [opp("m1", "internship", "Teaching Intern", "o1", ["teaching"], keywords=["teaching"], pay=STIPEND)]
+    w = World([profile_c(True)], opps)
+    m = mandate("yC", types=["internship"], starts_at=T - timedelta(hours=2), consented_at=T - timedelta(hours=2),
+                expires_at=T + timedelta(days=14))
+    q = by_opp(run(w, st, m, now=T, youth="yC"))["m1"]
+    assert q.kind == "queued_for_approval"
+    new = A.approve(w.deps(), q.id, "yC", store=st)
+    assert new.at == T and A.agent_now("yC", store=st) == T
+    assert A.agent_now("nobody", store=st) == A.demo_now()                                # no run yet: the demo clock
+
+
 def test_passport_survives_javascript_reserialisation():
     """A JS client turns 8.0 into 8 (JSON.parse + JSON.stringify); the passport must still verify, and tampering must not."""
     import json
