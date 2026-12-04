@@ -3,6 +3,7 @@ import type {
   Assignment, ContributionCard, EvalReport, ExtractionResult, LedgerEntry, RosterBoth, RosterResult, TaskSpec, Volunteer,
 } from './types'
 import recordedEval from './eval-report.recorded.json'
+import { mockApplyHandler } from './mockApply'
 
 const roles = [
   ['role-01', 'Team lead', ['team_leadership', 'event_coordination']],
@@ -95,14 +96,16 @@ export async function mockHandler(method: string, path: string, body: unknown): 
   const b = (body ?? {}) as Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
   if (path === '/health') return { ok: true, disclaimer: 'SYNTHETIC DATA - illustrative, no real people', model: 'mock', llm_mode: 'mock' }
   if (path === '/meta') return { disclaimer: 'SYNTHETIC', skills: {} }
-  if (path === '/capabilities?role=host') return { role: 'host', actions: ['request_revision'] }
+  if (path === '/capabilities?role=host') return { role: 'host', actions: ['request_revision', 'read_applicants', 'mark_attended', 'host_confirm_application'] }
   if (path.startsWith('/tasks')) return [mockTask]
   if (path.startsWith('/capabilities')) {
     const role = new URLSearchParams(path.split('?')[1] ?? '').get('role') ?? 'organiser'
-    const actions = role === 'organiser' ? ['extract_roles', 'plan_roster', 'dropout', 'request_revision', 'read_cards', 'read_ledger', 'share_drive'] : role === 'host' ? ['draft_evidence', 'confirm_evidence', 'request_revision', 'read_cards', 'read_ledger'] : role === 'volunteer' ? ['view_own'] : ['view_public']
+    const actions = role === 'organiser' ? ['extract_roles', 'plan_roster', 'dropout', 'request_revision', 'read_cards', 'read_ledger', 'share_drive', 'read_applicants', 'decide_applicant', 'mark_attended'] : role === 'host' ? ['draft_evidence', 'confirm_evidence', 'request_revision', 'read_cards', 'read_ledger', 'read_applicants', 'mark_attended', 'host_confirm_application'] : role === 'volunteer' ? ['view_own'] : ['view_public']
     return { role, actions, screens: [], demo_only: true, note: 'Simulation, not authentication.' }
   }
-  if (path === '/geo/tree') return { districts: [{ name: mockTask.district, blocks: [{ name: mockTask.block }] }], synthetic: true }
+  const applied = mockApplyHandler(method, path, b, mockTask)
+  if (applied !== undefined) return delay(applied, 150)
+  if (path === '/geo/tree') return { districts: [{ name: mockTask.district, lat: mockTask.lat, lon: mockTask.lon, blocks: [{ name: mockTask.block }] }], synthetic: true }
   if (path === '/drive/status') return { drives: [{ task_id: mockTask.id, ready: mockCp.ready ?? null, computed_at: null, stale: false }] }
   if (path === '/drive/share') return { share_key: 'MOCKSHAREKEY1234', path: '/drive/MOCKSHAREKEY1234' }
   if (path.startsWith('/drive/')) return { title: mockTask.title, district: mockTask.district, block: mockTask.block, roles: mockTask.roles.map(r => ({ role: r.role, count: r.count })), ready: mockCp.ready ?? null, computed_at: null, stale: false, synthetic: true, notice: 'Mock summary only.' }

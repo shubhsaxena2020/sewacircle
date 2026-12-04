@@ -1,0 +1,85 @@
+import { useCallback, useEffect, useState } from 'react'
+import { api, type Applicant, type ApplicantsResult } from './api'
+import { computeTimeline } from './applyLogic'
+import MatchBreakdown from './MatchBreakdown'
+import { useUi } from './ui-context'
+import type { TaskSpec } from './types'
+import './apply.css'
+
+const L = {
+  en: {
+    kicker: 'For organisers and hosts', title: 'Who applied, and why they match.', sub: 'Each applicant is shown by pseudonym with the same transparent score the youth saw: skills 40, time 25, distance 20, interest 15. You decide; nothing is automatic.',
+    note: 'Pseudonymous, synthetic: labels are derived from a demo id in the youth\'s browser, never a name. The role switch is a demo, not authentication.',
+    drive: 'Drive', none: 'No applications for this drive yet.', band: 'Age band', skills: 'Skills', role: 'Best-fit role', check: 'host check needed',
+    inCrew: 'In crew', standby: 'Standby', notNeeded: 'Not needed this time', reason: 'Reason (required for "Not needed")', reasonShown: 'Reason', attended: 'Mark attended', hostConfirm: 'Confirm contribution',
+    readonly: 'This role can read applicants but not decide.', refresh: 'Refresh', blocked: 'This role may not read applicants. Switch the demo role to organiser or host.',
+    status: { applied: 'Applied', seen: 'Seen', in_crew: 'In crew', standby: 'Standby', not_needed: 'Not needed', confirmed: 'Confirmed by youth', attended: 'Attended', host_confirmed: 'Host-confirmed', withdrawn: 'Withdrawn' } as Record<string, string>,
+  },
+  hi: {
+    kicker: 'आयोजकों और होस्ट के लिए', title: 'किसने आवेदन किया और क्यों मेल खाता है।', sub: 'हर आवेदक छद्मनाम से दिखता है और वही पारदर्शी स्कोर जो युवा ने देखा: कौशल 40, समय 25, दूरी 20, रुचि 15। निर्णय आपका है, कुछ भी स्वचालित नहीं।',
+    note: 'छद्मनाम, काल्पनिक डेटा: लेबल युवा के ब्राउज़र की डेमो आईडी से बनता है, नाम नहीं। रोल स्विच डेमो है, प्रमाणीकरण नहीं।',
+    drive: 'अभियान', none: 'इस अभियान के लिए अभी कोई आवेदन नहीं।', band: 'आयु वर्ग', skills: 'कौशल', role: 'सबसे उपयुक्त भूमिका', check: 'होस्ट जाँच ज़रूरी',
+    inCrew: 'टीम में', standby: 'प्रतीक्षा सूची', notNeeded: 'इस बार ज़रूरत नहीं', reason: 'कारण ("ज़रूरत नहीं" के लिए आवश्यक)', reasonShown: 'कारण', attended: 'उपस्थित दर्ज करें', hostConfirm: 'योगदान की पुष्टि करें',
+    readonly: 'यह भूमिका आवेदक देख सकती है, निर्णय नहीं ले सकती।', refresh: 'ताज़ा करें', blocked: 'इस भूमिका को आवेदक देखने की अनुमति नहीं। रोल आयोजक या होस्ट चुनें।',
+    status: { applied: 'आवेदन किया', seen: 'देखा गया', in_crew: 'टीम में', standby: 'प्रतीक्षा सूची', not_needed: 'ज़रूरत नहीं', confirmed: 'युवा ने पुष्टि की', attended: 'उपस्थित', host_confirmed: 'होस्ट ने पुष्टि की', withdrawn: 'वापस लिया' } as Record<string, string>,
+  },
+}
+
+function ApplicantCard({ a, weights, can, busy, onDecide, onAttended, onHostConfirm }: {
+  a: Applicant; weights: Record<string, number>; can: (action: string) => boolean; busy: boolean
+  onDecide: (d: 'in_crew' | 'standby' | 'not_needed', reason: string) => void; onAttended: () => void; onHostConfirm: () => void
+}) {
+  const { lang } = useUi()
+  const t = L[lang]
+  const [reason, setReason] = useState('')
+  const steps = computeTimeline(a.timeline, a.status)
+  const reachedLabel = (key: string, status: string) => key === 'decision' ? t.status[status] : t.status[key]
+  return <article className="applicant match-card" data-applicant={a.id} data-status={a.status}>
+    <div className="applicant-head"><div><h3>{a.label}</h3><small>{t.band} {a.age_band} · {a.district}</small></div><span className="app-pill">{t.status[a.status] ?? a.status}</span><strong className="match-pct">{a.percent}%</strong></div>
+    <MatchBreakdown parts={a.parts} weights={weights} lang={lang} />
+    {a.best_role && <p className="match-role"><span>{t.role}</span> {a.best_role}{a.host_check_needed && <em> · {t.check}</em>}</p>}
+    <ul className="match-reasons">{a.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
+    {a.skills.length > 0 && <p className="small-caveat">{t.skills}: {a.skills.join(', ')}</p>}
+    <p className="small-caveat">{steps.filter(s => s.state === 'done' || s.state === 'negative').map(s => reachedLabel(s.key, s.status)).join(' → ')}{a.status === 'withdrawn' ? ` → ${t.status.withdrawn}` : ''}</p>
+    {a.reason && <p className="small-caveat">{t.reasonShown}: {a.reason}</p>}
+    {a.status === 'seen' && can('decide_applicant') && <div className="applicant-decide">
+      <button className="btn" disabled={busy} onClick={() => onDecide('in_crew', reason)}>{t.inCrew}</button>
+      <button className="btn" disabled={busy} onClick={() => onDecide('standby', reason)}>{t.standby}</button>
+      <button className="btn ghost" disabled={busy} onClick={() => onDecide('not_needed', reason)}>{t.notNeeded}</button>
+      <input type="text" aria-label={t.reason} placeholder={t.reason} value={reason} onChange={e => setReason(e.target.value)} />
+    </div>}
+    {a.status === 'confirmed' && can('mark_attended') && <div className="applicant-decide"><button className="btn" disabled={busy} onClick={onAttended}>{t.attended}</button></div>}
+    {a.status === 'attended' && can('host_confirm_application') && <div className="applicant-decide"><button className="btn" disabled={busy} onClick={onHostConfirm}>{t.hostConfirm}</button></div>}
+  </article>
+}
+
+export default function Applicants() {
+  const { lang, actions = [] } = useUi()
+  const t = L[lang]
+  const can = (action: string) => actions.includes(action)
+  const [tasks, setTasks] = useState<TaskSpec[]>([])
+  const [taskId, setTaskId] = useState('')
+  const [data, setData] = useState<ApplicantsResult | null>(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { api.tasks().then(ts => { setTasks(ts); setTaskId(prev => prev || ts[0]?.id || '') }).catch(e => setError((e as Error).message)) }, [])
+  const load = useCallback(() => {
+    if (!taskId) return
+    api.applicants(taskId).then(d => { setData(d); setError('') }).catch(e => { setData(null); setError((e as { status?: number }).status === 403 ? t.blocked : (e as Error).message) })
+  }, [taskId, t.blocked])
+  useEffect(() => { load(); const id = setInterval(load, 5000); return () => clearInterval(id) }, [load])
+  const run = async (fn: () => Promise<unknown>) => { setBusy(true); setError(''); try { await fn(); load() } catch (e) { setError((e as Error).message) } finally { setBusy(false) } }
+  return <div className="page-shell applicants-page">
+    <div className="page-intro"><span className="kicker">{t.kicker}</span><h1>{t.title}</h1><p>{t.sub}</p><p className="small-caveat" data-testid="pseudonymous-note">{t.note}</p>{error && <div className="callout bad" role="alert">{error}</div>}</div>
+    <section className="work-panel" aria-labelledby="ap-list">
+      <div className="drive-pick">
+        <label className="field"><span>{t.drive}</span><select aria-label={t.drive} value={taskId} onChange={e => setTaskId(e.target.value)}>{tasks.map(x => <option key={x.id} value={x.id}>{x.title} · {x.district}</option>)}</select></label>
+        <button className="text-button" onClick={load}>{t.refresh}</button>
+      </div>
+      <h2 id="ap-list">{data?.task_title ?? t.drive}</h2>
+      {!can('decide_applicant') && actions.length > 0 && <p className="small-caveat">{t.readonly}</p>}
+      {data && data.applicants.length === 0 ? <p className="empty-state">{t.none}</p> : <div className="applicant-list">{data?.applicants.map(a => <ApplicantCard key={a.id} a={a} weights={data.weights} can={can} busy={busy}
+        onDecide={(d, r) => run(() => api.decideApplicant(a.id, d, r))} onAttended={() => run(() => api.markAttended(a.id))} onHostConfirm={() => run(() => api.hostConfirmApplication(a.id))} />)}</div>}
+    </section>
+  </div>
+}

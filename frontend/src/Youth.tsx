@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api, type ProjectMatch, type YouthResult } from './api'
 import { useUi } from './ui-context'
+import ApplyButton from './ApplyButton'
+import MyApplications from './MyApplications'
 
 type District = { name: string; lat: number; lon: number }
 
@@ -32,7 +34,6 @@ function Ring({ value }: { value: number }) {
 }
 
 function MatchCard({ m, t, weights, rank }: { m: ProjectMatch; t: typeof L.en; weights: Record<string, number>; rank: number }) {
-  const [sent, setSent] = useState(false)
   return <article className="match-card">
     <div className="match-head">
       <span className="match-rank">{String(rank).padStart(2, '0')}</span>
@@ -44,7 +45,7 @@ function MatchCard({ m, t, weights, rank }: { m: ProjectMatch; t: typeof L.en; w
     {m.best_role && <p className="match-role"><span>{t.role}</span> {m.best_role}{m.host_check_needed && <em> · {t.check}</em>}</p>}
     <ul className="match-reasons">{m.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
     {m.improve && <p className="match-improve"><span>{t.improve}:</span> {m.improve}</p>}
-    <button className={`btn ${sent ? 'ghost' : ''}`} onClick={() => setSent(true)} disabled={sent}>{sent ? t.sent : t.interested}</button>
+    <ApplyButton taskId={m.task_id} />
   </article>
 }
 
@@ -99,5 +100,6 @@ export default function Youth() {
         </>}
       </section>
     </div>
+    <MyApplications />
   </div>
 }
