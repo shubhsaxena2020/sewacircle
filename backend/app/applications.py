@@ -39,7 +39,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field, computed_field
 
 from . import trust, youth as youth_mod
-from .portal import match as pmatch, passport as passport_mod, profiles as pprofiles, record as precord, seed as pseed
+from .portal import match as pmatch, passport as passport_mod, profiles as pprofiles, record as precord, responsiveness as presp, seed as pseed
 from .portal.config import effective_today
 from .portal.models import OppMatch
 from .youth import ProjectMatch, YouthProfile
@@ -109,6 +109,12 @@ class Application(BaseModel):
     @property
     def status_label(self) -> str:
         return (LABELS_DRIVE if self.type == "volunteer_drive" else LABELS_OTHER).get(self.status, self.status)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def expected_reply(self) -> dict[str, Any]:
+        """none | expected | overdue | answered, with the IST 'expected by' date (portal/responsiveness.py)."""
+        return presp.expected_reply(self)
 
 
 class ApplyReq(BaseModel):
@@ -347,6 +353,8 @@ def apply_opportunity(youth_id: str, opportunity_id: str, lang: str = "en", by_r
         if clash is not None:
             raise HTTPException(409, clash)
         pid = _issue_passport(record, profile.label or youth_label(youth_id)) if opp.type in PASSPORT_TYPES and record.entries else None
+        # the organiser sees the applicant's own fit: the organiser-response nudge is the youth's ranking, not the applicant's merit
+        m = m.model_copy(update={"percent": m.percent - m.response_nudge, "response_nudge": 0, "response_note": None})
         return _new_app(youth_id=youth_id, youth_label=youth_label(youth_id), task_id=opp.id, task_title=opp.title, slot=opp.slot or "",
                         district=opp.district or "", opportunity_id=opp.id, type=opp.type, opp_match=m, age=profile.age,
                         skills=list(profile.skills), percent=m.percent, tailored_id=tailored_id, passport_id=pid,
@@ -432,8 +440,10 @@ def make_router(require_demo: Callable[[str], Callable[[Request], str]], get_tas
                       "reasons": a.match.reasons, "best_role": a.match.best_role,
                       "host_check_needed": a.match.host_check_needed, "status": a.status, "reason": a.reason,
                       "timeline": [e.model_dump() for e in a.timeline]} for a in apps]
+        dopp = pseed.get_opportunity(task.id)
         return {"task_id": task.id, "task_title": task.title, "slot": task.slot, "weights": youth_mod.WEIGHTS,
-                "applicants": items, "synthetic": True, "note": YOUTH_ID_NOTE}
+                "applicants": items, "synthetic": True, "note": YOUTH_ID_NOTE,
+                "org_id": dopp.org_id if dopp else None, "org_response": presp.org_stats(dopp.org_id) if dopp else None}
 
     @router.get("/api/opportunity/{opportunity_id}/applicants")
     def opportunity_applicants(opportunity_id: str, demo_role: str = Depends(require_demo("read_applicants"))) -> dict[str, Any]:
@@ -452,7 +462,8 @@ def make_router(require_demo: Callable[[str], Callable[[Request], str]], get_tas
             items = _applicant_rows(apps)
         drive = opp.type == "volunteer_drive"
         return {"opportunity_id": opp.id, "task_id": opp.id, "type": opp.type, "title": opp.title, "slot": opp.slot or "",
-                "weights": youth_mod.WEIGHTS if drive else pmatch.WEIGHTS, "applicants": items, "synthetic": True, "note": YOUTH_ID_NOTE}
+                "weights": youth_mod.WEIGHTS if drive else pmatch.WEIGHTS, "applicants": items, "synthetic": True, "note": YOUTH_ID_NOTE,
+                "org_id": opp.org_id, "org_response": presp.org_stats(opp.org_id)}
 
     @router.post("/api/applications/{app_id}/decide", response_model=Application)
     def decide(app_id: str, req: DecideReq, demo_role: str = Depends(require_demo("decide_applicant"))) -> Application:

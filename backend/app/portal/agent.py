@@ -332,7 +332,7 @@ def _run_cycle(deps: PortalDeps, youth_id: str, now: datetime, lang: str = "en",
                 reason += f"; {closer}"
             note_once(opp, "skipped", reason, True)
             continue
-        if mm.percent < m.min_match:
+        if mm.percent - mm.response_nudge < m.min_match:      # the organiser-response nudge never decides whether the agent may act
             note_once(opp, "skipped", f"match {mm.percent}% is below your minimum {m.min_match}%", False)
             continue
         kind, why = _permitted_kind(opp, profile)

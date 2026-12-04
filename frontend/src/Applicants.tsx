@@ -4,6 +4,7 @@ import { portal } from './portalApi'
 import type { Opportunity } from './portalTypes'
 import { computeTimeline } from './applyLogic'
 import MatchBreakdown from './MatchBreakdown'
+import { badgeFor, organiserNudge } from './responseLogic'
 import { useUi } from './ui-context'
 import type { TaskSpec } from './types'
 import './apply.css'
@@ -14,7 +15,7 @@ const L = {
     note: 'Pseudonymous, synthetic: labels are derived from a demo id in the youth\'s browser, never a name. The role switch is a demo, not authentication.',
     drive: 'Drive or opportunity', drives: 'Volunteer drives', others: 'Other opportunities', passport: 'Seva Passport', valid: 'valid', invalid: 'not valid', hrs: 'verified hours', byAgent: 'sent by the youth agent', none: 'No applications for this drive yet.', band: 'Age band', skills: 'Skills', role: 'Best-fit role', check: 'host check needed',
     inCrew: 'In crew', standby: 'Standby', notNeeded: 'Not needed this time', reason: 'Reason (required for "Not needed")', reasonShown: 'Reason', attended: 'Mark attended', hostConfirm: 'Confirm contribution',
-    readonly: 'This role can read applicants but not decide.', refresh: 'Refresh', blocked: 'This role may not read applicants. Switch the demo role to organiser or host.',
+    respNote: 'This is your own reply score, shown to youth on every card of yours. Numbers marked sample are invented demo history.', readonly: 'This role can read applicants but not decide.', refresh: 'Refresh', blocked: 'This role may not read applicants. Switch the demo role to organiser or host.',
     status: { applied: 'Applied', seen: 'Seen', in_crew: 'In crew', standby: 'Standby', not_needed: 'Not needed', confirmed: 'Confirmed by youth', attended: 'Attended', host_confirmed: 'Host-confirmed', withdrawn: 'Withdrawn' } as Record<string, string>,
   },
   hi: {
@@ -22,7 +23,7 @@ const L = {
     note: 'छद्मनाम, काल्पनिक डेटा: लेबल युवा के ब्राउज़र की डेमो आईडी से बनता है, नाम नहीं। रोल स्विच डेमो है, प्रमाणीकरण नहीं।',
     drive: 'अभियान या अवसर', drives: 'स्वयंसेवा अभियान', others: 'अन्य अवसर', passport: 'सेवा पासपोर्ट', valid: 'मान्य', invalid: 'मान्य नहीं', hrs: 'सत्यापित घंटे', byAgent: 'युवा के एजेंट द्वारा भेजा', none: 'इस अभियान के लिए अभी कोई आवेदन नहीं।', band: 'आयु वर्ग', skills: 'कौशल', role: 'सबसे उपयुक्त भूमिका', check: 'होस्ट जाँच ज़रूरी',
     inCrew: 'टीम में', standby: 'प्रतीक्षा सूची', notNeeded: 'इस बार ज़रूरत नहीं', reason: 'कारण ("ज़रूरत नहीं" के लिए आवश्यक)', reasonShown: 'कारण', attended: 'उपस्थित दर्ज करें', hostConfirm: 'योगदान की पुष्टि करें',
-    readonly: 'यह भूमिका आवेदक देख सकती है, निर्णय नहीं ले सकती।', refresh: 'ताज़ा करें', blocked: 'इस भूमिका को आवेदक देखने की अनुमति नहीं। रोल आयोजक या होस्ट चुनें।',
+    respNote: 'यह आपका अपना जवाब-स्कोर है, जो युवाओं को आपके हर कार्ड पर दिखता है। "नमूना" वाली संख्याएँ डेमो के लिए गढ़ा इतिहास हैं।', readonly: 'यह भूमिका आवेदक देख सकती है, निर्णय नहीं ले सकती।', refresh: 'ताज़ा करें', blocked: 'इस भूमिका को आवेदक देखने की अनुमति नहीं। रोल आयोजक या होस्ट चुनें।',
     status: { applied: 'आवेदन किया', seen: 'देखा गया', in_crew: 'टीम में', standby: 'प्रतीक्षा सूची', not_needed: 'ज़रूरत नहीं', confirmed: 'युवा ने पुष्टि की', attended: 'उपस्थित', host_confirmed: 'होस्ट ने पुष्टि की', withdrawn: 'वापस लिया' } as Record<string, string>,
   },
 }
@@ -84,6 +85,10 @@ export default function Applicants() {
         <button className="text-button" onClick={load}>{t.refresh}</button>
       </div>
       <h2 id="ap-list">{data?.task_title ?? (data as { title?: string } | null)?.title ?? t.drive}</h2>
+      {(() => { const b = badgeFor(data?.org_response, lang), nudge = organiserNudge(data?.org_response, lang); return b && <div className="resp-head" data-testid="resp-head">
+        <span className={`resp-badge resp-${b.tier}`} data-testid="resp-badge" data-tier={b.tier} title={b.tooltip} tabIndex={0}><i aria-hidden="true" />{b.text}</span>
+        {nudge && <p className="resp-nudge" data-testid="resp-organiser-nudge" role="status">{nudge}</p>}
+        <small className="small-caveat">{t.respNote}</small></div> })()}
       {!can('decide_applicant') && actions.length > 0 && <p className="small-caveat">{t.readonly}</p>}
       {data && data.applicants.length === 0 ? <p className="empty-state">{t.none}</p> : <div className="applicant-list">{data?.applicants.map(a => <ApplicantCard key={a.id} a={a} weights={data.weights} can={can} busy={busy}
         onDecide={(d, r) => run(() => api.decideApplicant(a.id, d, r))} onAttended={() => run(() => api.markAttended(a.id))} onHostConfirm={() => run(() => api.hostConfirmApplication(a.id))} />)}</div>}

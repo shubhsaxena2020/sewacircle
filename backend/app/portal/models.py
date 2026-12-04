@@ -143,6 +143,8 @@ class OppMatch(BaseModel):
     reasons: list[str]
     improve: Optional[str] = None
     locked: Optional[str] = None                                 # eligibility reason when not open (e.g. needs 12 verified hours)
+    response_nudge: int = 0                                      # organiser response score tie-breaker already included in percent (0, -1 or -3)
+    response_note: Optional[str] = None                          # the visible breakdown line for it ("Organiser replies slowly: -1")
 
 
 class Mandate(BaseModel):

@@ -151,3 +151,17 @@ a{overflow-wrap:anywhere}
 .site-header .header-actions .role-switch{display:flex!important}.site-header .role-switch>span{display:none}
 .site-header .header-actions{gap:6px}
 }
+
+/* Organiser response score: reply-time badge, the match-breakdown nudge line, the organiser's own nudge, the youth's expected-reply line */
+.resp-badge{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:4px 11px;border-radius:999px;border:1px solid var(--hairline);font:500 12px var(--sans);width:fit-content;max-width:100%;cursor:help}
+.resp-badge i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--text-muted)}
+.resp-green{color:var(--ok);border-color:var(--ok)}.resp-green i{background:var(--ok)}
+.resp-amber{color:var(--accent-2);border-color:var(--accent)}.resp-amber i{background:var(--accent)}
+.resp-red{color:var(--danger);border-color:var(--danger)}.resp-red i{background:var(--danger)}
+.resp-new{color:var(--text-muted)}.resp-new i{background:transparent;border:1px solid var(--text-muted)}
+.resp-badge:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+.match-nudge{color:var(--text-muted);font-style:italic}
+.resp-head{display:grid;gap:6px;margin:0 0 12px;justify-items:start}
+.resp-nudge{margin:0;padding:8px 12px;border-left:3px solid var(--accent);background:var(--surface-2);font-size:14px;color:var(--accent-2)}
+.app-expected{margin:6px 0 0;font-size:13.5px;color:var(--text-muted)}
+.app-expected-overdue{color:var(--danger)}.app-expected a{color:var(--accent-2)}

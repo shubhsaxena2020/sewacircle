@@ -23,7 +23,7 @@ export type Profile = {
   skills: string[]; interests: string[]; slots: string[]; target_roles: string[]; resume_lines: string[]; facts: Fact[]; guardian_consent: boolean | null
 }
 export type MatchPart = { key: string; score: number; weight: number }
-export type OppMatch = { opportunity_id: string; type: OppType; title: string; org_name: string; percent: number; parts: MatchPart[]; reasons: string[]; improve: string | null; locked: string | null }
+export type OppMatch = { opportunity_id: string; type: OppType; title: string; org_name: string; percent: number; parts: MatchPart[]; reasons: string[]; improve: string | null; locked: string | null; response_nudge?: number; response_note?: string | null }
 export type MatchFilters = { types: string[]; district?: string | null; remote_only: boolean; min_pay: number; query?: string | null }
 export type Mandate = {
   youth_id: string; types: OppType[]; keywords: string[]; districts: string[]; remote_ok: boolean; min_pay: number; exclude_org_ids: string[]

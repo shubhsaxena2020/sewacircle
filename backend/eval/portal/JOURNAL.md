@@ -40,6 +40,14 @@ Each round changes only constants or one small sub-formula in `app/portal/match.
   REQUIRED skill the person lacks (p01, p10, p16, p03: grade 1-2 workshops ranked below grade-0 rows). Result: DEV nDCG +0.098,
   P@10 +0.075. No test pinned this.
 - Stopped after 3 rounds (the allowed maximum), not because DEV plateaued.
+- **Round 4** (organiser response nudge, not a relevance round; results in `results/round-4.*`): non-drive open rows get -3 points from
+  a red organiser (answers under 40% of applications within 48 h) and -1 from an amber one, 0 otherwise (rule: `app/portal/responsiveness.py`).
+  The nudge targets user experience (do not send people to organisers who ghost them), NOT the relevance labels, which know nothing
+  about organisers: the label rubric ignores organiser behaviour, so any metric change here is a side effect, not a goal. One run, no
+  tuning, nothing chosen from BLIND. Result vs R3: DEV P@10 0.6375 -> 0.6375, strong P@10 0.4313 -> 0.4313, nDCG@10 0.9632 -> 0.9628 (-0.0004);
+  BLIND P@10 0.6571 -> 0.6571, strong 0.3286 -> 0.3286, nDCG@10 0.9594 -> 0.9594 (aggregate only). Both well inside the 0.01 limit, so the
+  nudge was not shrunk. Drive parity 0/160 (DEV) and 0/80 (BLIND), eligibility metrics unchanged (a nudge never locks or unlocks).
+  The harness sees only the invented sample history of the seed organisers (no live applications in a fresh process).
 
 ## DEV (16 profiles)
 | metric | R0 baseline | R1 | R2 | R3 |

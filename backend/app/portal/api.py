@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from ..taxonomy import SLOTS
-from . import profiles, record as record_mod, resume, scamshield, seed, state
+from . import profiles, record as record_mod, responsiveness, resume, scamshield, seed, state
 from .config import demo_now, demo_today
 from .match import OppFilters, match_all
 from .models import Education, Fact, OppMatch, Opportunity, Org, Profile, VerifiedEntry
@@ -195,6 +195,22 @@ def match(req: MatchReq) -> Any:
         raise HTTPException(404, "no profile for this youth_id: upload a resume first")
     return match_all(prof, seed.list_opportunities(), record_mod.get_record(req.youth_id), req.lang, demo_today(), req.filters,
                      held=trust.held_map())
+
+
+# ---------------------------------------------------------------- organiser response score
+
+@router.get("/response-stats")
+def response_stats() -> Any:
+    """Reply-time stats for every organisation: sample history plus live applications (see responsiveness.py). ``basis`` says which."""
+    return {"stats": responsiveness.all_stats(), "sample_note": responsiveness.SAMPLE_NOTE,
+            "rule": "Open non-drive matches: red organiser -3 points, amber -1, green and new 0. Never changes locked/open, never touches drives."}
+
+
+@router.get("/orgs/{org_id}/response")
+def org_response(org_id: str) -> Any:
+    if seed.get_org(org_id) is None:
+        raise HTTPException(404, "unknown organisation")
+    return responsiveness.org_stats(org_id)
 
 
 # ---------------------------------------------------------------- verified record

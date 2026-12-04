@@ -181,7 +181,7 @@ def test_other_type_parts_sum_and_weights():
     for m in run(prof()):
         if m.locked or m.type == "volunteer_drive":
             continue
-        assert m.percent == sum(x.score for x in m.parts) <= 100
+        assert m.percent == min(100, sum(x.score for x in m.parts) + m.response_nudge) <= 100     # the organiser-response nudge is its own visible line
         assert [x.weight for x in m.parts] == [40, 5, 25, 20, 10]
         assert m.reasons
 
