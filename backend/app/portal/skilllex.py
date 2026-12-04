@@ -82,3 +82,21 @@ def to_profile_skills(terms: list[str]) -> list[str]:
             if x and x not in out:
                 out.append(x)
     return out
+
+
+@lru_cache(maxsize=1)
+def _pattern_ci() -> re.Pattern[str]:
+    return re.compile(_pattern().pattern, re.I)
+
+
+def find_skill_spans(text: str) -> list[tuple[int, int, str]]:
+    """Like find_skills but keeps where each hit is: (start, end, canonical TERM) with offsets into ``text`` as written (case kept),
+    so a caller can quote the exact words. Repeats are kept."""
+    aliases = _lex()["aliases"]
+    return [(m.start(1), m.end(1), aliases.get(m.group(1).lower(), m.group(1).lower())) for m in _pattern_ci().finditer(text)]
+
+
+def fold(term: str) -> str:
+    """Alias -> canonical lexicon TERM (not the taxonomy id; see canon for that). Unknown terms come back lower-cased."""
+    t = re.sub(r"\s+", " ", term.strip().lower())
+    return _lex()["aliases"].get(t, t)

@@ -88,6 +88,8 @@ class Fact(BaseModel):
     dates: list[str] = Field(default_factory=list)
     source_lines: list[int] = Field(default_factory=list)        # 1-based line numbers in Profile.resume_lines; [] for verified
     verified: bool = False                                       # True only for host-confirmed facts
+    source: Optional[Literal["voice", "typed"]] = None           # self-reported through "Tell us about yourself" (voice.py); None for resume and verified facts
+    quote: Optional[str] = None                                  # the youth's own words a voice/typed fact came from (redacted)
 
 
 class VerifiedEntry(BaseModel):

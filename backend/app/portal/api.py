@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from ..taxonomy import SLOTS
-from . import profiles, record as record_mod, responsiveness, resume, scamai, scamshield, seed, state, whatif as whatif_mod
+from . import profiles, record as record_mod, responsiveness, resume, scamai, scamshield, seed, state, voice, whatif as whatif_mod
 from .config import demo_now, demo_today
 from .match import OppFilters, match_all
 from .models import Education, Fact, OppMatch, Opportunity, Org, Profile, VerifiedEntry
@@ -173,6 +173,48 @@ def put_profile(body: ProfileUpdate) -> Any:
         c = seed.district_coords(prof.district)
         prof = prof.model_copy(update={"lat": c[0] if c else None, "lon": c[1] if c else None})
     return profiles.put_profile(Profile.model_validate(prof.model_dump()))
+
+
+class VoiceReq(BaseModel):
+    youth_id: str = Field(min_length=1, max_length=64)
+    text: str = Field(min_length=1, max_length=voice.MAX_TEXT)      # what the youth said or typed; sent only when they press "Read my words"
+    lang: Literal["en", "hi"] = "en"                                # language of the note in the answer
+
+
+class VoiceExtract(BaseModel):
+    chips: list[voice.Chip]
+    source: Literal["llm", "rules"]
+    note: str
+    redactions: int = 0            # private details hidden from the model
+    dropped: int = 0               # model chips the span gate refused
+
+
+@router.post("/profile/voice/extract", response_model=VoiceExtract)
+def voice_extract(req: VoiceReq) -> Any:
+    """Read the words into chips (skill, experience, location, education, language), each with the exact span it came from.
+    WRITES NOTHING: the youth reviews the chips and sends the kept ones to /voice/confirm."""
+    return voice.extract(req.text, profiles.get_profile(req.youth_id), req.lang)
+
+
+class VoiceConfirm(VoiceReq):
+    chips: list[voice.Chip] = Field(max_length=voice.MAX_CHIPS)
+    input: Literal["voice", "typed"] = "typed"                      # how the words were given: marks the facts as self-reported either way
+
+
+@router.post("/profile/voice/confirm", response_model=Profile)
+def voice_confirm(req: VoiceConfirm) -> Any:
+    """Merge the chips the youth kept. Every span is re-checked against ``text`` (422 if one is not in it); consent fields are untouched."""
+    prof = profiles.get_profile(req.youth_id)
+    if prof is None:
+        raise HTTPException(404, "no profile yet: upload a resume or save your details first")
+    try:
+        new = voice.confirm(prof, req.text, req.chips, req.input)
+    except voice.VoiceError as exc:
+        raise HTTPException(422, {"code": "span_not_in_text", "message": str(exc)}) from exc
+    if new.district != prof.district:
+        c = seed.district_coords(new.district)
+        new = new.model_copy(update={"lat": c[0] if c else None, "lon": c[1] if c else None})
+    return profiles.put_profile(Profile.model_validate(new.model_dump()))
 
 
 @router.get("/profile", response_model=Profile)

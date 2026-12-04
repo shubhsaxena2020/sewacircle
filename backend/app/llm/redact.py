@@ -34,7 +34,7 @@ class _Rule(NamedTuple):
 # not a bank-account-like number; keep it out of the long-digits rule too.
 _RULES: tuple[_Rule, ...] = (
     # rahul@example.com ; stop at whitespace, commas and common delimiters.
-    _Rule("[EMAIL]", re.compile(r"(?<![A-Za-z0-9._%+\-])[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}(?![A-Za-z0-9.\-])")),
+    _Rule("[EMAIL]", re.compile(r"(?<![A-Za-z0-9._%+\-])[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}(?![A-Za-z0-9\-]|\.[A-Za-z0-9])")),   # a full stop that ends the sentence is not part of the address
     # UPI: localpart@bank-handle (okhdfcbank, ybl, paytm, sbi, ...), no dot in domain.
     _Rule("[UPI]", re.compile(r"(?<![A-Za-z0-9._\-])[A-Za-z0-9._\-]+@(?:[A-Za-z][A-Za-z0-9\-]*)(?![A-Za-z0-9.\-])")),
     # Aadhaar: 12 consecutive digits, or 4-4-4 grouped with single spaces.
