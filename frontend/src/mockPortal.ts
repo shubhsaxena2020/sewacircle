@@ -4,6 +4,7 @@ import { ApiError } from './api'
 import type { AgentAction, AgentActionKind, DigestItem, Fact, FactKind, Mandate, MatchPart, OppMatch, OppType, Opportunity, Org, Passport, Profile, ResearchResult, TailoredResume, VerifiedEntry, VoiceChip } from './portalTypes'
 import { EDUCATION_ORDER } from './portalTypes'
 import { permissionFor, SIM_BASE_DATE } from './pathwayLogic'
+import { mockInterview } from './mockInterview'
 import { HOLD_REASON, HOLD_TITLE, scanPosting } from './scamLogic'
 import type { WhatIfChips, WhatIfResult, WhatIfWay } from './whatifLogic'
 import { keepGoodChips, mergeVoiceChips, mockVoiceExtract, normalizeText } from './voiceLogic'
@@ -271,7 +272,7 @@ function runAgent(youth_id: string, now: string): AgentAction[] {
 
 function digestOf(youth_id: string, now?: string | null) {
   const acts = S.actions.filter(a => a.youth_id === youth_id)
-  const items: DigestItem[] = acts.map(a => { const o = allOpps().find(x => x.id === a.opportunity_id); return { action_id: a.id, at: a.at, kind: a.kind, opportunity_id: a.opportunity_id, title: o?.title ?? a.opportunity_id, org: (o && orgOf(o)?.name) || '', reason: a.reason, tailored_resume_id: a.tailored_resume_id, application_id: a.application_id, withdrawn: a.withdrawn, approved: a.approved, approves: a.approves } })
+  const items: DigestItem[] = acts.map(a => { const o = allOpps().find(x => x.id === a.opportunity_id); return { action_id: a.id, at: a.at, kind: a.kind, opportunity_id: a.opportunity_id, title: o?.title ?? a.opportunity_id, type: o?.type ?? null, org: (o && orgOf(o)?.name) || '', reason: a.reason, tailored_resume_id: a.tailored_resume_id, application_id: a.application_id, withdrawn: a.withdrawn, approved: a.approved, approves: a.approves } })
   const counts: Record<string, number> = {}
   acts.filter(a => !a.withdrawn).forEach(a => { counts[a.kind] = (counts[a.kind] ?? 0) + 1 })
   const ref = now ?? (acts.reduce((mx, a) => (a.at > mx ? a.at : mx), '') || null)   // one clock: the given time, else the last simulated run, never the wall clock
@@ -492,5 +493,6 @@ async function route(method: string, path: string, q: URLSearchParams, b: Body, 
   if (path === '/portal/whatif/skills') return delay(wiLookup(q.get('q') ?? ''), 20)
   if (path === '/portal/schemes/check' && method === 'POST') return mockSchemesCheck(b as never, S.profiles[b.youth_id], role)
   if (path === '/portal/response-stats') return delay({ stats: {}, sample_note: '' })          // mock mode: no organiser history, so no badges
+  if (path.startsWith('/portal/interview/') && method === 'POST') return delay(mockInterview(path, b, { opp: allOpps().find(o => o.id === b.opportunity_id), held: mockScamHeld().has(b.opportunity_id), profile: S.profiles[b.youth_id], entries: entries(b.youth_id) }), 60)
   throw new ApiError(404, `mock portal: no handler for ${method} ${path}`)
 }

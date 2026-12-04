@@ -1,0 +1,11 @@
+ok  1 demo reset
+ok  2 sample resume uploaded and parsed
+ok  3 practice panel: 6 questions, each with its posting source, textarea always visible
+ok  4 weak 20 -> better 84 (+64); tips changed; progress shown
+ok  5 practice changed nothing: profile, record, applications, matches and postings identical
+ok  6 verified record adds a question citing V1 and the confirmed hours
+ok  7 agent digest link opened the panel for opp-intern-data; skill answer scored 90
+ok  8 Hindi: heading, privacy note, questions, sources, button, band
+ok  9 fake microphone (hi-IN) filled the textarea and the answer was scored from the transcript
+ok  10 profile, record, applications, matches and postings unchanged after all practice
+PASSED

@@ -4,6 +4,7 @@ import { useUi } from './ui-context'
 import { agent, errText, getYouthId, portal } from './portalApi'
 import { atsBar, clampDays, expiryFrom, formatIst, formatIstDate, groupByKind, simNightDate, MAX_MANDATE_DAYS, PERMISSION_TABLE, permissionFor, SIM_BASE_DATE, simNow, stepClock } from './pathwayLogic'
 import { KIND_LABEL, TYPE_LABEL, TYPE_ONE } from './pathwayShared'
+import { practiseLabel, practiseLink } from './interviewLogic'
 import { OPP_TYPES, type Digest, type DigestItem, type Fact, type Mandate, type OppType, type Profile, type ResearchResult, type TailoredResume } from './portalTypes'
 import './pathway.css'
 
@@ -200,6 +201,7 @@ export default function Agent() {
             <ul>{g.items.map(a => <li key={a.action_id} data-opp={a.opportunity_id}><div><b>{a.title}</b><small>{a.org}</small><p>{a.reason}</p></div>
               <div className="dg-btns">
                 {a.tailored_resume_id && <button type="button" className="text-link" onClick={() => view(a)}>{t.view}</button>}
+                {['applied', 'enrolled', 'opted_in', 'queued_for_approval'].includes(a.kind) && <Link className="text-link" to={practiseLink(a.opportunity_id)} data-testid="digest-practise">{practiseLabel(a.type ?? '', lang)}</Link>}
                 {a.kind === 'queued_for_approval' && !a.approved && <button type="button" className="btn" onClick={() => approve(a)} disabled={busy !== ''}>{t.approve}</button>}
                 {['applied', 'enrolled', 'opted_in', 'queued_for_approval'].includes(a.kind) && <button type="button" className="btn ghost" onClick={() => withdraw(a)} disabled={busy !== ''}>{t.withdraw}</button>}
               </div></li>)}</ul></div>)}

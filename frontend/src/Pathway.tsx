@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useUi } from './ui-context'
 import { errText, getYouthId, portal } from './portalApi'
 import { emptyFilters, parseLocked, type PathwayFilters } from './pathwayLogic'
@@ -8,6 +8,8 @@ import { MoneyPromise } from './TrustBits'
 import { isScamHold } from './scamLogic'
 import { badgeFor, type OrgResponse } from './responseLogic'
 import WhatIf from './WhatIf'
+import InterviewPractice from './InterviewPractice'
+import { practiseFrom, practiseLabel } from './interviewLogic'
 import { OPP_TYPES, type OppMatch, type Opportunity, type OppType, type Profile } from './portalTypes'
 import './pathway.css'
 
@@ -34,7 +36,7 @@ const L = {
 
 type Row = { m: OppMatch; o: Opportunity | undefined }
 
-function Card({ row, rank, t, lang, onApply, state, onUnlock, kindLabel, resp, focused }: { focused?: boolean; resp?: OrgResponse; row: Row; rank: number; t: typeof L.en; lang: 'en' | 'hi'; onApply: (r: Row) => void; state: 'idle' | 'busy' | 'done' | string; onUnlock: (need: number | null) => void; kindLabel: string }) {
+function Card({ row, rank, t, lang, onApply, state, onUnlock, kindLabel, resp, focused, onPractise }: { onPractise: (id: string) => void; focused?: boolean; resp?: OrgResponse; row: Row; rank: number; t: typeof L.en; lang: 'en' | 'hi'; onApply: (r: Row) => void; state: 'idle' | 'busy' | 'done' | string; onUnlock: (need: number | null) => void; kindLabel: string }) {
   const { m, o } = row
   const locked = !!m.locked
   const held = isScamHold(m.locked)
@@ -65,6 +67,7 @@ function Card({ row, rank, t, lang, onApply, state, onUnlock, kindLabel, resp, f
       {o.deadline && <div><dt>{t.deadline}</dt><dd>{o.deadline}</dd></div>}
     </dl>}
     {!locked && <button type="button" className={`btn ${state === 'done' ? 'ghost' : ''}`} onClick={() => onApply(row)} disabled={state === 'busy' || state === 'done'}>{state === 'busy' ? t.working : state === 'done' ? t.applied : verb}</button>}
+    {!locked && <button type="button" className="btn ghost mi-practise" data-testid="practise-btn" onClick={() => onPractise(m.opportunity_id)}>{practiseLabel(m.type, lang)}</button>}
     <MoneyPromise compact />
     {state && state !== 'idle' && state !== 'busy' && state !== 'done' && <p className="callout bad" role="alert">{state}</p>}
   </article>
@@ -87,6 +90,8 @@ export default function Pathway() {
   const [notice, setNotice] = useState('')
   const [stats, setStats] = useState<Record<string, OrgResponse>>({})
   const [focusId, setFocusId] = useState<string | null>(null)
+  const [sp, setSp] = useSearchParams()
+  const practiseId = practiseFrom(sp.toString())          // mock interview: opened from a card's button or from the agent digest link
 
   useEffect(() => { portal.opportunities(emptyFilters).then(setBase).catch(e => setError(errText(e))); portal.getProfile(youthId).then(setProfile).catch(e => { setProfile(null); setError(errText(e)) }) }, [youthId])
   useEffect(() => { const id = setTimeout(() => setFilters(f => (f.q === q ? f : { ...f, q })), 250); return () => clearTimeout(id) }, [q])
@@ -147,6 +152,7 @@ export default function Pathway() {
       </section>
       <section className="pw-results" aria-labelledby="pw-h">
         {profile && <WhatIf youthId={youthId} lang={lang} currentHours={hours} onOpenCard={openCard} />}
+        {profile && practiseId && <InterviewPractice key={practiseId} youthId={youthId} oppId={practiseId} lang={lang} onClose={() => setSp({})} />}
         <h2 id="pw-h">{busy ? t.loading : t.results(rows.length)}</h2>
         <div aria-live="polite" className="pw-live">
           {error && <div className="callout bad" role="alert">{error}</div>}
@@ -155,7 +161,7 @@ export default function Pathway() {
           {profile && !busy && rows.length === 0 && <p className="empty-state">{t.none}</p>}
           {profile && <p className="sr-only">{open} open, {rows.length - open} locked</p>}
         </div>
-        <div className="match-list">{rows.map((r, i) => <Card key={r.m.opportunity_id} row={r} rank={i + 1} t={t} lang={lang} kindLabel={TYPE_ONE[lang][r.m.type]} onApply={doApply} state={apply[r.m.opportunity_id] ?? (mine[r.m.opportunity_id] ? 'done' : 'idle')} onUnlock={unlock} resp={r.o ? stats[r.o.org_id] : undefined} focused={focusId === r.m.opportunity_id} />)}</div>
+        <div className="match-list">{rows.map((r, i) => <Card key={r.m.opportunity_id} row={r} rank={i + 1} t={t} lang={lang} kindLabel={TYPE_ONE[lang][r.m.type]} onApply={doApply} state={apply[r.m.opportunity_id] ?? (mine[r.m.opportunity_id] ? 'done' : 'idle')} onUnlock={unlock} resp={r.o ? stats[r.o.org_id] : undefined} focused={focusId === r.m.opportunity_id} onPractise={id => setSp({ practise: id })} />)}</div>
       </section>
     </div>
   </div>

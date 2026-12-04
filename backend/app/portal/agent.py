@@ -457,7 +457,7 @@ def digest(deps: PortalDeps, youth_id: str, since: Optional[datetime] = None, no
         o = opps.get(a.opportunity_id)
         counts[a.kind] = counts.get(a.kind, 0) + 1
         items.append({"action_id": a.id, "at": a.at.isoformat(), "kind": a.kind, "opportunity_id": a.opportunity_id,
-                      "title": o.title if o else a.opportunity_id, "org": deps.org_name(o.org_id) if o else "",
+                      "title": o.title if o else a.opportunity_id, "type": o.type if o else None, "org": deps.org_name(o.org_id) if o else "",
                       "reason": a.reason, "tailored_resume_id": a.tailored_resume_id, "withdrawn": a.withdrawn,
                       "application_id": a.application_id, "approved": a.approved, "approves": a.approves})
     m = st.mandates.get(youth_id)
