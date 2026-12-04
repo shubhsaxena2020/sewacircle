@@ -1,0 +1,52 @@
+# HACKDAY runbook - AI Kaushal, IIIT Lucknow
+
+Build window: **11:00 Mon 8 Dec -> 11:00 Tue 9 Dec 2026**. Team: Shubh (AI + merge), Kartik (backend), Shikhar (frontend), Sugandhi (pitch + QA).
+Ports: backend **8010**, site **5173** (Docker often holds 8000). All data is synthetic. Organiser OpenAI model names and limits arrive one day before; **prepared-code rules are unconfirmed (ADR-001), so follow whatever the organisers say on the day.**
+
+## First 30 minutes
+| Min | Who | Do |
+|---|---|---|
+| 0-5 | all | `git clone <repo> && cd sewacircle && git checkout main` (needs Python 3.11+, Node 20+, git) |
+| 5-15 | all | Windows: `powershell -ExecutionPolicy Bypass -File ops\setup.ps1` - bash: `bash ops/setup.sh`. Add `-DryRun` / `--dry-run` first to see the plan. Creates `.venv`, installs backend + frontend deps, copies `.env.example` to `.env` |
+| 15-20 | Shubh | Put the organiser OpenAI details in `.env` (see below). Share the key over a private channel, never in git or chat history |
+| 20-25 | all | `ops\start.ps1` (or `bash ops/start.sh`) -> open http://localhost:5173 |
+| 25-30 | all | Smoke test (below), then each owner opens a branch `m1-...` etc. and starts |
+
+**Smoke test:** `curl http://127.0.0.1:8010/api/health` shows `"ok": true` plus the model and mode; the site loads and the drive list is not empty (a red banner means the site cannot reach the backend); in `backend/`, `..\.venv\Scripts\python -m pytest -q` is green (about 960 tests, about 35 s, no network). No backend? Open `http://localhost:5173/?mock=1`.
+
+## Who owns what
+| Module | Owner | Area |
+|---|---|---|
+| M1 Apply loop (youth applies, organiser sees applicants against the drive) | Kartik (API) + Shikhar (UI) | `backend/app/main.py`, `youth.py`, `frontend/src/Youth.tsx` |
+| M2 AI Hinglish profile reader (free-text youth profile -> skills/interests, PII masked first) | Shubh | `backend/app/llm/extract.py`, `prompts.py`, `redact.py` |
+| M3 Per-youth record page (hours, roles, host-confirmed cards, ledger proof) | Shikhar (UI) + Kartik (endpoint) | `frontend/src`, `backend/app/evidence/` |
+| M4 Guardian consent gate (16-17 year olds blocked from a roster until consent is recorded) | Kartik | `backend/app/solver`, `schemas.py` |
+| M5 OpenAI env switch | Shubh - **done and unit-tested** | `backend/app/llm/client.py` |
+| S1-S4 stretch | unassigned; pick on the day after M1-M4 demo end to end | cut first, never cut tests or the demo |
+Merge rule: Shubh merges; only Shubh edits `schemas.py`, `taxonomy.py`, `llm/client.py` (CONTEXT.md rule 4). Sugandhi owns QA, the pitch and the video. Run the full backend tests before every merge to `main`.
+
+## Switching LLM providers (env only, no code change)
+Edit `.env`, then restart `ops\start.ps1`. Full variable list: `.env.example`.
+| Goal | Set |
+|---|---|
+| Offline demo, no key (cached answers for the sample briefs) | `SEWA_LLM_MODE=replay` (default) |
+| **OpenAI** | `LLM_PROVIDER=openai`, `OPENAI_API_KEY=...`, `OPENAI_MODEL=<name from organisers>`, `SEWA_LLM_MODE=record` (cache then live) or `live`; optional `OPENAI_BASE_URL` (Azure/proxy; default `https://api.openai.com/v1`), `OPENAI_FALLBACK_MODELS=a,b` |
+| Back to the gateway | clear `LLM_PROVIDER`; uses `SEWA_LLM_BASE_URL`, `SEWA_LLM_API_KEY`, `SEWA_LLM_MODEL` |
+Check: `/api/health` reports the active `model` and `llm_mode`. A missing key or model fails fast with a clear error before any network call. The OpenAI request sends `max_completion_tokens` (no `temperature`) so current models accept it; if an organiser model rejects something, adjust `_request_body` in `llm/client.py`. Phone/email/ID numbers and person names are masked before every call (both providers). Live OpenAI calls were **not** tested (no key before the event): run one real extraction first thing, with `SEWA_LLM_MODE=record`, and watch the first error text.
+
+## Recording the 3-5 minute demo video
+1. `?mock=1` is for emergencies only; record against the real backend in `replay`/`record` mode so answers are stable.
+2. Script (Sugandhi): problem in one sentence -> brief in Hindi -> roles -> READY / NOT READY + recruit request -> drop a volunteer -> your new modules (M1-M4) -> evidence card -> ledger verify -> "AI reads, solver decides, human approves, all data synthetic".
+3. Record the screen with OBS or Win+G at 1080p, mic on, notifications off, zoom the browser to 110-125%. Do one dry take, then the real one; keep the best take under 5 min. Optional scripted capture: `cd frontend; node scripts/record-demo.mjs` (needs Playwright browsers; output `docs/demo`).
+4. Save as `.mp4`, check it plays on another machine and is under the portal size limit.
+
+## Pre-submission checklist
+- [ ] `main` is merged, `git status` clean, backend tests green, `cd frontend && npm run build` green
+- [ ] Fresh clone + `ops\setup.ps1` + `ops\start.ps1` works on a second laptop
+- [ ] No secrets committed: `git log -p | grep -i "sk-"` is empty; `.env` is untracked
+- [ ] Demo video recorded, plays, under 5 min; backup copy on a USB stick / second device
+- [ ] README states: built at the event, all data synthetic, not affiliated with InMobi / UP Govt / MY Bharat / IIIT Lucknow
+- [ ] Numbers in slides come from a command that printed them (docs/EVAL_RESULTS.md); unverified claims removed
+- [ ] OpenAI key not in slides, screenshots, video or shell history shown on screen
+- [ ] Repo link, video and slides uploaded to the portal before the deadline; each member confirmed the upload
+- [ ] Pitch rehearsed twice with a timer; laptop charged; offline `replay` demo works with Wi-Fi off
