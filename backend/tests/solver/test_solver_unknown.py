@@ -142,3 +142,13 @@ def test_unknown_is_never_ready(monkeypatch):
     for t in synth.make_tasks():
         r = api.build_roster(t, V)
         assert r.ready is not True and r.undecided is True
+
+
+def test_share_snapshot_carries_undecided(monkeypatch):
+    from app import main
+    monkeypatch.setattr(cp_model.CpSolver, "Solve", lambda self, m, *a, **k: cp_model.UNKNOWN)
+    r = api.build_roster(T, V)
+    snap = main._share_snapshot(T, r, "v1")
+    assert snap.ready is None and snap.undecided is True
+    ok = main._share_snapshot(T, api.build_roster(T, V).model_copy(update={"undecided": False, "ready": True}), "v2")
+    assert ok.ready is True and ok.undecided is False

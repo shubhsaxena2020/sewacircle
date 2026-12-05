@@ -426,7 +426,7 @@ def drive_status() -> Any:
                 rows.append(DriveStatusRow(task_id=task.id))            # nothing computed yet: nulls
                 continue
             rows.append(DriveStatusRow(
-                task_id=task.id, ready=snapshot.ready, computed_at=snapshot.computed_at,
+                task_id=task.id, ready=snapshot.ready, undecided=snapshot.undecided, computed_at=snapshot.computed_at,
                 stale=snapshot.plan_version != latest_plan().get(task.id, snapshot.plan_version)))
         return DriveStatus(tasks=rows)
     return _guard(run)
@@ -505,7 +505,7 @@ def _share_snapshot(task: TaskSpec, roster: RosterResult, version: str) -> Drive
         title=task.title, district=task.district, block=task.block, slot=task.slot,
         roles=[SharedRoleCount(role=r.role, count=r.count, required_skills=list(r.required_skills),
                                safety_critical=r.safety_critical) for r in task.roles],
-        ready=roster.ready, computed_at=datetime.now(timezone.utc), plan_version=version,
+        ready=roster.ready, undecided=roster.undecided, computed_at=datetime.now(timezone.utc), plan_version=version,
     )
 
 

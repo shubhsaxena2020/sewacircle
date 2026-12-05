@@ -219,6 +219,7 @@ class DriveShareSummary(BaseModel):
     slot: str
     roles: list[SharedRoleCount] = Field(default_factory=list)
     ready: Optional[bool] = None
+    undecided: bool = False               # solver timed out (CP-SAT UNKNOWN): ready stays None, but this is not "not computed"
     computed_at: Optional[datetime] = None
     plan_version: str = ""
     stale: bool = False
@@ -230,6 +231,7 @@ class DriveStatusRow(BaseModel):
     """One row of the district map: the LAST computed verdict for a task, never a new solve."""
     task_id: str
     ready: Optional[bool] = None          # None = no roster computed for this task in this process
+    undecided: bool = False               # computed, but the solver timed out (CP-SAT UNKNOWN): neither ready nor not ready
     computed_at: Optional[datetime] = None
     stale: bool = False
 

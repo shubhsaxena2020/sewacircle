@@ -1232,7 +1232,7 @@ function CrewView(p: {
         }}>{t("shareDrive")}</button>
         {shareUrl && <a href={shareUrl}>{shareUrl}</a>}
       </section>
-      {!ready && (
+      {!ready && p.roster.undecided !== true && (
         <RecruitRequests
           requests={requests}
           onCopy={copyRequest}

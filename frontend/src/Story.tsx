@@ -2,7 +2,8 @@
 import { Link } from 'react-router'
 import Lenis from 'lenis'
 import { api, defaultOptions } from './api'
-import { formatNumber, type Lang } from './i18n'
+import { formatNumber, tr, type Key, type Lang } from './i18n'
+import { StoryVerdict } from './verdictView'
 import type { EvalReport, ExtractionResult, LedgerVerification, RosterResult, TaskSpec, Volunteer } from './types'
 import type { Seat, SceneData } from './RingScene'
 
@@ -91,6 +92,7 @@ function Counter({ to, suffix = '', decimals = 0, lang }: { to: number | null; s
 
 export default function Story({ lang }: { lang: Lang }) {
   const t = T[lang]
+  const tt = (k: Key) => tr(lang, k)
   const [motion] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [gl] = useState(webgl)
   // The opening screen shows a still rendered from this same scene; the live WebGL ring takes over on the
@@ -273,8 +275,8 @@ export default function Story({ lang }: { lang: Lang }) {
 
     <section id="verdict" data-chapter="verdict" className={`ch ch-center ${chapter === 'verdict' ? 'on' : ''}`}>
       <p className="k">{t.verdictK}</p>
-      <p className={`verdict ${roster?.ready ? 'ok' : roster ? 'no' : ''}`}>{roster ? (roster.ready ? (lang === 'hi' ? t.ready : `${t.ready} · तैयार`) : `${t.notReady}`) : '…'}</p>
-      <p className="body">{roster?.ready ? t.verdictP : roster ? t.verdictNo : ''}</p>
+      <StoryVerdict roster={roster} readyText={lang === 'hi' ? t.ready : `${t.ready} · तैयार`} noText={t.notReady} t={tt} />
+      <p className="body">{roster?.undecided === true ? tt('verdictUndecidedText') : roster?.ready ? t.verdictP : roster ? t.verdictNo : ''}</p>
       <button className="btn ghost" onClick={share} disabled={!roster}>{t.share}</button>
     </section>
 
@@ -282,7 +284,7 @@ export default function Story({ lang }: { lang: Lang }) {
       <p className="k">{t.gapK}</p>
       <h2><Split text={t.gapH} /></h2>
       <p className="body">{gapTask ? `${gapTask.title}, ${gapTask.block}, ${gapTask.district}. ` : ''}{t.gapP}</p>
-      {gapRoster && <><p className={`verdict small ${gapRoster.ready ? 'ok' : 'no'}`}>{gapRoster.ready ? t.ready : t.notReady}</p>
+      {gapRoster && <><StoryVerdict roster={gapRoster} small readyText={t.ready} noText={t.notReady} t={tt} />
         <ul className="recruit">{gapRoster.recruit_requests?.map((r, i) => <li key={i}><b>{r.needed} × {r.role}</b><small>{r.slot.replaceAll('_', ' ')} · {r.area} · ≤ {r.max_travel_km} km{r.checked_skill_required ? ` · ${t.hostCheck}` : ''}</small><small>{r.reason}</small></li>)}</ul>
         {recruitText && <button className="btn ghost" onClick={() => copy(recruitText)}>{t.copyReq}</button>}</>}
     </section>
@@ -292,7 +294,7 @@ export default function Story({ lang }: { lang: Lang }) {
       <h2><Split text={t.dropH} /></h2>
       <p className="body">{t.dropP}</p>
       <button className="btn" onClick={dropOne} disabled={!roster || busy === 'drop'}>{busy === 'drop' ? t.dropping : `${t.drop} ${((dropRoster ?? roster)?.assignments[3] ?? (dropRoster ?? roster)?.assignments[0])?.volunteer_name ?? ''}`}</button>
-      {dropped && dropRoster && <div className="drop-result" role="status"><p><b>{dropped.name}</b> {t.left}. {dropped.healed ? `${t.standby} ↑` : ''}</p><p className={`verdict small ${dropRoster.ready ? 'ok' : 'no'}`}>{dropRoster.ready ? t.ready : t.notReady}</p>{dropRoster.recruit_requests?.map((r, i) => <p key={i} className="meta">{r.needed} × {r.role} — {r.reason}</p>)}</div>}
+      {dropped && dropRoster && <div className="drop-result" role="status"><p><b>{dropped.name}</b> {t.left}. {dropped.healed ? `${t.standby} ↑` : ''}</p><StoryVerdict roster={dropRoster} small readyText={t.ready} noText={t.notReady} t={tt} />{dropRoster.recruit_requests?.map((r, i) => <p key={i} className="meta">{r.needed} × {r.role} — {r.reason}</p>)}</div>}
     </section>
 
     <section id="evidence" data-chapter="evidence" className={`ch ${chapter === 'evidence' ? 'on' : ''}`}>
