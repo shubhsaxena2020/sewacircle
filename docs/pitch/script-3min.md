@@ -1,4 +1,4 @@
-# SevaSetu spoken pitch, 3 minutes (about 145 words a minute, about 430 words; rehearse with a timer, and if it runs over, cut slide 3 first)
+# SevaSetu spoken pitch, 3 minutes (about 145 words a minute, 437 words, about 3:01; rehearse with a timer, and if it runs over, cut slide 3 first)
 
 Team Strangers, AI Kaushal Hackathon 2026, UC16. Audience: industry leaders and senior government officials. Slides are in `SevaSetu-pitch.pptx` (core slides 1-10; optional 11-12 are not spoken here). Caveats are spoken where the numbers are said. Sources for every number: `SOURCES.md`. Live-demo beats are separate (`docs/v8/DEMO-SCRIPT.md`); if the demo runs inside this slot, drop slides 3, 4 and 9 first.
 
