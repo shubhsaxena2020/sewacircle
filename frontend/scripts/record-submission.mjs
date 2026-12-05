@@ -199,6 +199,7 @@ const cc0 = await cacheCount()
 await say('After the drive the host fills in the notes, here the prepared sample, and the AI drafts a contribution card for each volunteer. Rules check every card against the attendance sheet.', { screen: 'Console, Evidence tab: type host notes, Draft contribution cards' })
 let evidenceMs = 0
 let flagMsgs = []
+let cardSrc = null
 await step('1g evidence: draft contribution cards', async () => {
   const nav = page.getByRole('navigation', { name: 'Organiser console' })
   await nav.getByRole('button', { name: /Evidence/ }).click(); await wait(600)
@@ -212,6 +213,7 @@ await step('1g evidence: draft contribution cards', async () => {
   evidenceMs = Math.round(performance.now() - s); await wait(800)
   await glide('.contribution-card'); await wait(700)   // card bodies (hours, flag reasons) on screen, not cut off at the bottom
   flagMsgs = await page.locator('.contribution-card .flag-list p').allInnerTexts()
+  const lab = page.getByTestId('draft-ai-source'); cardSrc = (await lab.count()) ? await lab.getAttribute('data-ai-source') : null   // the page's own live/saved label
   return `draft took ${evidenceMs} ms; flags: ${flagMsgs.join(' | ') || 'none'}; ` + await text(page.locator('.contribution-card .card-top'))
 })
 const evidenceNew = (await cacheCount()) > cc0
@@ -219,7 +221,9 @@ const evidenceNew = (await cacheCount()) > cc0
 const overHours = flagMsgs.map(m => m.match(/^Claims (\d+(?:\.\d+)?) hours but attendance records at most (\d+(?:\.\d+)?)/)).find(Boolean)
 const flagLine = overHours ? ` A card claims ${overHours[1]} hours where the sheet records ${overHours[2]}, so rules flagged it for the host.`
   : flagMsgs.length ? ' Rules flagged some cards for a host to review, and each card says why.' : ' No card was flagged this time.'
-await say((evidenceNew ? 'This draft was a new model call, made live and then saved.' : 'This draft was answered from the saved cache, not a new model call.') + flagLine, { screen: `Contribution cards; flags seen: ${flagMsgs.join(' | ') || 'none'}` })
+// The live/saved sentence follows the label on screen; the cache count is only a cross-check (a mismatch fails the capture).
+if (cardSrc && (cardSrc === 'live') !== evidenceNew) throw new Error(`card label ${cardSrc} disagrees with the cache count (new call: ${evidenceNew})`)
+await say((cardSrc === 'live' ? 'The label says these cards were drafted by the model just now.' : cardSrc === 'saved' ? 'The label says these cards came from a saved model answer.' : 'These cards were drafted by fixed rules, and the page says so.') + flagLine, { screen: `Contribution cards; flags seen: ${flagMsgs.join(' | ') || 'none'}` })
 if (KEEP.has('1h')) {
   await say('Only a host can confirm. Nothing is called verified without one.', { screen: 'Role switch to host, click Confirm on a card' })
   await step('1h host confirms a card', async () => { await setRole('host'); await page.getByRole('button', { name: 'Confirm', exact: true }).first().click(); await page.locator('.contribution-card', { hasText: /confirmed/i }).first().waitFor({ timeout: T }); await setRole('organiser') })
