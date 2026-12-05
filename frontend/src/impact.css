@@ -41,3 +41,11 @@ html[lang=hi] .impact-sheet,html[lang=hi] .impact-sheet *{line-height:1.5}
   .impact-tile b{font-size:19pt}
   .impact-cols{grid-template-columns:1.15fr 1fr}
 }
+/* The app's global dark table styles (pages.css: th colour, even-row striping) must not leak into the white sheet. */
+.impact-sheet .impact-table th,.impact-sheet .impact-table td{color:#1b1713;background:#fff;font-size:12px;letter-spacing:0;text-transform:none}
+.impact-sheet .impact-table th{font-weight:600;color:#1b1713}
+.impact-sheet .impact-table tbody tr:nth-child(even) td{background:#faf6ee;color:#1b1713}
+.impact-sheet .impact-table td small{color:#5a4d3e}
+.impact-sheet h2{color:#5a4d3e}
+.impact-sheet .impact-kicker{color:#7a4f00}
+@media print{.impact-sheet .impact-table th,.impact-sheet .impact-table td,.impact-sheet .impact-table tbody tr:nth-child(even) td{background:#fff!important;color:#000}}

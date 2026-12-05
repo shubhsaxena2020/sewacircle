@@ -76,8 +76,8 @@ export default function ImpactReport() {
         </div>
       </section>
       <section className="impact-notes">
-        {report.excluded_not_confirmed.total > 0 && <p data-testid="impact-excluded">{fill(t('impactExcluded'), { n: n(report.excluded_not_confirmed.total) })}</p>}
-        {m.confirmed_over_attendance > 0 && <p>{fill(t('impactOverSheet'), { n: n(m.confirmed_over_attendance) })}</p>}
+        {report.excluded_not_confirmed.total > 0 && <p data-testid="impact-excluded">{report.excluded_not_confirmed.total === 1 ? t('impactExcludedOne') : fill(t('impactExcluded'), { n: n(report.excluded_not_confirmed.total) })}</p>}
+        {m.confirmed_over_attendance > 0 && <p>{m.confirmed_over_attendance === 1 ? t('impactOverSheetOne') : fill(t('impactOverSheet'), { n: n(m.confirmed_over_attendance) })}</p>}
         <h2>{t('impactNotShown')}</h2>
         <ul data-testid="impact-omitted">{report.omitted.map(o => <li key={o.field} data-field={o.field}><b>{t(NO_KEY[o.field][0])}</b>: {t(NO_KEY[o.field][1])}</li>)}</ul>
       </section>

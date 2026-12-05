@@ -10,6 +10,7 @@
 // Env: SEWA_PYTHON, E2E_STATE, SCREENSHOT_DIR (default ../docs/screens/impact-report), API_PORT (8233), WEB_PORT (5433). If BASE_URL is set, that
 // already-running stack is used and no servers are started.
 import { chromium } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
 import { spawn, execSync } from 'node:child_process'
 import { mkdir, rm, writeFile, readFile } from 'node:fs/promises'
 import { existsSync, openSync } from 'node:fs'
@@ -51,6 +52,29 @@ const step = s => { log.push(s); console.log('ok  ' + s) }
 const expect = (cond, msg) => { if (!cond) throw new Error('EXPECT FAILED: ' + msg) }
 const hdr = role => ({ 'X-Demo-Role': role })
 const pdfPages = buf => (buf.toString('latin1').match(/\/Type\s*\/Page(?!s)/g) ?? []).length
+// Every role row of the API payload must be visible and readable: text colour differs from the effective background (contrast >= 4.5).
+const checkRoleRows = async (page, report, label) => {
+  const rows = page.getByTestId('impact-role-row')
+  expect(await rows.count() === report.metrics.roles.rows.length, `${label}: ${await rows.count()} role rows = ${report.metrics.roles.rows.length} roles in the API payload`)
+  const res = await rows.evaluateAll(els => {
+    const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b) }
+    const parse = s => (s.match(/[\d.]+/g) ?? []).map(Number)
+    const bgOf = e => { for (let n = e; n; n = n.parentElement) { const c = parse(getComputedStyle(n).backgroundColor); if (c.length >= 3 && (c[3] ?? 1) > 0) return c } return [255, 255, 255] }
+    return els.flatMap(tr => [...tr.querySelectorAll('td')].map(td => {
+      const fg = parse(getComputedStyle(td).color), bg = bgOf(td), r = td.getBoundingClientRect()
+      const [a, b] = [lum(fg), lum(bg)].sort((x, y) => y - x)
+      return { text: td.innerText.trim(), visible: r.width > 0 && r.height > 4, differs: getComputedStyle(td).color !== getComputedStyle(td).backgroundColor, ratio: (a + 0.05) / (b + 0.05) }
+    }))
+  })
+  expect(res.length > 0 && res.every(x => x.visible && x.text), `${label}: every role cell is visible and has text`)
+  expect(res.every(x => x.differs && x.ratio >= 4.5), `${label}: role-row text colour differs from its background with contrast >= 4.5 (min ${Math.min(...res.map(x => x.ratio)).toFixed(2)})`)
+  const th = await page.locator('.impact-table th').evaluateAll(els => els.map(e => getComputedStyle(e).color))
+  expect(th.every(c => c !== 'rgb(243, 237, 226)' && c !== 'rgb(255, 255, 255)'), `${label}: table headers are dark on the white sheet: ${th}`)
+}
+const axeSheet = async (page, label) => {
+  const r = await new AxeBuilder({ page }).include('.impact-sheet').withRules(['color-contrast']).analyze()
+  expect(r.violations.length === 0, `${label}: axe color-contrast on the sheet: ${JSON.stringify(r.violations.map(v => v.nodes.map(n => n.html.slice(0, 80))))}`)
+}
 let browser
 try {
   if (!external) {
@@ -128,6 +152,7 @@ try {
   expect((await page.getByTestId('impact-footer').innerText()) === 'Computed from host-confirmed records, no AI. All data synthetic.', 'EN footer')
   const sheetText = await page.getByTestId('impact-sheet').innerText()
   for (const v of volunteers) expect(!sheetText.includes(v.display_name), 'no volunteer name on the page: ' + v.display_name)
+  await checkRoleRows(page, report, 'EN screen'); await axeSheet(page, 'EN screen')
   await page.screenshot({ path: path.join(out, 'report-en.png'), fullPage: true })
   step('4 page figures, role rows, exclusions and omissions match the API; footer line exact; no names')
 
@@ -151,6 +176,7 @@ try {
   const shown = sel => page.locator(sel).first().evaluate(e => getComputedStyle(e).display !== 'none').catch(() => false)
   expect(!(await shown('.site-header')) && !(await shown('.notice')) && !(await shown('.site-footer')) && !(await shown('.impact-actions')), 'print hides the header, notice, footer and buttons')
   expect(await shown('.impact-sheet'), 'print shows the sheet')
+  await checkRoleRows(page, report, 'EN print')
   const pdfEn = await page.pdf({ format: 'A4', preferCSSPageSize: true, printBackground: true })
   expect(pdfPages(pdfEn) === 1, 'EN report prints on ' + pdfPages(pdfEn) + ' A4 page(s)')
   await writeFile(path.join(out, 'report-en.pdf'), pdfEn)
@@ -169,8 +195,10 @@ try {
   expect(await val('impact-volunteers') === report.metrics.volunteers.total && await val('impact-hours') === report.metrics.hours_confirmed.total, 'Hindi page keeps the same numbers')
   const hi = await json('GET', `/impact/${TASK}?lang=hi`)
   expect(hi.metrics.hours_confirmed.total === expectHours, 'HI API hours unchanged')
+  await checkRoleRows(page, report, 'HI screen'); await axeSheet(page, 'HI screen')
   await page.screenshot({ path: path.join(out, 'report-hi.png'), fullPage: true })
   await page.emulateMedia({ media: 'print' })
+  await checkRoleRows(page, report, 'HI print')
   const pdfHi = await page.pdf({ format: 'A4', preferCSSPageSize: true, printBackground: true })
   expect(pdfPages(pdfHi) === 1, 'HI report prints on ' + pdfPages(pdfHi) + ' A4 page(s)')
   await writeFile(path.join(out, 'report-hi.pdf'), pdfHi)

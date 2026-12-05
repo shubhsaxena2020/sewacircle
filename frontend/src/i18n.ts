@@ -76,6 +76,8 @@ export const copy = {
   impactNo_skills_built: ['Skills built', 'विकसित कौशल'], impactWhy_skills_built: ['No confirmed record lists skills built.', 'किसी पुष्ट रिकॉर्ड में विकसित कौशल दर्ज नहीं हैं।'],
   impactNo_first_time: ['First-time volunteers', 'पहली बार के स्वयंसेवक'], impactWhy_first_time: ['No confirmed crew volunteer was found in the volunteer pool.', 'पुष्ट टीम का कोई स्वयंसेवक सूची में नहीं मिला।'],
   impactExcluded: ['{n} cards that a host has not confirmed are left out of every figure.', 'होस्ट ने जिन {n} कार्डों को पुष्ट नहीं किया, वे किसी भी आँकड़े में शामिल नहीं हैं।'],
+  impactExcludedOne: ['1 card that a host has not confirmed is left out of every figure.', 'जिस 1 कार्ड को होस्ट ने पुष्ट नहीं किया, वह किसी भी आँकड़े में शामिल नहीं है।'],
+  impactOverSheetOne: ['1 confirmed card carries more hours than the attendance sheet recorded.', '1 पुष्ट कार्ड में हाज़िरी पत्रक से अधिक घंटे हैं।'],
   impactOverSheet: ['{n} confirmed cards carry more hours than the attendance sheet recorded.', '{n} पुष्ट कार्ड में हाज़िरी पत्रक से अधिक घंटे हैं।'],
   impactPrint: ['Print / Save as PDF', 'प्रिंट करें / PDF सहेजें'], impactCsv: ['Download CSV', 'CSV डाउनलोड करें'], impactBack: ['Back to console', 'कंसोल पर लौटें'],
   impactEmpty: ['No host-confirmed records for this drive yet. A host confirms contribution cards in the Evidence step; they then count here.', 'इस अभियान के लिए अभी कोई होस्ट-पुष्ट रिकॉर्ड नहीं है। होस्ट प्रमाण चरण में कार्ड पुष्ट करते हैं; तब वे यहाँ गिने जाते हैं।'],
