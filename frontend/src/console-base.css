@@ -11,7 +11,7 @@
 .panel-title.compact{margin-bottom:19px}
 .panel-title.compact h2{font-size:25px}
 .field{display:flex;flex-direction:column;gap:8px;margin-bottom:21px;font-size:12px;font-weight:750;color:var(--ink)}
-.field small{font-size:11px;font-weight:400;color:var(--muted)}
+.field small{font-size:11px;font-weight:400;color:var(--muted)}.field small.brief-over{color:var(--danger);font-weight:600}
 .field input,.field select,.field textarea,.attendance-row input,.card-actions input{width:100%;border:1px solid var(--hairline);border-radius:7px;background:var(--surface);color:var(--ink);padding:12px;font-size:14px;min-height:44px}
 .field textarea{resize:vertical;line-height:1.6}
 .task-meta{display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 24px}
