@@ -151,6 +151,12 @@ a{overflow-wrap:anywhere}
 .site-header .header-actions .role-switch{display:flex!important}.site-header .role-switch>span{display:none}
 .site-header .header-actions{gap:6px}
 }
+/* Phones: wrap the nav onto rows so every link is visible without an unlabelled sideways swipe, with 44px tap targets (R3-5). Nothing above 480px changes. */
+@media(max-width:480px){
+.site-header nav{flex-wrap:wrap!important;overflow-x:visible;gap:0 6px;padding-bottom:0}
+.site-header nav .nav-group{flex-wrap:wrap;gap:0 6px;padding-left:0;border-left:0}
+.site-header nav a{min-height:44px;min-width:44px;justify-content:center;padding:8px 6px}
+}
 
 /* Organiser response score: reply-time badge, the match-breakdown nudge line, the organiser's own nudge, the youth's expected-reply line */
 .resp-badge{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:4px 11px;border-radius:999px;border:1px solid var(--hairline);font:500 12px var(--sans);width:fit-content;max-width:100%;cursor:help}
