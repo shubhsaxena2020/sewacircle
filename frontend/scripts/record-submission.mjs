@@ -285,13 +285,14 @@ await step('3a /trust held postings', async () => {
   return `${n} badges [${texts.join(' | ')}]; shown: ${badgeText}; ai_source=${badgeSrc}`
 })
 const hybrid = /rules \+ AI check/i.test(badgeText ?? '')
-const hybridLive = hybrid && badgeSrc === 'live' // quote the hybrid number only if the AI layer answered live in this capture
+// The scam eval card is measured offline (BLIND3/BLIND4), so it is shown whenever this capture's badge shows the AI check, live or saved.
+// Audit 5 Dec: the old live-only test fell through to "no model answered here" when the badge said "saved AI answer", which was false.
 await say(hybrid ? `The badge on this held posting reads "${(badgeText ?? '').split(' · ').slice(0, 2).join(' · ')}"${badgeSrc === 'live' ? ', a live model answer' : badgeSrc === 'saved' ? ', labelled as a saved answer' : ''}.` : 'The badge on this held posting reads rules-only check: no model answered here.', { screen: 'Badge on the held posting' })
 await step('3b scroll to the posting a model read', async () => { await page.getByTestId('scam-check').nth(pickIdx).evaluate(el => el.scrollIntoView({ block: 'center' })) })
-await say(hybridLive
+await say(hybrid
   ? 'The other held postings show rules-only check: rules alone held them, and each badge says which check ran.'
   : 'No model answered here, so rules alone held these postings, and each badge says so.', { screen: 'Trust page' })
-if (hybridLive) {   // the measured numbers go on screen as a card, so the caption only says what the card shows
+if (hybrid) {   // the measured numbers go on screen as a card, so the caption only says what the card shows
   await showCard(scamCard)
   await say('On two blind sets of 30 synthetic postings, rules plus AI held all 15 scams both times; rules alone caught 40 and 80 percent. The sets were written by LLMs, so treat this as optimistic.', { screen: 'Slide: scam shield blind sets, with caveats' })
 }
