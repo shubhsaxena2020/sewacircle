@@ -6,6 +6,7 @@ Run from anywhere:
 Every number on a slide is also listed, with source and caveat, in SOURCES.md and in that slide's speaker notes.
 Screenshots are real captures from docs/screens/ (nothing fabricated).
 """
+# PENDING: numbers from bench/scale, fix/redteam-3, fix/openai-path branches (not merged, not measured; do not add numbers or claims until those branches land and SOURCES.md has lines for them)
 from pathlib import Path
 from pptx import Presentation
 from pptx.util import Inches, Pt
@@ -294,6 +295,7 @@ s = new_slide(
     "FABRICATION: backend/eval/portal/results/tailor-2026-12-05.md and docs/EVAL_RESULTS.md Table 1. Rules path with gate 0.0 percent (0/157 DEV lines, 0/80 BLIND lines); naive LLM prompt 32.0 percent (57/178) DEV and 37.4 percent (64/171) BLIND. CAVEATS: the gate-path zeros are on 48 (DEV) + 21 (BLIND) pairs; the LLM rows (naive and prompt-only) are 12 + 12 pairs, ONE model (Claude Sonnet 5.5), temperature 0; all synthetic profiles; a zero means none in the sample, not zero in general (rule of three: upper bound near 3 percent on 110 lines); the checker is rule-based and shares the notion of claim with the gate; the naive rate is mostly generic-word embellishment ('community' in 30 of 57 flagged DEV lines), only a few invented numbers or names; the gate also rejected 7 lines the checker finds traceable (false holds). ATS keyword coverage did NOT improve on the synthetic set (0.139 to 0.139 DEV, 0.127 to 0.127 BLIND): do not claim an ATS gain.\n"
     "MATCH: docs/EVAL_RESULTS.md 'Pathway match' table: precision@10 0.6375 DEV, 0.6571 BLIND (after); 0 ineligible ranked as open. docs/v8/JUDGE-QA.md section B. CAVEATS: 24 synthetic profiles (DEV 16, BLIND 8, so one item moves BLIND by about 0.01); rubric labels share assumptions with the engine; ceiling about 0.70; proxy numbers, not user outcomes.\n"
     "LATENCY (strip at the bottom): docs/v8/TIMINGS-LIVE.md, '2026-12-05 update' table, live mode n=2 per variant, one machine, dev build: evidence AI part filled 4.6 and 5.6 s; interview score AI part 7.3 and 8.8 s; rules-based first content 0.17 and 0.23 s (evidence preview) and 0.47 and 1.02 s (interview score). Say: the AI tip still takes about 5 to 9 s live; only the first useful content is fast, and the screen says the AI part is coming. Interview-open is no faster when opened immediately (6.6 to 7.1 s).\n"
+    "READINESS (docs/v8/REHEARSAL.md, 'Rehearsal 2' timings table, 5 Dec 2026 evening, fresh local clone, same laptop, real model): ops/start.ps1 -Stage from launch to 'All automatic checks green' 22 s; the stage path walked by frontend/scripts/walk-stage.mjs 35.3 s, 20 steps, 0 problems (machine-paced, not the human-paced 5-minute run, which that rehearsal did not include); offline kit build (ops/make-kit.ps1) 40 s; offline install from the kit 82 s with the network blocked for that shell. Not verified: Windows Firewall prompt for a new venv, Sugandhi's laptop (kit needs Python 3.13, Windows x64), a phone scan, Chrome hardware acceleration. A fresh GitHub clone did not finish (about 26 KB/s, repo about 400 MB), so none of these timings include a venue-speed clone.\n"
     "Not measured (docs/v8/JUDGE-QA.md section E): real-user outcomes, field impact, real-world scam recall, scam shield with a non-Claude judge, ATS gain on real resumes, live OpenAI-model results.",
     n=8)
 title(s, "Measured, and what each number does not show", "All synthetic data, small sets, caveats on the slide")
@@ -326,6 +328,7 @@ s = new_slide(
     "- Different-family judge and human-written scam sets (BLIND3/BLIND4 caveats); a harder independently written extraction set (PROJECT_REPORT caveat, JUDGE-QA B).\n"
     "- A field pilot with a real district organiser: none done; no real-user outcome measured (ONE-PAGER).\n"
     "- Live OpenAI-model calls untested before the event (JUDGE-QA D).\n"
+    "VENUE PLAN (docs/v8/RUN_SHEET.md; docs/v8/REHEARSAL.md 'Breaks found' 1): install on both laptops at home beforehand; the venue needs only git pull; the USB kit (ops/make-kit.ps1, then setup.ps1 -Offline -Kit) is the backup, 82 s offline in rehearsal 2. If a judge asks what happens without internet: the stage path and saved answers run from the laptop, and the screen says saved or rules, never live.\n"
     "Provenance: idea-stage prototype built for this event; prepared-code rules unconfirmed by the organisers (ADR-001); we follow whatever they say.",
     n=9)
 title(s, "Roadmap", "What we fix next, and what we have not done")
