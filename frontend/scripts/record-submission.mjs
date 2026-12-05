@@ -162,8 +162,7 @@ await showCard(archCard)
 await say('Deterministic engines decide: a CP-SAT solver picks the crew, rules check the evidence, a truth gate checks resume lines.', { screen: 'Architecture diagram' })
 await say('The AI layer only reads and drafts. Personal details are masked before any model call, and every AI step has a rules fallback.', { screen: 'Architecture diagram' })
 await say('State is in memory and there is no real authentication: stated limits.', { screen: 'Architecture diagram' })
-await settle()   // keep the card on screen while this line is read (audit: it used to play over the Story page)
-await setCap('')   // no caption over the page change
+await say('')   // keep the card on screen while this line is read, then clear the caption and close the cue (audit: it used to play over the Story page; the .srt kept it until the next cue)
 
 // ======================= BEAT 1: V0 core =======================
 await badge(true)
