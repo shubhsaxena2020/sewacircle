@@ -22,7 +22,7 @@ import time
 
 from ortools.sat.python import cp_model
 
-from ..i18n import reason_text
+from ..i18n import TIER3_TIMEOUT_NOTE, reason_text
 from ..schemas import (Assignment, Counterfactual, DropoutResult, PickReason, RoleSpec, RosterMetrics, RosterOptions,
                        RosterResult,
                        SlotRef, StandbyPick, TaskSpec, Volunteer)
@@ -150,7 +150,7 @@ def _solve_assignment(task: TaskSpec, vols: list[Volunteer], opts: RosterOptions
     st = solver.Solve(m)
     status_codes.append(st)
     if st == cp_model.UNKNOWN and tier2_chosen:   # coverage tiers solved; keep that valid crew rather than discard it
-        return tier2_chosen, "FEASIBLE", notes + ["The planner ran out of time improving fit and fairness; this is the best crew found in time, not proven optimal."]
+        return tier2_chosen, "FEASIBLE", notes + [TIER3_TIMEOUT_NOTE]
     if st not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         return {}, _status_name(st), notes
     chosen = pick()

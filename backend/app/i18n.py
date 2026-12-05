@@ -240,6 +240,12 @@ def assignment_reason_text(role_label_hi: str, slot: str, reason_codes: list[Pic
     return f"{role_label_hi} के लिए चुने गए; {slot_label(slot, 'hi')} उपलब्ध।"
 
 
+# English note the solver appends when tier 3 times out and the tier-2 crew is kept (solver/cp_sat.py); its
+# presence in roster.explanations is the signal that the Hindi view shows the matching note below.
+TIER3_TIMEOUT_NOTE = "The planner ran out of time improving fit and fairness; this is the best crew found in time, not proven optimal."
+_TIER3_TIMEOUT_NOTE_HI = "योजना को मेल और निष्पक्षता सुधारने का समय नहीं मिला; यह समय में मिली सबसे अच्छी टीम है, सबसे उत्तम सिद्ध नहीं।"
+
+
 def _explanation(task: TaskSpec, roster: RosterResult, lang: Lang) -> list[str]:
     """Hindi verdict lines state the same facts as the English ones: which slots are empty, robustness, actions.
 
@@ -253,8 +259,9 @@ def _explanation(task: TaskSpec, roster: RosterResult, lang: Lang) -> list[str]:
     if roster.undecided:
         return ["समय में तय नहीं हो सका: योजना समय-सीमा पर रुक गई और कोई टीम नहीं बना पाई। यह \"तैयार नहीं\" का फ़ैसला नहीं है। "
                 "स्वयंसेवकों का दायरा घटाएँ (जैसे केवल रुचि दिखाने वाले) या फिर कोशिश करें।"]
+    late = [_TIER3_TIMEOUT_NOTE_HI] if TIER3_TIMEOUT_NOTE in roster.explanations else []
     if roster.ready:
-        return ["तैयार: हर ज़रूरी भूमिका भरी है और कोई भी एक साथी न आ पाए तो भी कोई ज़रूरी जगह खाली नहीं रहेगी।"]
+        return ["तैयार: हर ज़रूरी भूमिका भरी है और कोई भी एक साथी न आ पाए तो भी कोई ज़रूरी जगह खाली नहीं रहेगी।"] + late
     roles = {r.id: r for r in task.roles}
     if roster.unfilled_slots:
         slots = ", ".join(f"{role_label(roles[s.role_id].role, 'hi') if s.role_id in roles else s.role_id} "
@@ -270,7 +277,7 @@ def _explanation(task: TaskSpec, roster: RosterResult, lang: Lang) -> list[str]:
     count = len(roster.recruit_requests)
     lines.append(f"तैयार नहीं: इस अभियान को सुरक्षित चलाने के लिए {count} काम बाकी "
                  + ("है।" if count == 1 else "हैं।"))
-    return lines
+    return lines + late
 
 
 def _recruit_text(request_kind: str, role: RoleSpec | None, needed: int, skills: list[str],

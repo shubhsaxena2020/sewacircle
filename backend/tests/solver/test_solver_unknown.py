@@ -168,21 +168,78 @@ def _tier_status(monkeypatch, per_call):
     monkeypatch.setattr(cp_model.CpSolver, "Solve", fake)
 
 
+def _spy_tier2(monkeypatch, per_call):
+    """Like _tier_status, but records the crew the real solver holds right after the tier-2 Solve (call index 1)."""
+    real = cp_model.CpSolver.Solve
+    state = {"n": 0, "tier2": None}
+
+    def fake(self, m, *a, **k):
+        real(self, m, *a, **k)
+        i = state["n"]
+        state["n"] += 1
+        if i == 1:
+            pr = m.Proto()
+            state["tier2"] = {pr.variables[j].name for j in range(len(pr.variables))
+                              if pr.variables[j].name.startswith("x_") and self.Value(m.GetBoolVarFromProtoIndex(j))}
+        return per_call[min(i, len(per_call) - 1)]
+    monkeypatch.setattr(cp_model.CpSolver, "Solve", fake)
+    return state
+
+
+def _crew_names(r):
+    return {f"x_{a.volunteer_id}_{a.role_id}_{a.slot_index}" for a in r.assignments}
+
+
+def _assert_valid_crew(task, vols, r, forced_in=()):
+    by_id = {v.id: v for v in vols}
+    ids = [a.volunteer_id for a in r.assignments]
+    assert len(ids) == len(set(ids))
+    roles = {x.id: x for x in task.roles}
+    assert all(is_eligible(by_id[a.volunteer_id], roles[a.role_id], task) for a in r.assignments)
+    assert set(forced_in) <= set(ids)
+
+
 def test_tier3_unknown_keeps_tier2_crew(monkeypatch):
-    _tier_status(monkeypatch, [cp_model.OPTIMAL, cp_model.OPTIMAL, cp_model.UNKNOWN])
-    r = api.build_roster(T, V)
+    state = _spy_tier2(monkeypatch, [cp_model.OPTIMAL, cp_model.OPTIMAL, cp_model.UNKNOWN])
+    forced = next(v.id for v in V if is_eligible(v, T.roles[0], T))
+    r = api.build_roster(T, V, RosterOptions(forced_in=[forced]))
     assert r.assignments and r.metrics.solver_status == "FEASIBLE" and not r.undecided
     assert any("ran out of time" in e for e in r.explanations)
     assert r.ready is not None
+    assert state["tier2"] and _crew_names(r) == state["tier2"]
+    _assert_valid_crew(T, V, r, forced_in=[forced])
 
 
 def test_tier3_unknown_with_unfilled_must_slot_is_never_ready(monkeypatch):
-    _tier_status(monkeypatch, [cp_model.OPTIMAL, cp_model.OPTIMAL, cp_model.UNKNOWN])
+    state = _spy_tier2(monkeypatch, [cp_model.OPTIMAL, cp_model.OPTIMAL, cp_model.UNKNOWN])
     r = api.build_roster(T, V[:3])
     must_ids = {x.id for x in T.roles if x.priority == "must"}
     assert r.assignments and any(u.role_id in must_ids for u in r.unfilled_slots)
     assert r.metrics.solver_status == "FEASIBLE" and not r.undecided
     assert r.ready is False and any("ran out of time" in e for e in r.explanations)
+    assert state["tier2"] and _crew_names(r) == state["tier2"]
+    _assert_valid_crew(T, V[:3], r)
+
+
+@pytest.mark.parametrize("vols", [V, V[:3]], ids=["full pool", "unfilled must slot"])
+def test_tier3_timeout_note_is_in_hindi_only_on_the_fallback_path(monkeypatch, vols):
+    normal = api.build_roster(T, vols)
+    assert normal.metrics.solver_status == "OPTIMAL"
+    assert not any("योजना को मेल" in e for e in roster_display(T, normal, "hi").explanations)
+    _tier_status(monkeypatch, [cp_model.OPTIMAL, cp_model.OPTIMAL, cp_model.UNKNOWN])
+    r = api.build_roster(T, vols)
+    assert r.metrics.solver_status == "FEASIBLE"
+    hi = roster_display(T, r, "hi").explanations
+    assert hi[-1].startswith("योजना को मेल और निष्पक्षता") and "टीम" in hi[-1]
+
+
+def test_why_not_tier3_unknown_only_still_places_the_volunteer(monkeypatch):
+    base = api.build_roster(T, V)
+    outsider = next(v.id for v in V if is_eligible(v, T.roles[0], T) and not any(a.volunteer_id == v.id for a in base.assignments))
+    _tier_status(monkeypatch, [cp_model.OPTIMAL, cp_model.OPTIMAL, cp_model.UNKNOWN])
+    cf = api.why_not(T, V, base, outsider)
+    assert cf.feasible is True and "could not fit" not in cf.narrative.lower() and "ran out of time" not in cf.narrative
+    assert cf.narrative.startswith(next(v.display_name for v in V if v.id == outsider) + " could take")
 
 
 def test_tier1_unknown_still_undecided(monkeypatch):
