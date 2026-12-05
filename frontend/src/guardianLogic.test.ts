@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { consentAction, isMinor, mockGuardianSummary, pick, STATUS_TONE } from './guardianLogic'
 import type { AgentAction, Opportunity, Profile } from './portalTypes'
 
@@ -73,3 +73,48 @@ describe('guardian logic review fixes', () => {
     expect(g.opportunities[0].title).toContain('[contact removed]')
   })
 })
+
+describe('closed postings are not pending (mirrors backend bug 9)', () => {
+  const NOW = '2026-12-08T22:00:00'
+  const run = (opps: Opportunity[], actions: AgentAction[], p = prof(), now?: string) => mockGuardianSummary(p, actions, opps, id => 'Org ' + id, [], new Set(), now)
+  const status = (g: ReturnType<typeof run>) => Object.fromEntries(g.opportunities.map(o => [o.opportunity_id, o.status]))
+  it('past deadline and full lines are closed, on the simulated clock; the deadline day is still open', () => {
+    const opps = [opp({ id: 'open', deadline: '2026-12-08', seats: 5, seats_taken: 4 }), opp({ id: 'late', deadline: '2026-12-07' }), opp({ id: 'full', seats: 3, seats_taken: 3 }), opp({ id: 'skip', deadline: '2026-12-01' })]
+    const actions = [act('a1', 'open'), act('a2', 'late'), act('a3', 'full'), act('a4', 'skip', { kind: 'skipped', reason: 'guardian consent needed' })]
+    const g = run(opps, actions, prof(), NOW)
+    expect(status(g)).toEqual({ open: 'queued', late: 'closed_deadline', full: 'closed_full', skip: 'closed_deadline' })
+    expect(g.opportunities.map(o => STATUS_TONE[o.status])).toEqual(['wait', 'stop', 'stop', 'stop'])
+    const late = g.opportunities.find(o => o.opportunity_id === 'late')!
+    expect(late.status_text.en).toBe('Closed: the deadline has passed'); expect(late.status_text.hi).toMatch(/[ऀ-ॿ]/)
+    expect(g.opportunities.find(o => o.opportunity_id === 'full')!.status_text.en).toBe('Closed: no seats left')
+  })
+  it('without an explicit time the clock is the latest action time, never the wall clock', () => {
+    const o = opp({ id: 'x', deadline: '2026-12-20' })
+    expect(status(run([o], [act('a1', 'x', { at: '2026-12-20T23:00:00' })]))).toEqual({ x: 'queued' })
+    expect(status(run([o], [act('a1', 'x', { at: '2026-12-21T00:01:00' })]))).toEqual({ x: 'closed_deadline' })
+  })
+  it('closed shows without consent too; sent and withdrawn stay as they were', () => {
+    expect(status(run([opp({ id: 'x', deadline: '2026-12-01' })], [act('a1', 'x')], prof({ guardian_consent: null }), NOW))).toEqual({ x: 'closed_deadline' })
+    const opps = [opp({ id: 's', deadline: '2026-12-01', seats: 1, seats_taken: 1 }), opp({ id: 'w', deadline: '2026-12-01' })]
+    const acts = [act('a1', 's', { approved: true }), act('a2', 'w', { approved: true }), act('a3', 'w', { kind: 'applied', approves: 'a2', withdrawn: true })]
+    expect(status(run(opps, acts, prof(), NOW))).toEqual({ s: 'sent', w: 'withdrawn' })
+  })
+})
+
+type Handler = (m: string, p: string, b: unknown, role: string) => Promise<unknown>
+describe('mock re-upload keeps a guardian grant (mirrors backend bug 6)', () => {
+  beforeEach(() => { vi.resetModules(); vi.stubGlobal('location', { search: '?mock=1', pathname: '/' }); vi.stubGlobal('localStorage', { getItem: () => null }); vi.stubGlobal('sessionStorage', { getItem: () => null, setItem: () => {}, removeItem: () => {} }) })
+  afterEach(() => { vi.unstubAllGlobals() })
+  const upload = (h: Handler, extra: object) =>
+    h('POST', '/portal/profile/resume', { youth_id: 'g-mock', filename: 'cv.txt', content_base64: btoa('Asha Verma Skills: excel'), age: 17, ...extra }, 'viewer') as Promise<Profile>
+  it('omitted keeps, explicit false revokes and logs, explicit true grants', async () => {
+    const { mockPortalHandler: mockHandler } = await import('./mockPortal')
+    expect((await upload(mockHandler, { guardian_consent: true })).guardian_consent).toBe(true)
+    expect((await upload(mockHandler, {})).guardian_consent).toBe(true)
+    expect(((await mockHandler('GET', '/portal/guardian/g-mock', undefined, 'viewer')) as { consent: { state: string } }).consent.state).toBe('granted')
+    expect((await upload(mockHandler, { guardian_consent: false })).guardian_consent).toBe(false)
+    expect(((await mockHandler('GET', '/portal/guardian/g-mock', undefined, 'viewer')) as { consent: { state: string } }).consent.state).toBe('revoked')
+    expect((await upload(mockHandler, { guardian_consent: true })).guardian_consent).toBe(true)
+  })
+})
+

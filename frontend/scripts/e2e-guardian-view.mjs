@@ -147,6 +147,21 @@ try {
   expect(sent, 'approved line shows as sent: ' + await page.getByTestId('guardian-item').evaluateAll(l => l.map(x => x.dataset.status)))
   step('6 grant again restores one-tap approve')
 
+  // 6b. a raw API re-upload that leaves guardian_consent out must keep the grant (bug 6); an explicit false still revokes
+  const rawBody = { youth_id: MINOR, filename: 'cv.txt', content_base64: body, age: 17, district: 'Kanpur Dehat', education: 'class12', interests: ['health'], slots: ['sat_morning'] }
+  const re = await page.request.post(base + '/api/portal/profile/resume', { data: rawBody })
+  expect(re.ok() && (await re.json()).guardian_consent === true, 're-upload without the field keeps the grant: ' + await re.text())
+  await go('/guardian')
+  // go() only waits for the heading: wait for the consent element itself to carry the state, and for the sent line to still be there
+  await page.waitForFunction(() => document.querySelector('[data-testid=consent-state]')?.getAttribute('data-state') === 'granted', null, { timeout: 15000 })
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-testid=guardian-item]')].some(x => x.dataset.status === 'sent'), null, { timeout: 15000 })
+  expect(await page.getByTestId('revoke-consent').count() === 1, 'the guardian page still offers revoke, so consent is granted')
+  const reFalse = await page.request.post(base + '/api/portal/profile/resume', { data: { ...rawBody, guardian_consent: false } })
+  expect(reFalse.ok() && (await reFalse.json()).guardian_consent === false, 'explicit false on re-upload revokes')
+  await go('/guardian')
+  await page.waitForFunction(() => document.querySelector('[data-testid=consent-state]')?.getAttribute('data-state') === 'revoked', null, { timeout: 15000 })
+  step('6b re-upload without guardian_consent keeps the grant; explicit false revokes')
+
   // 7. an 18+ profile: not applicable (404), and the page says so
   expect((await upload(ADULT, 18, null)).ok(), 'adult upload')
   const adultApi = await page.request.get(`${base}/api/portal/guardian/${ADULT}`)

@@ -12,7 +12,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import applications, main
-from app.portal import agent_api, guardian, state, wiring
+from app.portal import agent as agent_mod, agent_api, guardian, state, wiring
 from app.portal.agent import STORE
 from app.portal.models import AgentAction, Opportunity, Pay, Profile
 from test_portal_journey import NOW, mandate, upload
@@ -340,3 +340,87 @@ def test_revoke_when_consent_was_never_given_is_a_no_op(client):
     c.post(f"/api/portal/guardian/{y}/consent/grant")                              # idempotent
     assert len(guardian._LOG[y]) == 1
     assert c.post(f"/api/portal/guardian/{y}/consent/revoke").json()["consent"]["state"] == "revoked"
+
+
+# ---------------------------------------------------------------- bug 6: re-upload keeps a grant
+
+def _raw_reupload(c, y, **kw):
+    """A raw API upload that leaves guardian_consent out of the body (upload() always sends it when given)."""
+    return upload(c, y, age=17, **kw)
+
+
+def test_reupload_without_the_field_keeps_a_grant(client):
+    c, y = client, "g-reup"
+    upload(c, y, age=17, guardian_consent=True)
+    assert _raw_reupload(c, y)["guardian_consent"] is True
+    g = c.get(f"/api/portal/guardian/{y}").json()
+    assert g["consent"]["state"] == "granted"
+    assert len(guardian._LOG.get(y, [])) == 0                                      # nothing flipped, nothing logged
+
+
+def test_reupload_with_explicit_false_revokes_and_logs(client):
+    c, y = client, "g-reup-false"
+    upload(c, y, age=17, guardian_consent=True)
+    assert upload(c, y, age=17, guardian_consent=False)["guardian_consent"] is False
+    g = c.get(f"/api/portal/guardian/{y}").json()
+    assert g["consent"]["state"] == "revoked"                                      # log and profile agree
+    assert upload(c, y, age=17, guardian_consent=True)["guardian_consent"] is True
+    assert c.get(f"/api/portal/guardian/{y}").json()["consent"]["state"] == "granted"
+
+
+def test_first_upload_without_the_field_has_no_consent_and_reupload_keeps_that(client):
+    c, y = client, "g-reup-new"
+    assert _raw_reupload(c, y)["guardian_consent"] is None
+    assert _raw_reupload(c, y)["guardian_consent"] is None
+
+
+# ---------------------------------------------------------------- bug 9: closed postings are not pending
+
+NOW_DT = datetime(2026, 12, 8, 22, 0)
+
+
+def _build_at(opps, actions, now=NOW_DT, consent=True):
+    p = Profile(youth_id="y", label="Youth AAAA", age=16, guardian_consent=consent)
+    by_id = {o.id: o for o in opps}
+    return guardian.build_summary(p, actions, by_id.get, lambda oid: "Org " + oid, [], now=now)
+
+
+def _status(g):
+    return {o["opportunity_id"]: o["status"] for o in g["opportunities"]}
+
+
+def test_past_deadline_and_full_postings_are_closed_not_pending():
+    opps = [_opp("open", deadline=date(2026, 12, 8), seats=5, seats_taken=4), _opp("late", deadline=date(2026, 12, 7)),
+            _opp("full", seats=3, seats_taken=3), _opp("late-skip", deadline=date(2026, 12, 1))]
+    acts = [_action(1, "open"), _action(2, "late"), _action(3, "full"), _action(4, "late-skip", "skipped", reason="guardian consent needed")]
+    g = _build_at(opps, acts)
+    assert _status(g) == {"open": "queued", "late": "closed_deadline", "full": "closed_full", "late-skip": "closed_deadline"}
+    late = next(o for o in g["opportunities"] if o["opportunity_id"] == "late")
+    assert late["status_text"]["en"] == "Closed: the deadline has passed" and "अंतिम तारीख" in late["status_text"]["hi"]
+    full = next(o for o in g["opportunities"] if o["opportunity_id"] == "full")
+    assert full["status_text"]["en"] == "Closed: no seats left" and "सीट" in full["status_text"]["hi"]
+
+
+def test_closed_applies_without_consent_too():
+    g = _build_at([_opp("late", deadline=date(2026, 12, 1))], [_action(1, "late")], consent=False)
+    assert _status(g) == {"late": "closed_deadline"}
+
+
+def test_sent_and_withdrawn_lines_stay_as_they_were_when_closed():
+    opps = [_opp("s", deadline=date(2026, 12, 1), seats=1, seats_taken=1), _opp("w", deadline=date(2026, 12, 1))]
+    acts = [_action(1, "s", approved=True), _action(2, "w", approved=True), _action(3, "w", kind="applied", approves="a2", withdrawn=True)]
+    assert _status(_build_at(opps, acts)) == {"s": "sent", "w": "withdrawn"}
+
+
+def test_closed_uses_the_agent_clock_not_the_wall_clock():
+    o = _opp("x", deadline=date(2026, 12, 20))
+    assert _status(_build_at([o], [_action(1, "x")], now=datetime(2026, 12, 20, 23, 0))) == {"x": "queued"}      # the deadline day is still open
+    assert _status(_build_at([o], [_action(1, "x")], now=datetime(2026, 12, 21, 0, 1))) == {"x": "closed_deadline"}
+    # no explicit time: the youth's last simulated run time is used (agent_now), the wall clock never
+    agent_mod.STORE.clock["y"] = datetime(2026, 12, 25)
+    try:
+        p = Profile(youth_id="y", label="Youth AAAA", age=16, guardian_consent=True)
+        g = guardian.build_summary(p, [_action(1, "x")], {"x": o}.get, lambda oid: "Org", [])
+        assert _status(g) == {"x": "closed_deadline"}
+    finally:
+        agent_mod.STORE.clock.pop("y", None)

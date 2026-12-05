@@ -134,12 +134,16 @@ def upload_resume(req: ResumeReq) -> Any:
     parsed = resume.parse_resume(text, req.youth_id)
     old = profiles.get_profile(req.youth_id)
     coords = seed.district_coords(req.district)
+    # an omitted guardian_consent keeps the stored grant (a raw API re-upload must not wipe it); an explicit true/false still sets it
+    consent = req.guardian_consent if req.guardian_consent is not None else (old.guardian_consent if old else None)
     prof = Profile(youth_id=req.youth_id, label=_label(req.youth_id), age=req.age, district=req.district,
                    lat=coords[0] if coords else None, lon=coords[1] if coords else None, education=req.education,
                    domicile_up=old.domicile_up if old else True, skills=parsed.skills,
                    interests=[i for i in req.interests if i in youth_mod.INTERESTS], slots=[s for s in req.slots if s in SLOTS],
                    target_roles=old.target_roles if old else [], resume_lines=parsed.resume_lines, facts=parsed.facts,
-                   guardian_consent=req.guardian_consent)
+                   guardian_consent=consent)
+    if old is not None:
+        guardian.note_change(req.youth_id, old.guardian_consent, consent)
     return profiles.put_profile(prof)
 
 
