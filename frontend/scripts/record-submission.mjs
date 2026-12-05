@@ -196,13 +196,16 @@ if (consoleLabel) await say(/saved earlier/i.test(consoleLabel) ? 'The role draf
 await settle()   // the label stays on screen while its caption is read (audit: the crew page used to replace it)
 await step('1f2 Build crew', async () => { await page.getByRole('button', { name: 'Build crew', exact: true }).click(); await page.locator('.crew-board').waitFor({ timeout: T }) })
 const cc0 = await cacheCount()
-await say('After the drive the AI drafts a contribution card for each volunteer from the host notes. Rules check every card against the attendance sheet.', { screen: 'Console, Evidence tab: type host notes, Draft contribution cards' })
+await say('After the drive the host fills in the notes, here the prepared sample, and the AI drafts a contribution card for each volunteer. Rules check every card against the attendance sheet.', { screen: 'Console, Evidence tab: type host notes, Draft contribution cards' })
 let evidenceMs = 0
 let flagMsgs = []
 await step('1g evidence: draft contribution cards', async () => {
   const nav = page.getByRole('navigation', { name: 'Organiser console' })
   await nav.getByRole('button', { name: /Evidence/ }).click(); await wait(600)
-  await page.getByLabel('Host notes').fill('The team completed its water and hygiene setup. Heena P., Mohit Z. and Divya H. each worked 5 hours. Kabir Z. claimed 8 hours; the paper sheet shows 5.')
+  const sampleBtn = page.getByRole('button', { name: 'Use sample notes' })
+  await sampleBtn.waitFor({ timeout: T }); await sampleBtn.click(); await wait(500)   // the stage path: the button fills the prepared notes exactly (ops/demo-inputs.json)
+  const notes = await page.getByLabel('Host notes').inputValue()
+  if (!/Kabir Z\. claimed 8 hours; the paper sheet shows 5\.$/.test(notes)) throw new Error('sample notes not filled: ' + notes)
   for (const f of await page.locator('.attendance-row input[type="number"]').all()) await f.fill('5')
   const s = performance.now()
   await page.getByRole('button', { name: 'Draft contribution cards' }).click(); await page.locator('.contribution-card').first().waitFor({ timeout: TAI })
