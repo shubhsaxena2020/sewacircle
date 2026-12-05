@@ -2,7 +2,7 @@
 // same refusals (no profile, unknown or held posting), same grounding rule (every question cites a posting field or a verified-record entry),
 // and a simpler rubric (relevance, example, structure, length). Reads only what mockPortal hands it; stores nothing.
 import { ApiError } from './api'
-import { bandOf, type IQuestion, type IQuestions, type IScore } from './interviewLogic'
+import { AI_WAITING, bandOf, type IQuestion, type IQuestions, type IScore } from './interviewLogic'
 import type { Opportunity, Profile, VerifiedEntry } from './portalTypes'
 import { modeLabel, skillLabel } from './teamsLogic'
 
@@ -50,12 +50,14 @@ export function mockInterview(path: string, b: { youth_id?: string; opportunity_
   if (!ctx.opp) throw new ApiError(404, 'unknown opportunity')
   if (ctx.held) throw new ApiError(404, 'this posting is on hold for review')
   const qs = build(ctx.opp, ctx.entries)
-  if (path.endsWith('/questions')) return { opportunity: { id: ctx.opp.id, type: ctx.opp.type, title: ctx.opp.title }, questions: qs.map(({ terms: _t, ...q }) => q), has_record: ctx.entries.length > 0, generated_by: 'rules', private: true, note: NOTE,
+  const blocked = ctx.profile.age < 18 && ctx.profile.guardian_consent !== true ? AI_WAITING : null   // same rule as the server: no AI for an under-18 without guardian consent
+  if (path.endsWith('/questions')) return { opportunity: { id: ctx.opp.id, type: ctx.opp.type, title: ctx.opp.title }, questions: qs.map(({ terms: _t, ...q }) => q), has_record: ctx.entries.length > 0, generated_by: 'rules', ai_blocked: blocked, private: true, note: NOTE,
     rubric: (Object.keys(DIMS) as (keyof typeof DIMS)[]).map(k => ({ key: k, max: DIMS[k][0], label: { en: DIMS[k][1], hi: DIMS[k][2] } })) }
   const q = qs.find(x => x.id === b.question_id)
   if (!q) throw new ApiError(404, 'unknown question for this opportunity')
   // Same two phases as the real endpoints. The mock has no model, so phase 2 answers with the rules result (feedback_by "rules"): the UI shows
   // "AI coach tip coming…" and then "did not answer", never a made-up AI tip.
   const s = score(q, b.answer ?? '')
+  if (blocked) return { ...s, ai_source: 'rules', ai_pending: false, ai_blocked: blocked }
   return b.defer_ai ? { ...s, ai_pending: (b.answer ?? '').trim().length > 0 } : s
 }

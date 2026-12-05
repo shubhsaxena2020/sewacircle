@@ -132,11 +132,11 @@ def upload_resume(req: ResumeReq, background: BackgroundTasks) -> Any:
         text = resume.extract_text(req.filename, data)
     except resume.ResumeError as exc:
         raise HTTPException(422, str(exc)) from exc
-    parsed = resume.parse_resume(text, req.youth_id)
     old = profiles.get_profile(req.youth_id)
+    consent = req.guardian_consent if req.guardian_consent is not None else (old.guardian_consent if old else None)
+    parsed = resume.parse_resume(text, req.youth_id, allow_ai=not (req.age < 18 and consent is not True))   # under 18 without guardian consent: rules parser only
     coords = seed.district_coords(req.district)
     # an omitted guardian_consent keeps the stored grant (a raw API re-upload must not wipe it); an explicit true/false still sets it
-    consent = req.guardian_consent if req.guardian_consent is not None else (old.guardian_consent if old else None)
     prof = Profile(youth_id=req.youth_id, label=_label(req.youth_id), age=req.age, district=req.district,
                    lat=coords[0] if coords else None, lon=coords[1] if coords else None, education=req.education,
                    domicile_up=old.domicile_up if old else True, skills=parsed.skills,
@@ -248,7 +248,7 @@ def _precompute_interviews(youth_id: str, opp_ids: list[str]) -> None:
     other. Never raises (a failed precompute only means the first open waits for the model, as before)."""
     from . import interview
     prof = profiles.get_profile(youth_id)
-    if not prof or not interview.ai_enabled():
+    if not prof or not interview.ai_enabled() or interview.ai_blocked(prof):    # under 18 without guardian consent: no model call
         return
     rec = record_mod.get_record(youth_id)
     for oid in opp_ids:
@@ -267,7 +267,7 @@ def _warm_interviews(youth_id: str) -> None:
     from . import interview
     try:
         prof = profiles.get_profile(youth_id)
-        if not prof or not interview.ai_enabled():
+        if not prof or not interview.ai_enabled() or interview.ai_blocked(prof):    # under 18 without guardian consent: no model call
             return
         out = match_all(prof, seed.list_opportunities(), record_mod.get_record(youth_id), "en", demo_today(), None, held=trust.held_map())
         top = [m.opportunity_id for m in out if not m.locked][:interview.PRECOMPUTE_TOP]
@@ -284,7 +284,7 @@ def match(req: MatchReq, background: BackgroundTasks) -> Any:
     out = match_all(prof, seed.list_opportunities(), record_mod.get_record(req.youth_id), req.lang, demo_today(), req.filters,
                     held=trust.held_map())
     from . import interview
-    if interview.ai_enabled():      # off the request path: runs after the response is sent, for the top few open cards only
+    if interview.ai_enabled() and not interview.ai_blocked(prof):      # off the request path: runs after the response is sent, for the top few open cards only
         top = [m.opportunity_id for m in out if not m.locked][:interview.PRECOMPUTE_TOP]
         if top:
             background.add_task(_precompute_interviews, req.youth_id, top)

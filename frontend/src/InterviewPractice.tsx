@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { errText, portal } from './portalApi'
-import { aiAfterCoach, aiAfterScore, appendTranscript, bandOf, deltaFor, history, loadAttempts, MAX_ANSWER_CHARS, practiseAgain, progress, recordResult, saveAttempts, signed, speechLocaleFor, SPEECH_LOCALES, T, type Attempt, type IQuestions, type IScore, type Lang } from './interviewLogic'
+import { aiAfterCoach, aiAfterScore, appendTranscript, bandOf, deltaFor, history, loadAttempts, MAX_ANSWER_CHARS, practiseAgain, progress, recordResult, saveAttempts, signed, speechLocaleFor, SPEECH_LOCALES, aiBlockedLabel, T, type Attempt, type IQuestions, type IScore, type Lang } from './interviewLogic'
 import './interview.css'
 
 type Props = { youthId: string; oppId: string; lang: Lang; onClose: () => void }
@@ -84,6 +84,7 @@ export default function InterviewPractice({ youthId, oppId, lang, onClose }: Pro
     {!data && !err && <p className="empty-state">{t.loading}</p>}
     {data && <>
       <p className="small-caveat" data-testid="mi-basis" data-ai-source={data.ai_source ?? 'rules'}>{t.basedOn} · {data.generated_by === 'rules+ai' ? (data.ai_source === 'saved' ? t.aiSaved : t.ai) : t.rules} · {data.has_record ? t.yourRecord : t.noRecord}</p>
+      {data.ai_blocked && <p className="small-caveat" data-testid="mi-ai-blocked" data-code={data.ai_blocked.code}>{aiBlockedLabel(data.ai_blocked, lang)}</p>}
       <div className="mi-bar">
         <span className="mi-attempt" data-testid="mi-attempt">{t.attempt} {cur.n}</span>
         {speech ? <fieldset className="chips mi-lang"><legend>{t.micLang}</legend>{(Object.values(SPEECH_LOCALES)).map(l => <button type="button" key={l} className={`pick ${locale === l ? 'on' : ''}`} aria-pressed={locale === l} data-testid={`mi-lang-${l}`} onClick={() => setLocale(l)}>{l}</button>)}</fieldset>
@@ -109,6 +110,7 @@ export default function InterviewPractice({ youthId, oppId, lang, onClose }: Pro
             {f && <ul className="mi-rubric" aria-label={t.rubricTitle}>{f.rubric.map(r => <li key={r.key}><span>{r.label[lang]}</span><i className="mi-meter"><i style={{ width: `${(r.score / r.max) * 100}%` }} /></i><b>{r.score}/{r.max}</b></li>)}</ul>}
             <h4>{t.tips}</h4>
             <ul className="mi-tips" data-testid="mi-tips">{res.tips.map((x, i) => <li key={i}>{x[lang]}</li>)}</ul>
+            {(f?.ai_blocked ?? data.ai_blocked) && <p className="small-caveat" data-testid="mi-ai-waiting">{aiBlockedLabel(f?.ai_blocked ?? data.ai_blocked, lang)}</p>}
             {ai[q.id] === 'pending' && <p className="small-caveat mi-ai-wait" role="status" data-testid="mi-ai-pending">{t.aiWait}</p>}
             {ai[q.id] === 'none' && <p className="small-caveat" data-testid="mi-ai-none">{t.aiNone}</p>}
             {res.comment && <p className="small-caveat" data-testid="mi-comment" data-ai-source={res.ai_source ?? 'rules'}>{res.comment[lang]} · {res.ai_source === 'saved' ? t.fromModelSaved : t.fromModel}</p>}

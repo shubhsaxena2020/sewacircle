@@ -3,10 +3,15 @@
 import type { AiSource } from './portalTypes'
 export type Lang = 'en' | 'hi'
 export type Bi = { en: string; hi: string }
+/** Why no AI answer is shown: an under-18 profile whose guardian has not agreed. The server sends this; the mock sends the same words. */
+export type AiBlocked = { code: 'guardian_consent' } & Bi
+export const AI_WAITING: AiBlocked = { code: 'guardian_consent', en: 'waiting for guardian consent', hi: 'अभिभावक की सहमति का इंतज़ार' }
+/** The line that stands where an AI answer would be, or null when the model may be used. */
+export const aiBlockedLabel = (b: AiBlocked | null | undefined, lang: Lang): string | null => b ? b[lang] : null
 export type QSource = { kind: 'posting' | 'record'; field: string; ref: string | null; quote: string; label: Bi; fact_id?: string; hours?: number }
 export type IQuestion = { id: string; kind: string; text: Bi; source: QSource }
-export type IQuestions = { opportunity: { id: string; type: string; title: string }; questions: IQuestion[]; has_record: boolean; generated_by: 'rules' | 'rules+ai'; ai_source?: AiSource; private: boolean; note: Bi; rubric: { key: string; max: number; label: Bi }[] }
-export type IScore = { question_id: string; score: number; band: 'needs_work' | 'getting_there' | 'strong'; rubric: { key: string; score: number; max: number; label: Bi }[]; tips: Bi[]; words: number; feedback_by: 'rules' | 'rules+ai'; ai_source?: AiSource; model?: string | null; comment?: Bi | null; private: boolean; ai_pending?: boolean }
+export type IQuestions = { opportunity: { id: string; type: string; title: string }; questions: IQuestion[]; has_record: boolean; generated_by: 'rules' | 'rules+ai'; ai_source?: AiSource; ai_blocked?: AiBlocked | null; private: boolean; note: Bi; rubric: { key: string; max: number; label: Bi }[] }
+export type IScore = { question_id: string; score: number; band: 'needs_work' | 'getting_there' | 'strong'; rubric: { key: string; score: number; max: number; label: Bi }[]; tips: Bi[]; words: number; feedback_by: 'rules' | 'rules+ai'; ai_source?: AiSource; ai_blocked?: AiBlocked | null; model?: string | null; comment?: Bi | null; private: boolean; ai_pending?: boolean }
 /** One run through all the questions. results is keyed by question id; answer is what was scored. */
 export type Attempt = { n: number; results: Record<string, { score: number; band: IScore['band']; tips: Bi[]; answer: string; comment?: Bi | null; ai_source?: AiSource }> }
 

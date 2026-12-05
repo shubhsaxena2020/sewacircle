@@ -242,7 +242,7 @@ def _llm_refine(lines: list[str], facts: list[Fact], youth_id: str) -> tuple[lis
     return out, client.answer_source(meta)
 
 
-def parse_resume(text: str, youth_id: str = "") -> ParsedResume:
+def parse_resume(text: str, youth_id: str = "", allow_ai: bool = True) -> ParsedResume:
     raw_lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     lines: list[str] = []
     total = 0
@@ -252,7 +252,7 @@ def parse_resume(text: str, youth_id: str = "") -> ParsedResume:
         total += n
     facts = _rules(lines)
     method, ai_source = "rules", "rules"
-    if os.environ.get("SEWA_PORTAL_LLM") == "1" and facts:
+    if allow_ai and os.environ.get("SEWA_PORTAL_LLM") == "1" and facts:
         try:
             facts, ai_source = _llm_refine(lines, facts, youth_id)
             method = "llm"

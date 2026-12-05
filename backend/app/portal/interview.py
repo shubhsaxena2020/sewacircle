@@ -34,7 +34,7 @@ import time
 import unicodedata
 from typing import Any, Iterable, Optional
 
-from .models import Opportunity, VerifiedRecord
+from .models import Opportunity, Profile, VerifiedRecord
 from .skilllex import canon, variants
 from .whatif import skill_label
 
@@ -301,6 +301,15 @@ def score_answer(question: dict[str, Any], answer: str) -> dict[str, Any]:
 
 def ai_enabled() -> bool:
     return os.environ.get("SEWA_INTERVIEW_AI", "on").strip().lower() not in ("off", "0", "false", "no")
+
+
+AI_BLOCKED = {"code": "guardian_consent", "en": "waiting for guardian consent", "hi": "अभिभावक की सहमति का इंतज़ार"}
+
+
+def ai_blocked(profile: Optional[Profile]) -> bool:
+    """True for an under-18 profile whose guardian has not agreed: no model call at all (same rule as portal.voice). Read from the profile
+    at the moment of each request, so a later grant lifts it and a revoke brings it back."""
+    return profile is not None and profile.age < 18 and profile.guardian_consent is not True
 
 
 _EMAIL = re.compile(r"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)+")
