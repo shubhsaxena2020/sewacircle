@@ -69,6 +69,9 @@ async function runCase(name, args, init) {
     await page.waitForFunction(() => [...document.querySelectorAll('#crew button')].some(b => !b.disabled), null, { timeout: 15000 })
     await plan.click()
     await page.locator('#crew .meta').waitFor({ timeout: 30000 })
+    // the scene mounts on first scroll (or after 6 s) and three.js loads lazily, so on a slow machine the renderer failure can
+    // come after planning: in case B wait for it, then check the page is still mounted
+    if (init) { const t0 = Date.now(); while (glErrors.length === 0 && Date.now() - t0 < 20000) await page.waitForTimeout(250) }
     expect(await page.getByRole('heading', { level: 1 }).count() === 1, 'page still mounted after planning')
     const fallback = await page.evaluate(() => ({ svg: Boolean(document.querySelector('.stage-fallback')), still: Boolean(document.querySelector('.stage-still img')) }))
     expect(problems.length === 0, `${name}: unexpected errors: ${problems.join(' | ')}`)
