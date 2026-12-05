@@ -299,7 +299,7 @@ cw, ch = 6.0, 2.45
 card(s, 0.6, 1.65, cw, ch, "Scam shield, two blind sets of 30",
      "Hybrid held 15/15 scams on both",
      "Rules alone caught only 40% (set 3) and 80% (set 4).",
-     "written and judged by LLMs (Claude judge); set 4 has no Hindi legitimate cases; 1 false hold on 30 legit postings (set 3); no model means rules-only.")
+     "written and judged by LLMs (Claude judge); set 4 has no Hindi legitimate cases; 1 false hold in 30 legit postings (1/15 on set 3, 0/15 on set 4); no model means rules-only.")
 card(s, 6.75, 1.65, cw, ch, "Truth gate vs naive AI rewrite",
      "0/157 and 0/80  vs  32.0% and 37.4%",
      "Fabricated lines: shipped path with gate vs a naive LLM prompt (DEV, BLIND).",
