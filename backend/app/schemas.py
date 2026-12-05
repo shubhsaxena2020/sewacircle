@@ -274,6 +274,7 @@ class ExtractionResult(BaseModel):
     model: str = ""
     cached: bool = False
     ai_source: Literal["live", "saved", "rules"] = "live"   # follows cached: saved when the model answer was replayed from the cache
+    reused_this_run: bool = False   # a cache hit on an answer this same server process produced live earlier: still "saved", but not "saved earlier"
     redactions: int = 0
     notes: list[str] = Field(default_factory=list)
 
