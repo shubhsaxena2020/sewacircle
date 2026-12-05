@@ -94,3 +94,28 @@ def test_extract_json_tolerant():
         extract_json(None)
     with pytest.raises(LLMError):
         extract_json("no json here")
+
+
+def test_extract_roles_refuses_an_over_long_brief_with_a_friendly_422(monkeypatch):
+    def must_not_run(*a, **k):
+        raise AssertionError("the model must not be called for an over-long brief")
+    monkeypatch.setattr(main.llm_extract, "extract_roles", must_not_run)
+    r = client.post("/api/extract-roles", json={"brief_text": "x" * (main.MAX_BRIEF_CHARS + 1)})
+    assert r.status_code == 422
+    assert "too long" in r.json()["detail"] and "2,000" in r.json()["detail"]
+
+
+def test_extract_roles_accepts_a_brief_at_the_cap(monkeypatch):
+    seen = []
+
+    def fake(text, hint=None):
+        seen.append(len(text))
+        return main.ExtractionResult(roles=[], needs_decision=[], language_detected="en", model="none", ai_source="rules", redactions=0)
+    monkeypatch.setattr(main.llm_extract, "extract_roles", fake)
+    r = client.post("/api/extract-roles", json={"brief_text": "x" * main.MAX_BRIEF_CHARS})
+    assert r.status_code == 200 and seen == [main.MAX_BRIEF_CHARS]
+
+
+def test_extract_roles_empty_brief_stays_a_friendly_200():
+    r = client.post("/api/extract-roles", json={"brief_text": "   "})
+    assert r.status_code == 200 and r.json()["roles"] == [] and r.json()["needs_decision"]

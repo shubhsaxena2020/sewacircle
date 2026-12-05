@@ -21,6 +21,7 @@ import { Link } from "react-router";
 import { ApiError, MOCK, api, defaultOptions } from "./api";
 import { useUi } from "./ui-context";
 import { formatNumber, formatPercent, formatSlot, type Key } from "./i18n";
+import { briefState, MAX_BRIEF_CHARS } from "./logic";
 import type {
   AttendanceRow,
   ContributionCard,
@@ -214,7 +215,7 @@ function useConsoleModel() {
     setDropout(null);
   }
   async function extract() {
-    if (!brief.trim()) return;
+    if (briefState(brief) !== "ok") return;
     setBusy(true);
     setError("");
     try {
@@ -664,6 +665,10 @@ function TaskStep() {
           onChange={(e) => setBrief(e.target.value)}
         />
         <small>{t("briefHelp")}</small>
+        <small data-testid="brief-counter" className={briefState(brief) === "too_long" ? "brief-over" : undefined} role={briefState(brief) === "too_long" ? "alert" : undefined}>
+          {formatNumber(brief.length, lang)} / {formatNumber(MAX_BRIEF_CHARS, lang)}
+          {briefState(brief) === "too_long" && ` · ${t("briefTooLong")}`}
+        </small>
       </label>
       <div className="sample-row">
         <button disabled={!site?.brief_text} onClick={() => setBrief(site?.brief_text ?? "")}>
@@ -678,7 +683,7 @@ function TaskStep() {
         <button
           className="button primary"
           onClick={extract}
-          disabled={busy || !brief.trim()}
+          disabled={busy || briefState(brief) !== "ok"}
         >
           {busy ? t("extracting") : t("extract")}
           <ArrowRight size={17} />

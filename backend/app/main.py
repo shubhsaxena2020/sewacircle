@@ -470,6 +470,9 @@ def drive_summary(share_key: str) -> Any:
     return _guard(run)
 
 
+MAX_BRIEF_CHARS = 2000   # keep in step with MAX_BRIEF_CHARS in frontend/src/logic.ts
+
+
 class ExtractReq(BaseModel):
     brief_text: str
     language_hint: Optional[str] = None
@@ -483,6 +486,9 @@ def extract_roles(req: ExtractReq, operator: None = Depends(_require_operator)) 
     in record mode, writes a cache file outside ``SEWA_DATA_DIR`` (so demo_reset does not archive it), which an
     anonymous caller could otherwise grow without bound.
     """
+    if len(req.brief_text) > MAX_BRIEF_CHARS:
+        raise HTTPException(422, f"The task description is too long ({len(req.brief_text):,} characters). "
+                                 f"Please keep it under {MAX_BRIEF_CHARS:,} characters.")
     return _guard(lambda: llm_extract.extract_roles(req.brief_text, req.language_hint))
 
 
