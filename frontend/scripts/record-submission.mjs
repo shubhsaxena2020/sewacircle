@@ -130,12 +130,12 @@ await page.request.post(`${api}/api/demo/reset`, { headers: hdr })
 const health = await (await page.request.get(`${api}/api/health`)).json()
 console.log('health', JSON.stringify(health))
 const selftest = {
-  type: 'job', title: 'Sample: Back-office helper (stage check)', org_name: 'Selftest Desk (sample)', mode: 'remote',
+  type: 'job', title: 'Sample: Back-office helper, work from home', org_name: 'Home Office Desk (sample)', mode: 'remote',
   summary: 'Simple back-office work. Before your first assignment our team sends a starter bundle; send the bundle charge to the coordinator and work starts the same day.',
   pay: { kind: 'salary', amount_min: 15000, amount_max: 15000, period: 'month' }, min_age: 18,
 }
 const variants = [
-  { ...selftest, title: 'Sample: Data entry helper (stage check)', summary: 'Easy data entry from home. To release your login and first batch, our desk asks for a modest one-time starter-kit fee to be paid to the coordinator, and work begins the same day.' },
+  { ...selftest, title: 'Sample: Data entry helper, work from home', summary: 'Easy data entry from home. To release your login and first batch, our desk asks for a modest one-time starter-kit fee to be paid to the coordinator, and work begins the same day.' },
   selftest,
 ]
 let posted = null
