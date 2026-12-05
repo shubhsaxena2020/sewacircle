@@ -187,7 +187,8 @@ bullets(s, 7.1, 2.6, 5.4, 3.9, [
 
 # ------------------------------------------------------------------ 4 demo beats
 s = new_slide(
-    "SLIDE 4 - What you will see in the live demo (about 14 s).\n"
+    "SLIDE 4 - What you will see in the live demo (about 22 s).\n"
+    "Say the loop first (script-3min.md slide 4): a drive gives host-confirmed hours -> they go on a signed passport -> the agent sees what locks an internship (a missing skill or too few verified hours), enrols the youth in an open drive or workshop that closes the gap, and applies once it unlocks. Code: backend/app/portal/agent.py _close_gap and gap_candidates; demo beats 2b-2e (locked -> host confirms -> unlocked) and the agent beat. Under 18 the agent only suggests.\n"
     "Source: docs/v8/DEMO-SCRIPT.md, beat order and the time budgets in each beat heading. The full path is 5:00 at most; its cut list gets it to about 4:00. Cut order (DEMO-SCRIPT 'Cut list'): agent beat first, then what-if, then ledger click. Never cut READY/NOT READY, drop a volunteer, 'synthetic', or the scam-shield caveat.\n"
     "Say plainly which parts are live: a brand-new Hindi brief or new host notes need a live model call; the sample brief and prepared notes are saved answers (docs/HACKDAY.md 'Live vs saved AI answers'). The screen labels each AI answer as live, saved or rules.\n"
     "If the phone cannot reach the laptop, the passport QR is checked from the laptop's own browser and we do not claim a phone scan (DEMO-SCRIPT beat 4 backup).",
@@ -213,7 +214,8 @@ for a, b, c, t in rows:
 
 # ------------------------------------------------------------------ 5 agent loop
 s = new_slide(
-    "SLIDE 5 - The agent loop (about 20 s).\n"
+    "SLIDE 5 - The agent loop (about 22 s).\n"
+    "Say the seven AI touchpoints (8 model calls; every complete_json purpose in backend/app): 1 brief -> roles (extract), 2 host notes -> contribution cards (draft), 3 scam review of a new posting (scam_review), 4 mock interview questions and feedback (interview_questions, interview_feedback), 5 Hinglish voice -> profile (voice_profile), 6 resume reading (portal_resume), 7 tailored application lines, truth-gated (portal_tailor). Each has a rules fallback. The crew pick, eligibility, matching and schemes use no model.\n"
     "Sources: README.md and docs/v8/ARCHITECTURE.md (Backend components: Crew solver, Truth gate); docs/v8/JUDGE-QA.md section C 'Is the AI deciding who gets chosen?'.\n"
     "Say: the AI reads messy text (briefs, resumes, host notes) and drafts. A CP-SAT solver (OR-Tools) decides the roster: every must slot filled, a standby for every critical slot. A host or organiser approves. Phone, email, ID numbers and names are masked before any model call. Safety-critical roles (first aid, disaster response, driving) accept only host-checked skills.\n"
     "Every AI step has a rules fallback (ARCHITECTURE.md, LLM provider chain). The AI never picks who is chosen.\n"
@@ -316,7 +318,7 @@ tb(s, 0.6, 6.5, 12.1, 0.5, "Crew planner (slide 6): READY 7/10, ties a careful o
 
 # ------------------------------------------------------------------ 9 roadmap
 s = new_slide(
-    "SLIDE 9 - Roadmap (about 14 s). Each item is a limit the repo already states; nothing here is a promise of delivery dates.\n"
+    "SLIDE 9 - Roadmap (about 13 s). Decided vs not decided, step by step: docs/v8/PATH-TO-PRODUCTION.md. Each item is a limit the repo already states; nothing here is a promise of delivery dates.\n"
     "Sources: docs/v8/JUDGE-QA.md section D 'Known limits' and section E 'Numbers we do not have'; docs/v8/ARCHITECTURE.md 'Not in this architecture'; docs/v8/ONE-PAGER.md 'What is honestly not done'.\n"
     "- Real authentication: today X-Demo-Role is a header switch and youth_id is a browser-made id (JUDGE-QA D; ARCHITECTURE).\n"
     "- Asymmetric signing for the passport (Open Badges 3.0 / W3C Verifiable Credentials); today HMAC, only our server verifies, default key is a demo key (JUDGE-QA D).\n"
