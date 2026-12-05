@@ -1,0 +1,93 @@
+{
+ "mode": "healthy",
+ "proxy_mode": {
+  "latency": 0,
+  "fail_pct": 0,
+  "hang_pct": 0,
+  "outage": false
+ },
+ "cap_ms": 60000,
+ "nonce": "",
+ "beats": [
+  {
+   "beat": "1 Hindi brief -> Extract roles (new text)",
+   "outcome": "RESULT",
+   "seconds": 1.7,
+   "shown": "source=saved model=cx/gpt-5.6-luna",
+   "notice_bar": "· AI: LIVE WHEN THE MODEL ANSWERS"
+  },
+  {
+   "beat": "2 Evidence: Draft contribution cards (new notes)",
+   "outcome": "RESULT",
+   "seconds": 10.5,
+   "shown": "cards shown; ai_label=live; offline_note=none",
+   "notice_bar": "· AI: LIVE WHEN THE MODEL ANSWERS"
+  },
+  {
+   "beat": "3 Profile: upload resume",
+   "outcome": "RESULT",
+   "seconds": 0.7,
+   "shown": "facts shown",
+   "notice_bar": "· AI: LIVE WHEN THE MODEL ANSWERS"
+  },
+  {
+   "beat": "4 Profile: voice \"Read my words\" (new words)",
+   "outcome": "RESULT",
+   "seconds": 0.5,
+   "shown": "data-source=llm note=SAVED AI model answer (saved earlier), checked by simple rules. Every chip quotes your own",
+   "notice_bar": "· AI: LIVE WHEN THE MODEL ANSWERS"
+  },
+  {
+   "beat": "5 Scam check: post the self-test (API, as the pre-stage curl)",
+   "outcome": "DONE",
+   "seconds": 0,
+   "shown": "HTTP 200 scam_check=rules + AI check scam_ai_source=saved held=true",
+   "notice_bar": "· AI: LIVE WHEN THE MODEL ANSWERS"
+  },
+  {
+   "beat": "6a Interview: rules questions (phase 1)",
+   "outcome": "RESULT",
+   "seconds": 0,
+   "shown": "ai_source=rules ai_blocked=none",
+   "notice_bar": ""
+  },
+  {
+   "beat": "6b Interview: AI polish of questions (phase 2)",
+   "outcome": "RESULT",
+   "seconds": 0,
+   "shown": "ai_source=saved ai_blocked=none",
+   "notice_bar": ""
+  },
+  {
+   "beat": "6c Interview: coach comment on a score",
+   "outcome": "RESULT",
+   "seconds": 0,
+   "shown": "ai_source=saved ai_blocked=none",
+   "notice_bar": ""
+  },
+  {
+   "beat": "7 Hindi sample, exact prepared text (saved answer?)",
+   "outcome": "RESULT",
+   "seconds": 0.9,
+   "shown": "source=saved",
+   "notice_bar": "· AI: LIVE WHEN THE MODEL ANSWERS"
+  }
+ ],
+ "notice_bar_start": "· AI: LIVE WHEN THE MODEL ANSWERS",
+ "notice_bar_end": "· AI: LIVE WHEN THE MODEL ANSWERS",
+ "proxy_stats": {
+  "mode": {
+   "latency": 0,
+   "fail_pct": 0,
+   "hang_pct": 0,
+   "outage": false
+  },
+  "stats": {
+   "requests": 12,
+   "forwarded": 11,
+   "failed": 0,
+   "hung": 0,
+   "reset": 0
+  }
+ }
+}

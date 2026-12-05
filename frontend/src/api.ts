@@ -1,6 +1,7 @@
 import type { AttendanceRow, ContributionCard, Counterfactual, DropoutResult, EvalReport, ExtractionResult, LedgerEntry, LedgerVerification, RosterBoth, RosterOptions, RosterResult, TaskSpec, Volunteer } from './types'
 import { mockHandler } from './mock'
 import { announceRoleDenied } from './roleDenied'
+import { AI_TIMEOUT_MS, aiTimeoutMs, withTimeout } from './aiError'
 import type { TimelineEvent } from './applyLogic'
 import type { ApplicantPassport } from './portalTypes'
 import type { ExpectedReply, OrgResponse } from './responseLogic'
@@ -31,7 +32,8 @@ export const getLastProfile = () => lastProfile
 
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
   if (MOCK) return mockHandler(method, path, body) as Promise<T>
-  const response = await fetch('/api' + path, { method, headers: { 'X-Demo-Role': demoRole, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) }, body: body === undefined ? undefined : JSON.stringify(body) })
+  const init: RequestInit = { method, headers: { 'X-Demo-Role': demoRole, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) }, body: body === undefined ? undefined : JSON.stringify(body) }
+  const response = await withTimeout(aiTimeoutMs(method, path), signal => fetch('/api' + path, { ...init, signal }), () => new ApiError(502, `AI unavailable: no answer within ${AI_TIMEOUT_MS / 1000} s`, 'model_unreachable', `client timeout: no answer from the model within ${AI_TIMEOUT_MS / 1000} s`))
   if (!response.ok) {
     let detail: unknown = response.statusText; let top: { code?: string; technical?: string } = {}
     try { const body = await response.json(); detail = body.detail ?? detail; top = body ?? {} } catch { /* API may return plain text */ }

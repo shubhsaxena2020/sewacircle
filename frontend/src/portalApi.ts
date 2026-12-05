@@ -1,5 +1,6 @@
 // Every call of the SevaSetu Pathway frontend. Real endpoints: /api/portal/* and /api/agent/*. In ?mock=1 mode everything is served by mockPortal.ts.
 import { ApiError, MOCK } from './api'
+import { AI_TIMEOUT_MS, aiTimeoutMs, withTimeout } from './aiError'
 import { dedupeInflight } from './inflight'
 import { isNetworkError, unreachableText } from './netError'
 import { announceRoleDenied } from './roleDenied'
@@ -26,7 +27,8 @@ export function getYouthId(): string {
 
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
   if (MOCK) return mockPortalHandler(method, path, body, role()) as Promise<T>
-  const response = await fetch('/api' + path, { method, headers: { 'X-Demo-Role': role(), ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) }, body: body === undefined ? undefined : JSON.stringify(body) })
+  const init: RequestInit = { method, headers: { 'X-Demo-Role': role(), ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) }, body: body === undefined ? undefined : JSON.stringify(body) }
+  const response = await withTimeout(aiTimeoutMs(method, path), signal => fetch('/api' + path, { ...init, signal }), () => new ApiError(502, `AI unavailable: no answer within ${AI_TIMEOUT_MS / 1000} s`, 'model_unreachable', `client timeout: no answer from the model within ${AI_TIMEOUT_MS / 1000} s`))
   if (!response.ok) {
     let detail: unknown = response.statusText
     try { detail = (await response.json()).detail ?? detail } catch { /* plain text */ }
