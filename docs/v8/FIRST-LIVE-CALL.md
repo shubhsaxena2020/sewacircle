@@ -72,3 +72,6 @@ Write the model name, the per-row seconds from step 3 and any error you hit into
 
 Not tested before the event: a real OpenAI key and a real Claude key on this path (no key before 8 Dec). The Claude
 endpoint facts above come from Anthropic's documentation, read 5 Dec; the OpenAI ones from `llm/client.py` and its tests.
+
+**Update 6 Dec:** the OpenAI path was run on `cx/gpt-5.6-luna` through the local gateway (extraction, scam sets 3/4, truth gate and the stage API walk all matched Claude; no client change needed).
+Numbers, the `.env` lines and what is still unmeasured (the real `api.openai.com` key, cost on GPT) are in `docs/v8/OPENAI-PATH.md`.
