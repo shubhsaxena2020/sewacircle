@@ -158,6 +158,7 @@ await showCard(archCard)
 await say('Deterministic engines decide: a CP-SAT solver picks the crew, rules check the evidence, a truth gate checks resume lines.', { screen: 'Architecture diagram' })
 await say('The AI layer only reads and drafts. Personal details are masked before any model call, and every AI step has a rules fallback.', { screen: 'Architecture diagram' })
 await say('State is in memory and there is no real authentication: stated limits.', { screen: 'Architecture diagram' })
+await settle()   // keep the card on screen while this line is read (audit: it used to play over the Story page)
 
 // ======================= BEAT 1: V0 core =======================
 await badge(true)
@@ -167,7 +168,7 @@ const extract0 = [...aiLog].reverse().find(a => /extract-roles/.test(a.path))
 const briefNote = extract0 ? (extract0.ai_source === 'saved' || extract0.cached === true ? ' This sample brief is a saved model answer.' : extract0.ai_source === 'live' ? ' This brief was read by the model just now.' : '') : ''
 await say('AI reads the Hindi brief and proposes roles. Each role points at the words it came from.' + briefNote, { screen: 'Story page, section "brief": click a highlighted phrase' })
 await step('1a brief: click a phrase', async () => { await glide('#brief'); await wait(700); const ph = page.locator('.phrase').first(); if (await ph.count()) await ph.click() })
-await say('A solver, not the AI, picks the crew from people who opted in. Every pick has a reason.', { screen: 'Section "crew": click Plan the crew' })
+await say('A solver, not the AI, picks the crew from people who opted in, weighing skills, availability and travel.', { screen: 'Section "crew": click Plan the crew' })
 await step('1b Plan the crew', async () => { await glide('#crew'); await wait(500); await page.getByRole('button', { name: 'Plan the crew' }).click(); await page.locator('#crew .meta').waitFor({ timeout: T }) })
 await say('READY means every essential role is filled and every critical role has a standby.', { screen: 'Section "verdict"' })
 await step('1c verdict', async () => { await glide('#verdict'); await page.locator('#verdict').waitFor({ timeout: T }) })
@@ -185,13 +186,15 @@ await step('1f console: Hindi sample, Extract roles, Build crew', async () => {
   await page.getByRole('button', { name: 'Extract roles' }).click()
   await page.getByRole('heading', { name: 'Review the AI draft' }).waitFor({ timeout: TAI }); await wait(1200)
   consoleLabel = await text(page.locator('.info-strip'))
-  await page.getByRole('button', { name: 'Build crew', exact: true }).click(); await page.locator('.crew-board').waitFor({ timeout: T })
   return consoleLabel
 })
 if (consoleLabel) await say(/saved earlier/i.test(consoleLabel) ? 'The role draft on screen is a saved model answer, labelled as saved.' : /Read by the AI model/i.test(consoleLabel) ? 'The role draft on screen was read by the model just now, live.' : /simple rules/i.test(consoleLabel) ? 'This draft was read by simple rules, no AI model.' : 'AI drafts the roles; a person confirms or edits them.', { screen: 'Console role draft with its AI label' })
+await settle()   // the label stays on screen while its caption is read (audit: the crew page used to replace it)
+await step('1f2 Build crew', async () => { await page.getByRole('button', { name: 'Build crew', exact: true }).click(); await page.locator('.crew-board').waitFor({ timeout: T }) })
 const cc0 = await cacheCount()
-await say('After the drive the AI drafts contribution cards. Rules check them against the attendance sheet and flag a claim of 8 hours against 5 recorded.', { screen: 'Console, Evidence tab: type host notes, Draft contribution cards' })
+await say('After the drive the AI drafts a contribution card for each volunteer from the host notes. Rules check every card against the attendance sheet.', { screen: 'Console, Evidence tab: type host notes, Draft contribution cards' })
 let evidenceMs = 0
+let flagMsgs = []
 await step('1g evidence: draft contribution cards', async () => {
   const nav = page.getByRole('navigation', { name: 'Organiser console' })
   await nav.getByRole('button', { name: /Evidence/ }).click(); await wait(600)
@@ -199,11 +202,17 @@ await step('1g evidence: draft contribution cards', async () => {
   for (const f of await page.locator('.attendance-row input[type="number"]').all()) await f.fill('5')
   const s = performance.now()
   await page.getByRole('button', { name: 'Draft contribution cards' }).click(); await page.locator('.contribution-card').first().waitFor({ timeout: TAI })
-  evidenceMs = Math.round(performance.now() - s); await wait(1500)
-  return `draft took ${evidenceMs} ms; ` + await text(page.locator('.contribution-card .card-top'))
+  evidenceMs = Math.round(performance.now() - s); await wait(800)
+  await glide('.contribution-card'); await wait(700)   // card bodies (hours, flag reasons) on screen, not cut off at the bottom
+  flagMsgs = await page.locator('.contribution-card .flag-list p').allInnerTexts()
+  return `draft took ${evidenceMs} ms; flags: ${flagMsgs.join(' | ') || 'none'}; ` + await text(page.locator('.contribution-card .card-top'))
 })
 const evidenceNew = (await cacheCount()) > cc0
-await say(evidenceNew ? 'This draft was a new model call, made live and then saved.' : 'This draft was answered from the saved cache, not a new model call.', { screen: 'Contribution cards (flag for 8 h claimed vs 5 recorded)' })
+// The flag sentence is built from the flag messages the capture actually saw on screen, never from what the script hoped for.
+const overHours = flagMsgs.map(m => m.match(/^Claims (\d+(?:\.\d+)?) hours but attendance records at most (\d+(?:\.\d+)?)/)).find(Boolean)
+const flagLine = overHours ? ` A card claims ${overHours[1]} hours where the sheet records ${overHours[2]}, so rules flagged it for the host.`
+  : flagMsgs.length ? ' Rules flagged some cards for a host to review, and each card says why.' : ' No card was flagged this time.'
+await say((evidenceNew ? 'This draft was a new model call, made live and then saved.' : 'This draft was answered from the saved cache, not a new model call.') + flagLine, { screen: `Contribution cards; flags seen: ${flagMsgs.join(' | ') || 'none'}` })
 if (KEEP.has('1h')) {
   await say('Only a host can confirm. Nothing is called verified without one.', { screen: 'Role switch to host, click Confirm on a card' })
   await step('1h host confirms a card', async () => { await setRole('host'); await page.getByRole('button', { name: 'Confirm', exact: true }).first().click(); await page.locator('.contribution-card', { hasText: /confirmed/i }).first().waitFor({ timeout: T }); await setRole('organiser') })
@@ -216,7 +225,7 @@ await step('1i ledger verify', async () => {
 })
 
 // ======================= BEAT 2: pathway =======================
-await say('A young person uploads a resume. Contact details and names are masked before any model sees it. Each fact points at its source line. Here simple rules read it, no AI model.', { screen: '/profile: age 19, Education + Health, Sat morning, upload resume' })
+await say('A young person uploads a resume. We list each fact we read, and selecting one shows the line it came from.', { screen: '/profile: age 19, Education + Health, Sat morning, upload resume' })
 await step('2a profile + resume', async () => {
   await go('/profile')
   await page.locator('label.field', { hasText: 'Age' }).locator('input').fill('19')
@@ -227,7 +236,7 @@ await step('2a profile + resume', async () => {
   await page.getByTestId('facts').locator('li').first().waitFor({ timeout: TAI })
   await page.getByTestId('facts').scrollIntoViewIfNeeded(); await wait(800)
 })
-await say('Six kinds of opportunity, one explained match. The data internship is locked: it needs 8 verified hours and the person has 0. Locked is never hidden, and never traded against the score.', { screen: '/pathway: locked Community data internship (needs 8 verified hours)' })
+await say('Six kinds of opportunity. The data internship is locked: it needs 8 verified hours and the person has 0. A locked card stays visible.', { screen: '/pathway: locked Community data internship (needs 8 verified hours)' })
 await step('2b pathway', async () => { await go('/pathway'); await page.locator('.pw-card').first().waitFor({ timeout: T }); const c = page.locator('.pw-card', { hasText: 'Community data internship' }).first(); await c.waitFor({ timeout: T }); if ((await c.getAttribute('data-locked')) !== 'true') throw new Error('data internship is not locked at 0 h'); await c.evaluate(el => el.scrollIntoView({ block: 'center' })); return await text(c.locator('.pw-locked')).catch(() => null) })
 if (KEEP.has('2c')) {
   await say('What if they learn one more skill? The same match engine is re-run on a copy and shows what opens up.', { screen: 'What-if panel: click the first skill chip' })
@@ -269,8 +278,8 @@ const hybridLive = hybrid && badgeSrc === 'live' // quote the hybrid number only
 await say(hybrid ? `The badge on this held posting reads "${(badgeText ?? '').split(' · ').slice(0, 2).join(' · ')}"${badgeSrc === 'live' ? ', a live model answer' : badgeSrc === 'saved' ? ', labelled as a saved answer' : ''}.` : 'The badge on this held posting reads rules-only check: no model answered here.', { screen: 'Badge on the held posting' })
 await step('3b scroll to the posting a model read', async () => { await page.getByTestId('scam-check').nth(pickIdx).evaluate(el => el.scrollIntoView({ block: 'center' })) })
 await say(hybridLive
-  ? 'On two blind sets of 30 synthetic postings, the rules plus AI hybrid held every scam; rules alone caught 40 and 80 percent. With no model we fall back to rules and say so. The sets were LLM-written, so intervals are wide.'
-  : 'With no model reachable we fall back to rules and say so. Rules alone caught 40 and 80 percent of scams on the two blind sets of 30.', { screen: 'Trust page' })
+  ? 'The other held postings show rules-only check: rules alone held them, and each badge says which check ran.'
+  : 'No model answered here, so rules alone held these postings, and each badge says so.', { screen: 'Trust page' })
 
 // ======================= BEAT 4: passport =======================
 await say('The verified record becomes a signed passport with a QR. It carries only a pseudonymous label and the confirmed hours, never a name.', { screen: '/profile: Issue my passport' })
@@ -287,12 +296,12 @@ await step('4b verify link -> Valid', async () => {
 })
 
 // ======================= BEAT 5: agent (cut list: 5c only) =======================
-await say('A simulated night. The agent applies within a standing mandate, holds what it should not send, and queues the rest for one tap.', { screen: '/agent: consent, Save mandate, Run overnight' })
+await say('A simulated night. The agent applies within a standing mandate, skips weak matches, and queues the rest for one tap.', { screen: '/agent: consent, Save mandate, Run overnight' })
 await step('5a/5b mandate + Run overnight', async () => {
   await go('/agent'); await page.getByTestId('consent').check(); await wait(400); await page.getByRole('button', { name: 'Save mandate' }).click(); await page.getByText('Mandate saved').waitFor({ timeout: T })
   await page.getByRole('button', { name: 'Run overnight' }).click(); await page.locator('.dg-applied').first().waitFor({ timeout: TAI }); await page.locator('.ag-digest').scrollIntoViewIfNeeded(); await wait(500)
 })
-await say('Every tailored line cites the facts it came from, and the gate checks it. This one passes. A line whose number, date, organisation or skill is not in the cited facts is held and never sent.', { screen: 'Digest: View tailored resume, Truth gate: PASS, fact chip' })
+await say('Tailored lines show the facts they came from, and the truth gate checks them. This resume passes.', { screen: 'Digest: View tailored resume, Truth gate: PASS, fact chip' })
 await step('5c tailored resume PASS', async () => {
   await page.locator('.dg-applied li').first().getByRole('button', { name: 'View tailored resume' }).click()
   await page.getByTestId('gate-badge').waitFor({ timeout: T }); await page.getByTestId('tailored-viewer').scrollIntoViewIfNeeded(); await wait(400); await page.locator('.fact-chip').first().hover()
