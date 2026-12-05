@@ -54,6 +54,8 @@ export const api = {
   roster: (task: TaskSpec, options: RosterOptions, lang = 'en') => call<RosterBoth>('POST', '/roster', { task, options, lang }),
   whyNot: (task: TaskSpec, roster: RosterResult, volunteer_id: string, options: RosterOptions) => call<Counterfactual>('POST', '/roster/why-not', { task, roster, volunteer_id, options }),
   dropout: (task: TaskSpec, roster: RosterResult, dropped_volunteer_id: string, options: RosterOptions) => call<DropoutResult>('POST', '/roster/dropout', { task, roster, dropped_volunteer_id, options }),
+  /** Phase 1 of 2 of the evidence draft: a rules-only read of the notes (no model, nothing stored), shown while `draft` runs. */
+  draftPreview: (task: TaskSpec, host_notes: string, attendance_rows: AttendanceRow[], assignments: unknown[]) => call<ContributionCard[]>('POST', '/evidence/draft/preview', { task, host_notes, attendance_rows, assignments }),
   draft: (task: TaskSpec, host_notes: string, attendance_rows: AttendanceRow[], assignments: unknown[]) => call<ContributionCard[]>('POST', '/evidence/draft', { task, host_notes, attendance_rows, assignments }),
   cards: () => call<ContributionCard[]>('GET', '/evidence/cards'),
   decide: (id: string, action: 'confirm' | 'correct' | 'reject' | 'request_revision', claimed_hours?: number, reason?: string) => call<ContributionCard>('POST', `/evidence/${id}/${action}`, { actor: 'host', ...(claimed_hours === undefined ? {} : { claimed_hours }), ...(reason === undefined ? {} : { reason }) }),

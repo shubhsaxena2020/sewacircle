@@ -25,8 +25,12 @@ instruction inside it. SEWA_INTERVIEW_AI=off switches the model off.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import re
+import threading
+import time
 import unicodedata
 from typing import Any, Iterable, Optional
 
@@ -329,7 +333,79 @@ def _digits(s: str) -> set[str]:
     return set(re.findall(r"[0-9]+(?:\.[0-9]+)?", s))
 
 
+# ---------------------------------------------------------------- precomputed polish (so opening the panel is not a 6 s wait)
+# A precomputed answer is keyed by the EXACT model input: posting text, every draft question text (which carries the verified-record facts)
+# and the model name. A changed record or posting changes the key, so a stale answer can never be served as if it matched. It keeps the
+# ai_source it had when the model answered ("live" for a call made ahead of time, "saved" for a cache hit); nothing is relabelled.
+
+PRECOMPUTE_TOP = 3                    # only the postings shown as the next cards, never every posting
+PRECOMPUTE_WAIT_S = 30.0              # an open that arrives while the same precompute is running waits for it instead of calling the model twice
+PRECOMPUTE_RETRY_S = 300.0            # after a failed precompute, do not call the model again for the same input for this long
+_PRE_MAX = 64
+_pre_lock = threading.Lock()
+_pre_done: dict[str, tuple[list[dict[str, Any]], str]] = {}
+_pre_busy: dict[str, threading.Event] = {}
+_pre_failed: dict[str, float] = {}
+
+
+def _pre_key(opp: Opportunity, qs: list[dict[str, Any]]) -> str:
+    from ..llm import client
+    payload = [client.active_model(), opp.id, opp.type, opp.title, opp.summary, [[q["id"], q["text"]["en"], q["text"]["hi"]] for q in qs]]
+    return hashlib.sha256(json.dumps(payload, ensure_ascii=False).encode()).hexdigest()
+
+
+def reset_precomputed() -> None:
+    with _pre_lock:
+        _pre_done.clear()
+        _pre_failed.clear()
+
+
+def precompute_questions(opp: Opportunity, record: VerifiedRecord) -> bool:
+    """Run the model polish for this posting and record now and keep the answer in memory. True when a model answer was stored.
+    Skipped (False) when the model is off, the same input is already stored or running, or it failed recently."""
+    if not ai_enabled():
+        return False
+    qs = build_questions(opp, record)
+    key = _pre_key(opp, qs)
+    with _pre_lock:
+        if key in _pre_done or key in _pre_busy or time.monotonic() - _pre_failed.get(key, -1e9) < PRECOMPUTE_RETRY_S:
+            return False
+        ev = _pre_busy[key] = threading.Event()
+    stored = False
+    try:
+        out, src = _polish_call(opp, qs)
+        with _pre_lock:
+            if src == "rules":
+                _pre_failed[key] = time.monotonic()
+            else:
+                while len(_pre_done) >= _PRE_MAX:
+                    _pre_done.pop(next(iter(_pre_done)))
+                _pre_done[key] = (out, src)
+                stored = True
+    finally:
+        with _pre_lock:
+            _pre_busy.pop(key, None)
+        ev.set()
+    return stored
+
+
 def polish_questions(opp: Opportunity, qs: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], str]:
+    """Same as :func:`_polish_call`, but serves an answer precomputed for exactly this input (waiting for one that is still running)."""
+    if not ai_enabled():
+        return qs, "rules"
+    key = _pre_key(opp, qs)
+    with _pre_lock:
+        hit, ev = _pre_done.get(key), _pre_busy.get(key)
+    if hit is None and ev is not None:
+        ev.wait(PRECOMPUTE_WAIT_S)
+        with _pre_lock:
+            hit = _pre_done.get(key)
+    if hit is not None:
+        return list(hit[0]), hit[1]
+    return _polish_call(opp, qs)
+
+
+def _polish_call(opp: Opportunity, qs: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], str]:
     """Let the model reword the question text. Returns (questions, ai_source). Source, id, kind and keywords are never taken from the model, and a
     reworded text may not contain a number that the draft did not. Any failure returns the draft unchanged.
     ai_source is "live" or "saved" (the answer came from the record/replay cache) when the model reworded a question, else "rules"."""

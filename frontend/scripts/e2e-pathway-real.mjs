@@ -116,6 +116,18 @@ try {
   await page.waitForFunction(() => new Set([...document.querySelectorAll('.pw-card')].map(x => x.dataset.type)).size === 6)
   step('3 pathway: 6 types, type filter works, internship locked "Needs 8 verified hours"')
 
+  // 3b. interview practice on the real backend (replay mode, so no model answer): questions open, a score shows at once, the AI-tip phase settles by an explicit wait
+  await card('opp-ws-resume').getByTestId('practise-btn').click()
+  await page.getByTestId('mi-q').first().waitFor()
+  const q1 = page.getByTestId('mi-q').first()
+  await q1.getByTestId('mi-answer').fill('Last month I helped 3 friends write a resume, so I know how to practise interview answers.')
+  await q1.getByTestId('mi-score').click()
+  await q1.getByTestId('mi-result').waitFor()
+  await page.waitForFunction(() => document.querySelector('[data-testid="mi-result"]')?.getAttribute('data-ai-state') !== 'pending')
+  expect(await q1.getByTestId('mi-tips').locator('li').count() >= 1, 'rules tips are shown')
+  await page.getByTestId('mi-close').click()
+  step('3b interview practice: questions open, rules score at once, AI-tip phase settled')
+
   // 4. apply to two volunteer drives
   const DRIVES = ['task-01', 'task-08']
   for (const id of DRIVES) {

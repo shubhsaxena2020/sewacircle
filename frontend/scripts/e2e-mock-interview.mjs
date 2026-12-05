@@ -88,8 +88,28 @@ try {
     await item.getByTestId('mi-answer').fill(answer)
     await item.getByTestId('mi-score').click()
     await item.getByTestId('mi-result').waitFor()
-    await pg.waitForFunction(id => { const r = document.querySelector(`[data-qid="${id}"] [data-testid="mi-result"]`); return r && !document.querySelector(`[data-qid="${id}"] [data-testid="mi-score"]`)?.hasAttribute('disabled') }, qid)
+    // phase 1 (rules score) is on screen; wait, explicitly, for phase 2 (the AI coach) to settle: pending -> none (replay mode has no model answer)
+    await pg.waitForFunction(id => { const r = document.querySelector(`[data-qid="${id}"] [data-testid="mi-result"]`); return r && r.getAttribute('data-ai-state') !== 'pending' && !document.querySelector(`[data-qid="${id}"] [data-testid="mi-score"]`)?.hasAttribute('disabled') }, qid)
     return { score: Number(await item.getByTestId('mi-result').getAttribute('data-score')), tips: await item.getByTestId('mi-tips').locator('li').allInnerTexts() }
+  }
+  // Two-phase score, pinned: hold the follow-up request, see the rules score and the plain pending line, release it, see it settle as "did not answer".
+  const twoPhase = async pg => {
+    let release; const gate = new Promise(r => { release = r })
+    await pg.route('**/api/portal/interview/score/ai', async route => { await gate; await route.continue() })
+    const item = pg.getByTestId('mi-q').first()
+    const qid = await item.getAttribute('data-qid')
+    await item.getByTestId('mi-answer').fill(SKILL_ANSWER)
+    await item.getByTestId('mi-score').click()
+    await item.getByTestId('mi-result').waitFor()
+    await item.getByTestId('mi-ai-pending').waitFor()
+    expect(/AI coach tip coming/.test(await item.getByTestId('mi-ai-pending').innerText()), 'pending line says the AI tip is coming')
+    expect(Number(await item.getByTestId('mi-result').getAttribute('data-score')) >= 0 && (await item.getByTestId('mi-tips').locator('li').count()) >= 1, 'the rules score and tips are already visible while the AI part is pending')
+    expect(await item.getByTestId('mi-comment').count() === 0, 'no AI comment while pending')
+    release()
+    await item.getByTestId('mi-ai-none').waitFor()
+    await pg.unroute('**/api/portal/interview/score/ai')
+    expect(await item.getByTestId('mi-ai-pending').count() === 0 && await item.getByTestId('mi-comment').count() === 0, 'after phase 2 (no model in replay mode) the pending line is gone and no AI comment is invented')
+    return qid
   }
   const snap = async () => {
     const get = async u => (await page.request.get(base + u, { headers: { 'X-Demo-Role': 'organiser' } })).text()
@@ -215,6 +235,11 @@ try {
   await mq.getByTestId('mi-score').click(); await mq.getByTestId('mi-result').waitFor()
   await mq.scrollIntoViewIfNeeded(); await shot('07-fake-mic', mic)
   step('9 fake microphone (hi-IN) filled the textarea and the answer was scored from the transcript')
+
+  // 9b. two-phase score: the rules score shows first, the AI tip is announced as coming, then settles (no model here, so it says so)
+  await go(`/pathway?practise=${HEALTH}`, mic); await panel(mic).waitFor(); await mic.getByTestId('mi-q').first().waitFor()
+  await twoPhase(mic)
+  step('9b two-phase score: rules score and tips first, "AI coach tip coming" while pending, then settled without inventing an AI comment')
 
   // 10. still nothing changed by the later practice
   expect(await snap() === before2, 'practice from the digest link, in Hindi and by voice changed nothing')

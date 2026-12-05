@@ -9,6 +9,8 @@ export const copy = {
   revisionReason: ['Reason for revision', 'संशोधन का कारण'],
   statusRevisionRequested: ['Revision requested', 'संशोधन माँगा गया'],
   redraftCards: ['Redraft cards', 'कार्ड फिर से बनाएँ'],
+  draftPreviewNote: ['Quick read by fixed rules, not saved and not a draft you can confirm. The AI draft is still being written.', 'तय नियमों से त्वरित पठन, सहेजा नहीं गया और पुष्टि के लिए मसौदा नहीं। एआई का मसौदा अभी बन रहा है।'],
+  draftPreviewTag: ['Rules preview', 'नियमों से झलक'],
   originalSolve: ['Original solve, before dropout', 'मूल योजना, अनुपस्थिति से पहले'],
   recordedRun: ['Recorded run, seed 7', 'दर्ज परीक्षण, सीड ७'],
   sourceReport: ['Source: evaluation report', 'स्रोत: मूल्यांकन रिपोर्ट'],

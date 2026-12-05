@@ -67,7 +67,10 @@ export const portal = {
   myApplications: (youth_id: string) => call<PortalApplication[]>('GET', `/youth/applications?youth_id=${enc(youth_id)}`),
   /** Mock interview (private practice; nothing is stored): questions grounded in the posting and the verified record, and a rubric score. */
   interviewQuestions: (youth_id: string, opportunity_id: string) => dedupeInflight(`iq:${youth_id}:${opportunity_id}`, () => call<IQuestions>('POST', '/portal/interview/questions', { youth_id, opportunity_id })),
-  interviewScore: (youth_id: string, opportunity_id: string, question_id: string, answer: string, lang: string) => call<IScore>('POST', '/portal/interview/score', { youth_id, opportunity_id, question_id, answer, lang }),
+  /** Phase 1 of 2: the rules score and rubric at once (`ai_pending` says the coach's tips are still to come from interviewScoreAi). */
+  interviewScore: (youth_id: string, opportunity_id: string, question_id: string, answer: string, lang: string) => call<IScore>('POST', '/portal/interview/score', { youth_id, opportunity_id, question_id, answer, lang, defer_ai: true }),
+  /** Phase 2 of 2: the AI coach's tips and comment for the same answer (the model call; feedback_by says whether it answered). */
+  interviewScoreAi: (youth_id: string, opportunity_id: string, question_id: string, answer: string, lang: string) => call<IScore>('POST', '/portal/interview/score/ai', { youth_id, opportunity_id, question_id, answer, lang }),
 }
 
 export const agent = {

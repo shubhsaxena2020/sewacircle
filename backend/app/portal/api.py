@@ -12,7 +12,7 @@ import hashlib
 from datetime import datetime
 from typing import Any, Callable, Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from ..taxonomy import SLOTS
@@ -240,13 +240,36 @@ class MatchReq(BaseModel):
     filters: Optional[OppFilters] = None
 
 
+def _precompute_interviews(youth_id: str, opp_ids: list[str]) -> None:
+    """Background task: run the interview-question polish ahead of time for the few postings just shown as the next cards, one after the
+    other. Never raises (a failed precompute only means the first open waits for the model, as before)."""
+    from . import interview
+    prof = profiles.get_profile(youth_id)
+    if not prof or not interview.ai_enabled():
+        return
+    rec = record_mod.get_record(youth_id)
+    for oid in opp_ids:
+        try:
+            opp = seed.get_opportunity(oid)
+            if opp and oid not in trust.held_ids() and not (opp.hazardous and prof.age < 18):   # same refusals as the interview endpoint
+                interview.precompute_questions(opp, rec)
+        except Exception:  # noqa: BLE001
+            continue
+
+
 @router.post("/match", response_model=list[OppMatch])
-def match(req: MatchReq) -> Any:
+def match(req: MatchReq, background: BackgroundTasks) -> Any:
     prof = profiles.get_profile(req.youth_id)
     if not prof:
         raise HTTPException(404, "no profile for this youth_id: upload a resume first")
-    return match_all(prof, seed.list_opportunities(), record_mod.get_record(req.youth_id), req.lang, demo_today(), req.filters,
-                     held=trust.held_map())
+    out = match_all(prof, seed.list_opportunities(), record_mod.get_record(req.youth_id), req.lang, demo_today(), req.filters,
+                    held=trust.held_map())
+    from . import interview
+    if interview.ai_enabled():      # off the request path: runs after the response is sent, for the top few open cards only
+        top = [m.opportunity_id for m in out if not m.locked][:interview.PRECOMPUTE_TOP]
+        if top:
+            background.add_task(_precompute_interviews, req.youth_id, top)
+    return out
 
 
 # ---------------------------------------------------------------- skill-gap what-if

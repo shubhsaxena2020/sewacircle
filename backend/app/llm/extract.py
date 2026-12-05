@@ -118,7 +118,9 @@ def _fallback_cards(task: TaskSpec, notes: str, rows: dict[str, AttendanceRow], 
     return out
 
 
-def draft_cards(task: TaskSpec, host_notes: str, attendance_rows: list[AttendanceRow], assignments: list[Assignment]) -> list[ContributionCard]:
+def draft_cards(task: TaskSpec, host_notes: str, attendance_rows: list[AttendanceRow], assignments: list[Assignment],
+                use_ai: bool = True) -> list[ContributionCard]:
+    """use_ai=False is the quick rules read (the local parser, no model call, drafted_by "human"): the instant preview shown while the model drafts."""
     rows = {r.volunteer_id: r for r in attendance_rows if r.task_id == task.id}
     pii_clean, _ = redact(host_notes)
     names = {a.volunteer_id: a.volunteer_name for a in assignments}
@@ -127,6 +129,8 @@ def draft_cards(task: TaskSpec, host_notes: str, attendance_rows: list[Attendanc
     role_name = {r.id: r.role for r in task.roles}
     roster_list = "\n".join(f"- {a.volunteer_id} ({role_name.get(a.role_id, a.role_id)})" for a in assignments)  # ids only, no names
     try:
+        if not use_ai:
+            raise LLMError("quick rules read requested")
         data, _meta = client.complete_json("draft", DRAFT_SYSTEM, f"ROSTER:\n{roster_list}\n\nHOST NOTES:\n{clean}", max_tokens=3000)
         raw_cards = data.get("cards", []) if isinstance(data, dict) else []
         drafted_by = "ai"

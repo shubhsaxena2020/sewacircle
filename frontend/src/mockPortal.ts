@@ -514,6 +514,6 @@ async function route(method: string, path: string, q: URLSearchParams, b: Body, 
   if (path === '/portal/whatif/skills') return delay(wiLookup(q.get('q') ?? ''), 20)
   if (path === '/portal/schemes/check' && method === 'POST') return mockSchemesCheck(b as never, S.profiles[b.youth_id], role)
   if (path === '/portal/response-stats') return delay({ stats: {}, sample_note: '' })          // mock mode: no organiser history, so no badges
-  if (path.startsWith('/portal/interview/') && method === 'POST') return delay(mockInterview(path, b, { opp: allOpps().find(o => o.id === b.opportunity_id), held: mockScamHeld().has(b.opportunity_id), profile: S.profiles[b.youth_id], entries: entries(b.youth_id) }), 60)
+  if (path.startsWith('/portal/interview/') && method === 'POST') return delay(mockInterview(path.replace(/\/ai$/, ''), b, { opp: allOpps().find(o => o.id === b.opportunity_id), held: mockScamHeld().has(b.opportunity_id), profile: S.profiles[b.youth_id], entries: entries(b.youth_id) }), path.endsWith('/score/ai') ? 400 : 60)
   throw new ApiError(404, `mock portal: no handler for ${method} ${path}`)
 }

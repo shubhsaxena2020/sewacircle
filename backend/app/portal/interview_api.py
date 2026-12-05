@@ -25,6 +25,7 @@ class ScoreReq(QuestionsReq):
     question_id: str = Field(min_length=1, max_length=160)
     answer: str = Field(max_length=interview.MAX_ANSWER_CHARS)
     lang: Literal["en", "hi"] = "en"
+    defer_ai: bool = False        # True: answer with the rules score now and let the browser ask POST /score/ai for the coach's tips
 
 
 def _context(req: QuestionsReq) -> tuple[Opportunity, Profile, VerifiedRecord]:
@@ -60,4 +61,19 @@ def post_score(req: ScoreReq, demo_role: str = Depends(_require("practise_interv
     if q is None:
         raise HTTPException(404, "unknown question for this opportunity")
     base = interview.score_answer(q, req.answer)
+    if req.defer_ai:                                      # phase 1 of 2: rules score and rubric now, labelled "rules" until the coach answers
+        return {"question_id": q["id"], "private": True, **base, "feedback_by": "rules", "ai_source": "rules",
+                "ai_pending": interview.ai_enabled() and bool(req.answer.strip())}
     return {"question_id": q["id"], "private": True, **interview.llm_feedback(q, req.answer, base)}
+
+
+@router.post("/score/ai")
+def post_score_ai(req: ScoreReq, demo_role: str = Depends(_require("practise_interview"))) -> dict[str, Any]:
+    """Phase 2 of 2: the AI coach's tips and comment for the same answer (the model call). Same body as /score; the score and rubric are the
+    rules' and are identical to phase 1. ``ai_source`` is live/saved when the model answered, "rules" when it did not (model off or failed)."""
+    opp, _prof, rec = _context(req)
+    q = interview.find_question(opp, rec, req.question_id)
+    if q is None:
+        raise HTTPException(404, "unknown question for this opportunity")
+    base = interview.score_answer(q, req.answer)
+    return {"question_id": q["id"], "private": True, **interview.llm_feedback(q, req.answer, base), "ai_pending": False}
