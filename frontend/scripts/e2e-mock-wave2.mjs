@@ -134,7 +134,8 @@ try {
     await item.getByTestId('mi-answer').fill(answer)
     await item.getByTestId('mi-score').click()
     await item.getByTestId('mi-result').waitFor()
-    await page.waitForFunction(id => !document.querySelector(`[data-qid="${id}"] [data-testid="mi-score"]`)?.hasAttribute('disabled'), qid)
+    // phase 1 (rules score) is shown; explicitly wait for phase 2 (the AI-tip follow-up, a 400 ms mock round trip) to settle too
+    await page.waitForFunction(id => !document.querySelector(`[data-qid="${id}"] [data-testid="mi-score"]`)?.hasAttribute('disabled') && document.querySelector(`[data-qid="${id}"] [data-testid="mi-result"]`)?.getAttribute('data-ai-state') !== 'pending', qid)
     return Number(await item.getByTestId('mi-result').getAttribute('data-score'))
   }
   const weak = await scoreQ('q-motivation', WEAK)

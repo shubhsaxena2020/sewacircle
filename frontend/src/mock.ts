@@ -172,6 +172,7 @@ export async function mockHandler(method: string, path: string, body: unknown): 
     cards.filter(c => ['draft', 'flagged'].includes(c.status)).forEach(c => log(c.status === 'flagged' ? 'flag' : 'draft', c, 'system'))
     return delay(cards.map(c => ({ ...c })), 900)
   }
+  if (path === '/evidence/draft/preview') return delay([mkCard('c1', 'v3', 'First-aid support', 5, 5, [], 'draft'), mkCard('c2', 'v6', 'Documentation', 8, 5, [], 'draft'), mkCard('c3', 'v2', 'Local-language liaison', 5, 5, [], 'draft')].map(c => ({ ...c, drafted_by: 'human' as const, summary: 'Quick read of the host notes by fixed rules (mock)' })), 60)   // not stored, no ledger entry
   if (path === '/evidence/cards') return cards
   const m = path.match(/^\/evidence\/(\w+)\/(confirm|correct|reject|request_revision)$/)
   if (m) {

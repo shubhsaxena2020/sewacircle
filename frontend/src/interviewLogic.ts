@@ -6,7 +6,7 @@ export type Bi = { en: string; hi: string }
 export type QSource = { kind: 'posting' | 'record'; field: string; ref: string | null; quote: string; label: Bi; fact_id?: string; hours?: number }
 export type IQuestion = { id: string; kind: string; text: Bi; source: QSource }
 export type IQuestions = { opportunity: { id: string; type: string; title: string }; questions: IQuestion[]; has_record: boolean; generated_by: 'rules' | 'rules+ai'; ai_source?: AiSource; private: boolean; note: Bi; rubric: { key: string; max: number; label: Bi }[] }
-export type IScore = { question_id: string; score: number; band: 'needs_work' | 'getting_there' | 'strong'; rubric: { key: string; score: number; max: number; label: Bi }[]; tips: Bi[]; words: number; feedback_by: 'rules' | 'rules+ai'; ai_source?: AiSource; model?: string | null; comment?: Bi | null; private: boolean }
+export type IScore = { question_id: string; score: number; band: 'needs_work' | 'getting_there' | 'strong'; rubric: { key: string; score: number; max: number; label: Bi }[]; tips: Bi[]; words: number; feedback_by: 'rules' | 'rules+ai'; ai_source?: AiSource; model?: string | null; comment?: Bi | null; private: boolean; ai_pending?: boolean }
 /** One run through all the questions. results is keyed by question id; answer is what was scored. */
 export type Attempt = { n: number; results: Record<string, { score: number; band: IScore['band']; tips: Bi[]; answer: string; comment?: Bi | null; ai_source?: AiSource }> }
 
@@ -25,6 +25,14 @@ export const practiseLabel = (type: string, lang: Lang): string => {
 }
 export const practiseLink = (oppId: string) => `/pathway?practise=${encodeURIComponent(oppId)}`
 export const practiseFrom = (search: string): string | null => new URLSearchParams(search).get('practise') || null
+
+// ---- two-phase score: the rules result first, the AI coach's tips after ----
+/** What a question's AI-tip line shows: nothing, "coming" (phase 1 said the coach was asked), or "did not answer" (phase 2 came back as rules). */
+export type AiTip = 'idle' | 'pending' | 'none'
+/** After phase 1 (rules score + rubric, shown at once): pending only when the server says the coach was asked. */
+export const aiAfterScore = (s: Pick<IScore, 'ai_pending'>): AiTip => s.ai_pending ? 'pending' : 'idle'
+/** After phase 2: the coach's tips replace the rules tips only when the model really answered (feedback_by rules+ai); otherwise say it did not. The label comes from ai_source, as before. */
+export const aiAfterCoach = (s: Pick<IScore, 'feedback_by'> | null): { tip: AiTip; merge: boolean } => s && s.feedback_by === 'rules+ai' ? { tip: 'idle', merge: true } : { tip: 'none', merge: false }
 
 // ---- speech: the mic only fills the textarea; typing always works ----
 export const SPEECH_LOCALES = { en: 'en-IN', hi: 'hi-IN' } as const
@@ -90,7 +98,7 @@ export const T = {
     micError: 'The microphone did not work. Type your answer instead.', from: 'From', fromPosting: 'the posting', fromRecord: 'your verified record', tips: 'How to improve', was: 'before', outOf: 'out of 100',
     progress: 'Your progress', change: 'change', needs_work: 'Needs work', getting_there: 'Getting there', strong: 'Strong', fromModel: 'Tips from the AI coach, score from the rules', fromModelSaved: 'Tips from the AI coach (saved earlier), score from the rules', basedOn: 'Questions made from this posting',
     aiSaved: 'Questions polished by AI (saved earlier)', ai: 'Questions polished by AI', rules: 'Questions made by fixed rules', yourRecord: 'Using your verified record', noRecord: 'You have no verified hours yet, so every question comes from the posting.', empty: 'Write or speak an answer first.',
-    rubricTitle: 'Score breakdown',
+    rubricTitle: 'Score breakdown', aiWait: 'AI coach tip coming… The score and these tips are from the rules for now.', aiNone: 'The AI coach did not answer this time. The tips above are from the rules.',
   },
   hi: {
     title: 'इंटरव्यू का अभ्यास', close: 'बंद करें', loading: 'आपके सवाल तैयार हो रहे हैं…', again: 'फिर से अभ्यास करें', score: 'मेरा उत्तर जाँचें', scoring: 'जाँच हो रही है…', attempt: 'प्रयास',
@@ -99,6 +107,6 @@ export const T = {
     micError: 'माइक काम नहीं कर रहा। कृपया उत्तर लिखें।', from: 'स्रोत', fromPosting: 'पोस्टिंग', fromRecord: 'आपका सत्यापित रिकॉर्ड', tips: 'कैसे सुधारें', was: 'पहले', outOf: '100 में से',
     progress: 'आपकी प्रगति', change: 'बदलाव', needs_work: 'और मेहनत चाहिए', getting_there: 'ठीक रास्ते पर', strong: 'मज़बूत', fromModel: 'सुझाव एआई कोच के, अंक नियमों से', fromModelSaved: 'एआई कोच के पहले सहेजे गए सुझाव, अंक नियमों से', basedOn: 'इस पोस्टिंग से बने सवाल',
     aiSaved: 'एआई से पहले निखारे गए (सहेजे) सवाल', ai: 'एआई से निखारे गए सवाल', rules: 'तय नियमों से बने सवाल', yourRecord: 'आपका सत्यापित रिकॉर्ड इस्तेमाल हुआ', noRecord: 'अभी आपके कोई सत्यापित घंटे नहीं हैं, इसलिए सभी सवाल पोस्टिंग से हैं।', empty: 'पहले उत्तर लिखें या बोलें।',
-    rubricTitle: 'अंकों का ब्योरा',
+    rubricTitle: 'अंकों का ब्योरा', aiWait: 'एआई कोच का सुझाव आ रहा है… अभी अंक और ये सुझाव नियमों से हैं।', aiNone: 'इस बार एआई कोच जवाब नहीं दे सका। ऊपर के सुझाव नियमों से हैं।',
   },
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { errText, portal } from './portalApi'
-import { appendTranscript, bandOf, deltaFor, history, loadAttempts, MAX_ANSWER_CHARS, practiseAgain, progress, recordResult, saveAttempts, signed, speechLocaleFor, SPEECH_LOCALES, T, type Attempt, type IQuestions, type IScore, type Lang } from './interviewLogic'
+import { aiAfterCoach, aiAfterScore, appendTranscript, bandOf, deltaFor, history, loadAttempts, MAX_ANSWER_CHARS, practiseAgain, progress, recordResult, saveAttempts, signed, speechLocaleFor, SPEECH_LOCALES, T, type Attempt, type IQuestions, type IScore, type Lang } from './interviewLogic'
 import './interview.css'
 
 type Props = { youthId: string; oppId: string; lang: Lang; onClose: () => void }
@@ -18,6 +18,10 @@ export default function InterviewPractice({ youthId, oppId, lang, onClose }: Pro
   const [answers, setAnswers] = useState<Record<string, string>>(() => { const a = loadAttempts(youthId, oppId); return Object.fromEntries(Object.entries(a[a.length - 1].results).map(([q, r]) => [q, r.answer])) })
   const [full, setFull] = useState<Record<string, IScore>>({})
   const [busy, setBusy] = useState<string | null>(null)
+  const [ai, setAi] = useState<Record<string, 'pending' | 'none'>>({})        // per question: the coach's tips are still coming, or it did not answer
+  const aiSeq = useRef<Record<string, number>>({})
+  const aiCount = useRef(0)                                                  // never reset, so a stale answer can not match a later request
+  const alive = useRef(true)
   const [listening, setListening] = useState<string | null>(null)
   const [micErr, setMicErr] = useState('')
   const [locale, setLocale] = useState<string>(speechLocaleFor(lang))
@@ -30,14 +34,30 @@ export default function InterviewPractice({ youthId, oppId, lang, onClose }: Pro
   useEffect(() => { root.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }) }, [oppId])
   useEffect(() => saveAttempts(youthId, oppId, attempts), [youthId, oppId, attempts])
   useEffect(() => () => { try { rec.current?.stop() } catch { /* already stopped */ } }, [])
+  useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
 
+  // Two phases: the rules score and rubric show at once; the AI coach's tips are fetched next and replace the rules tips when they arrive.
+  // aiSeq makes a late answer harmless: it is dropped if the same question was scored again, "Practise again" was pressed, or the panel closed.
+  const askCoach = async (qid: string, answer: string, seq: number) => {
+    const current = () => alive.current && aiSeq.current[qid] === seq
+    try {
+      const s = await portal.interviewScoreAi(youthId, oppId, qid, answer, lang)
+      if (!current()) return
+      const { tip, merge } = aiAfterCoach(s)
+      if (merge) { setFull(f => ({ ...f, [qid]: s })); setAttempts(a => recordResult(a, qid, answer, s)) }
+      setAi(a => { const { [qid]: _gone, ...rest } = a; return tip === 'none' ? { ...rest, [qid]: tip } : rest })
+    } catch { if (current()) setAi(a => ({ ...a, [qid]: aiAfterCoach(null).tip as 'none' })) }
+  }
   const score = async (qid: string) => {
     const answer = (answers[qid] ?? '').trim()
     if (!answer) { setErr(t.empty); return }
     setBusy(qid); setErr('')
+    const seq = aiSeq.current[qid] = ++aiCount.current
+    setAi(a => { const { [qid]: _gone, ...rest } = a; return rest })
     try {
       const s = await portal.interviewScore(youthId, oppId, qid, answer, lang)
       setFull(f => ({ ...f, [qid]: s })); setAttempts(a => recordResult(a, qid, answer, s))
+      if (aiAfterScore(s) === 'pending') { setAi(a => ({ ...a, [qid]: 'pending' })); void askCoach(qid, answer, seq) }
     } catch (e) { setErr(errText(e)) } finally { setBusy(null) }
   }
   const startMic = (qid: string) => {
@@ -53,7 +73,7 @@ export default function InterviewPractice({ youthId, oppId, lang, onClose }: Pro
     } catch { setListening(null); setMicErr(t.micError) }
   }
   const stopMic = () => { try { rec.current?.stop() } catch { /* already stopped */ } setListening(null) }
-  const again = () => { stopMic(); setAttempts(practiseAgain); setAnswers({}); setFull({}); setErr('') }
+  const again = () => { stopMic(); setAttempts(practiseAgain); setAnswers({}); setFull({}); setErr(''); aiSeq.current = {}; setAi({}) }
 
   const prog = progress(attempts)
   const scored = Object.keys(cur.results).length
@@ -83,12 +103,14 @@ export default function InterviewPractice({ youthId, oppId, lang, onClose }: Pro
             {speech && (listening === q.id ? <button type="button" className="btn ghost" data-testid="mi-stop" onClick={stopMic}>{t.stop}</button> : <button type="button" className="btn ghost" data-testid="mi-mic" onClick={() => startMic(q.id)} disabled={listening !== null}>🎤 {t.mic}</button>)}
             <button type="button" className="btn" data-testid="mi-score" onClick={() => score(q.id)} disabled={busy !== null}>{busy === q.id ? t.scoring : t.score}</button>
           </div>
-          {res && <div className={`mi-result band-${res.band}`} data-testid="mi-result" data-score={res.score} data-band={res.band}>
+          {res && <div className={`mi-result band-${res.band}`} data-testid="mi-result" data-score={res.score} data-band={res.band} data-ai-state={ai[q.id] ?? 'idle'}>
             <p className="mi-score"><b data-testid="mi-score-value">{res.score}</b> <small>{t.outOf}</small> · <span className="mi-band">{t[bandOf(res.score)]}</span>
               {d !== null && <span className="mi-delta" data-testid="mi-delta" data-delta={d}> · {signed(d)} {t.was}: {h[h.length - 2].score}</span>}</p>
             {f && <ul className="mi-rubric" aria-label={t.rubricTitle}>{f.rubric.map(r => <li key={r.key}><span>{r.label[lang]}</span><i className="mi-meter"><i style={{ width: `${(r.score / r.max) * 100}%` }} /></i><b>{r.score}/{r.max}</b></li>)}</ul>}
             <h4>{t.tips}</h4>
             <ul className="mi-tips" data-testid="mi-tips">{res.tips.map((x, i) => <li key={i}>{x[lang]}</li>)}</ul>
+            {ai[q.id] === 'pending' && <p className="small-caveat mi-ai-wait" role="status" data-testid="mi-ai-pending">{t.aiWait}</p>}
+            {ai[q.id] === 'none' && <p className="small-caveat" data-testid="mi-ai-none">{t.aiNone}</p>}
             {res.comment && <p className="small-caveat" data-testid="mi-comment" data-ai-source={res.ai_source ?? 'rules'}>{res.comment[lang]} · {res.ai_source === 'saved' ? t.fromModelSaved : t.fromModel}</p>}
           </div>}
         </li>

@@ -109,6 +109,7 @@ function useConsoleModel() {
   const [notes, setNotes] = useState("");
   const [hours, setHours] = useState<Record<string, number>>({});
   const [cards, setCards] = useState<ContributionCard[]>([]);
+  const [preview, setPreview] = useState<ContributionCard[]>([]);   // phase 1 of the draft: rules read of the notes, shown while the model drafts
   const [ledger, setLedger] = useState<LedgerEntry[]>([]);
   const [verification, setVerification] = useState<LedgerVerification | null>(
     null,
@@ -296,12 +297,21 @@ function useConsoleModel() {
     setBusy(true);
     setError("");
     const version = planVersion.current;
+    let drafting = true;
+    setPreview([]);
+    if (!cards.some((c) => c.task_id === task.id)) {   // a first draft only: a re-draft already has real cards on screen
+      api.draftPreview(task, notes, rows, roster.assignments)
+        .then((p) => { if (drafting && version === planVersion.current) setPreview(p); })
+        .catch(() => { /* the preview is a convenience; the real draft decides success */ });
+    }
     try {
       const result = await api.draft(task, notes, rows, roster.assignments);
       if (version === planVersion.current) setCards(result);
     } catch (e) {
       setError(errorText(e));
     } finally {
+      drafting = false;
+      setPreview([]);
       setBusy(false);
     }
   }
@@ -437,6 +447,7 @@ function useConsoleModel() {
     doDrop,
     askWhy,
     draft,
+    preview,
     decide,
     refreshLedger,
     verify,
@@ -824,6 +835,7 @@ function EvidenceStep() {
     setHours,
     busy,
     draft,
+    preview,
     cards,
     task,
     volunteers,
@@ -889,6 +901,25 @@ function EvidenceStep() {
           {busy ? t("drafting") : t("draftCards")}
           <Sparkles size={17} />
         </button>
+        {busy && preview.length > 0 && (
+          <div className="draft-preview" data-testid="draft-preview" role="status">
+            <p className="small-caveat" data-testid="draft-preview-note">{t("draftPreviewNote")}</p>
+            <div className="cards-grid">
+              {preview.map((card) => (
+                <article key={card.id} className="preview-card" data-testid="preview-card">
+                  <div className="card-top"><span className="tag">{t("draftPreviewTag")}</span></div>
+                  <h3>{volunteers.find((v) => v.id === card.volunteer_id)?.display_name ?? card.volunteer_id}</h3>
+                  <p>{card.role}</p>
+                  <p>{card.summary}</p>
+                  <div className="card-hours">
+                    <span>{t("claimed")} <b>{formatNumber(card.claimed_hours, lang, 1)}</b></span>
+                    <span>{t("recorded")} <b>{card.recorded_hours == null ? "—" : formatNumber(card.recorded_hours, lang, 1)}</b></span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="cards-grid">
           {cards
             .filter((c) => c.task_id === task?.id)

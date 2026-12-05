@@ -45,7 +45,7 @@ function score(q: Q, answer: string): IScore {
   return { question_id: q.id, score: total, band: bandOf(total), rubric: (Object.keys(DIMS) as (keyof typeof DIMS)[]).map(k => ({ key: k, score: parts[k], max: DIMS[k][0], label: { en: DIMS[k][1], hi: DIMS[k][2] } })), tips: tips.slice(0, 3), words: n, feedback_by: 'rules', comment: null, private: true }
 }
 
-export function mockInterview(path: string, b: { youth_id?: string; opportunity_id?: string; question_id?: string; answer?: string }, ctx: MockInterviewCtx): IQuestions | IScore {
+export function mockInterview(path: string, b: { youth_id?: string; opportunity_id?: string; question_id?: string; answer?: string; defer_ai?: boolean }, ctx: MockInterviewCtx): IQuestions | IScore {
   if (!ctx.profile) throw new ApiError(404, 'no profile for this youth_id: upload a resume first')
   if (!ctx.opp) throw new ApiError(404, 'unknown opportunity')
   if (ctx.held) throw new ApiError(404, 'this posting is on hold for review')
@@ -54,5 +54,8 @@ export function mockInterview(path: string, b: { youth_id?: string; opportunity_
     rubric: (Object.keys(DIMS) as (keyof typeof DIMS)[]).map(k => ({ key: k, max: DIMS[k][0], label: { en: DIMS[k][1], hi: DIMS[k][2] } })) }
   const q = qs.find(x => x.id === b.question_id)
   if (!q) throw new ApiError(404, 'unknown question for this opportunity')
-  return score(q, b.answer ?? '')
+  // Same two phases as the real endpoints. The mock has no model, so phase 2 answers with the rules result (feedback_by "rules"): the UI shows
+  // "AI coach tip coming…" and then "did not answer", never a made-up AI tip.
+  const s = score(q, b.answer ?? '')
+  return b.defer_ai ? { ...s, ai_pending: (b.answer ?? '').trim().length > 0 } : s
 }

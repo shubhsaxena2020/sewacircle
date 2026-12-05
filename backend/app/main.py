@@ -545,6 +545,14 @@ class DraftReq(BaseModel):
     assignments: list[Assignment] = Field(default_factory=list)
 
 
+@app.post("/api/evidence/draft/preview", response_model=list[ContributionCard])
+def draft_preview(req: DraftReq, demo_role: str = Depends(_require_demo("draft_cards"))) -> Any:
+    """Phase 1 of 2 of the evidence draft: the local rules parser reads the notes (no model call, milliseconds) and the cards come back
+    marked ``drafted_by: "human"``. NOTHING is stored and no ledger entry is written: the host cannot decide on these. The browser shows them
+    as a preview while POST /api/evidence/draft (the model, which stores the real cards) is running."""
+    return _guard(lambda: llm_extract.draft_cards(req.task, req.host_notes, req.attendance_rows, req.assignments, use_ai=False))
+
+
 @app.post("/api/evidence/draft", response_model=list[ContributionCard])
 def draft(req: DraftReq, demo_role: str = Depends(_require_demo("draft_cards"))) -> Any:
     """Idempotent: card ids are deterministic; a card already decided by the host is never overwritten by a re-draft.
