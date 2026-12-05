@@ -1,0 +1,508 @@
+{
+ "label": "after",
+ "code_root": "sewacircle-latency",
+ "settle_ms": 15000,
+ "runs": [
+  {
+   "run": 1,
+   "health": {
+    "model": "cc/claude-sonnet-5-5",
+    "llm_mode": "live"
+   },
+   "evidence": {
+    "first_useful_ms": 168,
+    "ai_filled_ms": 4553,
+    "first_was_preview": true,
+    "label": "CONTRIBUTION CARD DRAFT"
+   },
+   "interview_open": [
+    {
+     "opp": "task-01",
+     "click_after_cards_ms": 263,
+     "open_ms": 8606,
+     "ai_source": "live"
+    },
+    {
+     "opp": "opp-ws-canva",
+     "click_after_cards_ms": 15028,
+     "open_ms": 324,
+     "ai_source": "live"
+    },
+    {
+     "opp": "opp-ws-resume",
+     "click_after_cards_ms": 37864,
+     "open_ms": 395,
+     "ai_source": "live"
+    }
+   ],
+   "interview_score": {
+    "first_useful_ms": 469,
+    "ai_filled_ms": 7304,
+    "score": "44",
+    "ai_comment_shown": true,
+    "ai_source": "live"
+   },
+   "api": [
+    {
+     "method": "GET",
+     "url": "/api/capabilities",
+     "ms": 85
+    },
+    {
+     "method": "GET",
+     "url": "/api/health",
+     "ms": 104
+    },
+    {
+     "method": "GET",
+     "url": "/api/health",
+     "ms": 172
+    },
+    {
+     "method": "GET",
+     "url": "/api/capabilities",
+     "ms": 193
+    },
+    {
+     "method": "GET",
+     "url": "/api/tasks",
+     "ms": 20
+    },
+    {
+     "method": "GET",
+     "url": "/api/capabilities",
+     "ms": 25
+    },
+    {
+     "method": "GET",
+     "url": "/api/evidence/cards",
+     "ms": 52
+    },
+    {
+     "method": "GET",
+     "url": "/api/volunteers",
+     "ms": 60
+    },
+    {
+     "method": "GET",
+     "url": "/api/tasks",
+     "ms": 60
+    },
+    {
+     "method": "GET",
+     "url": "/api/capabilities",
+     "ms": 61
+    },
+    {
+     "method": "GET",
+     "url": "/api/evidence/cards",
+     "ms": 87
+    },
+    {
+     "method": "GET",
+     "url": "/api/volunteers",
+     "ms": 87
+    },
+    {
+     "method": "GET",
+     "url": "/api/evidence/cards",
+     "ms": 17
+    },
+    {
+     "method": "POST",
+     "url": "/api/extract-roles",
+     "ms": 4164
+    },
+    {
+     "method": "POST",
+     "url": "/api/roster",
+     "ms": 44
+    },
+    {
+     "method": "POST",
+     "url": "/api/evidence/draft/preview",
+     "ms": 11
+    },
+    {
+     "method": "POST",
+     "url": "/api/evidence/draft",
+     "ms": 4332
+    },
+    {
+     "method": "GET",
+     "url": "/api/capabilities",
+     "ms": 26
+    },
+    {
+     "method": "GET",
+     "url": "/api/health",
+     "ms": 34
+    },
+    {
+     "method": "GET",
+     "url": "/api/capabilities",
+     "ms": 48
+    },
+    {
+     "method": "GET",
+     "url": "/api/health",
+     "ms": 64
+    },
+    {
+     "method": "GET",
+     "url": "/api/portal/profile",
+     "ms": 20
+    },
+    {
+     "method": "GET",
+     "url": "/api/portal/profile",
+     "ms": 70
+    },
+    {
+     "method": "GET",
+     "url": "/api/portal/opportunities",
+     "ms": 96
+    },
+    {
+     "method": "POST",
+     "url": "/api/portal/match",
+     "ms": 159
+    },
+    {
+     "method": "GET",
+     "url": "/api/portal/whatif/suggestions",
+     "ms": 162
+    },
+    {
+     "method": "GET",
+     "url": "/api/portal/record",
+     "ms": 161
+    },
+    {
+     "method": "POST",
+     "url": "/api/portal/match",
+     "ms": 133
+    },
+    {
+     "method": "GET",
+     "url": "/api/portal/opportunities",
+     "ms": 220
+    },
+    {
+     "method": "GET",
+     "url": "/api/portal/record",
+     "ms": 231
+    },
+    {
+     "method": "GET",
+     "url": "/api/portal/whatif/suggestions",
+     "ms": 275
+    },
+    {
+     "method": "GET",
+     "url": "/api/portal/opportunities",
+     "ms": 280
+    },
+    {
+     "method": "GET",
+     "url": "/api/portal/opportunities",
+     "ms": 491
+    },
+    {
+     "method": "GET",
+     "url": "/api/youth/applications",
+     "ms": 252
+    },
+    {
+     "method": "GET",
+     "url": "/api/portal/response-stats",
+     "ms": 252
+    },
+    {
+     "method": "GET",
+     "url": "/api/youth/applications",
+     "ms": 158
+    },
+    {
+     "method": "GET",
+     "url": "/api/portal/response-stats",
+     "ms": 158
+    },
+    {
+     "method": "POST",
+     "url": "/api/portal/interview/questions",
+     "ms": 7951
+    },
+    {
+     "method": "GET",
+     "url": "/api/health",
+     "ms": 17
+    },
+    {
+     "method": "POST",
+     "url": "/api/portal/interview/questions",
+     "ms": 13
+    },
+    {
+     "method": "POST",
+     "url": "/api/portal/interview/score",
+     "ms": 6
+    },
+    {
+     "method": "POST",
+     "url": "/api/portal/interview/score/ai",
+     "ms": 6850
+    },
+    {
+     "method": "GET",
+     "url": "/api/health",
+     "ms": 13
+    },
+    {
+     "method": "POST",
+     "url": "/api/portal/interview/questions",
+     "ms": 12
+    }
+   ],
+   "problems": []
+  },
+  {
+   "run": 2,
+   "health": {
+    "model": "cc/claude-sonnet-5-5",
+    "llm_mode": "live"
+   },
+   "evidence": {
+    "first_useful_ms": 228,
+    "ai_filled_ms": 5568,
+    "first_was_preview": true,
+    "label": "CONTRIBUTION CARD DRAFT"
+   },
+   "interview_open": [
+    {
+     "opp": "task-01",
+     "click_after_cards_ms": 184,
+     "open_ms": 7590,
+     "ai_source": "live"
+    },
+    {
+     "opp": "opp-ws-canva",
+     "click_after_cards_ms": 15049,
+     "open_ms": 463,
+     "ai_source": "live"
+    },
+    {
+     "opp": "opp-ws-resume",
+     "click_after_cards_ms": 39465,
+     "open_ms": 312,
+     "ai_source": "live"
+    }
+   ],
+   "interview_score": {
+    "first_useful_ms": 1020,
+    "ai_filled_ms": 8754,
+    "score": "44",
+    "ai_comment_shown": true,
+    "ai_source": "live"
+   },
+   "api": [
+    {
+     "method": "GET",
+     "url": "/api/capabilities",
+     "ms": 189
+    },
+    {
+     "method": "GET",
+     "url": "/api/health",
+     "ms": 201
+    },
+    {
+     "method": "GET",
+     "url": "/api/capabilities",
+     "ms": 356
+    },
+    {
+     "method": "GET",
+     "url": "/api/health",
+     "ms": 376
+    },
+    {
+     "method": "GET",
+     "url": "/api/capabilities",
+     "ms": 149
+    },
+    {
+     "method": "GET",
+     "url": "/api/tasks",
+     "ms": 150
+    },
+    {
+     "method": "GET",
+     "url": "/api/evidence/cards",
+     "ms": 206
+    },
+    {
+     "method": "GET",
+     "url": "/api/volunteers",
+     "ms": 208
+    },
+    {
+     "method": "GET",
+     "url": "/api/capabilities",
+     "ms": 205
+    },
+    {
+     "method": "GET",
+     "url": "/api/tasks",
+     "ms": 219
+    },
+    {
+     "method": "GET",
+     "url": "/api/evidence/cards",
+     "ms": 282
+    },
+    {
+     "method": "GET",
+     "url": "/api/volunteers",
+     "ms": 282
+    },
+    {
+     "method": "GET",
+     "url": "/api/evidence/cards",
+     "ms": 17
+    },
+    {
+     "method": "POST",
+     "url": "/api/extract-roles",
+     "ms": 5042
+    },
+    {
+     "method": "POST",
+     "url": "/api/roster",
+     "ms": 87
+    },
+    {
+     "method": "POST",
+     "url": "/api/evidence/draft/preview",
+     "ms": 48
+    },
+    {
+     "method": "POST",
+     "url": "/api/evidence/draft",
+     "ms": 5346
+    },
+    {
+     "method": "GET",
+     "url": "/api/capabilities",
+     "ms": 23
+    },
+    {
+     "method": "GET",
+     "url": "/api/health",
+     "ms": 27
+    },
+    {
+     "method": "GET",
+     "url": "/api/capabilities",
+     "ms": 38
+    },
+    {
+     "method": "GET",
+     "url": "/api/health",
+     "ms": 55
+    },
+    {
+     "method": "GET",
+     "url": "/api/portal/profile",
+     "ms": 45
+    },
+    {
+     "method": "GET",
+     "url": "/api/portal/profile",
+     "ms": 45
+    },
+    {
+     "method": "GET",
+     "url": "/api/portal/opportunities",
+     "ms": 98
+    },
+    {
+     "method": "GET",
+     "url": "/api/portal/opportunities",
+     "ms": 97
+    },
+    {
+     "method": "GET",
+     "url": "/api/portal/opportunities",
+     "ms": 138
+    },
+    {
+     "method": "POST",
+     "url": "/api/portal/match",
+     "ms": 139
+    },
+    {
+     "method": "GET",
+     "url": "/api/portal/whatif/suggestions",
+     "ms": 150
+    },
+    {
+     "method": "GET",
+     "url": "/api/portal/record",
+     "ms": 151
+    },
+    {
+     "method": "GET",
+     "url": "/api/portal/whatif/suggestions",
+     "ms": 444
+    },
+    {
+     "method": "GET",
+     "url": "/api/portal/response-stats",
+     "ms": 287
+    },
+    {
+     "method": "GET",
+     "url": "/api/youth/applications",
+     "ms": 287
+    },
+    {
+     "method": "POST",
+     "url": "/api/portal/interview/questions",
+     "ms": 7114
+    },
+    {
+     "method": "GET",
+     "url": "/api/health",
+     "ms": 12
+    },
+    {
+     "method": "POST",
+     "url": "/api/portal/interview/questions",
+     "ms": 65
+    },
+    {
+     "method": "POST",
+     "url": "/api/portal/interview/score",
+     "ms": 5
+    },
+    {
+     "method": "POST",
+     "url": "/api/portal/interview/score/ai",
+     "ms": 7755
+    },
+    {
+     "method": "GET",
+     "url": "/api/health",
+     "ms": 15
+    },
+    {
+     "method": "POST",
+     "url": "/api/portal/interview/questions",
+     "ms": 16
+    }
+   ],
+   "problems": []
+  }
+ ]
+}

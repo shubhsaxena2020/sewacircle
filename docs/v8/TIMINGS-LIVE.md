@@ -113,3 +113,27 @@ An earlier first live run (same script, cache not warmed) stopped being usable a
 - The live run re-called the model for two inputs whose committed cache entries exist (Hindi-sample extract, scam self-test). The answers were not byte-identical to the committed recording (git showed both files modified), so what appears on stage from the cache can differ in wording from a fresh live answer. I restored both tracked files and deleted the new ignored cache files; `git status` is clean for `backend/data`.
 - Wave-2 steps (voice, interview, schemes, team-up) are timed because the stage path may include them, but the demo script does not currently mention them. The resume parse and agent tailoring have no model call on the default code paths, so the demo script's "LLM parse is LIVE" and "LLM tailoring is LIVE" lines do not match what runs by default.
 - All data is synthetic. The 8 team-up applicants and the Hinglish and interview text were written for this run.
+
+---
+
+## 2026-12-05 update: before/after of the three slow AI steps (branch `perf/stage-latency`)
+
+**Mode: LIVE.** Real model through 9Router (`/api/health`: model `cc/claude-sonnet-5-5`, `llm_mode: live`), real backend and vite dev server, no `?mock=1`, headless Chromium 1440x900 on the GPU. Script: `docs/v8/dryrun/latency3.mjs` (starts a fresh backend and vite for every run, so server-side precomputed answers cannot carry over). Raw: `dryrun/timings-latency-before.json` (code at main 090c305) and `dryrun/timings-latency-after.json` (this branch). n=2 runs each. Seconds, from the click until the element is on screen; the old table above is from an earlier session and is left untouched.
+
+Two times per step: **first useful content** (something the user can read and act on) and **AI part filled** (the model's answer is on screen). The "before" code has no two-phase UI, so both are the same moment.
+
+| Step | before: first useful / AI filled (run 1, run 2) | after: first useful (run 1, run 2) | after: AI filled (run 1, run 2) |
+|---|---|---|---|
+| Evidence, Draft contribution cards | 8.3 / 8.3 s, 5.1 / 5.1 s | 0.17 s, 0.23 s (rules preview, not saved) | 4.6 s, 5.6 s |
+| Interview open, 1st card, clicked 0.2 s after the cards appeared | 9.7 s, 8.2 s | 8.6 s, 7.6 s (no gain) | same |
+| Interview open, 2nd card, clicked 15.0 s after the cards appeared | 7.2 s, 6.6 s | 0.32 s, 0.46 s | same |
+| Interview open, 3rd card, clicked 38 to 45 s after the cards appeared | 8.1 s, 7.1 s | 0.40 s, 0.31 s | same |
+| Interview score | 7.6 / 7.4 s, 7.6 / 7.1 s | 0.47 s, 1.02 s (rules score and rubric) | 7.3 s, 8.8 s |
+
+Server-side API times from the same runs: `interview/questions` before 6.3 to 9.1 s; after 0.01 to 0.07 s when precomputed (the 1st-card open took 7.1 to 8.0 s). `interview/score` before 7.0 to 7.3 s; after phase 1 5 to 6 ms, then `score/ai` 6.9 to 7.8 s. `evidence/draft/preview` 11 and 48 ms; `evidence/draft` 4.3 to 5.3 s (after) vs 4.6 to 7.9 s (before).
+
+What this shows, and does not show:
+- Interview open is instant only when the user opens a card some seconds after the pathway page loaded. The precompute needs one model call (about 6.5 to 8 s) and runs after `/api/portal/match` returns. Opened immediately, the open waits for that same call, so it is no faster (measured: no gain). In the stage flow there is a profile, voice and what-if step between the pathway load and the interview, which is the case the 15 s and 38 to 45 s rows represent; this is a property of the scripted gap, not a guarantee.
+- The interview score and the evidence draft are not faster to complete: the AI part still takes the same model time. What changed is that readable content (rules score, rubric and tips; rules-read preview cards) appears first and the UI says plainly that the AI part is coming.
+- Labels after the change (read from the page): interview questions `ai_source = live`, coach comment `ai_source = live`, evidence cards "CONTRIBUTION CARD DRAFT". The preview cards are tagged "Rules preview", are not stored, and have no confirm button.
+- n=2 per variant; the model's own time varies by 1 to 3 s between runs (before open: 6.6 to 9.7 s). One machine, one network, dev build. The CPU was not below 55% for every run, so absolute numbers may be a little inflated.
