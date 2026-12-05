@@ -7,6 +7,13 @@ export const isNetworkError = (e: unknown): boolean => e instanceof TypeError
 export const errorText = (e: unknown, unreachable: string): string =>
   isNetworkError(e) ? unreachable : e instanceof Error ? e.message : String(e)
 
+/** Friendly "server not reachable" line in the language the visitor picked (stored by the language switch). */
+export const unreachableText = (): string => {
+  let lang = 'en'
+  try { lang = localStorage.getItem('sewa-lang') ?? 'en' } catch { /* no storage */ }
+  return lang === 'hi' ? 'बैकएंड से संपर्क नहीं हो पाया। जाँचें कि वह चल रहा है, फिर दोबारा कोशिश करें।' : 'Cannot reach the SevaSetu backend. Check that it is running, then try again.'
+}
+
 /** The youth form's age bounds (the same as the input's min/max). */
 export const AGE_MIN = 14
 export const AGE_MAX = 35

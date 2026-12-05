@@ -1,6 +1,7 @@
 // Every call of the SevaSetu Pathway frontend. Real endpoints: /api/portal/* and /api/agent/*. In ?mock=1 mode everything is served by mockPortal.ts.
 import { ApiError, MOCK } from './api'
 import { dedupeInflight } from './inflight'
+import { isNetworkError, unreachableText } from './netError'
 import { announceRoleDenied } from './roleDenied'
 import { mockPortalHandler } from './mockPortal'
 import { buildOppQuery, toMatchFilters, type PathwayFilters } from './pathwayLogic'
@@ -125,4 +126,4 @@ export async function passportById(id: string): Promise<{ passport: Passport; ra
   return { passport: JSON.parse(raw) as Passport, raw }
 }
 
-export const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
+export const errText = (e: unknown) => (isNetworkError(e) ? unreachableText() : e instanceof Error ? e.message : String(e))
