@@ -97,7 +97,7 @@ On blind set 3, the hybrid scored P 0.938 / R 1.0, but **rules alone had recall 
    Pass: `"scam_check": "rules + AI check"`, `"held": true`, and an `ai_review` with a `model` and a `reason`.
    Fail: `"rules-only check"` means no model answered. Fix the key, mode or network, or say "rules-only" on stage and quote the rules-only row.
 4. Open Organiser -> Trust. The held posting shows "rules + AI check · <model> · AI NN%". If the fallback happened, the badge says "rules-only check".
-5. Clear the self-test: `curl.exe -s -X POST http://127.0.0.1:8010/api/demo/reset`. This also clears issued passports, so do it **before** the phone QR test.
+5. Clear the self-test: `curl.exe -s -X POST http://127.0.0.1:8010/api/demo/reset`. This also clears issued passports, so do it **before** the phone QR test. **On a `-Lan` or `-Stage` run reset is locked:** the script gives the backend a random operator token for that run (other devices on the Wi-Fi cannot reset the demo, and the `X-Demo-Role` header does not unlock it). `-Stage` already resets at the end of its checks. To reset by hand on a LAN run, set `$env:SEWA_OPERATOR_TOKEN = '<any long value>'` before starting and add `-H "X-Operator-Token: <same value>"` to the curl.
 
 ## Live vs saved AI answers
 Every AI label follows where the answer came from (`meta["cached"]` in `llm/client.py`), not the env mode. If a judge asks "is this live?", the screen answers for you. Each API response also carries `ai_source` (`live`, `saved` or `rules`) plus the model name.
