@@ -39,3 +39,9 @@ def test_condition_a_three_dev_profiles_has_no_fabrication():
     out = res["dev"].out(include_examples=True)
     assert out["lines"] > 0 and out["fabricated_lines"] == 0 and not out.get("examples")
     json.dumps(out)
+
+
+def test_harness_unpacks_llm_body_pair():
+    """tailor._llm_body returns (body, ai_source); the harness must unpack it (it crashed on the first live run with a new model)."""
+    import inspect
+    assert "body, _src = T._llm_body(" in inspect.getsource(R.run_llm)

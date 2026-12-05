@@ -312,7 +312,7 @@ def run_llm(subset, prepared, by_opp, terms, log: LLMLog):
                 facts = [fdict(f) for f in allf]
                 fb = {f["id"]: f for f in facts}
                 try:
-                    body = T._llm_body(opp, allf)                         # condition B: shipped prompt, before the gate
+                    body, _src = T._llm_body(opp, allf)                         # condition B: shipped prompt, before the gate
                     tr = T.tailor(prof, opp, vf, use_llm=True, passport=("SP-EVAL", rec.hours))
                     if tr.model != "llm":
                         raise RuntimeError("tailor fell back to rules")
