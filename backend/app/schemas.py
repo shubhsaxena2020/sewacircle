@@ -381,6 +381,7 @@ class RosterResult(BaseModel):
     recruit_requests: list[RecruitRequest] = Field(default_factory=list)
     display: Optional[RosterDisplay] = None   # localized verdict/explanations for POST /api/roster
     ready: Optional[bool] = None    # True only if every must slot is filled AND any single dropout leaves them coverable
+    undecided: bool = False         # solver hit its time limit with no solution (CP-SAT UNKNOWN): not proven infeasible; ready stays None
     synthetic: bool = True
 
 

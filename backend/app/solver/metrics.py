@@ -117,9 +117,15 @@ def _rescue_matches(slots: list[tuple[str, int]], pool: list[Volunteer], roles_b
     """True iff every slot can be matched to a distinct eligible pool volunteer (Kuhn's algorithm)."""
     if not slots:
         return True
-    adjacency: dict[str, list[tuple[str, int]]] = {
+    return _rescue_from_adj(slots, {
         v.id: [s for s in slots if is_eligible(v, roles_by_id[s[0]], task)] for v in pool
-    }
+    })
+
+
+def _rescue_from_adj(slots: list[tuple[str, int]], adjacency: dict[str, list[tuple[str, int]]]) -> bool:
+    """Kuhn's matching over a precomputed volunteer -> eligible-slots adjacency (same result as _rescue_matches)."""
+    if not slots:
+        return True
 
     def augment(vid: str, seen: set[tuple[str, int]]) -> bool:
         for slot in adjacency[vid]:

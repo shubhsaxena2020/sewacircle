@@ -22,7 +22,20 @@ def _request(task: TaskSpec, role: RoleSpec, needed: int, reason: str, kind: str
                           blocked_by_names=list(blocked_by or []))
 
 
+UNDECIDED_REASON = ("Could not decide in time: the planner stopped at its time limit before finding a crew. This is not a "
+                    "verdict that the drive cannot run. Narrow the volunteer pool (for example only people who opted in) or try again.")
+
+
 def annotate(task: TaskSpec, volunteers: list[Volunteer], roster: RosterResult) -> RosterResult:
+    if roster.metrics.solver_status == "UNKNOWN":
+        # CP-SAT gave up at its time limit; that is not a proof the drive is infeasible, so do not say NOT READY.
+        roster.undecided = True
+        roster.ready = None
+        roster.recruit_requests = []
+        roster.unfilled_role_ids = []
+        roster.unfilled_slots = []
+        roster.explanations = [UNDECIDED_REASON]
+        return roster
     roles = {r.id: r for r in task.roles}
     by_id = {v.id: v for v in volunteers}
     requests: list[RecruitRequest] = []
