@@ -116,6 +116,23 @@ def _require_operator(request: Request) -> None:
         raise HTTPException(403, exc.message) from exc
 
 
+def _require_reset_token(request: Request) -> None:
+    """FastAPI dependency for POST /api/demo/reset: whenever an operator token is configured, reset needs it.
+
+    Red-team 77 (B5): outside public-demo mode the operator check above is a no-op and the demo role is only a header,
+    so anyone on the venue Wi-Fi could wipe the stage state. ``ops/start.ps1 -Lan`` / ``-Stage`` now generate a fresh
+    ``SEWA_OPERATOR_TOKEN`` for each run (unless one is set), so on a LAN run reset needs ``X-Operator-Token`` even
+    though the other routes stay open. With no token configured (local dev, the tests) nothing changes. In public-demo
+    mode ``_require_operator`` already enforces the token, so this adds nothing there.
+    """
+    if demo_mode.public_demo_enabled() or not demo_mode.operator_token():
+        return
+    values = [value for key, value in request.headers.items() if key.lower() == demo_mode.TOKEN_HEADER.lower()]
+    if len(values) != 1 or not demo_mode.token_matches(values[0]):
+        raise HTTPException(403, f"demo reset needs the {demo_mode.TOKEN_HEADER} header with this run's operator token "
+                                 "(ops/start.ps1 -Lan / -Stage sets one and uses it). The X-Demo-Role header does not grant it.")
+
+
 def _require_demo(action: str) -> Callable[[Request], str]:
     """FastAPI dependency: 403 unless the caller's demo role lists ``action``.
 
@@ -644,7 +661,7 @@ def draft(req: DraftReq, demo_role: str = Depends(_require_demo("draft_cards")))
     return _guard(run)
 
 
-@app.post("/api/demo/reset")
+@app.post("/api/demo/reset", dependencies=[Depends(_require_reset_token)])
 def demo_reset(demo_role: str = Depends(_require_demo("reset_demo"))) -> dict:
     """Start a clean demo: archive the current card store and ledger (renamed with a timestamp, never deleted).
     Destructive, so the capability matrix allows it for the organiser demo role only.

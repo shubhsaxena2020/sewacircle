@@ -50,6 +50,10 @@ if ($Lan) {
   $lanIp = Get-LanIPv4
   if (-not $lanIp) { Write-Host 'Could not find a Wi-Fi/hotspot IPv4 address with a default gateway. Join the Wi-Fi or hotspot first.'; exit 1 }
   $env:PUBLIC_BASE_URL = "http://${lanIp}:$sitePort"
+  # Anyone on the venue Wi-Fi can reach the backend through the site, and the demo role is only a header, so POST /api/demo/reset
+  # needs an operator token on a LAN run (backend: _require_reset_token). One random token per run, unless one is already set;
+  # the backend, prewarm.py and this script's own reset get it from the environment. It is never printed.
+  if (-not $env:SEWA_OPERATOR_TOKEN) { $env:SEWA_OPERATOR_TOKEN = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N') }
 }
 $py = Join-Path $root '.venv\Scripts\python.exe'
 Write-Host "Loaded from .env: $($loaded -join ', ')"
@@ -58,6 +62,7 @@ if ($Lan) {
   Write-Host ''
   Write-Host "  Phone URL: $($env:PUBLIC_BASE_URL)   (phone must be on the same Wi-Fi/hotspot)" -ForegroundColor Green
   Write-Host '  Windows Firewall may prompt once for node.exe / python.exe: click Allow (Private networks).'
+  Write-Host '  Demo reset is locked to this run''s operator token (other devices on the Wi-Fi cannot reset the demo). To reset by hand, set SEWA_OPERATOR_TOKEN yourself before starting and send it as the X-Operator-Token header.'
   Write-Host ''
 }
 foreach ($n in $stageNotes) { Write-Host "NOTE: $n" -ForegroundColor Yellow }

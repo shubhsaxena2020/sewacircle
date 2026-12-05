@@ -49,7 +49,7 @@ def test_happy_path_end_to_end(client):
     assert set(row["parts"]) == {"skills", "availability", "distance", "interests"} and row["reasons"] and "name" not in row
     assert r.json()["weights"]["skills"] == 40
     # organiser decides, youth confirms, host marks attendance and confirms
-    d = client.post(f"/api/applications/{aid}/decide", json={"decision": "in_crew", "reason": "great fit"}, headers=ORG)
+    d = client.post(f"/api/applications/{aid}/decide", json={"decision": "in_crew", "reason": "great fit", "host_checked": True}, headers=ORG)
     assert d.status_code == 200 and d.json()["status"] == "in_crew"
     c = client.post(f"/api/youth/applications/{aid}/confirm", json={"youth_id": "demo-youth-1"})
     assert c.status_code == 200 and c.json()["status"] == "confirmed"
@@ -177,7 +177,7 @@ def test_withdraw_and_ownership(client):
 def test_withdraw_not_allowed_after_attended(client):
     aid = _one(client)["id"]
     client.get("/api/drive/task-01/applicants", headers=ORG)
-    client.post(f"/api/applications/{aid}/decide", json={"decision": "standby"}, headers=ORG)
+    client.post(f"/api/applications/{aid}/decide", json={"decision": "standby", "host_checked": True}, headers=ORG)
     client.post(f"/api/youth/applications/{aid}/confirm", json={"youth_id": "demo-youth-1"})
     client.post(f"/api/applications/{aid}/attended", json={}, headers=HOST)
     assert client.post(f"/api/youth/applications/{aid}/withdraw", json={"youth_id": "demo-youth-1"}).status_code == 409

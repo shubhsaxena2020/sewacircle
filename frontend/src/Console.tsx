@@ -240,7 +240,10 @@ function useConsoleModel() {
         const v = aiOfflineView(e, lang);   // a friendly line; the raw text goes in a closed "Technical details"
         setError(v.text, v.technical, v.title);
       } else setError(errorText(e));
-      setRoles(site?.roles ?? []);
+      // No AI answer: never show the drive's preset roles as if the AI had drafted them (red-team 77, bug 1).
+      // Clear any earlier extraction and give one blank row for manual entry.
+      setExtraction(null);
+      setRoles([blankRole()]);
       setStep("roles");
     } finally {
       setBusy(false);
@@ -420,6 +423,7 @@ function useConsoleModel() {
     brief,
     setBrief,
     extraction,
+    setExtraction,
     roles,
     setRoles,
     options,
@@ -613,6 +617,7 @@ function TaskStep() {
     setBrief,
     busy,
     extract,
+    setExtraction,
     setRoles,
     setStep,
   } = useConsoleView();
@@ -680,6 +685,7 @@ function TaskStep() {
         <button
           className="text-button"
           onClick={() => {
+            setExtraction(null);   // manual roles carry no AI draft label, source phrase or confidence
             setRoles(site?.roles ?? [blankRole()]);
             setStep("roles");
           }}
@@ -698,8 +704,8 @@ function RolesStep() {
     <section className="work-panel">
       <div className="panel-title">
         <span className="kicker">{t("roles")}</span>
-        <h2>{t("rolesTitle")}</h2>
-        <p>{t("rolesSub")}</p>
+        <h2 data-testid="roles-title">{t(extraction ? "rolesTitle" : "rolesManualTitle")}</h2>
+        <p>{t(extraction ? "rolesSub" : "rolesManualSub")}</p>
       </div>
       {extraction && (
         <div className="info-strip">
@@ -799,20 +805,22 @@ function RolesStep() {
                 </select>
               </label>
             </div>
-            <div className="role-source">
-              <span>{t("sourcePhrase")}</span>
-              <q>{r.evidence_span || "—"}</q>
-              <span className="confidence">
-                {t("confidence")}:{" "}
-                {t(
-                  r.confidence === "high"
-                    ? "confidenceHigh"
-                    : r.confidence === "medium"
-                      ? "confidenceMedium"
-                      : "confidenceLow",
-                )}
-              </span>
-            </div>
+            {extraction && (   /* source phrase and confidence exist only for AI-drafted roles */
+              <div className="role-source">
+                <span>{t("sourcePhrase")}</span>
+                <q>{r.evidence_span || "—"}</q>
+                <span className="confidence">
+                  {t("confidence")}:{" "}
+                  {t(
+                    r.confidence === "high"
+                      ? "confidenceHigh"
+                      : r.confidence === "medium"
+                        ? "confidenceMedium"
+                        : "confidenceLow",
+                  )}
+                </span>
+              </div>
+            )}
             <label className="check-row">
               <input
                 type="checkbox"
