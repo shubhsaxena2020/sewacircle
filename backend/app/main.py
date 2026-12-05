@@ -677,7 +677,12 @@ def demo_reset(demo_role: str = Depends(_require_demo("reset_demo"))) -> dict:
         archived = []
         for p in DATA_DIR.glob("*"):
             if p.is_file() and not p.name.startswith("archive-"):
-                p.rename(p.with_name(f"archive-{stamp}-{p.name}"))
+                # two resets in the same second (e.g. -Stage's own reset, then one by hand) must not collide:
+                # Windows refuses to rename onto an existing file, which answered 500
+                target, n = p.with_name(f"archive-{stamp}-{p.name}"), 1
+                while target.exists():
+                    target, n = p.with_name(f"archive-{stamp}-{n}-{p.name}"), n + 1
+                p.rename(target)
                 archived.append(p.name)
         S.cards = None
         S.ledger = None

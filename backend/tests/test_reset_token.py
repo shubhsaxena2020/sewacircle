@@ -64,3 +64,17 @@ def test_start_ps1_sets_a_per_run_token_on_lan_runs():
     lan = ps[ps.index("if ($Lan) {"):]
     assert "if (-not $env:SEWA_OPERATOR_TOKEN) { $env:SEWA_OPERATOR_TOKEN = [guid]::NewGuid()" in lan[:1500]
     assert "$hdr['X-Operator-Token'] = $env:SEWA_OPERATOR_TOKEN" in ps
+
+
+def test_three_resets_in_the_same_second_all_succeed_and_archive_every_file(client, tmp_path, monkeypatch):
+    """Found 5 Dec by the prewarm --reset run: a second reset within one second renamed onto the first reset's archive
+    name, which Windows refuses, so the API answered 500. -Stage resets last, so a reset by hand right after it hit this."""
+    import time
+    monkeypatch.setattr(time, "strftime", lambda *_a, **_k: "20261205-180000")   # freeze the stamp: same second
+    for i in range(3):
+        (tmp_path / "cards.json").write_text("{}", encoding="utf-8")
+        r = client.post("/api/demo/reset", headers=ORG)
+        assert r.status_code == 200, (i, r.text)
+        assert "cards.json" in r.json()["archived"]
+    archives = sorted(p.name for p in tmp_path.glob("archive-20261205-180000-*cards.json"))
+    assert len(archives) == 3, archives
