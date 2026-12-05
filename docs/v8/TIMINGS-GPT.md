@@ -38,7 +38,7 @@ Total 58.5 s machine-paced, 0 problems (no role banner, 404, raw "Failed to fetc
 
 Live model calls in the run (from `llm_usage.jsonl`, `docs/v8/gpt-walk/gpt-run1-llm_usage.jsonl`): `extract` 9.0 s (1360 in / 410 out tokens), `draft` 8.7 s (332 / 411), `portal_resume` 12.5 s (713 / 483). Only 3 live calls, because the other AI beats are cached or rules-only on this path.
 
-**Note A (unexplained, not verified).** The `extract` call (9.0 s) was logged before beat 1f's timer window, and 1f then showed "saved earlier" in 1.9 s. Beats 1d and 1e took 6.7 s and 6.9 s, far above the 0.5-1.6 s in `TIMINGS-LIVE.md`. My reading is that the first extract call was fired by an earlier step (1d/1e) and the 1f click hit that cached answer, but I did not trace the call chain, so treat this as a hypothesis. It does mean beats 1d/1e are slow on a cold cache, and that the "saved earlier" label can appear on a fresh run.
+**Note A (explained 6 Dec, see `docs/v8/AI-SOURCE-LABEL.md`).** The earlier call came from the story page `/`, which extracts the same Hindi sample brief on load (`frontend/src/Story.tsx`), not from beats 1d/1e; since that fix the badge on such a reuse reads "made a moment ago, reused". Original note, kept as written: The `extract` call (9.0 s) was logged before beat 1f's timer window, and 1f then showed "saved earlier" in 1.9 s. Beats 1d and 1e took 6.7 s and 6.9 s, far above the 0.5-1.6 s in `TIMINGS-LIVE.md`. My reading is that the first extract call was fired by an earlier step (1d/1e) and the 1f click hit that cached answer, but I did not trace the call chain, so treat this as a hypothesis. It does mean beats 1d/1e are slow on a cold cache, and that the "saved earlier" label can appear on a fresh run.
 
 ## Reference only: Claude numbers from an earlier, different harness
 `docs/v8/TIMINGS-LIVE.md` (main e73810b, `cc/claude-sonnet-5-5`, `live.mjs`, GPU Chromium, quieter machine) measured: Hindi extract 4.3 s, evidence draft 5.1 s, interview questions 7.2 s, interview feedback 8.3 s, scam post 3.1 s. That is **not** a same-run comparison with the table above; step boundaries and load differ. The GPT per-call latency (8.7-12.5 s) looks roughly 2x those Claude figures, but this is one sample and I cannot claim it. `docs/v8/OPENAI-PATH.md` separately reports 3-11 s per call through 9Router on GPT.
@@ -57,7 +57,7 @@ Live model calls in the run (from `llm_usage.jsonl`, `docs/v8/gpt-walk/gpt-run1-
 - Judging wording quality needs a side-by-side with Claude, which I did not get.
 
 ## Bugs found
-None in app code (nothing was changed). Observations only: (1) the unexplained "saved earlier" label on a first run with an empty cache (note A); (2) `ops/start.ps1` loads `.env`, but my runs bypassed it, so I could not confirm `-Stage` behaviour on GPT.
+None in app code (nothing was changed). Observations only: (1) the "saved earlier" label on a first run with an empty cache (note A; since explained and relabelled, `docs/v8/AI-SOURCE-LABEL.md`); (2) `ops/start.ps1` loads `.env`, but my runs bypassed it, so I could not confirm `-Stage` behaviour on GPT.
 
 ## Not run
 Second GPT run, both Claude runs, any median, wave-2 beats, `ops/start.ps1 -Stage`, phone/QR path, real `api.openai.com`.
