@@ -12,7 +12,7 @@ export function consentAction(state: GuardianConsentState): 'grant' | 'revoke' {
 /** Under-18 only: the guardian view and its link exist only for them. */
 export const isMinor = (age: number | null | undefined): boolean => typeof age === 'number' && age < 18
 
-export const STATUS_TONE: Record<GuardianItem['status'], 'ok' | 'wait' | 'stop'> = { sent: 'ok', queued: 'wait', waiting_consent: 'stop', next_run: 'wait', withdrawn: 'stop' }
+export const STATUS_TONE: Record<GuardianItem['status'], 'ok' | 'wait' | 'stop'> = { sent: 'ok', queued: 'wait', waiting_consent: 'stop', next_run: 'wait', withdrawn: 'stop', closed_deadline: 'stop', closed_full: 'stop' }
 
 const both = (en: string, hi: string): Bi => ({ en, hi })
 const MANDATE: GuardianSummary['mandate'] = {
@@ -39,6 +39,7 @@ const STATUS_TEXT: Record<GuardianItem['status'], Bi> = {
   waiting_consent: both('Waiting for guardian consent', 'अभिभावक की सहमति का इंतज़ार'),
   next_run: both('Consent given. The agent will line it up on its next run.', 'सहमति दी गई है। एजेंट अगली बार इसे तैयार करेगा।'),
   withdrawn: both('Withdrawn after it was sent', 'भेजने के बाद वापस ले लिया गया'),
+  closed_deadline: both('Closed: the deadline has passed', 'बंद: आवेदन की अंतिम तारीख निकल चुकी है'), closed_full: both('Closed: no seats left', 'बंद: कोई सीट नहीं बची'),
 }
 const ACTION: Record<Opportunity['type'], Bi> = {
   volunteer_drive: both('join a volunteer drive', 'स्वयंसेवक अभियान में शामिल होना'), workshop: both('attend a workshop', 'कार्यशाला में भाग लेना'),
@@ -64,17 +65,21 @@ function money(o: Opportunity, flagged = false): GuardianItem['money'] {
 }
 
 /** Mock of the backend summary. ``actions`` are this youth's own actions in order; ``log`` is the grant/revoke log, oldest first. */
-export function mockGuardianSummary(profile: Profile, actions: AgentAction[], opps: Opportunity[], orgName: (id: string) => string, log: { action: 'granted' | 'revoked'; at: string }[], held: ReadonlySet<string> = new Set()): GuardianSummary {
+export function mockGuardianSummary(profile: Profile, actions: AgentAction[], opps: Opportunity[], orgName: (id: string) => string, log: { action: 'granted' | 'revoked'; at: string }[], held: ReadonlySet<string> = new Set(), now?: string): GuardianSummary {
   const granted = profile.guardian_consent === true
   const state: GuardianConsentState = granted ? 'granted' : profile.guardian_consent === false && log.at(-1)?.action === 'revoked' ? 'revoked' : 'not_given'
   const withdrawnSent = new Set(actions.filter(a => a.approves && a.withdrawn).map(a => a.approves))
   const latest = new Map<string, AgentAction>()
   for (const a of actions) if (!a.withdrawn && !a.approves && (a.kind === 'queued_for_approval' || (a.kind === 'skipped' && a.reason === 'guardian consent needed'))) latest.set(a.opportunity_id, a)
+  const today = (now ?? actions.reduce((mx, a) => (a.at > mx ? a.at : mx), '')).slice(0, 10)   // one clock: the given time, else the last simulated run, never the wall clock
   const items: GuardianItem[] = []
   for (const [id, a] of latest) {
     const o = opps.find(x => x.id === id)
     if (!o || held.has(id) || o.hazardous || (o.type === 'job' && profile.age < 14)) continue
-    const status: GuardianItem['status'] = a.kind === 'skipped' ? (granted ? 'next_run' : 'waiting_consent') : a.approved ? (withdrawnSent.has(a.id) ? 'withdrawn' : 'sent') : granted ? 'queued' : 'waiting_consent'
+    const status: GuardianItem['status'] = a.approved ? (withdrawnSent.has(a.id) ? 'withdrawn' : 'sent')      // an already-sent line stays as it was
+      : o.deadline && today && o.deadline < today ? 'closed_deadline'      // same rules as match.py: past deadline / no seats left
+      : o.seats != null && o.seats_taken >= o.seats ? 'closed_full'
+      : a.kind === 'skipped' ? (granted ? 'next_run' : 'waiting_consent') : granted ? 'queued' : 'waiting_consent'
     const skills = cleanText(o.skills_required.join(', '))
     const mode = o.mode === 'onsite' ? 'yes' : o.mode === 'hybrid' ? 'partly' : 'no'
     items.push({

@@ -396,7 +396,8 @@ async function route(method: string, path: string, q: URLSearchParams, b: Body, 
     if (!text.trim()) throw new ApiError(422, 'the resume has no readable text')
     const parsed = parseResume(text), old = S.profiles[b.youth_id]
     S.profiles[b.youth_id] = { youth_id: b.youth_id, label: label(b.youth_id), age: b.age, district: b.district ?? '', lat: null, lon: null, education: b.education ?? 'none', domicile_up: true, skills: parsed.skills,
-      interests: b.interests ?? [], slots: b.slots ?? [], target_roles: old?.target_roles ?? [], resume_lines: parsed.lines, facts: parsed.facts, guardian_consent: b.guardian_consent ?? null }
+      interests: b.interests ?? [], slots: b.slots ?? [], target_roles: old?.target_roles ?? [], resume_lines: parsed.lines, facts: parsed.facts, guardian_consent: b.guardian_consent ?? old?.guardian_consent ?? null }   // an omitted value keeps the stored grant, like the backend
+    if (old && (old.guardian_consent === true) !== (S.profiles[b.youth_id].guardian_consent === true)) (S.consentLog[b.youth_id] ??= []).push({ action: S.profiles[b.youth_id].guardian_consent === true ? 'granted' : 'revoked', at: new Date().toISOString() })
     return delay(S.profiles[b.youth_id], 350)
   }
   if (path === '/portal/profile/voice/extract') return delay(mockVoiceExtract(String(b.text ?? ''), b.lang === 'hi' ? 'hi' : 'en'), 150)      // writes nothing
