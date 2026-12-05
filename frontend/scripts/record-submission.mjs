@@ -115,8 +115,8 @@ const archCard = () => `<style>${css}</style><div class="foot"><span class="draf
 <div class="col ai"><h3>LLM layer</h3><h4>this reads and drafts</h4><ul><li>Names, phone, email masked first</li><li>record / replay / live, answers cached on disk</li><li>Gateway model (cc/claude-sonnet-5-5) with fallbacks, or an OpenAI switch</li><li>Every AI step has a rules fallback</li></ul></div></div>
 <p class="note">State is in memory in one process. No real authentication, no database: stated limits, not hidden ones.</p>`
 const fabCard = () => `<style>${css}</style><div class="foot"><span class="draft">DRAFT for team review</span> · backend/eval/portal/results/tailor-2026-12-05.md</div><h2>Why the truth gate: lines with an invented fact</h2>
-<div class="cmp"><div class="box bad"><span>Naive AI rewrite prompt</span><b>32.0% / 37.4%</b><span>of lines (57/178 dev, 64/171 blind); every resume (12/12, 12/12)</span></div><div class="box good"><span>Rules path with the truth gate</span><b>0 / 0</b><span>of 157 dev lines and 80 blind lines</span></div></div>
-<ul class="cv"><li>12 + 12 resume and posting pairs, one model (Claude Sonnet 5.5), synthetic profiles. Zero means none in this sample, not none in general.</li><li>The naive rate is mostly generic-word embellishment; only a few invented numbers or names. The checker is rule-based and shares the notion of "claim" with the gate.</li><li>The gate also held 7 lines the checker finds traceable (false holds).</li><li>ATS keyword coverage did not improve on the synthetic set (0.139 to 0.139 dev). We do not claim an ATS gain.</li></ul>`
+<div class="cmp"><div class="box bad"><span>Naive AI rewrite prompt</span><b>32.0% / 37.4%</b><span>of lines (57/178 dev, 64/171 blind); every resume (12/12, 12/12)</span></div><div class="box good"><span>Rules path with the truth gate</span><b>0 / 0</b><span>of 157 dev lines and 80 blind lines (48 + 21 resumes)</span></div></div>
+<ul class="cv"><li>Naive rewrite: 12 + 12 resume and posting pairs, one model (Claude Sonnet 5.5). Gate path: 48 + 21 pairs. Synthetic profiles. Zero means none in this sample, not none in general.</li><li>The naive rate is mostly generic-word embellishment; only a few invented numbers or names. The checker is rule-based and shares the notion of "claim" with the gate.</li><li>The gate also held 7 lines the checker finds traceable (false holds).</li><li>ATS keyword coverage did not improve on the synthetic set (0.139 to 0.139 dev). We do not claim an ATS gain.</li></ul>`
 // Figures copied from backend/eval/scam/BLIND3_RESULT.md + BLIND4_RESULT.md (raw: blind3/4_score_output.txt) and worded as the deck (docs/pitch/SOURCES.md row 8).
 const scamCard = () => `<style>${css}</style><div class="foot"><span class="draft">DRAFT for team review</span> · backend/eval/scam/BLIND3_RESULT.md, BLIND4_RESULT.md</div><h2>Scam shield: two blind test sets</h2>
 <div class="cmp"><div class="box bad"><span>Rules alone</span><b>40% / 80%</b><span>of scams caught (6/15 on set 3, 12/15 on set 4)</span></div><div class="box good"><span>Rules plus AI, as the app runs</span><b>15/15 / 15/15</b><span>scams held on both sets</span></div></div>
@@ -163,14 +163,14 @@ await say('Deterministic engines decide: a CP-SAT solver picks the crew, rules c
 await say('The AI layer only reads and drafts. Personal details are masked before any model call, and every AI step has a rules fallback.', { screen: 'Architecture diagram' })
 await say('State is in memory and there is no real authentication: stated limits.', { screen: 'Architecture diagram' })
 await settle()   // keep the card on screen while this line is read (audit: it used to play over the Story page)
+await setCap('')   // no caption over the page change
 
 // ======================= BEAT 1: V0 core =======================
 await badge(true)
 await step('open / (Story)', async () => { await go('/'); await page.getByRole('heading', { level: 1 }).first().waitFor({ timeout: T }) })
 await wait(1500)
-const extract0 = [...aiLog].reverse().find(a => /extract-roles/.test(a.path))
-const briefNote = extract0 ? (extract0.ai_source === 'saved' || extract0.cached === true ? ' This sample brief is a saved model answer.' : extract0.ai_source === 'live' ? ' This brief was read by the model just now.' : '') : ''
-await say('AI reads the Hindi brief and proposes roles. Each role points at the words it came from.' + briefNote, { screen: 'Story page, section "brief": click a highlighted phrase' })
+await glide('#brief'); await wait(500)   // audit 5 Dec: the brief caption used to start over the 'Many said yes' section
+await say('AI reads the Hindi brief and proposes roles. Each role points at the words it came from.', { screen: 'Story page, section "brief": click a highlighted phrase' })
 await step('1a brief: click a phrase', async () => { await glide('#brief'); await wait(700); const ph = page.locator('.phrase').first(); if (await ph.count()) await ph.click() })
 await say('A solver, not the AI, picks the crew from people who opted in, weighing skills, availability and travel.', { screen: 'Section "crew": click Plan the crew' })
 await step('1b Plan the crew', async () => { await glide('#crew'); await wait(500); await page.getByRole('button', { name: 'Plan the crew' }).click(); await page.locator('#crew .meta').waitFor({ timeout: T }) })
@@ -236,7 +236,7 @@ await step('1i ledger verify', async () => {
 })
 
 // ======================= BEAT 2: pathway =======================
-await say('A young person uploads a resume. We list each fact we read, and selecting one shows the line it came from.', { screen: '/profile: age 19, Education + Health, Sat morning, upload resume' })
+await say('A young person uploads a resume. We list each fact we read from it.', { screen: '/profile: age 19, Education + Health, Sat morning, upload resume' })
 await step('2a profile + resume', async () => {
   await go('/profile')
   await page.locator('label.field', { hasText: 'Age' }).locator('input').fill('19')
@@ -298,7 +298,7 @@ if (hybrid) {   // the measured numbers go on screen as a card, so the caption o
 }
 
 // ======================= BEAT 4: passport =======================
-await say('The verified record becomes a signed passport with a QR. It carries only a pseudonymous label and the confirmed hours, never a name.', { screen: '/profile: Issue my passport' })
+await say('The verified record becomes a signed passport with a QR. It shows a pseudonym and the confirmed hours and work, never a name.', { screen: '/profile: Issue my passport' })
 let href = null
 await step('4a issue passport', async () => {
   await go('/profile'); await page.getByRole('button', { name: 'Issue my passport' }).click(); await page.getByTestId('passport-qr').waitFor({ timeout: T })
@@ -326,7 +326,7 @@ await step('5c tailored resume PASS', async () => {
 await settle()
 await badge(false)
 await showCard(fabCard)
-await say('A naive AI rewrite put an invented line in 32 percent of lines on dev and 37 percent on blind. The gate path had none in 157 and 80 lines. Zero means none in this sample: 12 plus 12 resumes, one model, synthetic. The gate also wrongly held 7 lines, and ATS keyword coverage did not improve.', { screen: 'Backup slide: fabrication contrast with caveats' })
+await say('A naive AI rewrite put an invented line in 32 percent of lines on dev and 37 percent on blind. The gate path had none in 157 and 80 lines, from 48 and 21 resumes. Zero means none in this sample; the naive rewrite used 12 plus 12 resumes and one model; all synthetic. The gate also wrongly held 7 lines, and ATS keyword coverage did not improve.', { screen: 'Backup slide: fabrication contrast with caveats' })
 
 // ======================= CLOSE =======================
 await showCard(closeCard)
