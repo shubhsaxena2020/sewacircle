@@ -53,6 +53,15 @@ def _cfg() -> dict[str, str]:
     }
 
 
+def _connect_timeout() -> float:
+    """Seconds to wait for the TCP connect (SEWA_LLM_CONNECT_TIMEOUT, default 5). Wi-Fi up but no internet drops packets, so the
+    old single 120 s timeout would hang every AI step for two minutes; reading the answer still gets 120 s."""
+    try:
+        return max(0.5, float(os.environ.get("SEWA_LLM_CONNECT_TIMEOUT", "5")))
+    except ValueError:
+        return 5.0
+
+
 def active_model() -> str:
     """Model name the app would call first (used by /api/health)."""
     return _cfg()["model"]
@@ -147,7 +156,7 @@ def complete_json(purpose: str, system: str, user: str, max_tokens: int = 3000, 
         for attempt in range(retries + 1):
             t0 = time.time()
             try:
-                r = httpx.post(f"{c['base']}/chat/completions", json=body, timeout=120,
+                r = httpx.post(f"{c['base']}/chat/completions", json=body, timeout=httpx.Timeout(120, connect=_connect_timeout()),
                                headers={"Authorization": f"Bearer {c['key']}"})
                 r.raise_for_status()
                 resp = r.json()
@@ -158,6 +167,10 @@ def complete_json(purpose: str, system: str, user: str, max_tokens: int = 3000, 
                 tin, tout = _usage_tokens(resp)
                 _log_usage(purpose, model, tin, tout, ms)
                 return parsed, {"cached": False, "model": model, "ms": ms, "purpose": purpose, "input_tokens": tin, "output_tokens": tout}
+            except (httpx.ConnectError, httpx.ConnectTimeout) as e:
+                # The endpoint itself is unreachable (offline, dead address). Every model shares it, so retrying or trying the
+                # next model only adds ~30 s before the honest rules fallback. Fail fast.
+                raise LLMError(f"model endpoint unreachable ({c['base']}): {e}") from e
             except Exception as e:  # noqa: BLE001
                 last = e
                 time.sleep(1.5 * (attempt + 1))

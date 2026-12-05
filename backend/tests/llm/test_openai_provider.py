@@ -72,7 +72,7 @@ def test_openai_request_shape_and_timeout(openai_env, monkeypatch):
     (call,) = calls
     assert call["url"] == "https://example.test/v1/chat/completions"
     assert call["headers"] == {"Authorization": "Bearer sk-test-not-real"}
-    assert call["timeout"] == 120
+    assert call["timeout"].read == 120 and call["timeout"].connect == 5   # read keeps 120 s; connect is bounded (offline drill)
     b = call["body"]
     assert b["model"] == "test-model" and b["max_completion_tokens"] == 1234 and b["stream"] is False
     assert "max_tokens" not in b and "temperature" not in b
