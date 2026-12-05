@@ -1,0 +1,699 @@
+{
+ "dead_model": "http://127.0.0.1:9",
+ "hard_ms": 20000,
+ "scenarios": [
+  {
+   "id": "A",
+   "title": "Model unreachable (record mode, dead model endpoint)",
+   "health": {
+    "model": "cc/claude-sonnet-5-5",
+    "llm_mode": "record"
+   },
+   "rows": [
+    {
+     "beat": "0 hook",
+     "step": "open / (Story)",
+     "status": "works",
+     "seconds": 1,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "1a brief",
+     "step": "click a highlighted phrase in the Hindi brief",
+     "status": "works",
+     "seconds": 0.4,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "1b-1e V0 story",
+     "step": "Plan the crew -> crew shown",
+     "status": "works",
+     "seconds": 1,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "1b-1e V0 story",
+     "step": "verdict section visible",
+     "status": "works",
+     "seconds": 2.6,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "1b-1e V0 story",
+     "step": "gap section: NOT READY + recruit request",
+     "status": "works",
+     "seconds": 5.2,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "1b-1e V0 story",
+     "step": "drop a volunteer -> result",
+     "status": "works",
+     "seconds": 8.1,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "1f console",
+     "step": "open /console",
+     "status": "works",
+     "seconds": 1.5,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "1f console",
+     "step": "Hindi sample -> Extract roles (sample brief, saved answer)",
+     "status": "works",
+     "seconds": 0.6,
+     "ai": true,
+     "label": "data-ai-source=saved; AI DRAFT Claude Sonnet 5.5 · AI model answer (saved earlier)",
+     "error": null
+    },
+    {
+     "beat": "1f console",
+     "step": "Build crew -> crew board",
+     "status": "works",
+     "seconds": 0.9,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "1g evidence",
+     "step": "Evidence tab -> Draft contribution cards (prepared notes)",
+     "status": "degraded",
+     "seconds": 3.3,
+     "ai": true,
+     "label": "drafted_by=human: fixed-rules parser, no model (4 cards)",
+     "error": null
+    },
+    {
+     "beat": "1h-1i confirm + ledger",
+     "step": "host role: Confirm first card",
+     "status": "works",
+     "seconds": 0.2,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "1h-1i confirm + ledger",
+     "step": "Ledger tab -> Verify hash chain -> \"Chain verified\"",
+     "status": "works",
+     "seconds": 0.7,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "1f NEW brief (not in the cache)",
+     "step": "type a NEW brief -> Extract roles: honest answer inside the limit",
+     "status": "degraded",
+     "seconds": 4.3,
+     "ai": true,
+     "label": "ERROR BOX: Request failed AI unavailable: model endpoint unreachable (http://127.0.0.1:9): [WinError 10061] No connection could be made because the target machine actively refused it Close",
+     "error": null
+    },
+    {
+     "beat": "1f NEW brief (not in the cache)",
+     "step": "NEW evidence notes -> Draft contribution cards falls back to the rules parser",
+     "status": "degraded",
+     "seconds": 5.1,
+     "ai": true,
+     "label": "drafted_by=human: fixed-rules parser, no model (4 cards)",
+     "error": null
+    },
+    {
+     "beat": "2a profile + resume",
+     "step": "open /profile, fill age and interests",
+     "status": "works",
+     "seconds": 0.9,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "2a profile + resume",
+     "step": "upload sample resume -> facts (rules parser; model refinement tried only when SEWA_PORTAL_LLM=1)",
+     "status": "works",
+     "seconds": 3,
+     "ai": false,
+     "label": "facts shown: 11",
+     "error": null
+    },
+    {
+     "beat": "x voice",
+     "step": "Hinglish \"Read my words\" -> chips",
+     "status": "degraded",
+     "seconds": 3.1,
+     "ai": true,
+     "label": "data-source=rules; Read by simple rules, no AI model. Every chip quotes your own words. Remove anything that is wrong, then confirm.; chips=4",
+     "error": null
+    },
+    {
+     "beat": "x voice",
+     "step": "voice: NEW words (not cached)",
+     "status": "degraded",
+     "seconds": 2.7,
+     "ai": true,
+     "label": "data-source=rules; Read by simple rules, no AI model. Every chip quotes your own words. Remove anything that is wrong, then confirm.; chips=2",
+     "error": null
+    },
+    {
+     "beat": "2b-2c pathway",
+     "step": "open /pathway: locked row visible",
+     "status": "works",
+     "seconds": 1.1,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "2b-2c pathway",
+     "step": "join a drive (gives the host form a drive to confirm hours against)",
+     "status": "works",
+     "seconds": 0.3,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "2b-2c pathway",
+     "step": "what-if: click first skill chip -> result",
+     "status": "works",
+     "seconds": 0.6,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "x interview",
+     "step": "Practise interview -> questions shown",
+     "status": "degraded",
+     "seconds": 3.1,
+     "ai": true,
+     "label": "Questions made from this posting · Questions made by fixed rules · You have no verified hours yet, so every question comes from the posting.",
+     "error": null
+    },
+    {
+     "beat": "x interview",
+     "step": "type an answer -> Score it -> rules score (+ tips only if a model answered)",
+     "status": "degraded",
+     "seconds": 0.1,
+     "ai": true,
+     "label": "score=40; model comment shown=false (rules score only)",
+     "error": null
+    },
+    {
+     "beat": "x interview",
+     "step": "close interview panel",
+     "status": "works",
+     "seconds": 0.1,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "2d-2e host confirm + unlock",
+     "step": "host confirms 14 h",
+     "status": "works",
+     "seconds": 1.1,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "2d-2e host confirm + unlock",
+     "step": "/pathway: fellowship unlocked",
+     "status": "works",
+     "seconds": 1,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "3 scam shield",
+     "step": "/post: the scam self-test posting (cached answer) -> held, with the AI check label",
+     "status": "degraded",
+     "seconds": 0.8,
+     "ai": true,
+     "label": "POST: scam_check=\"rules + AI check\" held=true scam_ai_source=saved",
+     "error": null
+    },
+    {
+     "beat": "3 scam shield",
+     "step": "/trust: held posting + check badge text",
+     "status": "degraded",
+     "seconds": 0.5,
+     "ai": true,
+     "label": "badge: rules-only check | rules-only check | rules + AI check · Claude Sonnet 5.5 · saved AI answer · AI 93%",
+     "error": null
+    },
+    {
+     "beat": "3 scam shield",
+     "step": "NEW obvious fee scam (not cached) -> rules hold it, label \"rules-only check\"",
+     "status": "degraded",
+     "seconds": 2.6,
+     "ai": true,
+     "label": "scam_check=\"rules-only check\" held=true scam_ai_source=rules (2580 ms)",
+     "error": null
+    },
+    {
+     "beat": "3 scam shield",
+     "step": "NEW subtle scam (not cached; rules alone miss it) -> NOT held, honestly labelled \"rules-only check\"",
+     "status": "degraded",
+     "seconds": 2.5,
+     "ai": true,
+     "label": "scam_check=\"rules-only check\" held=false scam_ai_source=rules (2514 ms)",
+     "error": null
+    },
+    {
+     "beat": "4 passport",
+     "step": "/profile: Issue my passport -> QR",
+     "status": "works",
+     "seconds": 1.1,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "4 passport",
+     "step": "open verify link -> Valid",
+     "status": "works",
+     "seconds": 1.1,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "5 agent",
+     "step": "open /agent, tick consent, save mandate",
+     "status": "works",
+     "seconds": 0.8,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "5 agent",
+     "step": "Run overnight -> digest",
+     "status": "works",
+     "seconds": 0.3,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "5 agent",
+     "step": "applied resume: Truth gate PASS + fact chip",
+     "status": "works",
+     "seconds": 0.1,
+     "ai": false,
+     "label": "Truth gate: PASS",
+     "error": null
+    },
+    {
+     "beat": "5 agent",
+     "step": "withdraw one application",
+     "status": "works",
+     "seconds": 0.3,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "6 close",
+     "step": "open /method",
+     "status": "works",
+     "seconds": 0.6,
+     "ai": false,
+     "label": null,
+     "error": null
+    }
+   ],
+   "external_requests": [],
+   "blocked_requests": [],
+   "problems": []
+  },
+  {
+   "id": "B",
+   "title": "No internet (replay mode, dead model endpoint, browser blocks every non-localhost request)",
+   "health": {
+    "model": "cc/claude-sonnet-5-5",
+    "llm_mode": "replay"
+   },
+   "rows": [
+    {
+     "beat": "0 hook",
+     "step": "open / (Story)",
+     "status": "works",
+     "seconds": 0.9,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "1a brief",
+     "step": "click a highlighted phrase in the Hindi brief",
+     "status": "works",
+     "seconds": 0.5,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "1b-1e V0 story",
+     "step": "Plan the crew -> crew shown",
+     "status": "works",
+     "seconds": 0.7,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "1b-1e V0 story",
+     "step": "verdict section visible",
+     "status": "works",
+     "seconds": 2.3,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "1b-1e V0 story",
+     "step": "gap section: NOT READY + recruit request",
+     "status": "works",
+     "seconds": 4.4,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "1b-1e V0 story",
+     "step": "drop a volunteer -> result",
+     "status": "works",
+     "seconds": 7.6,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "1f console",
+     "step": "open /console",
+     "status": "works",
+     "seconds": 1.1,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "1f console",
+     "step": "Hindi sample -> Extract roles (sample brief, saved answer)",
+     "status": "works",
+     "seconds": 0.6,
+     "ai": true,
+     "label": "data-ai-source=saved; AI DRAFT Claude Sonnet 5.5 · AI model answer (saved earlier)",
+     "error": null
+    },
+    {
+     "beat": "1f console",
+     "step": "Build crew -> crew board",
+     "status": "works",
+     "seconds": 0.4,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "1g evidence",
+     "step": "Evidence tab -> Draft contribution cards (prepared notes)",
+     "status": "degraded",
+     "seconds": 0.8,
+     "ai": true,
+     "label": "drafted_by=human: fixed-rules parser, no model (4 cards)",
+     "error": null
+    },
+    {
+     "beat": "1h-1i confirm + ledger",
+     "step": "host role: Confirm first card",
+     "status": "works",
+     "seconds": 0.2,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "1h-1i confirm + ledger",
+     "step": "Ledger tab -> Verify hash chain -> \"Chain verified\"",
+     "status": "works",
+     "seconds": 0.6,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "1f NEW brief (not in the cache)",
+     "step": "type a NEW brief -> Extract roles: honest answer inside the limit",
+     "status": "degraded",
+     "seconds": 1.4,
+     "ai": true,
+     "label": "ERROR BOX: Request failed AI unavailable: replay mode: cache miss for extract Close",
+     "error": null
+    },
+    {
+     "beat": "1f NEW brief (not in the cache)",
+     "step": "NEW evidence notes -> Draft contribution cards falls back to the rules parser",
+     "status": "degraded",
+     "seconds": 3.1,
+     "ai": true,
+     "label": "drafted_by=human: fixed-rules parser, no model (4 cards)",
+     "error": null
+    },
+    {
+     "beat": "2a profile + resume",
+     "step": "open /profile, fill age and interests",
+     "status": "works",
+     "seconds": 0.8,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "2a profile + resume",
+     "step": "upload sample resume -> facts (rules parser; model refinement tried only when SEWA_PORTAL_LLM=1)",
+     "status": "works",
+     "seconds": 0.2,
+     "ai": false,
+     "label": "facts shown: 11",
+     "error": null
+    },
+    {
+     "beat": "x voice",
+     "step": "Hinglish \"Read my words\" -> chips",
+     "status": "degraded",
+     "seconds": 0.3,
+     "ai": true,
+     "label": "data-source=rules; Read by simple rules, no AI model. Every chip quotes your own words. Remove anything that is wrong, then confirm.; chips=4",
+     "error": null
+    },
+    {
+     "beat": "x voice",
+     "step": "voice: NEW words (not cached)",
+     "status": "degraded",
+     "seconds": 0.4,
+     "ai": true,
+     "label": "data-source=rules; Read by simple rules, no AI model. Every chip quotes your own words. Remove anything that is wrong, then confirm.; chips=2",
+     "error": null
+    },
+    {
+     "beat": "2b-2c pathway",
+     "step": "open /pathway: locked row visible",
+     "status": "works",
+     "seconds": 1.1,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "2b-2c pathway",
+     "step": "join a drive (gives the host form a drive to confirm hours against)",
+     "status": "works",
+     "seconds": 0.3,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "2b-2c pathway",
+     "step": "what-if: click first skill chip -> result",
+     "status": "works",
+     "seconds": 0.5,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "x interview",
+     "step": "Practise interview -> questions shown",
+     "status": "degraded",
+     "seconds": 0.4,
+     "ai": true,
+     "label": "Questions made from this posting · Questions made by fixed rules · You have no verified hours yet, so every question comes from the posting.",
+     "error": null
+    },
+    {
+     "beat": "x interview",
+     "step": "type an answer -> Score it -> rules score (+ tips only if a model answered)",
+     "status": "degraded",
+     "seconds": 0.2,
+     "ai": true,
+     "label": "score=40; model comment shown=false (rules score only)",
+     "error": null
+    },
+    {
+     "beat": "x interview",
+     "step": "close interview panel",
+     "status": "works",
+     "seconds": 0.1,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "2d-2e host confirm + unlock",
+     "step": "host confirms 14 h",
+     "status": "works",
+     "seconds": 1.1,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "2d-2e host confirm + unlock",
+     "step": "/pathway: fellowship unlocked",
+     "status": "works",
+     "seconds": 1,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "3 scam shield",
+     "step": "/post: the scam self-test posting (cached answer) -> held, with the AI check label",
+     "status": "degraded",
+     "seconds": 0.8,
+     "ai": true,
+     "label": "POST: scam_check=\"rules + AI check\" held=true scam_ai_source=saved",
+     "error": null
+    },
+    {
+     "beat": "3 scam shield",
+     "step": "/trust: held posting + check badge text",
+     "status": "degraded",
+     "seconds": 0.5,
+     "ai": true,
+     "label": "badge: rules-only check | rules-only check | rules + AI check · Claude Sonnet 5.5 · saved AI answer · AI 93%",
+     "error": null
+    },
+    {
+     "beat": "3 scam shield",
+     "step": "NEW obvious fee scam (not cached) -> rules hold it, label \"rules-only check\"",
+     "status": "degraded",
+     "seconds": 0,
+     "ai": true,
+     "label": "scam_check=\"rules-only check\" held=true scam_ai_source=rules (21 ms)",
+     "error": null
+    },
+    {
+     "beat": "3 scam shield",
+     "step": "NEW subtle scam (not cached; rules alone miss it) -> NOT held, honestly labelled \"rules-only check\"",
+     "status": "degraded",
+     "seconds": 0,
+     "ai": true,
+     "label": "scam_check=\"rules-only check\" held=false scam_ai_source=rules (15 ms)",
+     "error": null
+    },
+    {
+     "beat": "4 passport",
+     "step": "/profile: Issue my passport -> QR",
+     "status": "works",
+     "seconds": 0.9,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "4 passport",
+     "step": "open verify link -> Valid",
+     "status": "works",
+     "seconds": 1.1,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "5 agent",
+     "step": "open /agent, tick consent, save mandate",
+     "status": "works",
+     "seconds": 0.6,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "5 agent",
+     "step": "Run overnight -> digest",
+     "status": "works",
+     "seconds": 0.2,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "5 agent",
+     "step": "applied resume: Truth gate PASS + fact chip",
+     "status": "works",
+     "seconds": 0.1,
+     "ai": false,
+     "label": "Truth gate: PASS",
+     "error": null
+    },
+    {
+     "beat": "5 agent",
+     "step": "withdraw one application",
+     "status": "works",
+     "seconds": 0.3,
+     "ai": false,
+     "label": null,
+     "error": null
+    },
+    {
+     "beat": "6 close",
+     "step": "open /method",
+     "status": "works",
+     "seconds": 0.6,
+     "ai": false,
+     "label": null,
+     "error": null
+    }
+   ],
+   "external_requests": [],
+   "blocked_requests": [],
+   "problems": []
+  }
+ ],
+ "problems": []
+}

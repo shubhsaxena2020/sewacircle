@@ -158,7 +158,12 @@ try {
     Write-Host ('[{0,-6}] {1}  {2}' -f $c.Status, $c.Name, $c.Detail) -ForegroundColor $color
   }
   $red = @($checks | Where-Object { $_.Status -eq 'FAIL' }).Count
-  if ($red -gt 0) { Write-Host "`n$red automatic check(s) RED. Fix them and run again. Stopping." -ForegroundColor Red }
+  if ($red -gt 0) {
+    Write-Host "`n$red automatic check(s) RED. Fix them and run again. Stopping." -ForegroundColor Red
+    if (@($checks | Where-Object { $_.Status -eq 'FAIL' -and $_.Name -like '*live model probe*' }).Count -gt 0) {
+      Write-Host 'NO MODEL ANSWERED (no internet, or the key/endpoint is wrong). If the venue internet is down, run the demo from saved answers instead: set SEWA_LLM_MODE=replay in .env, run ops\start.ps1 -Lan (not -Stage, which needs a live model), and say "this is a saved answer", never "live". See docs/HACKDAY.md, "Offline stage".' -ForegroundColor Yellow
+    }
+  }
   else {
     $failed = $false
     Write-Host "`nAll automatic checks green. Open $($env:PUBLIC_BASE_URL) on the laptop (same URL the QR uses). Do the manual Chrome check. Ctrl+C stops everything." -ForegroundColor Green
