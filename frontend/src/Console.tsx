@@ -576,7 +576,7 @@ export default function Console() {
             </AnimatePresence>
             {error && (
               <div className="error-box" role="alert">
-                <strong>{t("error")}</strong>
+                <strong>{t(errorTechnical ? "aiOfflineTitle" : "error")}</strong>
                 <p>{error}</p>
                 {errorTechnical && (
                   <details data-testid="error-technical">

@@ -13,7 +13,7 @@ export const copy = {
   draftPreviewTag: ['Rules preview', 'नियमों से झलक'],
   aiOfflineNoRules: ['AI is offline right now. Use a sample brief (saved answers) or enter roles manually.', 'AI अभी बंद है। नमूना विवरण (सहेजे गए उत्तर) लें या भूमिकाएँ खुद लिखें।'],
   aiOfflineRules: ['AI is offline right now, so these are rule-based results.', 'AI अभी बंद है, इसलिए ये नियमों पर आधारित नतीजे हैं।'],
-  techDetails: ['Technical details', 'तकनीकी जानकारी'],
+  techDetails: ['Technical details', 'तकनीकी जानकारी'], aiOfflineTitle: ['AI offline', 'AI ऑफ़लाइन'],
   originalSolve: ['Original solve, before dropout', 'मूल योजना, अनुपस्थिति से पहले'],
   recordedRun: ['Recorded run, seed 7', 'दर्ज परीक्षण, सीड ७'],
   sourceReport: ['Source: evaluation report', 'स्रोत: मूल्यांकन रिपोर्ट'],

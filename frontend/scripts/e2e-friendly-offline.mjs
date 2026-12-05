@@ -80,6 +80,8 @@ try {
         const box = page.locator('.error-box')
         const visible = (await box.locator('p').first().innerText()).trim()
         check(visible === (lang === 'hi' ? HI : EN), `${tag} visible line is the friendly text: "${visible}"`)
+        const heading = (await box.locator('strong').first().innerText()).trim()
+        check(heading === (lang === 'hi' ? 'AI ऑफ़लाइन' : 'AI offline'), `${tag} box heading says AI offline, not "Request failed": "${heading}"`)
         const details = box.locator('details[data-testid="error-technical"]')
         check(await details.count() === 1 && !(await details.evaluate(d => d.open)), `${tag} Technical details exists and is closed`)
         const shownText = (await box.innerText()).replace(/\s+/g, ' ')
