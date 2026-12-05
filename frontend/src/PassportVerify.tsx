@@ -42,7 +42,7 @@ export default function PassportVerify() {
       <div className={`pv-verdict ${result ? (result.valid ? 'ok' : 'bad') : ''}`} role="status" aria-live="polite" data-testid="verify-result" data-state={result ? (result.revoked ? 'revoked' : result.valid ? 'valid' : 'invalid') : 'checking'}>
         {!result ? t.checking : result.valid ? t.valid : result.revoked ? t.revoked : `${t.invalid}: ${result.reason}`}
       </div>
-      {pass && !result?.revoked && <dl className="pv-claims">
+      {pass && result?.valid && <dl className="pv-claims">
         <div><dt>{t.id}</dt><dd>{pass.passport_id || id}</dd></div>
         {claims.label && <div><dt>{t.label}</dt><dd>{claims.label}</dd></div>}
         {claims.hours != null && <div><dt>{t.hours}</dt><dd>{claims.hours}</dd></div>}
