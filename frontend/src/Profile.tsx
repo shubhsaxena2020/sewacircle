@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useUi } from './ui-context'
 import { agent, errText, getYouthId, MOCK, portal, publicBaseUrl } from './portalApi'
-import { formatIst, passportIdUrl, passportUrl } from './pathwayLogic'
+import { formatIst, hasConfirmedHours, passportIdUrl, passportUrl } from './pathwayLogic'
 import { fileToBase64 } from './pathwayShared'
 import type { Education, Fact, Opportunity, Passport, Profile as ProfileT, VerifiedRecord } from './portalTypes'
 import DataRights from './DataRights'
@@ -22,7 +22,7 @@ const L = {
     details: 'Your details', age: 'Age', district: 'District', education: 'Education', interests: 'What you care about', slots: 'When you are free', targets: 'Target roles (comma separated)', consent: 'My guardian has agreed that I may use this pathway',
     consentMinor: 'Under 18: a guardian must agree before any application.',  guardianLink: 'Guardian view: what the agent does, in plain words', resume: 'Resume (.pdf, .docx or .txt)', upload: 'Upload and read resume', uploading: 'Reading…', save: 'Save changes', saving: 'Saving…', saved: 'Saved',
     facts: 'Facts we read', factsHint: 'Select a fact to see where it came from.', noFacts: 'No facts yet. Upload a resume.', source: 'Resume lines', pickFact: 'Select a fact on the left.', line: 'line',
-    record: 'Verified record', recordNone: 'No verified hours yet. Join a drive; once a host confirms your work it appears here.', hours: 'hours', confirmedBy: 'confirmed by host', total: 'Total verified hours',
+    record: 'Verified record', recordNone: 'No verified hours yet. Join a drive; once a host confirms your work it appears here.', hours: 'hours', confirmedBy: 'confirmed by host', total: 'Total verified hours', noHours: 'No host-confirmed hours yet',
     host: 'Host: confirm volunteer hours', hostHint: 'Switch the role at the top to Host to confirm hours (demo role, not authentication).', hostOnly: 'Role simulation: you are not a host, so this form is read-only.', opp: 'Drive or opportunity', hrs: 'Hours', roleLbl: 'Role performed', skillsLbl: 'Skills shown (comma separated)', confirm: 'Confirm hours',
     passport: 'Seva Passport', passportSub: 'A signed summary of your verified record. It shows a pseudonym, never your name.', issue: 'Issue my passport', issuing: 'Issuing…', passportId: 'Passport ID', issued: 'Issued', verifyLink: 'Verify link', qrFail: 'The QR could not be drawn. Use the verify link below.', qrAlt: 'QR code that opens the passport verification page',
     skillsFound: 'Skills found in your resume', needProfile: 'Upload a resume or save your details first.', label: 'Your pseudonym', goPath: 'See what your hours unlock', needFile: 'Choose a file first.',
@@ -35,7 +35,7 @@ const L = {
     details: 'आपका विवरण', age: 'आयु', district: 'ज़िला', education: 'शिक्षा', interests: 'आपकी रुचि', slots: 'आप कब खाली हैं', targets: 'लक्षित भूमिकाएँ (अल्पविराम से)', consent: 'मेरे अभिभावक ने इस पाथवे के उपयोग की सहमति दी है',
     consentMinor: '18 से कम: किसी भी आवेदन से पहले अभिभावक की सहमति ज़रूरी है।', guardianLink: 'अभिभावक दृश्य: एजेंट क्या करता है, सरल शब्दों में', resume: 'रिज़्यूमे (.pdf, .docx या .txt)', upload: 'रिज़्यूमे अपलोड करें और पढ़ें', uploading: 'पढ़ रहे हैं…', save: 'बदलाव सहेजें', saving: 'सहेज रहे हैं…', saved: 'सहेजा गया',
     facts: 'हमने ये तथ्य पढ़े', factsHint: 'स्रोत देखने के लिए किसी तथ्य को चुनें।', noFacts: 'अभी कोई तथ्य नहीं। रिज़्यूमे अपलोड करें।', source: 'रिज़्यूमे की पंक्तियाँ', pickFact: 'बाईं ओर से कोई तथ्य चुनें।', line: 'पंक्ति',
-    record: 'सत्यापित रिकॉर्ड', recordNone: 'अभी कोई सत्यापित घंटे नहीं। किसी अभियान में जुड़ें; जैसे ही होस्ट आपके काम की पुष्टि करेगा, वह यहाँ दिखेगा।', hours: 'घंटे', confirmedBy: 'होस्ट द्वारा पुष्ट', total: 'कुल सत्यापित घंटे',
+    record: 'सत्यापित रिकॉर्ड', recordNone: 'अभी कोई सत्यापित घंटे नहीं। किसी अभियान में जुड़ें; जैसे ही होस्ट आपके काम की पुष्टि करेगा, वह यहाँ दिखेगा।', hours: 'घंटे', confirmedBy: 'होस्ट द्वारा पुष्ट', total: 'कुल सत्यापित घंटे', noHours: 'होस्ट से पुष्ट घंटे अभी नहीं',
     host: 'होस्ट: स्वयंसेवा घंटे पुष्ट करें', hostHint: 'घंटे पुष्ट करने के लिए ऊपर भूमिका बदलकर होस्ट चुनें (डेमो भूमिका, लॉगिन नहीं)।', hostOnly: 'भूमिका सिमुलेशन: आप होस्ट नहीं हैं, इसलिए यह फ़ॉर्म केवल पढ़ने के लिए है।', opp: 'अभियान या अवसर', hrs: 'घंटे', roleLbl: 'निभाई गई भूमिका', skillsLbl: 'दिखाए गए कौशल (अल्पविराम से)', confirm: 'घंटे पुष्ट करें',
     passport: 'सेवा पासपोर्ट', passportSub: 'आपके सत्यापित रिकॉर्ड का हस्ताक्षरित सार। इसमें छद्म नाम दिखता है, आपका नाम नहीं।', issue: 'मेरा पासपोर्ट जारी करें', issuing: 'जारी हो रहा है…', passportId: 'पासपोर्ट आईडी', issued: 'जारी', verifyLink: 'सत्यापन लिंक', qrFail: 'QR नहीं बन सका। नीचे का सत्यापन लिंक उपयोग करें।', qrAlt: 'पासपोर्ट सत्यापन पेज खोलने वाला QR कोड',
     skillsFound: 'आपके रिज़्यूमे में मिले कौशल', needProfile: 'पहले रिज़्यूमे अपलोड करें या विवरण सहेजें।', label: 'आपका छद्म नाम', goPath: 'देखें आपके घंटे क्या खोलते हैं', needFile: 'पहले फ़ाइल चुनें।',
@@ -167,7 +167,7 @@ export default function Profile() {
         {passport && qr && <div className="passport-card" data-testid="passport-card" aria-live="polite">
           <div><span className="kicker">SevaSetu · {t.passport}</span>
             <p>{t.passportId}: <b data-testid="passport-id">{passport.passport_id}</b></p>
-            <p>{t.total}: <b>{passport.claims.hours ?? record?.hours ?? 0}</b> · {passport.claims.label ?? profile?.label ?? ''}</p>
+            <p>{t.total}: <b>{passport.claims.hours ?? record?.hours ?? 0}</b>{!hasConfirmedHours(passport.claims) && <> · <span data-testid="passport-no-hours">{t.noHours}</span></>} · {passport.claims.label ?? profile?.label ?? ''}</p>
             <p>{t.issued}: <span data-testid="passport-issued">{formatIst(passport.issued_at, lang)}</span></p>
             <p className="pf-verify">{t.verifyLink}: <a href={qr.url} data-testid="verify-link">{qr.url.slice(0, 70)}…</a></p></div>
           {qr.img ? <img src={qr.img} width={240} height={240} alt={t.qrAlt} data-testid="passport-qr" /> : <p className="callout" role="status">{t.qrFail}<br /><code className="pf-url">{qr.url}</code></p>}

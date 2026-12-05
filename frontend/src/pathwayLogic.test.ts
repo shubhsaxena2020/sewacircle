@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { atsBar, b64urlDecode, b64urlEncode, buildOppQuery, clampDays, emptyFilters, expiryFrom, groupByKind, parseLocked, parsePassportHash, passportIdUrl, passportUrl, permissionFor, publicBase, formatIst, formatIstDate, simNightDate, simNow, stepClock } from './pathwayLogic'
+import { hasConfirmedHours, atsBar, b64urlDecode, b64urlEncode, buildOppQuery, clampDays, emptyFilters, expiryFrom, groupByKind, parseLocked, parsePassportHash, passportIdUrl, passportUrl, permissionFor, publicBase, formatIst, formatIstDate, simNightDate, simNow, stepClock } from './pathwayLogic'
 
 describe('permission table', () => {
   it('adults: internships auto, fellowships one tap, paid programmes one tap', () => {
@@ -96,5 +96,14 @@ describe('digest and mandate', () => {
   it('caps expiry at 30 days', () => {
     expect(clampDays(99)).toBe(30); expect(clampDays(0)).toBe(1); expect(clampDays(7.4)).toBe(7)
     expect(expiryFrom('2026-12-09T06:00:00.000Z', 30)).toBe('2027-01-08T06:00:00.000Z')
+  })
+})
+
+describe('passport with no confirmed hours', () => {
+  it('flags 0 hours / no entries, not a passport with confirmed work', () => {
+    expect(hasConfirmedHours({ hours: 0, entries: [] })).toBe(false)
+    expect(hasConfirmedHours({ hours: 0 })).toBe(false)
+    expect(hasConfirmedHours(undefined)).toBe(false)
+    expect(hasConfirmedHours({ hours: 6, entries: [{}] })).toBe(true)
   })
 })

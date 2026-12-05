@@ -397,3 +397,11 @@ def test_passport_survives_javascript_reserialisation():
     assert passport.verify(js)["valid"]
     js["claims"]["hours"] = 9
     assert not passport.verify(js)["valid"]
+
+
+def test_passport_with_zero_confirmed_hours_still_issues_and_verifies():
+    """R3-7: the demo beat must keep working out of order - issuing is never blocked; the UI labels the empty credential."""
+    from app.portal.models import VerifiedRecord
+    p = passport.issue(VerifiedRecord(youth_id="y-empty"), "Youth 0000")
+    assert p["claims"]["hours"] == 0 and p["claims"]["entries"] == []
+    assert passport.verify(p)["valid"] is True
