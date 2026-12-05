@@ -8,6 +8,10 @@ const AI_CODES = ['model_unreachable', 'replay_cache_miss', 'llm_unavailable']
 export const isAiOffline = (e: unknown): e is ApiError => e instanceof Error && (e as ApiError).status === 502 && AI_CODES.includes((e as ApiError).code ?? '')
 
 /** What the page shows for an AI-offline error: a plain line (no URL, no WinError) and the raw text for a closed "Technical details". */
-export function aiOfflineView(e: ApiError, lang: Lang): { text: string; technical: string } {
-  return { text: tr(lang, 'aiOfflineNoRules'), technical: e.technical || e.message }
+// "Offline" only when the model really did not answer; a reachable model that returned nothing usable gets its own, true line.
+const OFFLINE_CODES = ['model_unreachable', 'replay_cache_miss']
+
+export function aiOfflineView(e: ApiError, lang: Lang): { title: string; text: string; technical: string } {
+  const offline = OFFLINE_CODES.includes(e.code ?? '')
+  return { title: tr(lang, offline ? 'aiOfflineTitle' : 'aiNoRolesTitle'), text: tr(lang, offline ? 'aiOfflineNoRules' : 'aiNoRoles'), technical: e.technical || e.message }
 }

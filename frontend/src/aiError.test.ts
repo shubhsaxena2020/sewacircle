@@ -20,6 +20,17 @@ describe('aiError', () => {
     expect(hi.text).toMatch(/AI अभी बंद है/)
     for (const v of [en, hi]) { expect(v.text).not.toMatch(/WinError|127\.0\.0\.1|http/); expect(v.technical).toBe(raw) }
   })
+  it('says "offline" only when the model did not answer; a reachable model with no usable roles gets its own line', () => {
+    for (const code of ['model_unreachable', 'replay_cache_miss']) {
+      const v = aiOfflineView(new ApiError(502, 'x', code, 'x'), 'en')
+      expect(v.title).toBe('AI offline'); expect(v.text).toMatch(/^AI is offline right now\./)
+    }
+    const en = aiOfflineView(new ApiError(502, 'AI unavailable: model returned no roles', 'llm_unavailable', 'model returned no roles'), 'en')
+    const hi = aiOfflineView(new ApiError(502, 'AI unavailable: model returned no roles', 'llm_unavailable', 'model returned no roles'), 'hi')
+    expect(en.title).toBe('No AI roles')
+    expect(en.text).toBe("AI couldn't produce roles for this brief. Use a sample brief or enter roles manually.")
+    for (const v of [en, hi]) expect(`${v.title} ${v.text}`).not.toMatch(/offline|बंद/i)
+  })
   it('falls back to the message when the server sent no technical text', () => {
     expect(aiOfflineView(new ApiError(502, 'AI unavailable: x', 'llm_unavailable'), 'en').technical).toBe('AI unavailable: x')
   })

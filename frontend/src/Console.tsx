@@ -107,9 +107,9 @@ function useConsoleModel() {
   const [all, setAll] = useState<RosterBoth | null>(null);
   const [roster, setRoster] = useState<RosterResult | null>(null);
   const [busy, setBusy] = useState(false);
-  const [errState, setErrState] = useState({ text: "", technical: "" });
+  const [errState, setErrState] = useState({ text: "", technical: "", title: "" });
   const error = errState.text;
-  const setError = (text: string, technical = "") => setErrState({ text, technical });
+  const setError = (text: string, technical = "", title = "") => setErrState({ text, technical, title });
   const [notes, setNotes] = useState("");
   const [hours, setHours] = useState<Record<string, number>>({});
   const [cards, setCards] = useState<ContributionCard[]>([]);
@@ -235,7 +235,7 @@ function useConsoleModel() {
     } catch (e) {
       if (isAiOffline(e)) {
         const v = aiOfflineView(e, lang);   // a friendly line; the raw text goes in a closed "Technical details"
-        setError(v.text, v.technical);
+        setError(v.text, v.technical, v.title);
       } else setError(errorText(e));
       setRoles(site?.roles ?? []);
       setStep("roles");
@@ -426,6 +426,7 @@ function useConsoleModel() {
     busy,
     error,
     errorTechnical: errState.technical,
+    errorTitle: errState.title,
     setError,
     notes,
     setNotes,
@@ -500,6 +501,7 @@ export default function Console() {
     task,
     error,
     errorTechnical,
+    errorTitle,
     setError,
     canGo,
     build,
@@ -576,7 +578,7 @@ export default function Console() {
             </AnimatePresence>
             {error && (
               <div className="error-box" role="alert">
-                <strong>{t(errorTechnical ? "aiOfflineTitle" : "error")}</strong>
+                <strong>{errorTitle || t("error")}</strong>
                 <p>{error}</p>
                 {errorTechnical && (
                   <details data-testid="error-technical">
