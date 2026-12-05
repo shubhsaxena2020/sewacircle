@@ -1,7 +1,7 @@
 # HACKDAY runbook - AI Kaushal, IIIT Lucknow
 
 Build window: **11:00 Mon 8 Dec -> 11:00 Tue 9 Dec 2026**. Team of two: **Shubh** (lead: AI, code, merge, drives the demo) and **Sugandhi** (pitch, QA, judge questions). Plan below: "24 hours for two".
-Key times (source: the schedule on https://www.inmobi.com/ai-kaushal, read 5 Dec 2026): **submissions close 11:00 AM Tue 9 Dec**; **final demos and prize ceremony 4:00-7:00 PM Tue 9 Dec** ("The final demo stage is reserved for the most innovative MVPs ... you'll pitch live"). Reporting 8:00 AM Mon 8 Dec, registration closes 9:00 AM (shortlist email, 1 Dec). The organisers have not yet published the submission format: the site does not mention a video and gives no length limit, so the "3-5 minute" target below is our own. If a video is required, cut the final version by the night of Mon 8 Dec.
+Key times (source: the schedule on https://www.inmobi.com/ai-kaushal, read 5 Dec 2026): **submissions close 11:00 AM Tue 9 Dec**; **final demos and prize ceremony 4:00-7:00 PM Tue 9 Dec** ("The final demo stage is reserved for the most innovative MVPs ... you'll pitch live"). Reporting 8:00 AM Mon 8 Dec, registration closes 9:00 AM (shortlist email, 1 Dec). **Submission requirements** (the site's "Submission" tab, read 5 Dec): a **3-5 minute video recording** and **slides/docs with the solution overview and technical details**; "format of the submission will be shared on the day". So the video is required: cut the final version by the night of Mon 8 Dec. **Judged on six criteria** (the site's "Evaluation Criteria" tab): working solution and completeness; technical execution and architecture (incl. how effectively AI is applied); innovation and differentiation; impact and outcome against the use case (show or reasonably estimate the gain); scalability and path to production (integration, cost, regulatory fit); responsible AI as built, not only as described. Credits: the Logistics tab says "Credits for OpenAI will be provided"; another block on the same page says Claude credits; follow what is handed out on the day.
 Ports: backend **8010**, site **5173** (Docker often holds 8000). All data is synthetic. Organiser OpenAI model names and limits arrive one day before; **prepared-code rules are unconfirmed (ADR-001), so follow whatever the organisers say on the day.**
 
 ## First 30 minutes
@@ -27,7 +27,7 @@ The modules planned for the day (apply loop, Hinglish profile reader, per-youth 
 | Spoken pitch (`docs/pitch/script-3min.md`, `script-90s.md`) and slides | Sugandhi | Shubh gives the 90-second version |
 | Drives the demo on stage (clicks and says the beat lines) | Shubh | Sugandhi, from the run sheet, in `replay` |
 | Timekeeping on stage: calls the cuts in DEMO-SCRIPT "Cut list" | Sugandhi | |
-| Video (if the organisers ask for one) and the submission upload | Shubh uploads | Sugandhi checks each upload opens |
+| Video (required, 3-5 min) and the submission upload | Shubh uploads | Sugandhi checks each upload opens |
 
 ## 24 hours for two (Mon 8 Dec 11:00 -> Tue 9 Dec 11:00)
 Rules for the night: one person always awake; only the awake Shubh merges; when Sugandhi is the one awake she does not change code, she logs and, if the stage path breaks, prepares the `replay` fallback. Wake the other person only if the stage path is red.
@@ -41,11 +41,11 @@ Rules for the night: one person always awake; only the awake Shubh merges; when 
 | 15:00 | | | **Gate 1:** stage path green live on the stage laptop, offline `replay` green on the second |
 | 15:00-19:00 | Fixes from `ISSUES-DAY.md`, stage path first, each with a test and the full backend tests | Pitch twice with a timer; reads `docs/v8/JUDGE-QA.md` sections she answers (below) | Nothing new merged after 19:00 unless it fixes a red step |
 | 19:00-20:00 | Dinner. Full timed rehearsal: Sugandhi pitches, Shubh drives | Same | **Gate 2:** under 5 min, no broken step |
-| 20:00-23:00 | Video cut if the organisers require one; README and submission text | Re-runs the stage path on the merged `main` (fresh clone), offline and model-unreachable | |
+| 20:00-23:00 | Final video cut (required, 3-5 min); README and submission text | Re-runs the stage path on the merged `main` (fresh clone), offline and model-unreachable | |
 | 23:00-03:00 | Awake: last fixes only, each merged with the full tests; then freezes `main` | **Sleeps** | `main` frozen by 03:00 |
 | 03:00-07:00 | **Sleeps** | Awake: one more read-only run of the stage path on frozen `main`; logs, does not fix; drafts the portal submission fields | |
 | 07:00-09:00 | Fresh clone of frozen `main` on the stage laptop, `-Stage`, one full rehearsal | Watches the clock, notes cuts | **Gate 3:** green `-Stage` and one clean rehearsal |
-| 09:00-10:30 | Uploads repo link, slides (and video if required) | Opens each upload from her own device and confirms | Submitted by 10:30, 30 min before the 11:00 close |
+| 09:00-10:30 | Uploads repo link, slides/docs and the 3-5 min video | Opens each upload from her own device and confirms | Submitted by 10:30, 30 min before the 11:00 close |
 | 11:00-15:00 | Build frozen. Panel: drives the demo | Opens with the pitch, takes her judge questions | |
 | 16:00-19:00 | Final stage (if selected): same split | Same | |
 
@@ -140,7 +140,7 @@ All inputs live in `ops/demo-inputs.json`; the demo script and this script use t
 - [ ] `main` is merged, `git status` clean, backend tests green, `cd frontend && npm run build` green
 - [ ] Fresh clone + `ops\setup.ps1` + `ops\start.ps1` works on a second laptop
 - [ ] No secrets committed: `git log -p | grep -i "sk-"` is empty; `.env` is untracked
-- [ ] Demo video recorded, plays, under 5 min; backup copy on a USB stick / second device
+- [ ] Demo video recorded (required), plays, between 3 and 5 min; backup copy on a USB stick / second device
 - [ ] README states: built at the event, all data synthetic, not affiliated with InMobi / UP Govt / MY Bharat / IIIT Lucknow
 - [ ] Numbers in slides come from a command that printed them (docs/EVAL_RESULTS.md); unverified claims removed
 - [ ] Scam shield AI self-test passed on the stage laptop and network ("rules + AI check"), or the pitch quotes the rules-only number

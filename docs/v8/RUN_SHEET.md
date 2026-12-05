@@ -12,7 +12,7 @@
 | Mon 19:00-20:00 | **Gate 2**: full timed rehearsal under 5 min |
 | Tue 03:00 | `main` frozen |
 | Tue 07:00-09:00 | **Gate 3**: fresh clone of frozen `main`, `-Stage` green, one clean rehearsal |
-| Tue 10:30 | Everything uploaded (portal closes **11:00**). Both open each upload from their own device |
+| Tue 10:30 | Everything uploaded (portal closes **11:00**): **3-5 min video** + slides/docs (format given on the day) + repo link. Both open each upload from their own device |
 | Tue 16:00-19:00 | Final demos (if selected) |
 
 ## Commands (stage laptop, PowerShell, repo root)
