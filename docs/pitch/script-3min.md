@@ -34,5 +34,4 @@ Numbers, with limits. Scam shield, two blind sets of thirty synthetic postings: 
 Not done: no field trial, no real login, the passport QR not yet scanned on a real phone. This is an idea-stage prototype for this event; we follow the organisers' rules on prepared code.
 
 **Slide 10, Team and close (2:48-3:00, 12 s, about 28 words)**
-<!-- roles to confirm with Shubh: proposed split, not confirmed -->
-Shubh did the AI and merge, Kartik the backend, Shikhar the frontend, Sugandhi the pitch and testing. AI reads, a solver decides, a human approves. All data is synthetic. Thank you.
+We are two: Shubh leads, builds the AI and drives the demo; Sugandhi runs testing and the pitch. AI reads, a solver decides, a human approves. All data is synthetic. Thank you.

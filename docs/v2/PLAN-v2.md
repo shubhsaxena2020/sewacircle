@@ -24,6 +24,8 @@
 
 ## 8–9 Dec: 24-hour build plan, four people
 
+> Superseded on 5 Dec 2026: the team is two people. The current plan is `docs/HACKDAY.md`, "24 hours for two". This table is kept as history.
+
 Roles are assignments **if four people are available**, not invented teammates: **A** lead/integration and demo; **B** AI extraction and safeguards; **C** solver and evaluation; **D** UI, closeout and export. Every hour ends with a runnable local increment or a recorded blocker. The same timetable works for allowed reuse; if reuse is barred, A cuts M4/M5 depth and D builds only one closeout card after the core preflight. All data remains synthetic adults.
 
 | Hour (IST) | A — integration/demo | B — AI/safety | C — solver/eval | D — UI/closeout | Gate |

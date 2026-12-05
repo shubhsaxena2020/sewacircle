@@ -345,18 +345,18 @@ bullets(s, 6.85, 2.2, 5.9, 4.5, [
 # ------------------------------------------------------------------ 10 team
 s = new_slide(
     "SLIDE 10 - Team and close (about 12 s).\n"
-    "ROLES TO CONFIRM WITH SHUBH: the split below was proposed, never confirmed. Members (confirmed): Shubh Saxena, Sugandhi Agrawal, Kartik Bajpai, Shikhar Raj, team Strangers, Kanpur. Proposed roles: Shubh = AI + merge, Kartik = backend, Shikhar = frontend, Sugandhi = pitch + QA. (TEAM-HANDOFF.md names the GitHub owner only.)\n"
+    "Team of two (team update of 5 Dec 2026): Shubh Saxena and Sugandhi Agrawal, team Strangers, Kanpur. Roles from the same update: Shubh = lead, AI, code and merge, drives the demo; Sugandhi = pitch, QA and judge questions (docs/HACKDAY.md 'Who owns what').\n"
     "Close with the loop and the honesty line: AI reads, a solver decides, a human approves, all data is synthetic; not affiliated with MY Bharat, the UP government, InMobi or IIIT Lucknow. Complement, not replacement, to MY Bharat (ADR.md ADR-002): we found no organiser-side team formation on its official pages, 'not found, not proof of absence'.\n"
     "No numbers on this slide.",
     n=10)
-title(s, "Team Strangers", "Four people, one loop")
-team = [("Shubh", "AI and merge"), ("Kartik", "Backend"), ("Shikhar", "Frontend"), ("Sugandhi", "Pitch and QA")]
+title(s, "Team Strangers", "Two people, one loop")
+team = [("Shubh Saxena", "Lead: AI, code, demo"), ("Sugandhi Agrawal", "Pitch and QA")]
 x = 0.6
 for nm, role in team:
-    rect(s, x, 1.95, 2.9, 2.3)
-    tb(s, x + 0.1, 2.3, 2.7, 0.7, nm, 32, AMBER2, True, PP_ALIGN.CENTER)
-    tb(s, x + 0.1, 3.2, 2.7, 0.6, role, 22, TEXT, False, PP_ALIGN.CENTER)
-    x += 3.08
+    rect(s, x, 1.95, 5.95, 2.3)
+    tb(s, x + 0.1, 2.3, 5.75, 0.7, nm, 32, AMBER2, True, PP_ALIGN.CENTER)
+    tb(s, x + 0.1, 3.2, 5.75, 0.6, role, 22, TEXT, False, PP_ALIGN.CENTER)
+    x += 6.15
 bullets(s, 0.6, 4.7, 12.1, 2.2, [
     "A complement to MY Bharat, DYOs and NSS, not a replacement:|  an organiser-side crew planner and a host-verified record.",
     "Nothing is verified without a host. All data is synthetic.|",
