@@ -104,7 +104,7 @@ export default function Agent() {
       let names = new Map<string, string>()
       try { const ms = await portal.match(youthId, 'en', { types: [], remote_only: false, min_pay: 0 }); names = new Map(ms.map(m => [m.opportunity_id, m.org_name])) } catch { /* no profile yet */ }
       const seen = new Map<string, string>()
-      opps.forEach(o => { if (!seen.has(o.org_id)) seen.set(o.org_id, names.get(o.id) ?? o.org_id) })
+      opps.forEach(o => { const nm = names.get(o.id); if (nm && !seen.has(o.org_id)) seen.set(o.org_id, nm) })   // no readable name (no profile yet) -> skip, never show a raw org-… id
       if (live) setOrgs([...seen].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name)))
     }).catch(() => undefined)
     agent.getMandate(youthId).then(m => {
