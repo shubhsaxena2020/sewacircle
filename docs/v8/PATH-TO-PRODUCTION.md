@@ -17,7 +17,7 @@ have not chosen; we say what the choice depends on. **Not measured** = no number
 | Trust records | Hash-chained ledger for confirmed hours; HMAC-signed passports. No asymmetric signing. | `backend/app/evidence/ledger.py`; `backend/app/portal/passport.py` |
 | Data | All synthetic: 80 volunteers, 10 drives, 24 profiles, 34 opportunities. | `docs/EVAL_RESULTS.md` |
 | Cost | Rs 13.89 per full journey, median of 3 live runs (range 13.58 to 13.96), 12 model calls each. | `docs/v8/COST.md` |
-| Scale | Not measured beyond the synthetic set: no load test, no concurrent users, no pool in the thousands. | `JUDGE-QA.md` I |
+| Scale | Measured on one laptop only: crew plan from 1,000 volunteers in about 0.6 s (10 roles), 6 to 100 s at 5,000; 50 concurrent users, one process. Nothing at district scale, no database, no second machine. | `docs/v8/SCALE.md`; `JUDGE-QA.md` I |
 
 ## 2. Product rules that stay in production (Decided)
 - **The solver, not the AI, picks the crew.** The AI proposes roles from a brief; a person confirms them.
@@ -37,7 +37,7 @@ have not chosen; we say what the choice depends on. **Not measured** = no number
 | 5 | **Retention and erasure** behind verified identity; how the append-only ledger coexists with erasure | Erase and export exist as a demo; the rule is **not decided** | legal advice (`DPDP-MAPPING.md` 4.4) |
 | 6 | **Plain-language notice** in English and Hindi, native-reviewed | **Not decided** wording; not written | step 5 |
 | 7 | **Hosting and model-provider location**, documented, plus a breach procedure | **Not decided** | the partner's requirements; cost per journey at their volume |
-| 8 | **Load test** of the solver and match engine on a district-sized pool with concurrent users | **Not measured** | step 1 (multi-worker needs shared state) |
+| 8 | **Load test** of the solver and match engine on a district-sized pool with concurrent users | **Not measured** at district scale (one-laptop numbers are in `SCALE.md`) | step 1 (multi-worker needs shared state) |
 | 9 | **Real opportunity feed** in place of the seeded samples (a partner's own postings first; no scraping) | **Not decided** which source | a partner agreement |
 
 ## 4. What we will not claim

@@ -28,7 +28,7 @@ Flows with no model call: resume parse, pathway match, schemes, team-up, passpor
 
 ## Caveats
 
-- n=1: one scripted journey, one run. No variance measured.
+- The per-flow table above is one run (n=1, ₹13.58). The n=3 re-measure at the bottom gives a median of ₹13.89 (range 13.58 to 13.96), which is the headline figure.
 - List price, not what we pay. 9Router fronts a subscription and has no per-token price; no cache-read or batch discount applied.
 - Cached answers cost nothing. In record mode (the stage setting) repeated prompts are free.
 - Verified cause of the repeats (replayed offline in `backend/tests/test_interview_precompute_dedupe.py`, no model): the 6 `interview_questions` calls are 3 polished at resume upload (zero-hour record) + 1 more when the voice chips reorder the top 3 + 3 re-polished after the host confirms 14 hours (the verified record is part of the question text, so the cache key changes by design). No card is polished twice for the same record. They are not StrictMode repeats. The 2 `extract` calls are the Story page, which extracts the task-01 brief on load, and the Console 'Extract roles' click on the same brief; live mode bypasses the cache, so both reach the model (in record/replay the second is a cache hit). No code change: the precompute after hours is what keeps the first interview open fast for the new record. If the 3 calls after hours were dropped for this script (the demo never opens an interview after beat 2d) the interview_questions line (₹8.32) would drop by roughly the share of those calls (about half, estimated from the 6-call average, not measured), at the price of a 6 s wait if someone does. Not measured live (n=1 stays ₹13.6).

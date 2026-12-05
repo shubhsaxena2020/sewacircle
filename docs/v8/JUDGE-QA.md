@@ -112,13 +112,13 @@ We have no evidence that it does. The plan file says: a UCL study of 824 UK yout
 | `X-Demo-Role` is not authentication | The caller picks its own role by header; any client can send any role. `youth_id` is a random id kept in the browser. Real deployment needs an authenticated identity. Source: `app/capabilities.py`, `app/applications.py`. |
 | All data is synthetic | Volunteers, drives, organisations, opportunities, resumes, scam postings. Verification statuses are demo statuses. Organisation reply histories are invented. |
 | Prepared-code rules unconfirmed | ADR-001: the organisers did not state whether code built before the event is allowed. The team lead decided to build now; no organiser email was sent. Follow whatever the organisers say on the day (`docs/HACKDAY.md`). |
-| Live OpenAI calls untested | "Live OpenAI calls were not tested (no key before the event)" (`docs/HACKDAY.md`). All model numbers above are from `cc/claude-sonnet-5-5` via a gateway. |
+| Organisers' OpenAI key untested | No real OpenAI key was used before the event. The OpenAI path ran on a GPT stand-in (`cx/gpt-5.6-luna`) through a gateway on 6 Dec and matched Claude on extraction, scam sets and truth gate (`docs/v8/OPENAI-PATH.md`). The other model numbers above are from `cc/claude-sonnet-5-5` via a gateway. |
 | Different-family judge not done | Scam sets 3 and 4 were both judged by Claude. |
 | Mock mode shows less | `?mock=1` cannot show the NOT READY gap drive or the "rules + AI check" badge (`TIMINGS.md`). |
 
 ## E. Numbers we do not have
 
-"Not measured": real-user outcomes of any kind; field impact; response-time score accuracy; real-world scam recall; scam shield with a non-Claude judge; ATS gain on real resumes beyond the 36-pair hand-written supplement; latency of the live LLM path on the stage network; fabrication rate with the OpenAI model.
+"Not measured": real-user outcomes of any kind; field impact; response-time score accuracy; real-world scam recall; scam shield with a non-Claude judge; ATS gain on real resumes beyond the 36-pair hand-written supplement; latency of the live LLM path on the stage network; fabrication rate with the organisers' actual OpenAI model (only the stand-in `gpt-5.6-luna` was run, `docs/v8/OPENAI-PATH.md`).
 
 ---
 
@@ -155,7 +155,7 @@ Hazardous opportunities never reach a minor or a guardian page, and jobs are hid
 ## G. When the AI is wrong
 
 **Q: What if the AI reads the Hindi brief wrong and the crew is built on it?**
-A person reviews the extracted roles before anything is solved, each role points at the words it came from, and a role needing a skill we do not track stays unresolved with nobody assigned (`README.md`, items 1 and 1a; `docs/v8/DEMO-SCRIPT.md` beat 1f "Review the AI draft"). Measured extraction was perfect on 30 briefs, but the report itself calls that set easy and team-written (`docs/v8/JUDGE-QA.md` section B, `PROJECT_REPORT.md`). We have not tested briefs written by people outside the team.
+A person reviews the extracted roles before anything is solved, each role points at the words it came from, and a role needing a skill we do not track stays unresolved with nobody assigned (`README.md`, "How it works"; `docs/v8/DEMO-SCRIPT.md` beat 1f "Review the AI draft"). Measured extraction was perfect on 30 briefs, but the report itself calls that set easy and team-written (`docs/v8/JUDGE-QA.md` section B, `PROJECT_REPORT.md`). We have not tested briefs written by people outside the team.
 
 **Q: What if the scam shield misses a scam, or blocks an honest organiser?**
 Misses happen: rules alone missed 9 of 15 scams on set 3 and 3 of 15 on set 4 (`backend/eval/scam/BLIND3_RESULT.md`, `BLIND4_RESULT.md`), and real-world recall is not measured. A false hold is a pause, not a verdict: an organiser can release it with a written reason (`backend/app/trust.py`, `backend/app/portal/scamai.py` docstring: the AI "can add a hold, never clear a rules hold"). The one false positive we saw is described in section A.
@@ -180,7 +180,7 @@ Repeated inputs are answered from an on-disk cache keyed on the exact prompt (`b
 ## I. Scale
 
 **Q: Will it work for a whole district, or all of Uttar Pradesh?**
-Untested. Everything lives in one process in memory (`docs/v8/ARCHITECTURE.md`, "Data and state"), there is no database, no multi-worker setup and no load test. We have only run 80 synthetic volunteers over 10 drives and 24 synthetic profiles over 34 opportunities (`docs/EVAL_RESULTS.md`).
+Not tested at district scale. Everything lives in one process in memory (`docs/v8/ARCHITECTURE.md`, "Data and state"), there is no database and no multi-worker setup; the one-laptop load numbers are in the next question and `docs/v8/SCALE.md`. Beyond that we have only run 80 synthetic volunteers over 10 drives and 24 synthetic profiles over 34 opportunities (`docs/EVAL_RESULTS.md`).
 
 **Q: How fast is the solver, and where does it stop being fast?**
 On the stage path "Plan the crew" took 0.5 s live and the verdict screen 0.5 to 1.4 s, including page work (`docs/v8/TIMINGS-LIVE.md` rows 2-4). The match engine had a median of 18.0 ms and p95 of 25.6 ms over 34 opportunities (`docs/EVAL_RESULTS.md`, round 4). The roster solver has a time budget (default 10 s, split across three passes: `backend/app/schemas.py:289`, `backend/app/solver/cp_sat.py:111`). For team-up with 96 people the solver stopped on that time limit rather than proving optimality in 3 of 3 runs, and its own eval notes it was strictly better than greedy in only 1 of 3 seeds there (`docs/TEAMS-EVAL.md`). Not tested: pools in the thousands, concurrent users, or the p99 on a real server.
@@ -196,7 +196,7 @@ See also section W (hard questions) for the spoken versions of the hardest judge
 ## J. Offline and low connectivity
 
 **Q: Does it work with poor internet in a village?**
-Partly, and we have not tested it on a real weak connection. If the model is unreachable every AI step falls back to rules (rules parser, rules tailoring, rules-only scam check; `docs/v8/ARCHITECTURE.md`, LLM section), and `replay` mode answers only from cached model answers, so a new posting is checked by rules alone with recall of 0.40 and 0.80 on our two scam sets (`docs/HACKDAY.md` lines 60 and 74-78; `backend/eval/scam/BLIND3_RESULT.md`). The app itself still needs to reach our server; we found no service worker or offline-first mobile client in `frontend/`.
+Partly, and we have not tested it on a real weak connection. If the model is unreachable every AI step falls back to rules (rules parser, rules tailoring, rules-only scam check; `docs/v8/ARCHITECTURE.md`, LLM section), and `replay` mode answers only from cached model answers, so a new posting is checked by rules alone with recall of 0.40 and 0.80 on our two scam sets (`docs/HACKDAY.md`, "Switching LLM providers" and "Offline stage"; `backend/eval/scam/BLIND3_RESULT.md`). The app itself still needs to reach our server; we found no service worker or offline-first mobile client in `frontend/`.
 
 **Q: Show me the AI on my own sentence.**
 Gladly, when the model is reachable: on stage we run `ops\start.ps1 -Stage`, which forces `record` mode and goes red unless one input that can never be cached gets a live answer (`docs/HACKDAY.md`, Stage mode). Type any brief in the console; the label above the roles names the model that answered and marks a saved answer "saved earlier", and the other AI steps carry the same live / saved / rules distinction. If the venue internet is down we switch to `replay` and say so before the demo: then only prepared inputs have model answers ("saved earlier"), and a new sentence gets the honest "AI is offline right now" box with manual role entry, never a made-up draft. We will not call a saved answer live.
@@ -287,7 +287,7 @@ The 25 questions a sceptical judge is most likely to ask against the six criteri
 | 11 | Does the AI make up things on a resume? | Covered | Shubh | B (fabrication) |
 | 12 | What does the AI add over a careful organiser? | Covered | Shubh | C |
 | 13 | Is the AI deciding who gets chosen? | Covered | Shubh | C |
-| 14 | Will it work for a whole district or all of UP? | Covered | Shubh | I (another agent is adding measured scale numbers there) |
+| 14 | Will it work for a whole district or all of UP? | Covered | Shubh | I, `docs/v8/SCALE.md` |
 | 15 | Does it work with poor internet? | Covered | Shubh | J |
 | 16 | Show me the AI on my own sentence. Is the demo canned? | Covered | Shubh | J |
 | 17 | Is guardian consent real? Does it meet DPDP? | Covered | Sugandhi | F, `docs/v8/DPDP-MAPPING.md` |
@@ -324,7 +324,7 @@ We have not. No NGO or government office has used it or signed anything, and we 
 They do not tell you what happens in the field, and we never claim that. They do tell you whether the logic beats simple alternatives on the same inputs: on the same 10 drives the planner was READY on 7 against 1 for nearest-skill, with a 95 percent range of 0.4 to 0.9 on n = 10, and the match rubric shares assumptions with the engine (`docs/EVAL_RESULTS.md`; section B caveats). Real-user outcomes, real-world scam recall and field impact are not measured (section E).
 
 **W8. What if your AI provider changes or the credits run out?** (Shubh)
-The model is a setting, not a dependency. Any provider that speaks the OpenAI chat format works with no code change (`docs/v8/FIRST-LIVE-CALL.md`, `backend/app/llm/client.py`), saved answers are replayed from a cache, and every AI step has a rules fallback that the page labels (`docs/v8/PATH-TO-PRODUCTION.md` section 2; section H). The organisers' 1 Dec email confirms OpenAI credits; all our model numbers are from Claude, and a run with the OpenAI model is not measured (section E). A local 7B model read our 30 briefs at recall 0.932, Hindi 0.87 (`docs/LOCAL_MODEL_RESULTS.md`).
+The model is a setting, not a dependency. Any provider that speaks the OpenAI chat format works with no code change (`docs/v8/FIRST-LIVE-CALL.md`, `backend/app/llm/client.py`), saved answers are replayed from a cache, and every AI step has a rules fallback that the page labels (`docs/v8/PATH-TO-PRODUCTION.md` section 2; section H). The organisers' 1 Dec email confirms OpenAI credits; most of our model numbers are from Claude; a GPT stand-in matched on extraction, scam and truth gate but the organisers' own model is not measured (`docs/v8/OPENAI-PATH.md`; section E). A local 7B model read our 30 briefs at recall 0.932, Hindi 0.87 (`docs/LOCAL_MODEL_RESULTS.md`).
 
 **W9. What is actually new here?** (Shubh)
 Not a new model. The new part is the crew-level decision: coverage, a standby for every critical role, safety roles accepted only on host-checked skills, and an honest NOT READY with a recruit request (`docs/MYBHARAT-COMPARISON.md`, "What this means for the pitch" item 4). Around it, a truth gate that holds any resume line it cannot trace to the person's own facts, and a record that counts only after a host confirms it. The risk we state ourselves: simple skill matching may arrive on MY Bharat anyway.

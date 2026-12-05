@@ -76,7 +76,7 @@ The load generator ran on the same laptop and competed for the same cores, so th
 
 The two errors at 50 users on the match route were counted as failures by the script (a non-200 answer or a timeout); we did not capture which, so we cannot say why. Throughput stops growing between 10 and 50 users on every route (one process, one GIL), so extra users become extra waiting: p50 grows about 10x from 10 to 50 users. The crew plan saturates at about 21 plans per second.
 
-### 5. Memory of the backend process (working set, Windows)
+### 4. Memory of the backend process (working set, Windows)
 Idle after start-up: **111 MB**. Peak working set over the load runs (10 and 50 users, all five endpoints): **140 MB**. Not measured at 100 users (see above) or with a 5,000-volunteer pool in memory.
 
 ## Projected (arithmetic, not measured)

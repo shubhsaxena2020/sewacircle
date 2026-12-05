@@ -6,7 +6,7 @@ Everything here is synthetic data. Claude numbers are the ones already in `docs/
 - Provider: the shipped `LLM_PROVIDER=openai` path in `backend/app/llm/client.py` (`max_completion_tokens`, no `temperature`, `stream:false`), pointed at the local 9Router gateway (`http://127.0.0.1:20128/v1`, OpenAI-style `/chat/completions`).
 - Model: `cx/gpt-5.6-luna` (a GPT-5.6 "luna" tier model; 9Router also lists sol/terra/astra). The organisers' real model name is unknown, so this is a stand-in.
 - Env (process only, nothing committed): `LLM_PROVIDER=openai OPENAI_API_KEY=<gateway key> OPENAI_BASE_URL=http://127.0.0.1:20128/v1 OPENAI_MODEL=cx/gpt-5.6-luna SEWA_LLM_MODE=live` (`record` for the tailor eval and the stage walk).
-- Not run: the browser walker `frontend/scripts/walk-stage.mjs` (no `frontend/node_modules` in this worktree, no browser run). Instead the API behind every AI beat was exercised with `ops/prewarm.ps1 -LiveProbe` against a backend on port 8011.
+- Not run in this first pass: the browser walker `frontend/scripts/walk-stage.mjs` (no `frontend/node_modules` in this worktree; a later run on `bench/gpt-stage-walk` did walk it, see `docs/v8/TIMINGS-GPT.md`). Instead the API behind every AI beat was exercised with `ops/prewarm.ps1 -LiveProbe` against a backend on port 8011.
 
 ## Results: GPT vs Claude
 | Eval | Claude Sonnet 5.5 | `cx/gpt-5.6-luna` |
@@ -41,9 +41,9 @@ Then follow `docs/v8/FIRST-LIVE-CALL.md`. Answers are cached per model, so the C
 ## Still differs or not measured
 - Real `api.openai.com`: not measured (no key). 9Router is OpenAI-compatible but is not OpenAI: a stricter parameter check (e.g. an older model rejecting `max_completion_tokens`, or `developer`-role handling) would only show with the real key.
 - The organisers' model name and whether it is a reasoning model: unknown. `cx/gpt-5.6-luna` finished within the 3000-token cap on every call here (0 empty-content errors); a heavier reasoning model could still hit the cap.
-- Cost per journey in rupees on GPT: not measured (usage tokens are logged, price per token of their model is unknown). `docs/v8/COST.md` is still the Claude figure.
+- Cost per journey in rupees on GPT: **estimated, not measured**: about Rs 1.4 to 1.6 on `gpt-5.6-luna` (Rs 0.6 to 38 across other listed models), from 2 flows with GPT token counts and 4 with Claude counts as a stand-in (`docs/v8/COST-GPT.md`). The organisers' model price is unknown. `docs/v8/COST.md` is the measured Claude figure.
 - Hindi voice-chip quality, interview question quality and resume-refinement wording on GPT: only checked as "answered and parsed", not scored by a human or a rubric.
-- Browser walk (`walk-stage.mjs`) and phone/QR path on GPT: not run.
+- Browser walk on GPT: one partial run only (instrumented copy of `walk-stage.mjs`, 58.5 s machine-paced, 0 problems; no Claude run beside it: `docs/v8/TIMINGS-GPT.md`). Phone/QR path on GPT: not run.
 - Latency: 3-11 s per call through 9Router; a Claude comparison on the same machine was not re-timed.
 
 ## Reproduce (from `backend/`, venv at `..\.venv`)

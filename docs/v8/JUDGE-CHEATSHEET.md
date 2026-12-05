@@ -17,14 +17,14 @@ Team Strangers, AI Kaushal, 8-9 Dec 2026 (Tue-Wed). All data is synthetic. Every
 | 9 | **1533** backend tests passed, 1 skipped (full run, 59 s) | "About fifteen hundred backend tests, run with no network." | `docs/v8/REHEARSAL.md`, "Full test run, 6 Dec" |
 | 10 | Fresh clone to green stage check about **4 min** (235 s) cold | "From a fresh clone to a green check in about four minutes on one laptop." | `docs/v8/REHEARSAL.md` |
 | 11 | Role extraction from 30 briefs: recall **1.00**, precision **1.00** | "Perfect on an easy, team-written set. Not a claim about real briefs." | `PROJECT_REPORT.md` line 53, `docs/extraction_claude_sonnet_5_5.json` |
-| 12 | Hindi brief to editable roles in **4.3 s** live | "A Hindi brief becomes roles in about four seconds, each tied to the words it came from." | `docs/v8/TIMINGS-LIVE.md` row 7 |
+| 12 | Hindi brief to editable roles in **4.3 s** live | "A Hindi brief becomes roles in about four seconds, each tied to the words it came from." | `docs/v8/TIMINGS-LIVE.md` row 7 (Claude). GPT stand-in: 3.95 s median per call, 9.0 s on a cold stage walk (`OPENAI-PATH.md`, `TIMINGS-GPT.md`) |
 
-Also ready if asked: on a GPT model (`cx/gpt-5.6-luna`, 6 Dec) the same checks gave extraction 1.0/1.0, scam hybrid recall 1.0 on both sets, truth gate 0/162 DEV and 0/80 BLIND, naive prompt 38.9%/43.9% fabricated (`docs/v8/OPENAI-PATH.md`; the real api.openai.com key and GPT cost are not measured); nDCG@10 0.9632 / 0.9594 (`docs/EVAL_RESULTS.md`); Plan the crew 0.5 s live (`TIMINGS-LIVE.md` row 2); local 7B model recall 0.932, Hindi 0.87 (`docs/LOCAL_MODEL_RESULTS.md`).
+Also ready if asked: on a GPT model (`cx/gpt-5.6-luna`, 6 Dec) the same checks gave extraction 1.0/1.0, scam hybrid recall 1.0 on both sets, truth gate 0/162 DEV and 0/80 BLIND, naive prompt 38.9%/43.9% fabricated (`docs/v8/OPENAI-PATH.md`; the real api.openai.com key is not tested; GPT cost is an estimate only, about Rs 1.4 to 1.6 per journey on `gpt-5.6-luna`, `docs/v8/COST-GPT.md`, not a measured journey); nDCG@10 0.9632 / 0.9594 (`docs/EVAL_RESULTS.md`); Plan the crew 0.5 s live (`TIMINGS-LIVE.md` row 2); local 7B model recall 0.932, Hindi 0.87 (`docs/LOCAL_MODEL_RESULTS.md`).
 
 ## Flags: where a number needed care (6 Dec)
 
-- **#9, test count:** fixed 6 Dec. A full run on `main` (fd9dd5f) gave 1533 passed, 1 skipped, now recorded in `docs/v8/REHEARSAL.md`. `docs/v8/ARCHITECTURE.md` still says "about 960" (older count); the run is the source.
-- **#8, Rs 13.9:** `docs/v8/COST.md` line 3 still says "about Rs 13.6 (n=1)". The same file's later table gives the median of 3 as 13.89 (13.58 is run 1). Use 13.89; line 3 is stale.
+- **#9, test count:** fixed 6 Dec. A full run on `main` (fd9dd5f) gave 1533 passed, 1 skipped, now recorded in `docs/v8/REHEARSAL.md`. `docs/v8/ARCHITECTURE.md` and `docs/HACKDAY.md` now quote the same 1533 (swept 6 Dec). The count will rise when more tests merge; re-run before quoting a new number.
+- **#8, Rs 13.9:** `docs/v8/COST.md` now says 13.9 (median of 3, 13.89) in its first line; its first per-flow table is run 1 (13.58, 31,411 / 8,308 tokens). Use 13.89.
 - **#7, rules-only recall 0.40:** after the 5 Dec red-team rule additions, rules alone re-scored 0.47 on set 3 (set 4 unchanged); those sets are no longer blind for that change. We quote 0.40 / 0.80 as the conservative figures (`JUDGE-QA.md` section N).
 - No other number disagreed with its source file.
 
@@ -40,4 +40,4 @@ Never cut (DEMO-SCRIPT cut list): READY / NOT READY, drop a volunteer, "syntheti
 
 ## If you do not know
 
-Say "not measured". Not measured: real users, field impact, time saved for an organiser, real-world scam recall, a non-Claude judge, the OpenAI model's fabrication rate, anything at district scale (`JUDGE-QA.md` section E).
+Say "not measured". Not measured: real users, field impact, time saved for an organiser, real-world scam recall, a non-Claude judge, the fabrication rate on the organisers' actual OpenAI model (only the stand-in `gpt-5.6-luna` was run), anything at district scale (`JUDGE-QA.md` section E).

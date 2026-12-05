@@ -89,7 +89,7 @@ Not over 5 s but worth knowing: voice "Read my words" 2.6 s live (run 1: 2.6 s);
 - Pre-post the scam example and only open `/trust` on stage (the held list and the "rules + AI check" badge persist until `POST /api/demo/reset`).
 
 **Would need code (not done here):**
-1. A one-command pre-warm script that replays the exact demo inputs through the API so nobody does it by hand and forgets one.
+1. A one-command pre-warm script that replays the exact demo inputs through the API so nobody does it by hand and forgets one. (Built since: `ops\prewarm.ps1`, see `docs/HACKDAY.md`.)
 2. A visible "AI is reading..." progress cue on the interview open and score steps (they sit silent for 6 to 8 s).
 3. De-duplicating the two interview-question POSTs per open (if the StrictMode guess is right it only happens in the dev build, so building and serving the production bundle may remove it without code).
 4. A "paste the demo answer" button on the interview panel so the pre-warmed answer is typed exactly.
@@ -109,7 +109,7 @@ An earlier first live run (same script, cache not warmed) stopped being usable a
 - n=2 live runs (one of them without the scam post) and one warm run. Differences under about 0.3 s are noise; the warm run is a single sample.
 - vite dev server and an unminified React dev build, headless Chromium. A production build and a visible window may differ a little.
 - Machine time only. Speaking time, finding the button, and any recovery from a hiccup are not included. Several steps include scripted typing and fills that a person would do slower or faster.
-- "Warm" means a cache hit after a live run on this machine, in this order. The committed cache holds the Hindi-sample extract and the scam self-test review; the evidence draft, voice read and interview calls for the inputs used here are not committed (the cache directory is gitignored apart from older tracked entries), so a fresh clone will wait live for those on the first pass until pre-warmed.
+- "Warm" means a cache hit after a live run on this machine, in this order. The committed cache holds the Hindi-sample extract and the scam self-test review; the evidence draft, voice read and interview calls for the inputs used here are not committed (the cache directory is gitignored apart from older tracked entries), so a fresh clone will wait live for those on the first pass until pre-warmed. (Superseded 5 Dec: the committed cache now holds every prepared stage input, `docs/HACKDAY.md` "Offline stage".)
 - The live run re-called the model for two inputs whose committed cache entries exist (Hindi-sample extract, scam self-test). The answers were not byte-identical to the committed recording (git showed both files modified), so what appears on stage from the cache can differ in wording from a fresh live answer. I restored both tracked files and deleted the new ignored cache files; `git status` is clean for `backend/data`.
 - Wave-2 steps (voice, interview, schemes, team-up) are timed because the stage path may include them, but the demo script does not currently mention them. The resume parse and agent tailoring have no model call on the default code paths, so the demo script's "LLM parse is LIVE" and "LLM tailoring is LIVE" lines do not match what runs by default.
 - All data is synthetic. The 8 team-up applicants and the Hinglish and interview text were written for this run.
