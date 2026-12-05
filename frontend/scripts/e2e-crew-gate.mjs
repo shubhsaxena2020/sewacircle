@@ -119,7 +119,7 @@ try {
   // 4. Hindi
   await page.evaluate(() => localStorage.setItem('sewa-lang', 'hi'))
   await page.goto(`${base}/applicants`, { waitUntil: 'load' }); await page.waitForSelector('main h1')
-  await page.locator('select').first().selectOption(taskId)
+  await page.locator(`select:has(option[value="${taskId}"])`).selectOption(taskId)
   const hiBlock = page.locator(`[data-applicant="${minorApp.id}"]`).getByTestId('crew-block')
   await hiBlock.waitFor({ timeout: 20000 })
   expect(/अभिभावक की सहमति/.test(await hiBlock.innerText()), 'consent reason in Hindi')
