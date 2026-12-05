@@ -94,3 +94,10 @@ The human-paced 5-minute run (Gate 2) was not part of this; it needs Shubh click
 - The Windows Firewall prompt for the clone's own `python.exe` and `node.exe` (a new venv path gets a new prompt; non-interactive run, no dialog seen).
 - Sugandhi's laptop: Python must be 3.13 for the kit's wheels (`setup.ps1 -Offline` warns otherwise); Windows x64 only.
 - A phone scan and Chrome hardware acceleration (MANUAL rows).
+
+## Full test run, 6 Dec
+
+On `main` at fd9dd5f (after the OpenAI-path branch), main laptop, BelowNormal priority, no network needed:
+
+- backend `pytest -q`: **1533 passed, 1 skipped**, 59.4 s
+- frontend vitest: all passed; `tsc -b --noEmit`: 0 errors

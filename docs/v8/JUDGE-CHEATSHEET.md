@@ -14,7 +14,7 @@ Team Strangers, AI Kaushal, 8-9 Dec 2026 (Tue-Wed). All data is synthetic. Every
 | 6 | Scam hybrid precision **0.938** (set 3) / **1.0** (set 4) | "One false hold: a real government notice with a small exam fee. A person releases it." | same two files |
 | 7 | Rules-only scam recall **0.40** (set 3) / **0.80** (set 4) | "With no model the rules alone catch 40 to 80 percent. The AI layer matters, and we say so." | same two files |
 | 8 | **Rs 13.9** per demo journey (median of 3 live runs: 13.58, 13.89, 13.96; 12 model calls) | "About 14 rupees of model use for a full journey at list price. Not a deployment quote." | `docs/v8/COST.md` |
-| 9 | **1532** tests run (1533 collected, 1 skipped) | "Backend tests run with no network." | measured 6 Dec with `pytest --collect-only` in `backend/`; see flag below |
+| 9 | **1533** backend tests passed, 1 skipped (full run, 59 s) | "About fifteen hundred backend tests, run with no network." | `docs/v8/REHEARSAL.md`, "Full test run, 6 Dec" |
 | 10 | Fresh clone to green stage check about **4 min** (235 s) cold | "From a fresh clone to a green check in about four minutes on one laptop." | `docs/v8/REHEARSAL.md` |
 | 11 | Role extraction from 30 briefs: recall **1.00**, precision **1.00** | "Perfect on an easy, team-written set. Not a claim about real briefs." | `PROJECT_REPORT.md` line 53, `docs/extraction_claude_sonnet_5_5.json` |
 | 12 | Hindi brief to editable roles in **4.3 s** live | "A Hindi brief becomes roles in about four seconds, each tied to the words it came from." | `docs/v8/TIMINGS-LIVE.md` row 7 |
@@ -23,7 +23,7 @@ Also ready if asked: on a GPT model (`cx/gpt-5.6-luna`, 6 Dec) the same checks g
 
 ## Flags: where a number needed care (6 Dec)
 
-- **#9, 1532 tests:** no committed file states it. The last committed full run is **1403 passed, 1 skipped** (`docs/v8/REHEARSAL.md`, 5 Dec), and `docs/v8/ARCHITECTURE.md` still says "about 960". `pytest --collect-only` on this branch on 6 Dec collected 1533, so 1532 is that minus the 1 skipped, and was not a full run. Say "about 1,500 backend tests". Re-run the full suite and update REHEARSAL.md before quoting an exact number.
+- **#9, test count:** fixed 6 Dec. A full run on `main` (fd9dd5f) gave 1533 passed, 1 skipped, now recorded in `docs/v8/REHEARSAL.md`. `docs/v8/ARCHITECTURE.md` still says "about 960" (older count); the run is the source.
 - **#8, Rs 13.9:** `docs/v8/COST.md` line 3 still says "about Rs 13.6 (n=1)". The same file's later table gives the median of 3 as 13.89 (13.58 is run 1). Use 13.89; line 3 is stale.
 - **#7, rules-only recall 0.40:** after the 5 Dec red-team rule additions, rules alone re-scored 0.47 on set 3 (set 4 unchanged); those sets are no longer blind for that change. We quote 0.40 / 0.80 as the conservative figures (`JUDGE-QA.md` section N).
 - No other number disagreed with its source file.
