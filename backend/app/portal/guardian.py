@@ -228,3 +228,15 @@ def set_consent(youth_id: str, grant: bool) -> dict[str, Any]:
                 _LOG.setdefault(youth_id, []).append({"action": "granted" if grant else "revoked",
                                                       "at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
     return summary_for(youth_id)
+
+
+def forget(youth_id: str) -> int:
+    """Erase the consent log of one youth (erasure of the youth's data includes the consent trail); returns the entries removed."""
+    with _LOCK:
+        return len(_LOG.pop(youth_id, []))
+
+
+def log_for(youth_id: str) -> list[dict[str, str]]:
+    """The consent grant/revoke log of one youth (copy), for the data export."""
+    with _LOCK:
+        return list(_LOG.get(youth_id, []))

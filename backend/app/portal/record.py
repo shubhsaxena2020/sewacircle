@@ -65,3 +65,10 @@ def seed_demo_record(youth_id: str, hours: float = 4.0) -> VerifiedEntry:
 def reset() -> None:
     with _LOCK:
         _RECORDS.clear()
+
+
+def delete_record(youth_id: str) -> int:
+    """Remove the verified record of one youth; returns how many entries went."""
+    with _LOCK:
+        r = _RECORDS.pop(youth_id, None)
+    return len(r.entries) if r else 0

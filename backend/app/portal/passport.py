@@ -18,6 +18,7 @@ from typing import Any, Optional
 from .models import VerifiedRecord
 
 DEMO_KEY = "demo-key-not-secret-do-not-use-in-production"
+REVOKED_REASON = "revoked: the holder deleted their data, so this passport is no longer valid"
 
 
 def _key() -> bytes:
@@ -59,10 +60,16 @@ _ISSUED_LOCK = threading.Lock()
 _ISSUED: dict[str, dict[str, Any]] = {}   # passport_id -> latest issued passport, so GET /api/passport/{id} works cold
 
 
-def remember(passport: dict[str, Any]) -> dict[str, Any]:
+_OWNERS: dict[str, set[str]] = {}         # passport_id -> youth_ids it was issued for (so erasure finds a person's passports)
+_REVOKED: dict[str, str] = {}             # passport_id -> UTC time it was revoked. The whole revocation record: no label, hours or youth_id.
+
+
+def remember(passport: dict[str, Any], youth_id: Optional[str] = None) -> dict[str, Any]:
     """Keep an issued passport so a verify link (which carries only the id) can be opened on another device."""
     with _ISSUED_LOCK:
         _ISSUED[passport["passport_id"]] = passport
+        if youth_id:
+            _OWNERS.setdefault(passport["passport_id"], set()).add(youth_id)
     return passport
 
 
@@ -71,9 +78,33 @@ def lookup(passport_id: str) -> Optional[dict[str, Any]]:
         return _ISSUED.get(passport_id)
 
 
+def owned_by(youth_id: str) -> list[str]:
+    with _ISSUED_LOCK:
+        return sorted(pid for pid, owners in _OWNERS.items() if youth_id in owners)
+
+
+def revoke(passport_ids: list[str]) -> list[str]:
+    """Drop the private data of these passports and keep only (id, revoked-at). A revoked id stays revoked until the demo reset."""
+    at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    with _ISSUED_LOCK:
+        for pid in passport_ids:
+            _ISSUED.pop(pid, None)
+            _OWNERS.pop(pid, None)
+            _REVOKED.setdefault(pid, at)
+    return list(passport_ids)
+
+
+def revoked_at(passport_id: str) -> Optional[str]:
+    with _ISSUED_LOCK:
+        return _REVOKED.get(passport_id)
+
+
 def reset_issued() -> None:
+    """Also clears the revocation records, so the demo reset restores a clean slate."""
     with _ISSUED_LOCK:
         _ISSUED.clear()
+        _OWNERS.clear()
+        _REVOKED.clear()
 
 
 def issue(record: VerifiedRecord, profile_label: str, now: Optional[datetime] = None) -> dict[str, Any]:
@@ -97,4 +128,6 @@ def verify(passport: dict[str, Any]) -> dict[str, Any]:
         return {"valid": False, "reason": "malformed claims"}
     if abs(total - float(body["claims"].get("hours", -1))) > 0.05:
         return {"valid": False, "reason": "hours do not equal the sum of entries"}
+    if revoked_at(str(body["passport_id"])):
+        return {"valid": False, "revoked": True, "reason": REVOKED_REASON}
     return {"valid": True, "reason": "signature valid"}

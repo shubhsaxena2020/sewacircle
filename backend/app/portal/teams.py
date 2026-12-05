@@ -610,3 +610,17 @@ def team_for_youth(youth_id: str) -> list[dict[str, Any]]:
                               "why": {lang: ", ".join(render_reason(r, lang) for r in rs) for lang in ("en", "hi")},
                               "rule_text": RULE_TEXT[rule], "synthetic": True})
     return cards
+
+
+def forget_apps(app_ids: set[str]) -> int:
+    """Drop the team draft of every opportunity that still names one of these (erased) applications, so no erased member stays in a
+    solution, a lock or an exclusion list. The organiser re-forms those teams from the remaining applicants. Returns drafts dropped."""
+    gone = []
+    with _LOCK:
+        for opp_id, st in _STATE.items():
+            named = {m.app_id for tm in st["solution"].teams for m in tm} | {e["app_id"] for e in st["excluded"]} | set(st["locks"])
+            if named & app_ids:
+                gone.append(opp_id)
+        for opp_id in gone:
+            del _STATE[opp_id]
+    return len(gone)

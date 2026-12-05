@@ -29,6 +29,8 @@ def get_public_config() -> dict[str, Any]:
 @router.get("/api/passport/{passport_id}")
 def get_passport(passport_id: str) -> dict[str, Any]:
     p = passport_mod.lookup(passport_id)
+    if p is None and passport_mod.revoked_at(passport_id):      # the holder erased their data: say so, show nothing else
+        raise HTTPException(410, {"code": "revoked", "message": passport_mod.REVOKED_REASON, "passport_id": passport_id})
     if p is None:
         raise HTTPException(404, "unknown passport: it was not issued by this server (or the demo was reset)")
     return p

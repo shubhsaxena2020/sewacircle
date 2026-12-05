@@ -34,7 +34,8 @@ unchanged (it is the only role that may run the whole flow).
   revision and export the record, but does not run the roster planner and does
   not draft cards (the drafting step belongs to the organiser/system).
 * ``volunteer`` - read-only: sees the public summary of a drive. Seeing *their
-  own* cards needs an identity this demo does not have, so it is not offered.
+  own* cards needs an identity this demo does not have, so it is not offered. It is also the only role that may download
+  or delete a young person's own data (``export_own_data``, ``erase_own_data``): the organiser may not.
 * ``viewer`` - read-only: the evaluation only, for a funder or a reviewer.
 """
 from __future__ import annotations
@@ -70,7 +71,9 @@ CAPABILITIES: dict[str, dict[str, tuple[str, ...]]] = {
     },
     "volunteer": {
         "screens": ("drive_summary", "capabilities"),
-        "actions": ("read_drive_summary", "practise_interview"),  # the youth-facing role may practise; host and viewer may not
+        # the youth-facing role may practise (host and viewer may not) and may download or delete the youth's own data. The last two
+        # are volunteer-only on purpose: an organiser must not erase a young person's data (route-enforced, see portal/api.py).
+        "actions": ("read_drive_summary", "practise_interview", "export_own_data", "erase_own_data"),
     },
     "viewer": {
         "screens": ("evaluation", "capabilities"),

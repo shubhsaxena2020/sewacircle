@@ -179,6 +179,19 @@ def reset() -> None:
         _COUNTER = 0
 
 
+def erase_youth(youth_id: str) -> tuple[list[Application], list[str]]:
+    """Delete every application of this youth and the passports issued for them. Returns the removed applications and passport ids.
+    The timeline events go with the application; the seat they held is freed because seats are counted from this store."""
+    with _LOCK:
+        gone = [a for a in _APPS.values() if a.youth_id == youth_id]
+        for a in gone:
+            del _APPS[a.id]
+        pids = sorted({a.passport_id for a in gone if a.passport_id})
+        for pid in pids:
+            _PASSPORTS.pop(pid, None)
+    return gone, pids
+
+
 def _transition(app: Application, to: str, by_role: str, note: str = "") -> None:
     if to not in TRANSITIONS.get(app.status, ()):
         raise HTTPException(409, f"cannot move an application from {app.status!r} to {to!r}")
@@ -231,7 +244,7 @@ def _issue_passport(record: Any, label: str) -> str:
     pid = passport_mod.passport_id_for(record, label)
     if pid not in _PASSPORTS:
         _PASSPORTS[pid] = passport_mod.issue(record, label)
-    passport_mod.remember(_PASSPORTS[pid])
+    passport_mod.remember(_PASSPORTS[pid], record.youth_id)
     return pid
 
 

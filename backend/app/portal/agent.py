@@ -561,3 +561,17 @@ def approve(deps: PortalDeps, action_id: str, youth_id: str, now: Optional[datet
     st.actions.setdefault(youth_id, []).append(new)
     a.approved = True
     return new
+
+
+def forget_youth(youth_id: str, store: Optional[AgentStore] = None) -> dict[str, int]:
+    """Erase everything the agent keeps for one youth: mandate, action history, tailored resumes, cycles, clock and retry notes.
+    Returns counts only. Applications the agent submitted live in applications.py and are removed there."""
+    st = store or STORE
+    tailored = [k for k, t in st.tailored.items() if t.youth_id == youth_id]
+    for k in tailored:
+        del st.tailored[k]
+    counts = {"mandates": int(st.mandates.pop(youth_id, None) is not None), "actions": len(st.actions.pop(youth_id, [])),
+              "tailored_resumes": len(tailored)}
+    for d in (st.last_run, st.clock, st.cycles, st.undone, st.retry):
+        d.pop(youth_id, None)
+    return counts

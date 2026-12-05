@@ -29,3 +29,8 @@ def put_profile(profile: Profile) -> Profile:
 def reset() -> None:
     with _LOCK:
         _PROFILES.clear()
+
+
+def delete_profile(youth_id: str) -> bool:
+    with _LOCK:
+        return _PROFILES.pop(youth_id, None) is not None

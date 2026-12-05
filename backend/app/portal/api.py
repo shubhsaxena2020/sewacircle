@@ -13,10 +13,11 @@ from datetime import datetime
 from typing import Any, Callable, Literal, Optional
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from ..taxonomy import SLOTS
-from . import guardian, profiles, record as record_mod, responsiveness, resume, scamai, scamshield, seed, state, voice, whatif as whatif_mod
+from . import erase as erase_mod, guardian, profiles, record as record_mod, responsiveness, resume, scamai, scamshield, seed, state, voice, whatif as whatif_mod
 from .config import demo_now, demo_today
 from .match import OppFilters, match_all
 from .models import Education, Fact, OppMatch, Opportunity, Org, Profile, VerifiedEntry
@@ -418,3 +419,61 @@ def guardian_grant(youth_id: str) -> Any:
 def guardian_revoke(youth_id: str) -> Any:
     """Takes effect on the next approve: agent.approve() reads the profile's consent at the moment of the tap."""
     return _guardian(youth_id, False)
+
+
+# ---------------------------------------------------------------- download and delete my data (volunteer role only; see erase.py)
+
+class EraseConfirm(BaseModel):
+    confirm: str = ""                       # must be the word DELETE: the server refuses a delete without the typed confirmation
+
+
+class EraseReq(EraseConfirm):
+    youth_id: str = Field(min_length=1, max_length=64)
+
+
+def _export(youth_id: str) -> JSONResponse:
+    out = erase_mod.export_data(youth_id)
+    if out is None:
+        raise HTTPException(404, "no data is held for this youth_id")
+    return JSONResponse(out, headers={"Content-Disposition": 'attachment; filename="sevasetu-my-data.json"'})
+
+
+def _erase(youth_id: str, confirm: str) -> Any:
+    if confirm != erase_mod.CONFIRM_WORD:
+        raise HTTPException(422, f'type {erase_mod.CONFIRM_WORD} to confirm: deleting cannot be undone')
+    return erase_mod.erase(youth_id)
+
+
+@router.get("/export")
+def export_my_data(youth_id: str, demo_role: str = Depends(_require("export_own_data"))) -> Any:
+    """Everything held for this youth_id as JSON. Demo identity, not authentication."""
+    return _export(youth_id)
+
+
+@router.post("/erase")
+def erase_my_data(req: EraseReq, demo_role: str = Depends(_require("erase_own_data"))) -> Any:
+    """Delete the profile, record, applications, agent history, consent log and passports of this youth_id; issued passports then verify as revoked."""
+    return _erase(req.youth_id, req.confirm)
+
+
+def _need_minor_or_404(youth_id: str) -> None:
+    try:
+        guardian._need_minor(youth_id)
+    except KeyError as exc:
+        raise HTTPException(404, "no profile for this youth_id") from exc
+    except guardian.NotApplicable as exc:
+        raise HTTPException(404, "not applicable: the guardian view exists only for profiles under 18") from exc
+
+
+@router.get("/guardian/{youth_id}/export")
+def guardian_export(youth_id: str, demo_role: str = Depends(_require("export_own_data"))) -> Any:
+    """The guardian downloads the data held about an under-18. 404 for an 18+ profile."""
+    _need_minor_or_404(youth_id)
+    return _export(youth_id)
+
+
+@router.post("/guardian/{youth_id}/erase")
+def guardian_erase(youth_id: str, req: EraseConfirm, demo_role: str = Depends(_require("erase_own_data"))) -> Any:
+    """The guardian deletes the data held about an under-18. 404 for an 18+ profile."""
+    _need_minor_or_404(youth_id)
+    return _erase(youth_id, req.confirm)

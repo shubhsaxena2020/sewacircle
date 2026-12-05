@@ -132,7 +132,7 @@ def get_tailored(tailored_id: str) -> dict[str, Any]:
 def post_passport_issue(body: PassportIn) -> dict[str, Any]:
     d = _need()
     p = d.get_profile(body.youth_id)
-    return passport_mod.remember(passport_mod.issue(d.get_record(body.youth_id), p.label or "Youth"))
+    return passport_mod.remember(passport_mod.issue(d.get_record(body.youth_id), p.label or "Youth"), body.youth_id)
 
 
 @router.post("/passport/verify")
