@@ -1340,7 +1340,7 @@ function CrewView(p: {
               <article key={key} className={key === "cp_sat" ? "featured" : ""}>
                 <span className="small-label">{t(label)}</span>
                 <strong>
-                  {p.all?.[key]?.ready ? t("verdictReady") : t("verdictNo")}
+                  {p.all?.[key]?.undecided ? t("verdictUndecided") : p.all?.[key]?.ready ? t("verdictReady") : t("verdictNo")}
                 </strong>
                 <div>
                   <span>{t("coverage")}</span>

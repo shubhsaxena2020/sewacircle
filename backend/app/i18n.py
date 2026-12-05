@@ -163,7 +163,9 @@ def task_display(task: TaskSpec, lang: Lang) -> TaskDisplay:
                        roles=_role_displays(task, lang))
 
 
-def _verdict(ready: bool | None, lang: Lang) -> str:
+def _verdict(ready: bool | None, lang: Lang, undecided: bool = False) -> str:
+    if undecided:
+        return "Could not decide in time" if lang == "en" else "समय में तय नहीं हो सका"
     if lang == "en":
         return "NOT PLANNED" if ready is None else ("READY" if ready else "NOT READY")
     return "अभी तय नहीं" if ready is None else ("तैयार" if ready else "तैयार नहीं")
@@ -248,6 +250,9 @@ def _explanation(task: TaskSpec, roster: RosterResult, lang: Lang) -> list[str]:
     if lang == "en":
         return list(roster.explanations)
     lines: list[str] = []
+    if roster.undecided:
+        return ["समय में तय नहीं हो सका: योजना समय-सीमा पर रुक गई और कोई टीम नहीं बना पाई। यह \"तैयार नहीं\" का फ़ैसला नहीं है। "
+                "स्वयंसेवकों का दायरा घटाएँ (जैसे केवल रुचि दिखाने वाले) या फिर कोशिश करें।"]
     if roster.ready:
         return ["तैयार: हर ज़रूरी भूमिका भरी है और कोई भी एक साथी न आ पाए तो भी कोई ज़रूरी जगह खाली नहीं रहेगी।"]
     roles = {r.id: r for r in task.roles}
@@ -297,7 +302,7 @@ def roster_display(task: TaskSpec, roster: RosterResult, lang: Lang) -> RosterDi
     roles = {r.id: r for r in task.roles}
     if lang == "en":
         return RosterDisplay(
-            lang="en", ready=roster.ready, verdict=_verdict(roster.ready, "en"),
+            lang="en", ready=roster.ready, verdict=_verdict(roster.ready, "en", roster.undecided),
             explanations=_explanation(task, roster, "en"),
             recruit=[RecruitDisplay(role_id=q.role_id, role=q.role, needed=q.needed, text=q.reason)
                      for q in roster.recruit_requests],
@@ -305,7 +310,7 @@ def roster_display(task: TaskSpec, roster: RosterResult, lang: Lang) -> RosterDi
                                            text="; ".join(a.reasons)) for a in roster.assignments],
         )
     return RosterDisplay(
-        lang="hi", ready=roster.ready, verdict=_verdict(roster.ready, "hi"),
+        lang="hi", ready=roster.ready, verdict=_verdict(roster.ready, "hi", roster.undecided),
         explanations=_explanation(task, roster, "hi"),
         recruit=[RecruitDisplay(
             role_id=q.role_id, role=role_label(q.role, "hi"), needed=q.needed,

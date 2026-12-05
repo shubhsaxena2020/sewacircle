@@ -26,7 +26,8 @@ from ..i18n import reason_text
 from ..schemas import (Assignment, Counterfactual, DropoutResult, PickReason, RoleSpec, RosterMetrics, RosterOptions,
                        RosterResult,
                        SlotRef, StandbyPick, TaskSpec, Volunteer)
-from .metrics import best_skill_level, compute_metrics, distance_km, is_eligible, unfilled_slots
+from .metrics import (_rescue_from_adj, _slot_list, best_skill_level, compute_metrics, distance_km, is_eligible,
+                      unfilled_slots)
 
 #: Fairness window used by the reason codes ("not picked in the last N days").
 RECENT_PICK_DAYS = 90
@@ -209,12 +210,43 @@ def _standby(task: TaskSpec, vols: list[Volunteer], roster: RosterResult, opts: 
     cands = [v for v in vols if v.id not in assigned and v.id not in out and any(is_eligible(v, r, task) for r in must_roles)]
     cands.sort(key=lambda v: (v.times_picked_last_90d if opts.fairness else 0, distance_km(task, v), v.id))
     picks: list[StandbyPick] = []
-    current = compute_metrics(task, vols, roster).robustness
+    # Robustness is the only metric the loop needs. compute_metrics rescans the whole pool (is_eligible + haversine)
+    # on every call; here each volunteer's must-slot adjacency is computed once and reused (identical results).
+    by_id = {v.id: v for v in vols}
+    roles_by_id = {r.id: r for r in task.roles}
+    must_slots = _slot_list(task.roles, must_only=True)
+    adj_cache: dict[str, list[tuple[str, int]]] = {}
+
+    def adj(vid: str) -> list[tuple[str, int]]:
+        if vid not in adj_cache:
+            v = by_id[vid]
+            adj_cache[vid] = [s for s in must_slots if is_eligible(v, roles_by_id[s[0]], task)]
+        return adj_cache[vid]
+
+    assigned_ids: list[str] = []
+    for a in roster.assignments:
+        if a.volunteer_id in by_id and a.volunteer_id not in assigned_ids:
+            assigned_ids.append(a.volunteer_id)
+    standby_ids = [s.volunteer_id for s in roster.standby]
+
+    def robustness(extra_standby: list[str]) -> float:
+        if not assigned_ids:
+            return 1.0 if not must_slots else 0.0
+        passed = 0
+        for dropped in assigned_ids:
+            pool_ids = [vid for vid in assigned_ids if vid != dropped]
+            for sid in standby_ids + extra_standby:
+                if sid in by_id and sid not in pool_ids:
+                    pool_ids.append(sid)
+            if _rescue_from_adj(must_slots, {vid: adj(vid) for vid in pool_ids}):
+                passed += 1
+        return passed / len(assigned_ids)
+
+    current = robustness([])
     while current < 1.0 and len(picks) < budget and cands:
         best, best_val = None, current
         for v in cands:
-            trial = roster.model_copy(update={"standby": roster.standby + [StandbyPick(volunteer_id=v.id, volunteer_name=v.display_name, covers_role_ids=[])]})
-            val = compute_metrics(task, vols, trial).robustness
+            val = robustness([v.id])
             if val > best_val + 1e-12:
                 best, best_val = v, val
         if best is None:
@@ -224,6 +256,7 @@ def _standby(task: TaskSpec, vols: list[Volunteer], roster: RosterResult, opts: 
         pick = StandbyPick(volunteer_id=best.id, volunteer_name=best.display_name, covers_role_ids=covers,
                            reason=f"Can step in for: {names}. Raises dropout robustness to {best_val:.0%}.")
         roster.standby.append(pick)
+        standby_ids.append(best.id)
         picks.append(pick)
         cands.remove(best)
         current = best_val

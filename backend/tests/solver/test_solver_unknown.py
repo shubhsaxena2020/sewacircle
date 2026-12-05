@@ -1,0 +1,144 @@
+"""CP-SAT UNKNOWN (time limit, no solution) is "Could not decide in time", not NOT READY; _standby speedup is result-identical."""
+import random
+
+import pytest
+from ortools.sat.python import cp_model
+
+from app.data import synth
+from app.i18n import roster_display
+from app.schemas import RoleSpec, RosterOptions, StandbyPick, TaskSpec
+from app.solver import api, cp_sat
+from app.solver.metrics import compute_metrics, distance_km, is_eligible
+
+V = synth.make_volunteers()
+T = synth.make_tasks()[0]
+
+
+def test_unknown_is_undecided_not_not_ready(monkeypatch):
+    monkeypatch.setattr(cp_model.CpSolver, "Solve", lambda self, m, *a, **k: cp_model.UNKNOWN)
+    r = api.build_roster(T, V)
+    assert r.metrics.solver_status == "UNKNOWN"
+    assert r.undecided is True and r.ready is None
+    assert not r.recruit_requests and not r.unfilled_slots
+    assert not any("NOT READY" in e for e in r.explanations)
+    assert "Could not decide in time" in r.explanations[0] and "narrow" in r.explanations[0].lower()
+    en, hi = roster_display(T, r, "en"), roster_display(T, r, "hi")
+    assert en.verdict == "Could not decide in time" and hi.verdict == "समय में तय नहीं हो सका"
+    assert hi.explanations and "तैयार नहीं:" not in hi.explanations[0]
+
+
+def test_tiny_time_limit_on_large_pool_never_says_not_ready():
+    """Real solver, large seeded pool, tiny limit: either it decided from facts, or it is undecided (never a false NOT READY)."""
+    vols = synth.make_volunteers(3000, 3)
+    r = api.build_roster(T, vols, RosterOptions(time_limit_s=0.01))
+    if r.metrics.solver_status == "UNKNOWN":
+        assert r.undecided and r.ready is None
+    else:
+        assert not r.undecided
+
+
+def test_infeasible_stays_not_ready(monkeypatch):
+    monkeypatch.setattr(cp_model.CpSolver, "Solve", lambda self, m, *a, **k: cp_model.INFEASIBLE)
+    r = api.build_roster(T, V)
+    assert r.metrics.solver_status == "INFEASIBLE"
+    assert r.undecided is False and r.ready is False
+    assert roster_display(T, r, "en").verdict == "NOT READY"
+
+
+def test_real_no_candidates_is_still_not_ready():
+    task = T.model_copy(update={"max_travel_km": 0.001})
+    r = api.build_roster(task, V)
+    assert r.ready is False and not r.undecided
+
+
+def test_feasible_returns_solution(monkeypatch):
+    real = cp_model.CpSolver.Solve
+
+    def fake(self, m, *a, **k):
+        real(self, m, *a, **k)
+        return cp_model.FEASIBLE
+    monkeypatch.setattr(cp_model.CpSolver, "Solve", fake)
+    r = api.build_roster(T, V)
+    assert r.metrics.solver_status == "FEASIBLE" and r.assignments and not r.undecided
+
+
+# --- _standby equivalence -------------------------------------------------------------------------------------------
+
+def _standby_reference(task, vols, roster, opts):
+    """The pre-optimisation _standby (one compute_metrics per candidate), kept verbatim as the oracle."""
+    must_roles = [r for r in task.roles if r.priority == "must"]
+    budget = len(must_roles)
+    assigned = {a.volunteer_id for a in roster.assignments}
+    out = set(opts.forced_out)
+    cands = [v for v in vols if v.id not in assigned and v.id not in out and any(is_eligible(v, r, task) for r in must_roles)]
+    cands.sort(key=lambda v: (v.times_picked_last_90d if opts.fairness else 0, distance_km(task, v), v.id))
+    picks = []
+    current = compute_metrics(task, vols, roster).robustness
+    while current < 1.0 and len(picks) < budget and cands:
+        best, best_val = None, current
+        for v in cands:
+            trial = roster.model_copy(update={"standby": roster.standby + [StandbyPick(volunteer_id=v.id, volunteer_name=v.display_name, covers_role_ids=[])]})
+            val = compute_metrics(task, vols, trial).robustness
+            if val > best_val + 1e-12:
+                best, best_val = v, val
+        if best is None:
+            break
+        covers = [r.id for r in must_roles if is_eligible(best, r, task)]
+        names = ", ".join(r.role for r in must_roles if r.id in covers)
+        pick = StandbyPick(volunteer_id=best.id, volunteer_name=best.display_name, covers_role_ids=covers,
+                           reason=f"Can step in for: {names}. Raises dropout robustness to {best_val:.0%}.")
+        roster.standby.append(pick)
+        picks.append(pick)
+        cands.remove(best)
+        current = best_val
+    return picks
+
+
+def _drive(seed, slots):
+    rng = random.Random(seed)
+    lat, lon = synth._centroids()["Lucknow"]
+    roles, left, i = [], slots, 1
+    skills = list(synth._COMMON)
+    while left > 0:
+        cnt = min(left, rng.choice([1, 2, 3]))
+        roles.append(RoleSpec(id=f"role-{i:02d}", role=f"Role {i}", count=cnt, required_skills=rng.sample(skills, rng.choice([0, 1, 2])),
+                              min_level=rng.choice([1, 2]), priority="must" if rng.random() < 0.7 else "should",
+                              needs_experienced=rng.random() < 0.15, confidence="high"))
+        left -= cnt
+        i += 1
+    return TaskSpec(id=f"eq-{seed}", title="Eq", district="Lucknow", block="Chinhat", slot="sat_morning", lat=lat, lon=lon,
+                    max_travel_km=25.0, allow_minors=True, roles=roles)
+
+
+@pytest.mark.parametrize("seed,n,slots,fair", [(1, 200, 5, True), (2, 400, 8, True), (3, 300, 6, False), (4, 150, 10, True), (5, 600, 4, False)])
+def test_standby_matches_reference(seed, n, slots, fair):
+    vols = synth.make_volunteers(n, seed)
+    task = _drive(seed, slots)
+    opts = RosterOptions(fairness=fair, forced_out=[vols[0].id])
+    base = cp_sat.build_roster(task, vols, opts.model_copy(update={"resilience": False}))
+    a, b = base.model_copy(deep=True), base.model_copy(deep=True)
+    new = cp_sat._standby(task, vols, a, opts)
+    old = _standby_reference(task, vols, b, opts)
+    assert [p.model_dump() for p in new] == [p.model_dump() for p in old]
+    assert [p.model_dump() for p in a.standby] == [p.model_dump() for p in b.standby]
+
+
+# --- demo drives: verdict/roster output identical to origin/main a01e315 (golden generated from it) -------------------
+
+def test_demo_drive_output_identical_to_main_golden():
+    import json
+    from pathlib import Path
+
+    from tests.solver.snapshot_demo import snapshot
+    golden = json.loads((Path(__file__).parent / "golden_demo_verdicts.json").read_text(encoding="utf-8"))
+    now = json.loads(json.dumps(snapshot(), sort_keys=True, ensure_ascii=False))
+    for d in now.values():
+        assert d.pop("undecided") is False      # the only new field; False on every decided roster
+    assert json.dumps(now, sort_keys=True, indent=1, ensure_ascii=False) == json.dumps(golden, sort_keys=True, indent=1, ensure_ascii=False)
+
+
+def test_unknown_is_never_ready(monkeypatch):
+    monkeypatch.setattr(cp_model.CpSolver, "Solve", lambda self, m, *a, **k: cp_model.UNKNOWN)
+    for t in synth.make_tasks():
+        r = api.build_roster(t, V)
+        assert r.ready is not True and r.undecided is True

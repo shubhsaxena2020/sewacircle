@@ -50,7 +50,7 @@ export interface RosterResult {
   task_id: string; method: Method; assignments: Assignment[]; standby: StandbyPick[]
   unfilled_role_ids: string[]; metrics: RosterMetrics; explanations: string[]
   unfilled_slots?: { role_id: string; slot_index: number }[]
-  recruit_requests?: RecruitRequest[]; ready?: boolean | null; synthetic: boolean
+  recruit_requests?: RecruitRequest[]; ready?: boolean | null; undecided?: boolean; synthetic: boolean
 }
 export interface RosterBoth { cp_sat: RosterResult; nearest_skill: RosterResult; manual_greedy: RosterResult; random_feasible: RosterResult }
 export interface Counterfactual {

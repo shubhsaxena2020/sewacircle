@@ -1,0 +1,2031 @@
+{
+ "task-01": {
+  "assignments": [
+   {
+    "distance_km": 9.8,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 3,
+       "skill": "event_coordination"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 9.797556237016735,
+       "slot": "sat_morning"
+      }
+     },
+     {
+      "code": "not_picked_recently",
+      "params": {
+       "days": 90
+      }
+     }
+    ],
+    "reasons": [
+     "Has event coordination (level 3)",
+     "Free sat morning; 10 km from the site",
+     "Not picked in the last 90 days"
+    ],
+    "role_id": "role-01",
+    "score": 102.0,
+    "slot_index": 0,
+    "volunteer_id": "v-075",
+    "volunteer_name": "Shreya Z."
+   },
+   {
+    "distance_km": 5.3,
+    "flags": [
+     "novice"
+    ],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 3,
+       "skill": "dialect_awadhi"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 5.2932228367497975,
+       "slot": "sat_morning"
+      }
+     },
+     {
+      "code": "not_picked_recently",
+      "params": {
+       "days": 90
+      }
+     },
+     {
+      "code": "newcomer",
+      "params": {
+       "past_drives": 0
+      }
+     }
+    ],
+    "reasons": [
+     "Has awadhi speaker (local-language liaison) (level 3)",
+     "Free sat morning; 5 km from the site",
+     "Not picked in the last 90 days",
+     "Newcomer (0 past drives)"
+    ],
+    "role_id": "role-02",
+    "score": 118.0,
+    "slot_index": 0,
+    "volunteer_id": "v-011",
+    "volunteer_name": "Kabir Z."
+   },
+   {
+    "distance_km": 5.3,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 3,
+       "skill": "first_aid"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 5.325252095360923,
+       "slot": "sat_morning"
+      }
+     }
+    ],
+    "reasons": [
+     "Has first aid / basic medical support (level 3)",
+     "Free sat morning; 5 km from the site"
+    ],
+    "role_id": "role-03",
+    "score": 102.0,
+    "slot_index": 0,
+    "volunteer_id": "v-003",
+    "volunteer_name": "Bhavna X."
+   },
+   {
+    "distance_km": 2.0,
+    "flags": [
+     "novice"
+    ],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 3,
+       "skill": "logistics_supplies"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 2.0442212581099506,
+       "slot": "sat_morning"
+      }
+     },
+     {
+      "code": "newcomer",
+      "params": {
+       "past_drives": 0
+      }
+     }
+    ],
+    "reasons": [
+     "Has logistics, supplies and site setup (level 3)",
+     "Free sat morning; 2 km from the site",
+     "Newcomer (0 past drives)"
+    ],
+    "role_id": "role-04",
+    "score": 112.0,
+    "slot_index": 0,
+    "volunteer_id": "v-002",
+    "volunteer_name": "Asha S."
+   },
+   {
+    "distance_km": 7.2,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 2,
+       "skill": "hygiene_promotion"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 7.1722963166017735,
+       "slot": "sat_morning"
+      }
+     },
+     {
+      "code": "not_picked_recently",
+      "params": {
+       "days": 90
+      }
+     }
+    ],
+    "reasons": [
+     "Has hygiene and sanitation promotion (level 2)",
+     "Free sat morning; 7 km from the site",
+     "Not picked in the last 90 days"
+    ],
+    "role_id": "role-05",
+    "score": 74.0,
+    "slot_index": 0,
+    "volunteer_id": "v-064",
+    "volunteer_name": "Yash U."
+   },
+   {
+    "distance_km": 6.8,
+    "flags": [
+     "novice"
+    ],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 3,
+       "skill": "photography_video"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 6.822061473612731,
+       "slot": "sat_morning"
+      }
+     },
+     {
+      "code": "not_picked_recently",
+      "params": {
+       "days": 90
+      }
+     },
+     {
+      "code": "newcomer",
+      "params": {
+       "past_drives": 2
+      }
+     }
+    ],
+    "reasons": [
+     "Has photography / video (level 3)",
+     "Free sat morning; 7 km from the site",
+     "Not picked in the last 90 days",
+     "Newcomer (2 past drives)"
+    ],
+    "role_id": "role-06",
+    "score": 117.0,
+    "slot_index": 0,
+    "volunteer_id": "v-062",
+    "volunteer_name": "Uday W."
+   }
+  ],
+  "display": null,
+  "explanations": [
+   "READY: every essential role is filled and any one person can drop out without leaving a gap."
+  ],
+  "method": "cp_sat",
+  "metrics": {
+   "district_spread": 4,
+   "exposure_gini": 0.6074380165289257,
+   "mentor_pairs": 0,
+   "novices": 3,
+   "repeat_pick_share": 0.0,
+   "robustness": 1.0,
+   "role_coverage": 1.0,
+   "should_coverage": 1.0,
+   "slots_filled": 5,
+   "slots_required": 5,
+   "solver_status": "OPTIMAL"
+  },
+  "ready": true,
+  "recruit_requests": [],
+  "standby": [
+   {
+    "covers_role_ids": [
+     "role-02",
+     "role-03",
+     "role-04"
+    ],
+    "reason": "Can step in for: Local-language liaison, First-aid support, Logistics and supplies. Raises dropout robustness to 100%.",
+    "volunteer_id": "v-008",
+    "volunteer_name": "Heena P."
+   }
+  ],
+  "synthetic": true,
+  "task_id": "task-01",
+  "unfilled_role_ids": [],
+  "unfilled_slots": []
+ },
+ "task-02": {
+  "assignments": [
+   {
+    "distance_km": 8.2,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 3,
+       "skill": "first_aid"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 8.213615740268624,
+       "slot": "sun_morning"
+      }
+     },
+     {
+      "code": "picked_heavily",
+      "params": {
+       "count": 5,
+       "days": 90
+      }
+     },
+     {
+      "code": "experienced_mentor",
+      "params": {
+       "past_drives": 8
+      }
+     }
+    ],
+    "reasons": [
+     "Has first aid / basic medical support (level 3)",
+     "Free sun morning; 8 km from the site",
+     "Picked 5 times in 90 days; chosen because no less-used qualified person fitted better",
+     "Experienced (8 drives): can guide newcomers"
+    ],
+    "role_id": "role-01",
+    "score": 58.0,
+    "slot_index": 0,
+    "volunteer_id": "v-022",
+    "volunteer_name": "Uday Y."
+   },
+   {
+    "distance_km": 15.5,
+    "flags": [
+     "novice"
+    ],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 2,
+       "skill": "first_aid"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 15.51741536829438,
+       "slot": "sun_morning"
+      }
+     },
+     {
+      "code": "not_picked_recently",
+      "params": {
+       "days": 90
+      }
+     },
+     {
+      "code": "newcomer",
+      "params": {
+       "mentor_name": "Uday Y.",
+       "past_drives": 0
+      }
+     }
+    ],
+    "reasons": [
+     "Has first aid / basic medical support (level 2)",
+     "Free sun morning; 16 km from the site",
+     "Not picked in the last 90 days",
+     "Newcomer (0 past drives), paired with Uday Y."
+    ],
+    "role_id": "role-01",
+    "score": 80.0,
+    "slot_index": 1,
+    "volunteer_id": "v-033",
+    "volunteer_name": "Ruchi Z."
+   },
+   {
+    "distance_km": 14.4,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 2,
+       "skill": "tech_digital_support"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 14.37740550603356,
+       "slot": "sun_morning"
+      }
+     },
+     {
+      "code": "not_picked_recently",
+      "params": {
+       "days": 90
+      }
+     }
+    ],
+    "reasons": [
+     "Has digital and tech support (level 2)",
+     "Free sun morning; 14 km from the site",
+     "Not picked in the last 90 days"
+    ],
+    "role_id": "role-02",
+    "score": 68.0,
+    "slot_index": 0,
+    "volunteer_id": "v-079",
+    "volunteer_name": "Anjali T."
+   },
+   {
+    "distance_km": 4.9,
+    "flags": [
+     "novice"
+    ],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 3,
+       "skill": "community_mobilisation"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 4.8733686534143255,
+       "slot": "sun_morning"
+      }
+     },
+     {
+      "code": "newcomer",
+      "params": {
+       "past_drives": 2
+      }
+     }
+    ],
+    "reasons": [
+     "Has community mobilisation / door-to-door outreach (level 3)",
+     "Free sun morning; 5 km from the site",
+     "Newcomer (2 past drives)"
+    ],
+    "role_id": "role-03",
+    "score": 110.0,
+    "slot_index": 0,
+    "volunteer_id": "v-023",
+    "volunteer_name": "Vani C."
+   },
+   {
+    "distance_km": 7.3,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 3,
+       "skill": "community_mobilisation"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 7.324668303258445,
+       "slot": "sun_morning"
+      }
+     },
+     {
+      "code": "not_picked_recently",
+      "params": {
+       "days": 90
+      }
+     }
+    ],
+    "reasons": [
+     "Has community mobilisation / door-to-door outreach (level 3)",
+     "Free sun morning; 7 km from the site",
+     "Not picked in the last 90 days"
+    ],
+    "role_id": "role-03",
+    "score": 104.0,
+    "slot_index": 1,
+    "volunteer_id": "v-030",
+    "volunteer_name": "Mohit Y."
+   },
+   {
+    "distance_km": 15.9,
+    "flags": [
+     "novice"
+    ],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 2,
+       "skill": "logistics_supplies"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 15.9044905278083,
+       "slot": "sun_morning"
+      }
+     },
+     {
+      "code": "not_picked_recently",
+      "params": {
+       "days": 90
+      }
+     },
+     {
+      "code": "newcomer",
+      "params": {
+       "past_drives": 2
+      }
+     }
+    ],
+    "reasons": [
+     "Has logistics, supplies and site setup (level 2)",
+     "Free sun morning; 16 km from the site",
+     "Not picked in the last 90 days",
+     "Newcomer (2 past drives)"
+    ],
+    "role_id": "role-04",
+    "score": 79.0,
+    "slot_index": 0,
+    "volunteer_id": "v-021",
+    "volunteer_name": "Tanvi L."
+   }
+  ],
+  "display": null,
+  "explanations": [
+   "READY: every essential role is filled and any one person can drop out without leaving a gap."
+  ],
+  "method": "cp_sat",
+  "metrics": {
+   "district_spread": 4,
+   "exposure_gini": 0.42222222222222205,
+   "mentor_pairs": 1,
+   "novices": 3,
+   "repeat_pick_share": 0.16666666666666666,
+   "robustness": 1.0,
+   "role_coverage": 1.0,
+   "should_coverage": 1.0,
+   "slots_filled": 5,
+   "slots_required": 5,
+   "solver_status": "OPTIMAL"
+  },
+  "ready": true,
+  "recruit_requests": [],
+  "standby": [
+   {
+    "covers_role_ids": [
+     "role-01"
+    ],
+    "reason": "Can step in for: First-aid support. Raises dropout robustness to 100%.",
+    "volunteer_id": "v-080",
+    "volunteer_name": "Rohit X."
+   }
+  ],
+  "synthetic": true,
+  "task_id": "task-02",
+  "unfilled_role_ids": [],
+  "unfilled_slots": []
+ },
+ "task-03": {
+  "assignments": [
+   {
+    "distance_km": 5.5,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 2,
+       "skill": "tree_plantation"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 5.500093467364153,
+       "slot": "sun_morning"
+      }
+     },
+     {
+      "code": "picked_heavily",
+      "params": {
+       "count": 7,
+       "days": 90
+      }
+     }
+    ],
+    "reasons": [
+     "Has tree plantation / agriculture (level 2)",
+     "Free sun morning; 6 km from the site",
+     "Picked 7 times in 90 days; chosen because no less-used qualified person fitted better"
+    ],
+    "role_id": "role-01",
+    "score": 8.0,
+    "slot_index": 0,
+    "volunteer_id": "v-053",
+    "volunteer_name": "Manav E."
+   },
+   {
+    "distance_km": 9.8,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 3,
+       "skill": "tree_plantation"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 9.803561293954916,
+       "slot": "sun_morning"
+      }
+     },
+     {
+      "code": "picked_heavily",
+      "params": {
+       "count": 7,
+       "days": 90
+      }
+     }
+    ],
+    "reasons": [
+     "Has tree plantation / agriculture (level 3)",
+     "Free sun morning; 10 km from the site",
+     "Picked 7 times in 90 days; chosen because no less-used qualified person fitted better"
+    ],
+    "role_id": "role-01",
+    "score": 34.0,
+    "slot_index": 1,
+    "volunteer_id": "v-054",
+    "volunteer_name": "Naina U."
+   },
+   {
+    "distance_km": 10.7,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 1,
+       "skill": "logistics_supplies"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 10.721289883448817,
+       "slot": "sun_morning"
+      }
+     },
+     {
+      "code": "picked_heavily",
+      "params": {
+       "count": 7,
+       "days": 90
+      }
+     }
+    ],
+    "reasons": [
+     "Has logistics, supplies and site setup (level 1)",
+     "Free sun morning; 11 km from the site",
+     "Picked 7 times in 90 days; chosen because no less-used qualified person fitted better"
+    ],
+    "role_id": "role-02",
+    "score": -27.0,
+    "slot_index": 0,
+    "volunteer_id": "v-055",
+    "volunteer_name": "Om D."
+   },
+   {
+    "distance_km": 15.8,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 2,
+       "skill": "photography_video"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 15.829296985111057,
+       "slot": "sun_morning"
+      }
+     }
+    ],
+    "reasons": [
+     "Has photography / video (level 2)",
+     "Free sun morning; 16 km from the site"
+    ],
+    "role_id": "role-03",
+    "score": 63.0,
+    "slot_index": 0,
+    "volunteer_id": "v-050",
+    "volunteer_name": "Jyoti L."
+   }
+  ],
+  "display": null,
+  "explanations": [
+   "READY: every essential role is filled and any one person can drop out without leaving a gap."
+  ],
+  "method": "cp_sat",
+  "metrics": {
+   "district_spread": 2,
+   "exposure_gini": 0.17307692307692313,
+   "mentor_pairs": 0,
+   "novices": 0,
+   "repeat_pick_share": 0.75,
+   "robustness": 1.0,
+   "role_coverage": 1.0,
+   "should_coverage": 1.0,
+   "slots_filled": 3,
+   "slots_required": 3,
+   "solver_status": "OPTIMAL"
+  },
+  "ready": true,
+  "recruit_requests": [],
+  "standby": [],
+  "synthetic": true,
+  "task_id": "task-03",
+  "unfilled_role_ids": [],
+  "unfilled_slots": []
+ },
+ "task-04": {
+  "assignments": [
+   {
+    "distance_km": 10.1,
+    "flags": [
+     "novice"
+    ],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 2,
+       "skill": "dialect_bhojpuri"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 10.08712945916781,
+       "slot": "sat_afternoon"
+      }
+     },
+     {
+      "code": "not_picked_recently",
+      "params": {
+       "days": 90
+      }
+     },
+     {
+      "code": "newcomer",
+      "params": {
+       "past_drives": 0
+      }
+     }
+    ],
+    "reasons": [
+     "Has bhojpuri speaker (local-language liaison) (level 2)",
+     "Free sat afternoon; 10 km from the site",
+     "Not picked in the last 90 days",
+     "Newcomer (0 past drives)"
+    ],
+    "role_id": "role-02",
+    "score": 84.0,
+    "slot_index": 0,
+    "volunteer_id": "v-039",
+    "volunteer_name": "Anjali I."
+   }
+  ],
+  "display": null,
+  "explanations": [
+   "Unfilled: Teacher #1, Teacher #2. No eligible volunteer was available; reported, not hidden.",
+   "Dropout robustness is 0%: not enough eligible standby people for every role.",
+   "NOT READY: 1 action(s) needed before this drive is safe to run."
+  ],
+  "method": "cp_sat",
+  "metrics": {
+   "district_spread": 1,
+   "exposure_gini": 0.5,
+   "mentor_pairs": 0,
+   "novices": 1,
+   "repeat_pick_share": 0.0,
+   "robustness": 0.0,
+   "role_coverage": 0.3333333333333333,
+   "should_coverage": 0.0,
+   "slots_filled": 1,
+   "slots_required": 3,
+   "solver_status": "OPTIMAL"
+  },
+  "ready": false,
+  "recruit_requests": [
+   {
+    "area": "Cholapur, Varanasi",
+    "blocked_by_names": [],
+    "checked_skill_required": false,
+    "kind": "unfilled",
+    "max_travel_km": 25.0,
+    "min_level": 1,
+    "needed": 2,
+    "reason": "No eligible volunteer for 2 slot(s): needs teaching / literacy support, free sat afternoon, within 25 km.",
+    "role": "Teacher",
+    "role_id": "role-01",
+    "skills": [
+     "teaching_literacy"
+    ],
+    "slot": "sat_afternoon"
+   }
+  ],
+  "standby": [],
+  "synthetic": true,
+  "task_id": "task-04",
+  "unfilled_role_ids": [
+   "role-01"
+  ],
+  "unfilled_slots": [
+   {
+    "role_id": "role-01",
+    "slot_index": 0
+   },
+   {
+    "role_id": "role-01",
+    "slot_index": 1
+   }
+  ]
+ },
+ "task-05": {
+  "assignments": [
+   {
+    "distance_km": 9.2,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 3,
+       "skill": "disaster_response"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 9.243490114980437,
+       "slot": "sat_morning"
+      }
+     },
+     {
+      "code": "picked_heavily",
+      "params": {
+       "count": 7,
+       "days": 90
+      }
+     },
+     {
+      "code": "experienced_mentor",
+      "params": {
+       "past_drives": 6
+      }
+     }
+    ],
+    "reasons": [
+     "Has disaster response and rescue basics (level 3)",
+     "Free sat morning; 9 km from the site",
+     "Picked 7 times in 90 days; chosen because no less-used qualified person fitted better",
+     "Experienced (6 drives): can guide newcomers"
+    ],
+    "role_id": "role-01",
+    "score": 51.0,
+    "slot_index": 0,
+    "volunteer_id": "v-055",
+    "volunteer_name": "Om D."
+   },
+   {
+    "distance_km": 3.1,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 3,
+       "skill": "first_aid"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 3.052587637831462,
+       "slot": "sat_morning"
+      }
+     },
+     {
+      "code": "picked_heavily",
+      "params": {
+       "count": 7,
+       "days": 90
+      }
+     }
+    ],
+    "reasons": [
+     "Has first aid / basic medical support (level 3)",
+     "Free sat morning; 3 km from the site",
+     "Picked 7 times in 90 days; chosen because no less-used qualified person fitted better"
+    ],
+    "role_id": "role-02",
+    "score": 40.0,
+    "slot_index": 0,
+    "volunteer_id": "v-053",
+    "volunteer_name": "Manav E."
+   },
+   {
+    "distance_km": 3.7,
+    "flags": [
+     "novice"
+    ],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 1,
+       "skill": "driving_transport"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 3.6809630608122745,
+       "slot": "sat_morning"
+      }
+     },
+     {
+      "code": "not_picked_recently",
+      "params": {
+       "days": 90
+      }
+     },
+     {
+      "code": "newcomer",
+      "params": {
+       "past_drives": 2
+      }
+     }
+    ],
+    "reasons": [
+     "Has driving / transport (has vehicle) (level 1)",
+     "Free sat morning; 4 km from the site",
+     "Not picked in the last 90 days",
+     "Newcomer (2 past drives)"
+    ],
+    "role_id": "role-03",
+    "score": 60.0,
+    "slot_index": 0,
+    "volunteer_id": "v-059",
+    "volunteer_name": "Sahil M."
+   },
+   {
+    "distance_km": 12.8,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 2,
+       "skill": "food_distribution"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 12.758136641944683,
+       "slot": "sat_morning"
+      }
+     },
+     {
+      "code": "picked_heavily",
+      "params": {
+       "count": 7,
+       "days": 90
+      }
+     }
+    ],
+    "reasons": [
+     "Has cooking and food distribution (level 2)",
+     "Free sat morning; 13 km from the site",
+     "Picked 7 times in 90 days; chosen because no less-used qualified person fitted better"
+    ],
+    "role_id": "role-04",
+    "score": 3.0,
+    "slot_index": 1,
+    "volunteer_id": "v-049",
+    "volunteer_name": "Ishaan U."
+   },
+   {
+    "distance_km": 12.5,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 3,
+       "skill": "dialect_bhojpuri"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 12.541579019632238,
+       "slot": "sat_morning"
+      }
+     }
+    ],
+    "reasons": [
+     "Has bhojpuri speaker (local-language liaison) (level 3)",
+     "Free sat morning; 13 km from the site"
+    ],
+    "role_id": "role-05",
+    "score": 98.0,
+    "slot_index": 0,
+    "volunteer_id": "v-050",
+    "volunteer_name": "Jyoti L."
+   }
+  ],
+  "display": null,
+  "explanations": [
+   "Unfilled: Food distribution #1. No eligible volunteer was available; reported, not hidden.",
+   "Dropout robustness is 0%: not enough eligible standby people for every role.",
+   "NOT READY: 1 action(s) needed before this drive is safe to run."
+  ],
+  "method": "cp_sat",
+  "metrics": {
+   "district_spread": 4,
+   "exposure_gini": 0.3697478991596639,
+   "mentor_pairs": 0,
+   "novices": 1,
+   "repeat_pick_share": 0.6,
+   "robustness": 0.0,
+   "role_coverage": 0.8333333333333334,
+   "should_coverage": null,
+   "slots_filled": 5,
+   "slots_required": 6,
+   "solver_status": "OPTIMAL"
+  },
+  "ready": false,
+  "recruit_requests": [
+   {
+    "area": "Gola, Gorakhpur",
+    "blocked_by_names": [],
+    "checked_skill_required": false,
+    "kind": "unfilled",
+    "max_travel_km": 30.0,
+    "min_level": 1,
+    "needed": 1,
+    "reason": "No eligible volunteer for 1 slot(s): needs cooking and food distribution, free sat morning, within 30 km.",
+    "role": "Food distribution",
+    "role_id": "role-04",
+    "skills": [
+     "food_distribution"
+    ],
+    "slot": "sat_morning"
+   }
+  ],
+  "standby": [],
+  "synthetic": true,
+  "task_id": "task-05",
+  "unfilled_role_ids": [
+   "role-04"
+  ],
+  "unfilled_slots": [
+   {
+    "role_id": "role-04",
+    "slot_index": 0
+   }
+  ]
+ },
+ "task-06": {
+  "assignments": [
+   {
+    "distance_km": 13.6,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 1,
+       "skill": "sports_coaching"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 13.628437751588034,
+       "slot": "sun_afternoon"
+      }
+     },
+     {
+      "code": "not_picked_recently",
+      "params": {
+       "days": 90
+      }
+     }
+    ],
+    "reasons": [
+     "Has sports coaching (level 1)",
+     "Free sun afternoon; 14 km from the site",
+     "Not picked in the last 90 days"
+    ],
+    "role_id": "role-01",
+    "score": 39.0,
+    "slot_index": 0,
+    "volunteer_id": "v-025",
+    "volunteer_name": "Zoya I."
+   },
+   {
+    "distance_km": 6.1,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 2,
+       "skill": "sports_coaching"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 6.065361125729178,
+       "slot": "sun_afternoon"
+      }
+     },
+     {
+      "code": "picked_heavily",
+      "params": {
+       "count": 7,
+       "days": 90
+      }
+     }
+    ],
+    "reasons": [
+     "Has sports coaching (level 2)",
+     "Free sun afternoon; 6 km from the site",
+     "Picked 7 times in 90 days; chosen because no less-used qualified person fitted better"
+    ],
+    "role_id": "role-01",
+    "score": 7.0,
+    "slot_index": 1,
+    "volunteer_id": "v-024",
+    "volunteer_name": "Yash I."
+   },
+   {
+    "distance_km": 13.7,
+    "flags": [
+     "novice"
+    ],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 2,
+       "skill": "first_aid"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 13.740256029005932,
+       "slot": "sun_afternoon"
+      }
+     },
+     {
+      "code": "not_picked_recently",
+      "params": {
+       "days": 90
+      }
+     },
+     {
+      "code": "newcomer",
+      "params": {
+       "past_drives": 0
+      }
+     }
+    ],
+    "reasons": [
+     "Has first aid / basic medical support (level 2)",
+     "Free sun afternoon; 14 km from the site",
+     "Not picked in the last 90 days",
+     "Newcomer (0 past drives)"
+    ],
+    "role_id": "role-02",
+    "score": 81.0,
+    "slot_index": 0,
+    "volunteer_id": "v-033",
+    "volunteer_name": "Ruchi Z."
+   },
+   {
+    "distance_km": 9.9,
+    "flags": [
+     "novice"
+    ],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 2,
+       "skill": "event_coordination"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 9.861062507511871,
+       "slot": "sun_afternoon"
+      }
+     },
+     {
+      "code": "newcomer",
+      "params": {
+       "past_drives": 2
+      }
+     }
+    ],
+    "reasons": [
+     "Has event coordination (level 2)",
+     "Free sun afternoon; 10 km from the site",
+     "Newcomer (2 past drives)"
+    ],
+    "role_id": "role-03",
+    "score": 80.0,
+    "slot_index": 0,
+    "volunteer_id": "v-035",
+    "volunteer_name": "Shreya A."
+   }
+  ],
+  "display": null,
+  "explanations": [
+   "READY: every essential role is filled and any one person can drop out without leaving a gap."
+  ],
+  "method": "cp_sat",
+  "metrics": {
+   "district_spread": 3,
+   "exposure_gini": 0.5538461538461537,
+   "mentor_pairs": 0,
+   "novices": 2,
+   "repeat_pick_share": 0.25,
+   "robustness": 1.0,
+   "role_coverage": 1.0,
+   "should_coverage": null,
+   "slots_filled": 4,
+   "slots_required": 4,
+   "solver_status": "OPTIMAL"
+  },
+  "ready": true,
+  "recruit_requests": [],
+  "standby": [
+   {
+    "covers_role_ids": [
+     "role-02",
+     "role-03"
+    ],
+    "reason": "Can step in for: First-aid support, Event coordinator. Raises dropout robustness to 50%.",
+    "volunteer_id": "v-022",
+    "volunteer_name": "Uday Y."
+   },
+   {
+    "covers_role_ids": [
+     "role-01"
+    ],
+    "reason": "Can step in for: Coach. Raises dropout robustness to 100%.",
+    "volunteer_id": "v-026",
+    "volunteer_name": "Ankit O."
+   }
+  ],
+  "synthetic": true,
+  "task_id": "task-06",
+  "unfilled_role_ids": [],
+  "unfilled_slots": []
+ },
+ "task-07": {
+  "assignments": [
+   {
+    "distance_km": 14.4,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 2,
+       "skill": "health_education"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 14.382011826672485,
+       "slot": "sun_morning"
+      }
+     }
+    ],
+    "reasons": [
+     "Has health education and awareness (level 2)",
+     "Free sun morning; 14 km from the site"
+    ],
+    "role_id": "role-01",
+    "score": 64.0,
+    "slot_index": 0,
+    "volunteer_id": "v-045",
+    "volunteer_name": "Deepika E."
+   },
+   {
+    "distance_km": 15.5,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 2,
+       "skill": "first_aid"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 15.544502114132557,
+       "slot": "sun_morning"
+      }
+     }
+    ],
+    "reasons": [
+     "Has first aid / basic medical support (level 2)",
+     "Free sun morning; 16 km from the site"
+    ],
+    "role_id": "role-02",
+    "score": 60.0,
+    "slot_index": 0,
+    "volunteer_id": "v-038",
+    "volunteer_name": "Vikas Z."
+   },
+   {
+    "distance_km": 13.7,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 3,
+       "skill": "dialect_bhojpuri"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 13.664288098492717,
+       "slot": "sun_morning"
+      }
+     }
+    ],
+    "reasons": [
+     "Has bhojpuri speaker (local-language liaison) (level 3)",
+     "Free sun morning; 14 km from the site"
+    ],
+    "role_id": "role-03",
+    "score": 95.0,
+    "slot_index": 0,
+    "volunteer_id": "v-042",
+    "volunteer_name": "Asha I."
+   },
+   {
+    "distance_km": 16.0,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 1,
+       "skill": "documentation_reporting"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 15.969686019360758,
+       "slot": "sun_morning"
+      }
+     },
+     {
+      "code": "picked_heavily",
+      "params": {
+       "count": 7,
+       "days": 90
+      }
+     }
+    ],
+    "reasons": [
+     "Has documentation, attendance and reporting (level 1)",
+     "Free sun morning; 16 km from the site",
+     "Picked 7 times in 90 days; chosen because no less-used qualified person fitted better"
+    ],
+    "role_id": "role-04",
+    "score": -31.0,
+    "slot_index": 0,
+    "volunteer_id": "v-040",
+    "volunteer_name": "Rohit Y."
+   },
+   {
+    "distance_km": 14.9,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 2,
+       "skill": "counselling_support"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 14.928519735652392,
+       "slot": "sun_morning"
+      }
+     },
+     {
+      "code": "not_picked_recently",
+      "params": {
+       "days": 90
+      }
+     }
+    ],
+    "reasons": [
+     "Has counselling and psychosocial support (level 2)",
+     "Free sun morning; 15 km from the site",
+     "Not picked in the last 90 days"
+    ],
+    "role_id": "role-05",
+    "score": 68.0,
+    "slot_index": 0,
+    "volunteer_id": "v-046",
+    "volunteer_name": "Faiz D."
+   }
+  ],
+  "display": null,
+  "explanations": [
+   "Dropout robustness is 60%: not enough eligible standby people for every role.",
+   "NOT READY: 2 action(s) needed before this drive is safe to run."
+  ],
+  "method": "cp_sat",
+  "metrics": {
+   "district_spread": 3,
+   "exposure_gini": 0.48484848484848486,
+   "mentor_pairs": 0,
+   "novices": 0,
+   "repeat_pick_share": 0.2,
+   "robustness": 0.6,
+   "role_coverage": 1.0,
+   "should_coverage": 1.0,
+   "slots_filled": 4,
+   "slots_required": 4,
+   "solver_status": "OPTIMAL"
+  },
+  "ready": false,
+  "recruit_requests": [
+   {
+    "area": "Kashi Vidyapeeth, Varanasi",
+    "blocked_by_names": [
+     "Deepika E."
+    ],
+    "checked_skill_required": false,
+    "kind": "standby",
+    "max_travel_km": 25.0,
+    "min_level": 1,
+    "needed": 1,
+    "reason": "Single point of failure: if Deepika E. cannot come, nobody qualified can step in as Health educator. Recruit one standby.",
+    "role": "Health educator",
+    "role_id": "role-01",
+    "skills": [
+     "health_education"
+    ],
+    "slot": "sun_morning"
+   },
+   {
+    "area": "Kashi Vidyapeeth, Varanasi",
+    "blocked_by_names": [
+     "Rohit Y."
+    ],
+    "checked_skill_required": false,
+    "kind": "standby",
+    "max_travel_km": 25.0,
+    "min_level": 1,
+    "needed": 1,
+    "reason": "Single point of failure: if Rohit Y. cannot come, nobody qualified can step in as Report writer. Recruit one standby.",
+    "role": "Report writer",
+    "role_id": "role-04",
+    "skills": [
+     "documentation_reporting"
+    ],
+    "slot": "sun_morning"
+   }
+  ],
+  "standby": [
+   {
+    "covers_role_ids": [
+     "role-02"
+    ],
+    "reason": "Can step in for: First-aid support. Raises dropout robustness to 60%.",
+    "volunteer_id": "v-037",
+    "volunteer_name": "Usha X."
+   }
+  ],
+  "synthetic": true,
+  "task_id": "task-07",
+  "unfilled_role_ids": [],
+  "unfilled_slots": []
+ },
+ "task-08": {
+  "assignments": [
+   {
+    "distance_km": 3.1,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 3,
+       "skill": "event_coordination"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 3.0629021545197426,
+       "slot": "sun_morning"
+      }
+     },
+     {
+      "code": "not_picked_recently",
+      "params": {
+       "days": 90
+      }
+     }
+    ],
+    "reasons": [
+     "Has event coordination (level 3)",
+     "Free sun morning; 3 km from the site",
+     "Not picked in the last 90 days"
+    ],
+    "role_id": "role-01",
+    "score": 108.0,
+    "slot_index": 0,
+    "volunteer_id": "v-075",
+    "volunteer_name": "Shreya Z."
+   },
+   {
+    "distance_km": 7.4,
+    "flags": [
+     "novice"
+    ],
+    "reason_codes": [
+     {
+      "code": "open_role",
+      "params": {}
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 7.384404996691692,
+       "slot": "sun_morning"
+      }
+     },
+     {
+      "code": "not_picked_recently",
+      "params": {
+       "days": 90
+      }
+     },
+     {
+      "code": "newcomer",
+      "params": {
+       "past_drives": 0
+      }
+     }
+    ],
+    "reasons": [
+     "Open role: any volunteer can do it",
+     "Free sun morning; 7 km from the site",
+     "Not picked in the last 90 days",
+     "Newcomer (0 past drives)"
+    ],
+    "role_id": "role-02",
+    "score": 26.0,
+    "slot_index": 0,
+    "volunteer_id": "v-011",
+    "volunteer_name": "Kabir Z."
+   },
+   {
+    "distance_km": 1.2,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "open_role",
+      "params": {}
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 1.1949325552426098,
+       "slot": "sun_morning"
+      }
+     }
+    ],
+    "reasons": [
+     "Open role: any volunteer can do it",
+     "Free sun morning; 1 km from the site"
+    ],
+    "role_id": "role-02",
+    "score": 15.0,
+    "slot_index": 1,
+    "volunteer_id": "v-071",
+    "volunteer_name": "Neha H."
+   },
+   {
+    "distance_km": 8.5,
+    "flags": [
+     "novice"
+    ],
+    "reason_codes": [
+     {
+      "code": "open_role",
+      "params": {}
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 8.473877959553498,
+       "slot": "sun_morning"
+      }
+     },
+     {
+      "code": "not_picked_recently",
+      "params": {
+       "days": 90
+      }
+     },
+     {
+      "code": "newcomer",
+      "params": {
+       "past_drives": 0
+      }
+     }
+    ],
+    "reasons": [
+     "Open role: any volunteer can do it",
+     "Free sun morning; 8 km from the site",
+     "Not picked in the last 90 days",
+     "Newcomer (0 past drives)"
+    ],
+    "role_id": "role-02",
+    "score": 25.0,
+    "slot_index": 2,
+    "volunteer_id": "v-072",
+    "volunteer_name": "Pranav V."
+   },
+   {
+    "distance_km": 7.8,
+    "flags": [
+     "novice"
+    ],
+    "reason_codes": [
+     {
+      "code": "open_role",
+      "params": {}
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 7.825151170307397,
+       "slot": "sun_morning"
+      }
+     },
+     {
+      "code": "newcomer",
+      "params": {
+       "past_drives": 0
+      }
+     }
+    ],
+    "reasons": [
+     "Open role: any volunteer can do it",
+     "Free sun morning; 8 km from the site",
+     "Newcomer (0 past drives)"
+    ],
+    "role_id": "role-02",
+    "score": 22.0,
+    "slot_index": 3,
+    "volunteer_id": "v-078",
+    "volunteer_name": "Vikas L."
+   }
+  ],
+  "display": null,
+  "explanations": [
+   "READY: every essential role is filled and any one person can drop out without leaving a gap."
+  ],
+  "method": "cp_sat",
+  "metrics": {
+   "district_spread": 5,
+   "exposure_gini": 0.5071428571428571,
+   "mentor_pairs": 0,
+   "novices": 3,
+   "repeat_pick_share": 0.0,
+   "robustness": 1.0,
+   "role_coverage": 1.0,
+   "should_coverage": null,
+   "slots_filled": 5,
+   "slots_required": 5,
+   "solver_status": "OPTIMAL"
+  },
+  "ready": true,
+  "recruit_requests": [],
+  "standby": [
+   {
+    "covers_role_ids": [
+     "role-02"
+    ],
+    "reason": "Can step in for: Cleaning volunteer. Raises dropout robustness to 100%.",
+    "volunteer_id": "v-018",
+    "volunteer_name": "Ritika A."
+   }
+  ],
+  "synthetic": true,
+  "task_id": "task-08",
+  "unfilled_role_ids": [],
+  "unfilled_slots": []
+ },
+ "task-09": {
+  "assignments": [
+   {
+    "distance_km": 17.2,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 2,
+       "skill": "tech_digital_support"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 17.242742046505924,
+       "slot": "sat_afternoon"
+      }
+     }
+    ],
+    "reasons": [
+     "Has digital and tech support (level 2)",
+     "Free sat afternoon; 17 km from the site"
+    ],
+    "role_id": "role-01",
+    "score": 58.0,
+    "slot_index": 0,
+    "volunteer_id": "v-019",
+    "volunteer_name": "Sahil P."
+   },
+   {
+    "distance_km": 0.8,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 2,
+       "skill": "tech_digital_support"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 0.7995122205385601,
+       "slot": "sat_afternoon"
+      }
+     },
+     {
+      "code": "picked_heavily",
+      "params": {
+       "count": 7,
+       "days": 90
+      }
+     }
+    ],
+    "reasons": [
+     "Has digital and tech support (level 2)",
+     "Free sat afternoon; 1 km from the site",
+     "Picked 7 times in 90 days; chosen because no less-used qualified person fitted better"
+    ],
+    "role_id": "role-01",
+    "score": 11.0,
+    "slot_index": 1,
+    "volunteer_id": "v-026",
+    "volunteer_name": "Ankit O."
+   },
+   {
+    "distance_km": 5.2,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 2,
+       "skill": "teaching_literacy"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 5.194468582396651,
+       "slot": "sat_afternoon"
+      }
+     }
+    ],
+    "reasons": [
+     "Has teaching / literacy support (level 2)",
+     "Free sat afternoon; 5 km from the site"
+    ],
+    "role_id": "role-02",
+    "score": 72.0,
+    "slot_index": 0,
+    "volunteer_id": "v-080",
+    "volunteer_name": "Rohit X."
+   }
+  ],
+  "display": null,
+  "explanations": [
+   "READY: every essential role is filled and any one person can drop out without leaving a gap."
+  ],
+  "method": "cp_sat",
+  "metrics": {
+   "district_spread": 3,
+   "exposure_gini": 0.4222222222222223,
+   "mentor_pairs": 0,
+   "novices": 0,
+   "repeat_pick_share": 0.3333333333333333,
+   "robustness": 1.0,
+   "role_coverage": 1.0,
+   "should_coverage": null,
+   "slots_filled": 3,
+   "slots_required": 3,
+   "solver_status": "OPTIMAL"
+  },
+  "ready": true,
+  "recruit_requests": [],
+  "standby": [
+   {
+    "covers_role_ids": [
+     "role-01"
+    ],
+    "reason": "Can step in for: Tech helper. Raises dropout robustness to 67%.",
+    "volunteer_id": "v-022",
+    "volunteer_name": "Uday Y."
+   },
+   {
+    "covers_role_ids": [
+     "role-02"
+    ],
+    "reason": "Can step in for: Session teacher. Raises dropout robustness to 100%.",
+    "volunteer_id": "v-033",
+    "volunteer_name": "Ruchi Z."
+   }
+  ],
+  "synthetic": true,
+  "task_id": "task-09",
+  "unfilled_role_ids": [],
+  "unfilled_slots": []
+ },
+ "task-10": {
+  "assignments": [
+   {
+    "distance_km": 7.9,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 3,
+       "skill": "counselling_support"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 7.949708025534499,
+       "slot": "sat_morning"
+      }
+     },
+     {
+      "code": "not_picked_recently",
+      "params": {
+       "days": 90
+      }
+     }
+    ],
+    "reasons": [
+     "Has counselling and psychosocial support (level 3)",
+     "Free sat morning; 8 km from the site",
+     "Not picked in the last 90 days"
+    ],
+    "role_id": "role-01",
+    "score": 104.0,
+    "slot_index": 0,
+    "volunteer_id": "v-073",
+    "volunteer_name": "Ruchi Z."
+   },
+   {
+    "distance_km": 4.7,
+    "flags": [
+     "novice"
+    ],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 3,
+       "skill": "dialect_awadhi"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 4.707626542567484,
+       "slot": "sat_morning"
+      }
+     },
+     {
+      "code": "not_picked_recently",
+      "params": {
+       "days": 90
+      }
+     },
+     {
+      "code": "newcomer",
+      "params": {
+       "past_drives": 0
+      }
+     }
+    ],
+    "reasons": [
+     "Has awadhi speaker (local-language liaison) (level 3)",
+     "Free sat morning; 5 km from the site",
+     "Not picked in the last 90 days",
+     "Newcomer (0 past drives)"
+    ],
+    "role_id": "role-02",
+    "score": 118.0,
+    "slot_index": 0,
+    "volunteer_id": "v-011",
+    "volunteer_name": "Kabir Z."
+   },
+   {
+    "distance_km": 11.6,
+    "flags": [],
+    "reason_codes": [
+     {
+      "code": "skill_confirmed",
+      "params": {
+       "level": 2,
+       "skill": "driving_transport"
+      }
+     },
+     {
+      "code": "slot_and_distance",
+      "params": {
+       "distance_km": 11.616778975436455,
+       "slot": "sat_morning"
+      }
+     }
+    ],
+    "reasons": [
+     "Has driving / transport (has vehicle) (level 2)",
+     "Free sat morning; 12 km from the site"
+    ],
+    "role_id": "role-03",
+    "score": 63.0,
+    "slot_index": 0,
+    "volunteer_id": "v-066",
+    "volunteer_name": "Ankit X."
+   }
+  ],
+  "display": null,
+  "explanations": [
+   "READY: every essential role is filled and any one person can drop out without leaving a gap."
+  ],
+  "method": "cp_sat",
+  "metrics": {
+   "district_spread": 2,
+   "exposure_gini": 0.6363636363636362,
+   "mentor_pairs": 0,
+   "novices": 1,
+   "repeat_pick_share": 0.0,
+   "robustness": 1.0,
+   "role_coverage": 1.0,
+   "should_coverage": null,
+   "slots_filled": 3,
+   "slots_required": 3,
+   "solver_status": "OPTIMAL"
+  },
+  "ready": true,
+  "recruit_requests": [],
+  "standby": [
+   {
+    "covers_role_ids": [
+     "role-02",
+     "role-03"
+    ],
+    "reason": "Can step in for: Local-language liaison, Driver. Raises dropout robustness to 67%.",
+    "volunteer_id": "v-010",
+    "volunteer_name": "Jyoti C."
+   },
+   {
+    "covers_role_ids": [
+     "role-01",
+     "role-02"
+    ],
+    "reason": "Can step in for: Care volunteer, Local-language liaison. Raises dropout robustness to 100%.",
+    "volunteer_id": "v-015",
+    "volunteer_name": "Om V."
+   }
+  ],
+  "synthetic": true,
+  "task_id": "task-10",
+  "unfilled_role_ids": [],
+  "unfilled_slots": []
+ }
+}
