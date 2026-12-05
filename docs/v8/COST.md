@@ -1,6 +1,6 @@
 # Model cost per demo journey
 
-**Answer:** about **₹13.6** for one run of the demo path with every AI step live (n=1). Anthropic list price for Claude Sonnet 5.5 as of 5 Dec 2026, USD/INR 93.0431 (RBI reference rate, 4 Dec 2026).
+**Answer:** about **₹13.9** for one run of the demo path with every AI step live (median of 3 runs, range ₹13.58 to ₹13.96; table below). Anthropic list price for Claude Sonnet 5.5 as of 5 Dec 2026, USD/INR 93.0431 (RBI reference rate, 4 Dec 2026).
 
 The usage log holds no personal data, so erase has nothing to delete there.
 
