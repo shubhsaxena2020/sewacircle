@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useUi } from './ui-context'
 import { errText, getYouthId, portal } from './portalApi'
@@ -32,13 +32,15 @@ export default function Guardian() {
   const [error, setError] = useState('')
   const [notMinor, setNotMinor] = useState(false)
   const [busy, setBusy] = useState(false)
+  const langRef = useRef(lang)   // the summary carries both languages, so a language switch must not refetch (it flashed "Saving…" on the button)
+  langRef.current = lang
 
   const load = useCallback(async (fn: () => Promise<GuardianSummary>) => {
     setBusy(true); setError('')
     try { setG(await fn()); setNotMinor(false) } catch (e) {
-      if (e instanceof ApiError && e.status === 404) { setG(null); setNotMinor(/not applicable/.test(e.message)); setError(/not applicable/.test(e.message) ? '' : L[lang].noProfile) } else setError(errText(e))
+      if (e instanceof ApiError && e.status === 404) { setG(null); setNotMinor(/not applicable/.test(e.message)); setError(/not applicable/.test(e.message) ? '' : L[langRef.current].noProfile) } else setError(errText(e))
     } finally { setBusy(false) }
-  }, [lang])
+  }, [])
   useEffect(() => { void load(() => portal.guardian(youthId)) }, [youthId, load])
 
   const act = g ? consentAction(g.consent.state) : 'grant'
