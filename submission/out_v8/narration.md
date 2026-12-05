@@ -4,6 +4,8 @@ For the team to read over the draft video. No voice was synthesised. Times are p
 
 If you re-record or change the cut, regenerate this file (see README.md): the AI wording below depends on what that capture actually showed.
 
+**Before recording the final cut:** the evidence-card notes and the scam self-test posting were live model calls only because their wording was new. Their answers are now in the cache, so a re-run with the same wording is served as a saved answer and the screen (and these captions) must then say "saved", not "live". To show a live call again, change the wording of those two inputs, or keep the "saved" wording. Check each AI label on screen against the caption before you keep a take.
+
 What this capture showed (so the lines below are true):
 - Role draft on the console: "AI DRAFT cc/claude-sonnet-5-5 · AI model answer (saved earlier)" (a saved answer).
 - Evidence cards: a new live model call (5.0 s).
