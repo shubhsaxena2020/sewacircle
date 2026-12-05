@@ -15,7 +15,9 @@ export type StrengthSuggestion = { kind: 'slot' | 'interest' | 'skill'; value: s
 export type StrengthResult = { score: number; parts: Record<string, number>; suggestions: StrengthSuggestion[]; synthetic: boolean }
 
 export type Application = { id: string; youth_id: string; youth_label: string; task_id: string; task_title: string; slot: string; district: string; profile: YouthProfile | null; match: ProjectMatch | null; opportunity_id?: string; type?: string; percent?: number; status_label?: string; submitted_by?: string; tailored_id?: string | null; passport_id?: string | null; status: string; reason: string; timeline: TimelineEvent[]; synthetic: boolean; expected_reply?: ExpectedReply }
-export type Applicant = { id: string; label: string; age_band: string; district: string; skills: string[]; percent: number; parts: Record<string, number>; reasons: string[]; best_role: string | null; host_check_needed: boolean; status: string; reason: string; timeline: TimelineEvent[]; status_label?: string; submitted_by?: string; tailored_id?: string | null; passport?: ApplicantPassport | null }
+/** Why the organiser may not seat this applicant yet (same rules as the solver): guardian consent, minors not allowed, or a host check of a safety skill. */
+export type CrewBlock = { code: 'needs_guardian_consent' | 'minors_not_allowed' | 'needs_host_check'; en: string; hi: string }
+export type Applicant = { id: string; label: string; age_band: string; district: string; skills: string[]; percent: number; parts: Record<string, number>; reasons: string[]; best_role: string | null; host_check_needed: boolean; status: string; reason: string; timeline: TimelineEvent[]; status_label?: string; crew_block?: CrewBlock | null; submitted_by?: string; tailored_id?: string | null; passport?: ApplicantPassport | null }
 export type ApplicantsResult = { task_id: string; type?: string; task_title: string; slot: string; weights: Record<string, number>; applicants: Applicant[]; synthetic: boolean; note: string; org_id?: string | null; org_response?: OrgResponse | null }
 
 export const MOCK = ['true', '1'].includes(import.meta.env.VITE_MOCK ?? '') || new URLSearchParams(location.search).has('mock')
@@ -75,7 +77,7 @@ export const api = {
   applicants: (task_id: string) => call<ApplicantsResult>('GET', `/drive/${task_id}/applicants`),
   /** Any opportunity type (/api/opportunity/{id}/applicants): same rows, plus tailored resume id and the attached Seva Passport. */
   opportunityApplicants: (opportunity_id: string) => call<ApplicantsResult>('GET', `/opportunity/${opportunity_id}/applicants`),
-  decideApplicant: (id: string, decision: 'in_crew' | 'standby' | 'not_needed', reason = '') => call<Application>('POST', `/applications/${id}/decide`, { decision, reason }),
+  decideApplicant: (id: string, decision: 'in_crew' | 'standby' | 'not_needed', reason = '', opts: { lang?: string; host_checked?: boolean } = {}) => call<Application>('POST', `/applications/${id}/decide`, { decision, reason, ...opts }),
   markAttended: (id: string) => call<Application>('POST', `/applications/${id}/attended`, {}),
   hostConfirmApplication: (id: string) => call<Application>('POST', `/applications/${id}/host_confirm`, {}),
   youthStrength: (profile: YouthProfile, lang = 'en') => call<StrengthResult>('POST', '/youth/strength', { profile, lang }),

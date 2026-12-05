@@ -112,6 +112,13 @@ try {
         check(sc.raw.test(await details.evaluate(d => d.textContent)), `${tag} the raw error is inside the details`)
         check(!LEAK.test((await page.locator('main').innerText()).replace(/\s+/g, ' ')), `${tag} no raw error / URL anywhere visible on the page`)
         await page.screenshot({ path: path.join(out, `${sc.id}-${lang}-new-brief.png`), animations: 'disabled' })
+        // red-team 77 bug 1: a failed extraction must not show the drive's preset roles as an AI draft
+        const rolesTitle = (await page.getByTestId('roles-title').innerText()).trim()
+        check(rolesTitle === (lang === 'hi' ? 'भूमिकाएँ लिखें' : 'Enter the roles'), `${tag} roles heading is the manual one: "${rolesTitle}"`)
+        check(await page.locator('.role-editor').count() === 1, `${tag} exactly one blank role row for manual entry (got ${await page.locator('.role-editor').count()})`)
+        check((await page.locator('.role-editor input').first().inputValue()) === '', `${tag} the role row is blank, not a preset role`)
+        check(await page.locator('.role-source').count() === 0 && await page.locator('.draft-tag').count() === 0, `${tag} no AI draft tag, source phrase or confidence shown`)
+        check(await page.getByRole('button', { name: lang === 'hi' ? 'टीम बनाएँ' : 'Build crew', exact: true }).isDisabled(), `${tag} Build crew stays disabled until a role is typed`)
         if (lang === 'en' && !sc.fake) {   // the evidence draft falls back to rules: the page says so in one plain line
           await page.goto(`${base}/console`, { waitUntil: 'load', timeout: T })   // the failed extract moved the page to the roles step
           await page.getByRole('button', { name: 'Hindi sample' }).click()

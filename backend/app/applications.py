@@ -131,6 +131,8 @@ class YouthActionReq(BaseModel):
 class DecideReq(BaseModel):
     decision: Literal["in_crew", "standby", "not_needed"]
     reason: str = ""
+    lang: str = "en"
+    host_checked: bool = False   # the host confirms they checked the safety-role skill in person (recorded in the timeline)
 
 
 class NoteReq(BaseModel):
@@ -197,6 +199,28 @@ def _transition(app: Application, to: str, by_role: str, note: str = "") -> None
         raise HTTPException(409, f"cannot move an application from {app.status!r} to {to!r}")
     app.status = to
     app.timeline.append(TimelineEvent(status=to, at=_now(), by_role=by_role, note=note))
+
+
+def crew_gate(app: Application, task: Any) -> Optional[dict[str, str]]:
+    """Why this drive applicant may NOT be put in the crew or on standby yet, or None. The same rules the solver enforces
+    (solver/metrics.is_eligible): an under-18 needs a drive that allows minors AND recorded guardian consent (the portal
+    profile's guardian_consent must be exactly True); a safety-critical role never seats a self-declared skill, so a match
+    with host_check_needed waits for a host check. Red-team 77 (B2): the Applicants buttons used to skip both."""
+    if app.type != "volunteer_drive":
+        return None
+    age = app.profile.age if app.profile is not None else app.age
+    if 0 < age < 18:
+        prof = pprofiles.get_profile(app.youth_id)
+        if task is not None and not getattr(task, "allow_minors", True):
+            return {"code": "minors_not_allowed", "en": "Under 18: this drive does not take volunteers under 18.",
+                    "hi": "18 से कम: इस अभियान में 18 से कम उम्र के स्वयंसेवक नहीं लिए जाते।"}
+        if prof is None or prof.guardian_consent is not True:
+            return {"code": "needs_guardian_consent", "en": "Needs guardian consent: under 18, and no consent is recorded yet.",
+                    "hi": "अभिभावक की सहमति चाहिए: उम्र 18 से कम है और सहमति अभी दर्ज नहीं है।"}
+    if app.match is not None and app.match.host_check_needed:
+        return {"code": "needs_host_check", "en": "Needs a host check: the safety-role skill is self-declared, and safety roles take only host-checked skills.",
+                "hi": "होस्ट जाँच चाहिए: सुरक्षा भूमिका का कौशल स्वयं बताया गया है, और सुरक्षा भूमिका में केवल होस्ट-जाँचे कौशल चलते हैं।"}
+    return None
 
 
 def _get(app_id: str) -> Application:
@@ -452,6 +476,7 @@ def make_router(require_demo: Callable[[str], Callable[[Request], str]], get_tas
                       "skills": a.profile.skills, "percent": a.match.percent, "parts": a.match.parts,
                       "reasons": a.match.reasons, "best_role": a.match.best_role,
                       "host_check_needed": a.match.host_check_needed, "status": a.status, "reason": a.reason,
+                      "crew_block": crew_gate(a, task),
                       "timeline": [e.model_dump() for e in a.timeline]} for a in apps]
         dopp = pseed.get_opportunity(task.id)
         return {"task_id": task.id, "task_title": task.title, "slot": task.slot, "weights": youth_mod.WEIGHTS,
@@ -485,6 +510,13 @@ def make_router(require_demo: Callable[[str], Callable[[Request], str]], get_tas
             raise HTTPException(422, "a reason is required when an applicant is not needed this time")
         with _LOCK:
             app = _get(app_id)
+            if req.decision in ("in_crew", "standby"):
+                task = next((t for t in get_tasks() if t.id == app.task_id), None) if app.task_id else None
+                gate = crew_gate(app, task)
+                if gate is not None and not (gate["code"] == "needs_host_check" and req.host_checked):
+                    raise HTTPException(409, {"code": gate["code"], "message": gate["hi" if req.lang == "hi" else "en"]})
+                if gate is not None:   # host-checked now: say so in the timeline, next to the decision
+                    reason = (reason + " · " if reason else "") + f"safety skill checked in person by {demo_role}"
             _transition(app, req.decision, demo_role, reason)
             app.reason = reason
             return app
