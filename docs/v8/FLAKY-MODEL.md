@@ -30,10 +30,13 @@ Seconds are the time from the click to the result or the error UI. M = measured 
 
 Worst case on stage: **rows 1, 2, 3 under a hang: 6 minutes (12 on the gateway) of an empty spinner**. Same under 100% latency over 120 s per attempt (a model that is "very slow": 130 s per call is a hang). A model that is merely slow (up to ~30 s) is harmless: it waits and gives a correct, live answer.
 
-## Fix made (frontend only, 3 small edits + test)
-`aiError.ts` gets `AI_TIMEOUT_MS = 45000`, `aiTimeoutMs(method, path)` (POST to extract-roles, evidence/draft, resume, voice/extract, interview .../ai, opportunities) and `withTimeout()`; `api.ts` and `portalApi.ts` wrap their `fetch` with it. After 45 s of silence the call is aborted and becomes `ApiError(502, ..., 'model_unreachable')`, i.e. the existing friendly "AI is offline right now. Use a sample brief (saved answers) or enter roles manually." box in the Console. Test: `frontend/src/aiError.test.ts` (6 pass: right routes only; fires at 45 s not before; fast answers and real errors untouched). `tsc -p tsconfig.app.json` clean. **Not yet seen in the browser** (no lock): the browser run of hang100 should show the box at ~45 s.
+## Fix made (frontend only) and browser proof
+`aiError.ts` gets `AI_TIMEOUT_MS = 45000`, `aiTimeoutMs(method, path)` and `withTimeout()`; `api.ts` and `portalApi.ts` wrap their `fetch` with it. Timed routes (POST only): extract-roles, evidence/draft, profile resume, voice/extract, interview questions/ai and score/ai. **Not** `/portal/opportunities`: the posting is stored before the scam review, so an abort would invite a second posting on retry; the server already falls back to the rules-only check (RUN_SHEET 15 s rule covers the stage). After 45 s of silence the call becomes `ApiError(502, ..., 'model_unreachable')`. Pages that show it as the friendly "AI is offline right now" text (en/hi): Console extract and evidence draft (box with closed Technical details), Profile resume, VoicePanel (`aiErrorMessage()`). Interview AI parts swallow the error and keep the rules version. Tests: `frontend/src/aiError.test.ts`, 9 pass; `tsc -p tsconfig.app.json` clean.
 
-## Proposed, not made: `backend/app/llm/client.py` (owned by another session)
+**hang100 in a real browser (6 Dec 02:03, QUICK mode, lock held, servers by PID):** the model accepts every request and never answers. Beat 1 (new Hindi brief, Extract roles): the friendly box "AI offline / AI is offline right now. Use a sample brief (saved answers) or enter roles manually." appeared at **46.4 s** (earlier identical run: 46.5 s), no raw text visible, raw error only in the closed Technical details. The page stays usable: it lands on the manual Roles step; clicking the **Task** step, **Hindi sample**, **Extract roles** gave a **saved** answer in **0.9 s**. Screenshots: `docs/v8/flaky-model-results/hang100-1-error-box.png`, `hang100-1b-saved-after-timeout.png`; numbers `hang100.json`. Presenter: after the box, click **Task** (left list), then **Hindi sample**.
+
+## Post-event; not applied before the hackathon: `backend/app/llm/client.py` (owned by another session)
+**Status: post-event. Not applied before the hackathon; the 45 s browser timeout below is the stage protection.**
 Exact diff, so a hang costs 30 s per attempt, not 120 s, and a hung stage call frees the server too:
 ```diff
 +def _read_timeout() -> float:
@@ -46,7 +49,7 @@ Exact diff, so a hang costs 30 s per attempt, not 120 s, and a hung stage call f
 -                r = httpx.post(f"{c['base']}/chat/completions", json=body, timeout=httpx.Timeout(120, connect=_connect_timeout()),
 +                r = httpx.post(f"{c['base']}/chat/completions", json=body, timeout=httpx.Timeout(_read_timeout(), connect=_connect_timeout()),
 ```
-The existing test `timeout.read == 120` still holds by default. With 30 s: extract hang = 3 x 30 + 9 = ~100 s on the backend, but the page gives up at 45 s anyway. Stage `.env`: `SEWA_LLM_READ_TIMEOUT=30`. Also worth setting `OPENAI_FALLBACK_MODELS` empty on stage so a dead gateway is not tried twice.
+The existing test `timeout.read == 120` still holds by default. With 30 s: extract hang = 3 x 30 + 9 = ~100 s on the backend, but the page gives up at 45 s anyway. Stage `.env`: `SEWA_LLM_READ_TIMEOUT=30`. `OPENAI_FALLBACK_MODELS` empty on stage is an option Shubh may choose on the day (FIRST-LIVE-CALL.md), not a default.
 
 ## Recommended values
 | Setting | Value | Why |
@@ -67,7 +70,7 @@ Count from the click. **15 s with no result on any AI beat = say "the model is s
 | Friendly "AI is offline right now" box | **Hindi sample** or enter roles by hand | "Saved earlier. The crew builder and the solver need no AI." |
 | Voice or scam shows "simple rules" / "rules-only check" | nothing | "No model answered, so these are the fixed rules; the AI check adds recall (0.40 rules-only on set 3)" |
 | Interview shows rules questions, no coach comment | nothing | "Questions come from the posting; the AI coach comment is optional" |
-| Spinner past 45 s (after the fix) | box appears: as above | same; before the fix there is no box: reload the page and use `?mock=1` |
+| Box after 45 s (the fix) | click **Task** (left list), then **Hindi sample**, Extract roles (saved, 1 s) | "The venue network is slow, so here is the answer we saved earlier." Scam posting is not timed: it falls back to rules by itself |
 
 ## To finish the measurement (needs the shared lock)
 Start the proxy (`python ops\chaos\fault_proxy.py`), then `powershell -File ops\chaos\run-all.ps1 -Modes latency5,latency30,fail50,fail100,hang100,outage -CapMs 60000`. It waits for the lock (and 90 s of it free so queued gates go first), checks CPU under 55% before each run, and kills its servers by PID. Compare with the code column above and fix this page.

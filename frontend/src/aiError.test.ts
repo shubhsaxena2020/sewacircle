@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 // a stand-in with the same shape as api.ts ApiError (that module reads window globals at import)
 class ApiError extends Error { status: number; code?: string; technical?: string; constructor(status: number, message: string, code?: string, technical?: string) { super(message); this.status = status; this.code = code; this.technical = technical } }
-import { aiOfflineView, isAiOffline } from './aiError'
+import { aiErrorMessage, aiOfflineView, isAiOffline } from './aiError'
 
 const raw = 'model endpoint unreachable (http://127.0.0.1:9): [WinError 10061] actively refused'
 
@@ -39,8 +39,8 @@ describe('aiError', () => {
 describe('AI client timeout', () => {
   it('applies only to POSTs to the model routes', async () => {
     const { aiTimeoutMs, AI_TIMEOUT_MS } = await import('./aiError')
-    for (const p of ['/extract-roles', '/evidence/draft', '/portal/profile/resume', '/portal/profile/voice/extract', '/portal/interview/questions/ai', '/portal/interview/score/ai', '/portal/opportunities']) expect(aiTimeoutMs('POST', p)).toBe(AI_TIMEOUT_MS)
-    for (const p of ['/roster', '/portal/interview/questions', '/evidence/draft/preview', '/portal/profile/voice/confirm']) expect(aiTimeoutMs('POST', p)).toBe(0)
+    for (const p of ['/extract-roles', '/evidence/draft', '/portal/profile/resume', '/portal/profile/voice/extract', '/portal/interview/questions/ai', '/portal/interview/score/ai']) expect(aiTimeoutMs('POST', p)).toBe(AI_TIMEOUT_MS)
+    for (const p of ['/portal/opportunities', '/roster', '/portal/interview/questions', '/evidence/draft/preview', '/portal/profile/voice/confirm']) expect(aiTimeoutMs('POST', p)).toBe(0)
     expect(aiTimeoutMs('GET', '/portal/opportunities')).toBe(0)
   })
   it('turns a model that never answers into the friendly offline error after the limit, and leaves fast answers alone', async () => {
@@ -57,5 +57,22 @@ describe('AI client timeout', () => {
       expect(await withTimeout(45000, async () => 'ok', () => new Error('late'))).toBe('ok')
       await expect(withTimeout(45000, async () => { throw new Error('real failure') }, () => new Error('timeout'))).rejects.toThrow('real failure')
     } finally { vi.useRealTimers() }
+  })
+})
+
+describe('pages show the friendly offline text for a timed-out AI call', () => {
+  const timedOut = new ApiError(502, 'AI unavailable: no answer within 45 s', 'model_unreachable', 'client timeout: no answer from the model within 45 s')
+  it('Profile resume / VoicePanel: friendly en + hi text, never the raw English message', () => {
+    expect(aiErrorMessage(timedOut, 'en', 'raw')).toBe('AI is offline right now. Use a sample brief (saved answers) or enter roles manually.')
+    expect(aiErrorMessage(timedOut, 'hi', 'raw')).toMatch(/AI अभी ऑफ़लाइन है/)
+    expect(aiErrorMessage(timedOut, 'en', 'raw')).not.toMatch(/45 s/)
+  })
+  it('keeps the current message for every other error', () => {
+    expect(aiErrorMessage(new ApiError(409, 'Already applied'), 'en', 'Already applied')).toBe('Already applied')
+    expect(aiErrorMessage(new TypeError('Failed to fetch'), 'en', 'server not reachable')).toBe('server not reachable')
+  })
+  it('Console draft: the view carries the friendly text and the raw text only as technical details', () => {
+    const v = aiOfflineView(timedOut, 'en')
+    expect(v.text).not.toMatch(/45 s/); expect(v.technical).toMatch(/client timeout/)
   })
 })

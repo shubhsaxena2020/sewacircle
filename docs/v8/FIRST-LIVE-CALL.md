@@ -28,6 +28,8 @@ OPENAI_MODEL=claude-sonnet-5-5       # or the model they name; Claude 5 models t
 OPENAI_BASE_URL=https://api.anthropic.com/v1
 OPENAI_FALLBACK_MODELS=claude-haiku-5-5
 ```
+
+Option for the day (Shubh decides, not a default): leave `OPENAI_FALLBACK_MODELS` empty on stage. With a fallback model a model that hangs or errors is tried twice, so the wait before the friendly box doubles (docs/v8/FLAKY-MODEL.md). Keep it if a second model really is the safer answer to a rate limit.
 Do **not** use the gateway variables (`SEWA_LLM_BASE_URL`) for a Claude key: that path sends `temperature: 0`, and Claude
 4.7+ models reject any temperature below 1 with a 400.
 

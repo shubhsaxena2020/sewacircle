@@ -1,3 +1,4 @@
+import { aiErrorMessage } from './aiError'
 import { useEffect, useRef, useState } from 'react'
 import { useUi } from './ui-context'
 import { errText, portal } from './portalApi'
@@ -45,7 +46,7 @@ export default function VoicePanel({ youthId, profile, onProfile }: { youthId: s
       const words = normalizeText(text.trim())
       const out = await portal.voiceExtract({ youth_id: youthId, text: words, lang })
       setRead({ ...out, text: words, chips: keepGoodChips(words, out.chips) })
-    } catch (e) { setError(errText(e)) } finally { setBusy('') }
+    } catch (e) { setError(aiErrorMessage(e, lang, errText(e))) } finally { setBusy('') }
   }
   const confirm = async () => {
     if (!read) return

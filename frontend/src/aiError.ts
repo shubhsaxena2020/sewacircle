@@ -19,7 +19,7 @@ export function aiOfflineView(e: ApiError, lang: Lang): { title: string; text: s
 // Flaky-model rehearsal (docs/v8/FLAKY-MODEL.md): a model that accepts the request and never answers left these pages on a spinner for
 // minutes (the server waits up to 120 s per attempt, with retries) and fetch() has no timeout of its own. The AI routes now give up here.
 export const AI_TIMEOUT_MS = 45000
-const AI_ROUTE = /^\/(extract-roles|evidence\/draft|portal\/profile\/(resume|voice\/extract)|portal\/interview\/(questions|score)\/ai|portal\/opportunities)$/
+const AI_ROUTE = /^\/(extract-roles|evidence\/draft|portal\/profile\/(resume|voice\/extract)|portal\/interview\/(questions|score)\/ai)$/
 /** Client timeout in ms for this call, or 0 for none (only POSTs to the routes that call the model). */
 export const aiTimeoutMs = (method: string, path: string): number => (method === 'POST' && AI_ROUTE.test(path.split('?')[0]) ? AI_TIMEOUT_MS : 0)
 
@@ -30,3 +30,6 @@ export async function withTimeout<T>(ms: number, run: (signal?: AbortSignal) => 
   const timer = setTimeout(() => ac.abort(), ms)
   try { return await run(ac.signal) } catch (e) { throw ac.signal.aborted ? onTimeout() : e } finally { clearTimeout(timer) }
 }
+
+/** The message a page shows for a failed call: the friendly offline line (en/hi) when the model did not answer (incl. the client timeout), else `fallback`. */
+export const aiErrorMessage = (e: unknown, lang: Lang, fallback: string): string => (isAiOffline(e) ? aiOfflineView(e, lang).text : fallback)
