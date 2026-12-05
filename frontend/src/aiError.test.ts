@@ -63,7 +63,7 @@ describe('AI client timeout', () => {
 describe('pages show the friendly offline text for a timed-out AI call', () => {
   const timedOut = new ApiError(502, 'AI unavailable: no answer within 45 s', 'model_unreachable', 'client timeout: no answer from the model within 45 s')
   it('Profile resume / VoicePanel: friendly en + hi text, never the raw English message', () => {
-    expect(aiErrorMessage(timedOut, 'en', 'raw')).toBe('AI is offline right now. Use a sample brief (saved answers) or enter roles manually.')
+    expect(aiErrorMessage(timedOut, 'en', 'raw')).toBe('AI is offline right now. Try again in a moment.')
     expect(aiErrorMessage(timedOut, 'hi', 'raw')).toMatch(/AI अभी ऑफ़लाइन है/)
     expect(aiErrorMessage(timedOut, 'en', 'raw')).not.toMatch(/45 s/)
   })

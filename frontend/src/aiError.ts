@@ -32,4 +32,5 @@ export async function withTimeout<T>(ms: number, run: (signal?: AbortSignal) => 
 }
 
 /** The message a page shows for a failed call: the friendly offline line (en/hi) when the model did not answer (incl. the client timeout), else `fallback`. */
-export const aiErrorMessage = (e: unknown, lang: Lang, fallback: string): string => (isAiOffline(e) ? aiOfflineView(e, lang).text : fallback)
+// Profile, voice and other non-console pages: a generic line (the console's own box says 'enter roles manually').
+export const aiErrorMessage = (e: unknown, lang: Lang, fallback: string): string => (isAiOffline(e) ? tr(lang, 'aiOfflineTryAgain') : fallback)

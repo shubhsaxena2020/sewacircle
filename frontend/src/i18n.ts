@@ -11,6 +11,7 @@ export const copy = {
   redraftCards: ['Redraft cards', 'कार्ड फिर से बनाएँ'],
   draftPreviewNote: ['Quick read by fixed rules, not saved and not a draft you can confirm. The AI draft is still being written.', 'तय नियमों से जल्दी में पढ़ा गया नतीजा; यह सहेजा नहीं गया है और पुष्टि करने लायक मसौदा भी नहीं है। AI का मसौदा अभी बन रहा है।'],
   draftPreviewTag: ['Rules preview', 'नियमों से झलक'],
+  aiOfflineTryAgain: ['AI is offline right now. Try again in a moment.', 'AI अभी ऑफ़लाइन है। थोड़ी देर बाद फिर कोशिश करें।'],
   aiOfflineNoRules: ['AI is offline right now. Use a sample brief (saved answers) or enter roles manually.', 'AI अभी ऑफ़लाइन है। नमूना विवरण (सहेजे गए उत्तर) लें या भूमिकाएँ खुद लिखें।'],
   cardsAiLive: ['Cards drafted by the AI model just now', 'AI मॉडल ने अभी ये कार्ड बनाए'],
   cardsAiSaved: ['Cards drafted by the AI model (saved earlier)', 'AI मॉडल के पहले सहेजे गए उत्तर से बने कार्ड'],
