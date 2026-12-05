@@ -1,6 +1,7 @@
 // Every call of the SevaSetu Pathway frontend. Real endpoints: /api/portal/* and /api/agent/*. In ?mock=1 mode everything is served by mockPortal.ts.
 import { ApiError, MOCK } from './api'
 import { dedupeInflight } from './inflight'
+import { announceRoleDenied } from './roleDenied'
 import { mockPortalHandler } from './mockPortal'
 import { buildOppQuery, toMatchFilters, type PathwayFilters } from './pathwayLogic'
 import type { IQuestions, IScore } from './interviewLogic'
@@ -31,6 +32,7 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
     // Apply guards answer {code, message}; field validation answers a list of {msg}.
     const obj = detail !== null && typeof detail === 'object' && !Array.isArray(detail) ? detail as { code?: string; message?: string } : null
     const text = obj?.message ?? (Array.isArray(detail) ? detail.map(d => (d as { msg?: string }).msg ?? JSON.stringify(d)).join('; ') : typeof detail === 'string' ? detail : JSON.stringify(detail))
+    announceRoleDenied(response.status, text)   // red-team B9: the shell offers a one-click role switch
     throw new ApiError(response.status, text, obj?.code)
   }
   return response.json() as Promise<T>

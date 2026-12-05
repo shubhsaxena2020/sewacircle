@@ -1,5 +1,6 @@
 import type { AttendanceRow, ContributionCard, Counterfactual, DropoutResult, EvalReport, ExtractionResult, LedgerEntry, LedgerVerification, RosterBoth, RosterOptions, RosterResult, TaskSpec, Volunteer } from './types'
 import { mockHandler } from './mock'
+import { announceRoleDenied } from './roleDenied'
 import type { TimelineEvent } from './applyLogic'
 import type { ApplicantPassport } from './portalTypes'
 import type { ExpectedReply, OrgResponse } from './responseLogic'
@@ -37,7 +38,10 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
     // The over-commit guard answers 409 with {code, message}; show the message, keep the code.
     const obj = detail !== null && typeof detail === 'object' && !Array.isArray(detail) ? detail as { code?: string; message?: string } : null
     // The AI routes answer 502 with a top-level {code, technical} (model_unreachable, replay_cache_miss, llm_unavailable).
-    throw new ApiError(response.status, obj?.message ?? String(detail), obj?.code ?? top.code, top.technical)
+    const message = obj?.message ?? String(detail)
+    // red-team B9: a role 403 also tells the shell, which offers a one-click switch to a role that may do it
+    announceRoleDenied(response.status, message)
+    throw new ApiError(response.status, message, obj?.code ?? top.code, top.technical)
   }
   return response.json() as Promise<T>
 }

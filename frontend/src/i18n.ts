@@ -82,6 +82,11 @@ export const copy = {
   impactPrint: ['Print / Save as PDF', 'प्रिंट करें / PDF सहेजें'], impactCsv: ['Download CSV', 'CSV डाउनलोड करें'], impactBack: ['Back to console', 'कंसोल पर लौटें'],
   impactEmpty: ['No host-confirmed records for this drive yet. A host confirms contribution cards in the Evidence step; they then count here.', 'इस अभियान के लिए अभी कोई होस्ट-पुष्ट रिकॉर्ड नहीं है। होस्ट प्रमाण चरण में कार्ड पुष्ट करते हैं; तब वे यहाँ गिने जाते हैं।'],
   impactDenied: ['The impact report is for organisers only.', 'प्रभाव रिपोर्ट केवल आयोजकों के लिए है।'],
+  roleDeniedText: ['This page needs a different demo role. You are {role}.', 'इस पेज के लिए दूसरी डेमो भूमिका चाहिए। आप अभी {role} हैं।'],
+  roleDeniedSwitch: ['Switch to {role}', '{role} पर जाएँ'],
+  notFoundTitle: ['Page not found', 'पेज नहीं मिला'],
+  notFoundText: ['There is no page at this address.', 'इस पते पर कोई पेज नहीं है।'],
+  notFoundHome: ['Go to the story', 'कहानी पर जाएँ'],
 } as const satisfies Record<string, readonly [string, string]>
 export type Key = keyof typeof copy
 export const tr = (lang: Lang, key: Key) => copy[key][lang === 'hi' ? 1 : 0]
