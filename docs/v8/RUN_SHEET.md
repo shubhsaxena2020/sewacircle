@@ -1,0 +1,58 @@
+# RUN SHEET (print this page) - SevaSetu, AI Kaushal, IIIT Lucknow
+
+**Shubh** = lead: AI, code, merges, drives the demo. **Sugandhi** = pitch, QA, timekeeping. Details: `docs/HACKDAY.md`; beats: `docs/v8/DEMO-SCRIPT.md`; answers: `docs/v8/JUDGE-QA.md`.
+
+## Times (IST)
+| When | What |
+|---|---|
+| Mon 8 Dec 08:00 / 09:00 | Report / registration closes |
+| Mon 11:00 | Build starts. Fresh clone + setup on both laptops (measured about 4 min cold, 5 Dec) |
+| Mon 15:00 | **Gate 1**: stage path green live on the stage laptop, `replay` green on the second |
+| Mon 18:00-19:00 | No new code after 19:00 unless it fixes a red step |
+| Mon 19:00-20:00 | **Gate 2**: full timed rehearsal under 5 min |
+| Tue 03:00 | `main` frozen |
+| Tue 07:00-09:00 | **Gate 3**: fresh clone of frozen `main`, `-Stage` green, one clean rehearsal |
+| Tue 10:30 | Everything uploaded (portal closes **11:00**). Both open each upload from their own device |
+| Tue 16:00-19:00 | Final demos (if selected) |
+
+## Commands (stage laptop, PowerShell, repo root)
+```
+git clone <repo>; cd sewacircle; git checkout main
+powershell -ExecutionPolicy Bypass -File ops\setup.ps1
+powershell -ExecutionPolicy Bypass -File ops\start.ps1 -Stage   # internet + model
+powershell -ExecutionPolicy Bypass -File ops\start.ps1 -Lan     # internet down: set SEWA_LLM_MODE=replay in .env first
+curl http://127.0.0.1:8010/api/health                           # "ok": true, model, llm_mode
+```
+Site http://localhost:5173 (phone: the printed `Phone URL`). No backend at all: http://localhost:5173/?mock=1.
+`-Stage` must end all green. A red "live model probe" means no model: switch to `replay` + `-Lan`, do not wait it out.
+
+## Before going on stage (5 min)
+- [ ] Notice bar reads **"AI: live when the model answers"** (stage) or **"AI: saved answers only (replay mode)"** (offline). In replay never say "live".
+- [ ] Chrome graphics acceleration ON; `chrome://gpu` says WebGL "Hardware accelerated".
+- [ ] Phone on the same Wi-Fi/hotspot; Firewall prompt allowed; issue a passport, scan, "Valid". Fallback: open the verify link on the laptop.
+- [ ] Do not reset the demo after issuing the passport that the judge will scan.
+- [ ] Laptop on charger; `?mock=1` tab open as a backup; slides open on the second laptop.
+
+## Demo beats (Shubh clicks, Sugandhi calls time)
+| Time | Beat | Must say |
+|---|---|---|
+| 0:00 | Hook | (pitch line) |
+| 0:20 | Brief -> roles -> **Plan the crew** -> READY -> NOT READY gap -> drop a volunteer | "A solver, not the AI, picks the crew." |
+| 1:30 | Console: Hindi sample -> Extract -> Build crew -> Evidence **Use sample notes** -> host Confirm -> Verify hash chain | "Nothing is called verified without a host." |
+| 2:20 | Profile + resume -> Pathway (locked internship) -> what-if -> host confirms 14 h -> unlocked | "Locked is never hidden." |
+| 3:30 | Trust: held postings, badge | "A hold is a pause, not a verdict." No model: say "rules-only", recall 0.40 (set 3) |
+| 3:55 | Passport QR, judge scans | "Only a pseudonymous label and confirmed hours." |
+| 4:15 | Agent: mandate -> Run overnight -> Truth gate PASS -> Withdraw | "Under 18 the agent only suggests." |
+| 4:50 | Close | "All data is synthetic; not affiliated with MY Bharat, the UP government or IIIT Lucknow." |
+**Running long, cut in order:** Beat 5 down to 5c; 2c + 2e; 1h + ledger click. **Never cut:** READY/NOT READY, drop a volunteer, "synthetic", the scam caveat.
+
+## If something breaks
+| Symptom | Do |
+|---|---|
+| Red banner "cannot reach the backend" | Restart `ops\start.ps1`; meanwhile continue in the `?mock=1` tab (no 1d gap there) |
+| "AI is offline right now" box | Click **Hindi sample** (saved answer) or enter roles by hand; say "saved earlier" |
+| Phone cannot load the site | Phone hotspot, re-run `-Lan`; else verify on the laptop |
+| A number a judge asks for is not in JUDGE-QA | "Not measured." Never guess |
+
+## Judge questions
+Shubh: A scam, B match/resumes, G AI wrong, H cost (Rs 13.9 per journey, median of 3 runs), I scale, J offline, F technical. Sugandhi: C design, D known limits (say them first), K vs Naukri/Internshala/MY Bharat, L data, M bias, O government, P Hindi/accessibility. The one not answering watches the time.
