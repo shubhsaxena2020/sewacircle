@@ -92,3 +92,35 @@ def test_adult_with_a_non_safety_match_is_not_blocked(client):
     app, row = _apply_seen(client, "gate-adult", {"age": 22, **SAFE})
     assert row["crew_block"] is None
     assert _decide(client, app["id"], "standby").json()["status"] == "standby"
+
+
+def _far_profile(c, factor=1.5, age=22):
+    """A profile 1.5x the travel limit north of a drive: it may apply (under twice the limit) but is beyond the limit."""
+    for t in c.get("/api/tasks").json():
+        lim = t["max_travel_km"]
+        prof = {"age": age, "skills": ["teaching_literacy"], "interests": ["education"], "available_slots": [t["slot"]],
+                "lat": t["lat"] + factor * lim / 111.0, "lon": t["lon"], "district": t["district"]}
+        return t, prof
+    raise AssertionError("no tasks")
+
+
+def test_beyond_travel_limit_needs_the_organiser_to_confirm(client):
+    t, prof = _far_profile(client)
+    app, row = _apply_seen(client, "gate-far", prof, task_id=t["id"])
+    codes = [b["code"] for b in row["crew_blocks"]]
+    assert "beyond_travel_limit" in codes, row["crew_blocks"]
+    far = next(b for b in row["crew_blocks"] if b["code"] == "beyond_travel_limit")
+    assert f"limit is {t['max_travel_km']:.0f} km" in far["en"] and far["hi"]
+    assert any("beyond the" in r and "travel limit" in r for r in row["reasons"]), row["reasons"]   # the youth saw it too
+    r = _decide(client, app["id"], "in_crew")
+    assert r.status_code == 409 and r.json()["detail"]["code"] in codes
+    lifts = {"travel_confirmed": True, "host_checked": "needs_host_check" in codes}
+    ok = _decide(client, app["id"], "in_crew", **lifts).json()
+    assert ok["status"] == "in_crew" and "confirmed they can travel" in ok["timeline"][-1]["note"]
+
+
+def test_travel_confirmation_does_not_lift_missing_consent(client):
+    t, prof = _far_profile(client, age=16)
+    app, row = _apply_seen(client, "gate-far-minor", prof, task_id=t["id"])
+    r = _decide(client, app["id"], "in_crew", travel_confirmed=True, host_checked=True)
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "needs_guardian_consent"

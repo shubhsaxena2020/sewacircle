@@ -133,6 +133,7 @@ class DecideReq(BaseModel):
     reason: str = ""
     lang: str = "en"
     host_checked: bool = False   # the host confirms they checked the safety-role skill in person (recorded in the timeline)
+    travel_confirmed: bool = False   # the organiser confirms the person can travel beyond the drive's limit (recorded in the timeline)
 
 
 class NoteReq(BaseModel):
@@ -201,26 +202,46 @@ def _transition(app: Application, to: str, by_role: str, note: str = "") -> None
     app.timeline.append(TimelineEvent(status=to, at=_now(), by_role=by_role, note=note))
 
 
-def crew_gate(app: Application, task: Any) -> Optional[dict[str, str]]:
-    """Why this drive applicant may NOT be put in the crew or on standby yet, or None. The same rules the solver enforces
-    (solver/metrics.is_eligible): an under-18 needs a drive that allows minors AND recorded guardian consent (the portal
-    profile's guardian_consent must be exactly True); a safety-critical role never seats a self-declared skill, so a match
-    with host_check_needed waits for a host check. Red-team 77 (B2): the Applicants buttons used to skip both."""
+#: Blocks an organiser may lift on the Applicants card, each with an explicit confirmation that is written into the timeline.
+#: Consent and "minors not allowed" are never lifted there.
+OVERRIDABLE = {"needs_host_check": "host_checked", "beyond_travel_limit": "travel_confirmed"}
+
+
+def crew_blocks(app: Application, task: Any) -> list[dict[str, str]]:
+    """Every reason this drive applicant may NOT be put in the crew or on standby yet (empty list = none). The same rules the
+    solver enforces (solver/metrics.is_eligible): an under-18 needs a drive that allows minors AND recorded guardian consent
+    (the portal profile's guardian_consent must be exactly True); a safety-critical role never seats a self-declared skill, so a
+    match with host_check_needed waits for a host check; and the solver never seats anyone beyond the drive's travel limit, so a
+    person who applied from further away (allowed up to twice the limit) is seated only after the organiser confirms they can
+    travel. Red-team 77 (B2, B7): the Applicants buttons used to skip all three."""
     if app.type != "volunteer_drive":
-        return None
+        return []
+    out: list[dict[str, str]] = []
     age = app.profile.age if app.profile is not None else app.age
     if 0 < age < 18:
         prof = pprofiles.get_profile(app.youth_id)
         if task is not None and not getattr(task, "allow_minors", True):
-            return {"code": "minors_not_allowed", "en": "Under 18: this drive does not take volunteers under 18.",
-                    "hi": "18 से कम: इस अभियान में 18 से कम उम्र के स्वयंसेवक नहीं लिए जाते।"}
-        if prof is None or prof.guardian_consent is not True:
-            return {"code": "needs_guardian_consent", "en": "Needs guardian consent: under 18, and no consent is recorded yet.",
-                    "hi": "अभिभावक की सहमति चाहिए: उम्र 18 से कम है और सहमति अभी दर्ज नहीं है।"}
+            out.append({"code": "minors_not_allowed", "en": "Under 18: this drive does not take volunteers under 18.",
+                        "hi": "18 से कम: इस अभियान में 18 से कम उम्र के स्वयंसेवक नहीं लिए जाते।"})
+        elif prof is None or prof.guardian_consent is not True:
+            out.append({"code": "needs_guardian_consent", "en": "Needs guardian consent: under 18, and no consent is recorded yet.",
+                        "hi": "अभिभावक की सहमति चाहिए: उम्र 18 से कम है और सहमति अभी दर्ज नहीं है।"})
     if app.match is not None and app.match.host_check_needed:
-        return {"code": "needs_host_check", "en": "Needs a host check: the safety-role skill is self-declared, and safety roles take only host-checked skills.",
-                "hi": "होस्ट जाँच चाहिए: सुरक्षा भूमिका का कौशल स्वयं बताया गया है, और सुरक्षा भूमिका में केवल होस्ट-जाँचे कौशल चलते हैं।"}
-    return None
+        out.append({"code": "needs_host_check", "en": "Needs a host check: the safety-role skill is self-declared, and safety roles take only host-checked skills.",
+                    "hi": "होस्ट जाँच चाहिए: सुरक्षा भूमिका का कौशल स्वयं बताया गया है, और सुरक्षा भूमिका में केवल होस्ट-जाँचे कौशल चलते हैं।"})
+    limit = getattr(task, "max_travel_km", None) if task is not None else None
+    if app.match is not None and limit and app.match.distance_km > limit:
+        d, lim = app.match.distance_km, limit
+        out.append({"code": "beyond_travel_limit", "km": f"{d:.0f}",
+                    "en": f"Beyond the travel limit: {d:.0f} km away, the drive's limit is {lim:.0f} km. Seat only after they confirm they can travel.",
+                    "hi": f"यात्रा सीमा से बाहर: {d:.0f} किमी दूर, अभियान की सीमा {lim:.0f} किमी है। तभी चुनें जब वे पुष्टि करें कि वे आ सकते हैं।"})
+    return out
+
+
+def crew_gate(app: Application, task: Any) -> Optional[dict[str, str]]:
+    """The first of :func:`crew_blocks`, or None (kept for the single-reason ``crew_block`` field)."""
+    blocks = crew_blocks(app, task)
+    return blocks[0] if blocks else None
 
 
 def _get(app_id: str) -> Application:
@@ -476,7 +497,7 @@ def make_router(require_demo: Callable[[str], Callable[[Request], str]], get_tas
                       "skills": a.profile.skills, "percent": a.match.percent, "parts": a.match.parts,
                       "reasons": a.match.reasons, "best_role": a.match.best_role,
                       "host_check_needed": a.match.host_check_needed, "status": a.status, "reason": a.reason,
-                      "crew_block": crew_gate(a, task),
+                      "crew_block": crew_gate(a, task), "crew_blocks": crew_blocks(a, task),
                       "timeline": [e.model_dump() for e in a.timeline]} for a in apps]
         dopp = pseed.get_opportunity(task.id)
         return {"task_id": task.id, "task_title": task.title, "slot": task.slot, "weights": youth_mod.WEIGHTS,
@@ -512,11 +533,15 @@ def make_router(require_demo: Callable[[str], Callable[[Request], str]], get_tas
             app = _get(app_id)
             if req.decision in ("in_crew", "standby"):
                 task = next((t for t in get_tasks() if t.id == app.task_id), None) if app.task_id else None
-                gate = crew_gate(app, task)
-                if gate is not None and not (gate["code"] == "needs_host_check" and req.host_checked):
-                    raise HTTPException(409, {"code": gate["code"], "message": gate["hi" if req.lang == "hi" else "en"]})
-                if gate is not None:   # host-checked now: say so in the timeline, next to the decision
-                    reason = (reason + " · " if reason else "") + f"safety skill checked in person by {demo_role}"
+                blocks = crew_blocks(app, task)
+                lifted = {"host_checked": req.host_checked, "travel_confirmed": req.travel_confirmed}
+                left = [b for b in blocks if not (b["code"] in OVERRIDABLE and lifted[OVERRIDABLE[b["code"]]])]
+                if left:
+                    raise HTTPException(409, {"code": left[0]["code"], "message": left[0]["hi" if req.lang == "hi" else "en"]})
+                notes = {"needs_host_check": f"safety skill checked in person by {demo_role}",
+                         "beyond_travel_limit": "confirmed they can travel {km} km (beyond the drive's limit)"}
+                for b in blocks:   # each lifted block is written into the timeline, next to the decision
+                    reason = (reason + " · " if reason else "") + notes[b["code"]].format(km=b.get("km", ""))
             _transition(app, req.decision, demo_role, reason)
             app.reason = reason
             return app

@@ -91,8 +91,8 @@ try {
   await page.getByRole('combobox', { name: 'Drive or opportunity' }).selectOption(taskId)
   const minorCard = page.locator(`[data-applicant="${minorApp.id}"]`), medicCard = page.locator(`[data-applicant="${medicApp.id}"]`)
   await minorCard.waitFor({ timeout: 20000 }); await medicCard.waitFor({ timeout: 20000 })
-  const mBlock = minorCard.getByTestId('crew-block')
-  expect(await mBlock.getAttribute('data-code') === 'needs_guardian_consent', 'minor card shows the consent block')
+  const mBlock = minorCard.locator('[data-testid="crew-block"][data-code="needs_guardian_consent"]')
+  expect(await mBlock.count() === 1, 'minor card shows the consent block')
   expect(/guardian consent/i.test(await mBlock.innerText()), 'consent reason in English')
   expect(await minorCard.getByRole('button', { name: 'In crew', exact: true }).isDisabled(), 'In crew disabled for the minor')
   expect(await minorCard.getByRole('button', { name: 'Standby', exact: true }).isDisabled(), 'Standby disabled for the minor')
@@ -103,10 +103,14 @@ try {
   step('2 minor without consent: reason shown, In crew / Standby disabled, API 409')
 
   // 3. adult with a self-declared safety skill: blocked until the host-check box is ticked
-  expect(await medicCard.getByTestId('crew-block').getAttribute('data-code') === 'needs_host_check', 'medic card shows the host-check block')
+  expect(await medicCard.locator('[data-testid="crew-block"][data-code="needs_host_check"]').count() === 1, 'medic card shows the host-check block')
   const inCrew = medicCard.getByRole('button', { name: 'In crew', exact: true })
   expect(await inCrew.isDisabled(), 'In crew disabled before the host check')
   await medicCard.getByTestId('host-checked').check()
+  if (await medicCard.getByTestId('travel-confirmed').count()) {   // this drive may also be beyond the medic's travel limit
+    expect(await inCrew.isDisabled(), 'still disabled until the travel is confirmed too')
+    await medicCard.getByTestId('travel-confirmed').check()
+  }
   expect(!(await inCrew.isDisabled()), 'In crew enabled after the host check')
   await shot('02-medic-checked')
   await inCrew.click()
@@ -116,11 +120,33 @@ try {
   expect(/checked in person by organiser/.test(tl[tl.length - 1].note), 'the host check is recorded in the timeline')
   step('3 adult first-aid applicant: host check ticked, then In crew; check recorded')
 
+  // 3b. B7: an adult 1.5x the travel limit away can apply, sees the limit on their own card, and is seated only after the organiser confirms the travel
+  const far = tasks.find(t => t.id === taskId)
+  const FAR = { age: 23, skills: ['teaching_literacy'], interests: ['education'], available_slots: [far.slot], lat: far.lat + 1.5 * far.max_travel_km / 111, lon: far.lon, district: far.district }
+  const fr = await page.request.post(base + '/api/youth/apply', { data: { youth_id: 'e2e-gate-far', profile: FAR, task_id: taskId, lang: 'en' } })
+  expect(fr.ok(), 'far applicant may apply (under twice the limit): ' + await fr.text())
+  const farApp = await fr.json()
+  expect(farApp.match.reasons.some(r => /beyond the \d+ km travel limit: the organiser must confirm you can travel/.test(r)), 'the youth saw the travel limit on their own match')
+  await page.goto(`${base}/applicants`, { waitUntil: 'load' }); await page.waitForSelector('main h1')
+  await page.getByRole('combobox', { name: 'Drive or opportunity' }).selectOption(taskId)
+  const farCard = page.locator(`[data-applicant="${farApp.id}"]`)
+  await farCard.waitFor({ timeout: 20000 })
+  const farBlock = farCard.locator('[data-testid="crew-block"][data-code="beyond_travel_limit"]')
+  expect(new RegExp(`limit is ${Math.round(far.max_travel_km)} km`).test(await farBlock.innerText()), 'travel block names the limit')
+  const farIn = farCard.getByRole('button', { name: 'In crew', exact: true })
+  expect(await farIn.isDisabled(), 'In crew disabled beyond the travel limit')
+  await farCard.getByTestId('travel-confirmed').check()
+  expect(!(await farIn.isDisabled()), 'enabled after the organiser confirms the travel')
+  await shot('02b-far-confirmed')
+  await farIn.click()
+  await page.locator(`[data-applicant="${farApp.id}"][data-status="in_crew"]`).waitFor({ timeout: 20000 })
+  step('3b beyond the travel limit: block shown, seated only after the travel is confirmed')
+
   // 4. Hindi
   await page.evaluate(() => localStorage.setItem('sewa-lang', 'hi'))
   await page.goto(`${base}/applicants`, { waitUntil: 'load' }); await page.waitForSelector('main h1')
   await page.locator(`select:has(option[value="${taskId}"])`).selectOption(taskId)
-  const hiBlock = page.locator(`[data-applicant="${minorApp.id}"]`).getByTestId('crew-block')
+  const hiBlock = page.locator(`[data-applicant="${minorApp.id}"]`).locator('[data-testid="crew-block"][data-code="needs_guardian_consent"]')
   await hiBlock.waitFor({ timeout: 20000 })
   expect(/अभिभावक की सहमति/.test(await hiBlock.innerText()), 'consent reason in Hindi')
   await shot('03-minor-blocked-hi')

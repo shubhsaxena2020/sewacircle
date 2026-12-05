@@ -142,7 +142,11 @@ def recommend(profile: YouthProfile, tasks: list[TaskSpec], lang: Literal["en", 
         slot_label = (SLOT_LABEL_HI if hi else SLOT_LABEL).get(t.slot, t.slot)
         reasons.append((f"आप {slot_label} उपलब्ध हैं" if avail else f"यह {slot_label} है, जब आप उपलब्ध नहीं") if hi
                        else (f"You are free on {slot_label}" if avail else f"It runs on {slot_label}, when you are not free"))
-        reasons.append((f"{d:.0f} किमी दूर (सीमा {t.max_travel_km:.0f} किमी)" if hi else f"{d:.0f} km away (travel limit {t.max_travel_km:.0f} km)"))
+        if d > t.max_travel_km:   # allowed up to twice the limit, but the organiser must confirm the travel before seating (red-team 77, B7)
+            reasons.append((f"{d:.0f} किमी दूर, यात्रा सीमा {t.max_travel_km:.0f} किमी से अधिक: आयोजक पुष्टि करेगा कि आप आ सकते हैं" if hi
+                            else f"{d:.0f} km away, beyond the {t.max_travel_km:.0f} km travel limit: the organiser must confirm you can travel"))
+        else:
+            reasons.append((f"{d:.0f} किमी दूर (सीमा {t.max_travel_km:.0f} किमी)" if hi else f"{d:.0f} km away (travel limit {t.max_travel_km:.0f} km)"))
         if interest:
             reasons.append((f"आपकी रुचि से मेल: {interest.replace('_', ' ')}" if hi else f"Matches your interest: {interest.replace('_', ' ')}"))
         if check:
