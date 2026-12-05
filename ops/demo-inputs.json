@@ -1,5 +1,5 @@
 {
-  "_about": "The exact demo inputs. ops/prewarm.py reads this file; type or paste the SAME text on stage (a model answer is cached by the exact prompt text); for the evidence host notes use the Console "Use sample notes" button, which fills evidence.host_notes exactly (frontend/src/sampleNotes.ts, locked to this file by sampleNotes.test.ts). All data is synthetic. Do not edit one side without the other.",
+  "_about": "The exact demo inputs. ops/prewarm.py reads this file; type or paste the SAME text on stage (a model answer is cached by the exact prompt text); for the evidence host notes use the Console Use sample notes button, which fills evidence.host_notes exactly (frontend/src/sampleNotes.ts, locked to this file by sampleNotes.test.ts). All data is synthetic. Do not edit one side without the other.",
   "youth_id": "prewarm-youth",
   "profile": {
     "_note": "The stage profile of DEMO-SCRIPT beat 2a (age 19, Education + Health, Saturday morning, the sample resume). prewarm.py builds it, then checks interview.opportunity_id against its match list.",
