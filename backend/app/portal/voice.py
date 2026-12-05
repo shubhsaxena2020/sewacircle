@@ -79,7 +79,7 @@ _HI_SKILL = {nfc(k): v for k, v in {
     "कंप्यूटर": "computer basics", "कम्प्यूटर": "computer basics", "फोटोग्राफी": "photography", "वीडियो एडिटिंग": "video editing",
     "कैनवा": "canva", "ड्राइविंग": "driving", "gaadi chalana": "driving", "गाड़ी चलाना": "driving", "khana banana": "cooking",
     "खाना बनाना": "cooking", "फर्स्ट एड": "first aid", "silai": "sewing", "सिलाई": "sewing", "stitching": "sewing",
-    # 5 Dec red-team (B4): "nurse" was silently dropped. "nursing basics" is already in the lexicon (it maps to the taxonomy's first_aid)
+    # 5 Dec red-team (B4): "nurse" was silently dropped. "nursing basics" is already in the lexicon; it has no taxonomy id, so it stays a self-reported free-text skill and is not counted as first_aid (a safety skill)
     "nurse": "nursing basics", "nurses": "nursing basics", "nursing": "nursing basics", "नर्स": "nursing basics", "नर्सिंग": "nursing basics"}.items()}
 _LANGS = {nfc(k): v for k, v in {
     "hindi": "Hindi", "हिंदी": "Hindi", "हिन्दी": "Hindi", "english": "English", "इंग्लिश": "English", "अंग्रेज़ी": "English", "अंग्रेजी": "English",
