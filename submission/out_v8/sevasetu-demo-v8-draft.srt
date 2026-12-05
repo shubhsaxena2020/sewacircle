@@ -1,155 +1,155 @@
 1
-00:00:00,050 --> 00:00:04,105
+00:00:00,049 --> 00:00:04,102
 A district organiser has willing young volunteers and a task.
 
 2
-00:00:04,105 --> 00:00:13,322
+00:00:04,102 --> 00:00:13,322
 The hard part is turning them into a crew that can actually run,
 and later showing who really did what. That is SevaSetu.
 
 3
-00:00:13,322 --> 00:00:17,362
+00:00:13,322 --> 00:00:17,361
 AI reads and drafts. A solver decides. A person approves.
 
 4
-00:00:17,362 --> 00:00:25,000
+00:00:17,361 --> 00:00:24,998
 Deterministic engines decide: a CP-SAT solver picks the crew,
 rules check the evidence, a truth gate checks resume lines.
 
 5
-00:00:25,000 --> 00:00:34,222
+00:00:24,998 --> 00:00:34,220
 The AI layer only reads and drafts. Personal details are masked
 before any model call, and every AI step has a rules fallback.
 
 6
-00:00:34,222 --> 00:00:41,971
+00:00:34,220 --> 00:00:38,627
 State is in memory and there is no real authentication: stated
 limits.
 
 7
-00:00:41,971 --> 00:00:51,980
+00:00:46,075 --> 00:00:52,903
 AI reads the Hindi brief and proposes roles. Each role points at
-the words it came from. This sample brief is a saved model
-answer.
+the words it came from.
 
 8
-00:00:51,980 --> 00:00:59,196
+00:00:52,903 --> 00:01:00,129
 A solver, not the AI, picks the crew from people who opted in,
 weighing skills, availability and travel.
 
 9
-00:00:59,196 --> 00:01:04,808
+00:01:00,129 --> 00:01:05,748
 READY means every essential role is filled and every critical
 role has a standby.
 
 10
-00:01:04,808 --> 00:01:12,819
+00:01:05,748 --> 00:01:13,766
 A drive that cannot run says NOT READY and writes the recruit
 request: who is missing, which skill, which slot.
 
 11
-00:01:12,819 --> 00:01:18,440
+00:01:13,766 --> 00:01:19,387
 Someone drops out. The plan re-runs live and says honestly what
 is still missing.
 
 12
-00:01:18,440 --> 00:01:22,864
+00:01:19,387 --> 00:01:23,812
 The same flow for real work. AI drafts, a person reviews.
 
 13
-00:01:22,864 --> 00:01:28,488
+00:01:23,812 --> 00:01:29,461
 The role draft on screen is a saved model answer, labelled as
 saved.
 
 14
-00:01:28,488 --> 00:01:40,909
+00:01:29,461 --> 00:01:41,893
 After the drive the host fills in the notes, here the prepared
 sample, and the AI drafts a contribution card for each
 volunteer. Rules check every card against the attendance sheet.
 
 15
-00:01:40,909 --> 00:01:52,128
+00:01:41,893 --> 00:01:53,114
 The label says these cards came from a saved model answer. A
 card claims 8 hours where the sheet records 5, so rules flagged
 it for the host.
 
 16
-00:01:52,128 --> 00:01:58,947
+00:01:53,114 --> 00:01:59,929
 Every decision is in a hash-chained log. It shows edits, not
 truth. Truth comes from the host.
 
 17
-00:01:58,947 --> 00:02:07,356
-A young person uploads a resume. We list each fact we read, and
-selecting one shows the line it came from.
+00:01:59,929 --> 00:02:05,546
+A young person uploads a resume. We list each fact we read from
+it.
 
 18
-00:02:07,356 --> 00:02:16,968
+00:02:05,546 --> 00:02:15,167
 Six kinds of opportunity. The data internship is locked: it
 needs 8 verified hours and the person has 0. A locked card stays
 visible.
 
 19
-00:02:16,968 --> 00:02:22,180
+00:02:15,167 --> 00:02:20,389
 A host confirms 14 hours. That, not a self-claim, builds the
 verified record.
 
 20
-00:02:22,180 --> 00:02:24,687
+00:02:20,389 --> 00:02:22,899
 The internship unlocked.
 
 21
-00:02:24,687 --> 00:02:33,910
+00:02:22,899 --> 00:02:32,127
 Postings that look like fee or deposit scams are held for a
 person to check. A hold is a pause, not a verdict.
 
 22
-00:02:33,910 --> 00:02:41,922
+00:02:32,127 --> 00:02:39,751
 The badge on this held posting reads "rules + AI check · Claude
-Sonnet 5.5", labelled as a saved answer.
+Sonnet 5.5", a live model answer.
 
 23
-00:02:41,922 --> 00:02:49,165
+00:02:39,751 --> 00:02:46,997
 The other held postings show rules-only check: rules alone held
 them, and each badge says which check ran.
 
 24
-00:02:49,165 --> 00:03:03,199
+00:02:46,997 --> 00:03:01,048
 On two blind sets of 30 synthetic postings, rules plus AI held
 all 15 scams both times; rules alone caught 40 and 80 percent.
 The sets were written by LLMs, so treat this as optimistic.
 
 25
-00:03:03,199 --> 00:03:12,411
+00:03:01,048 --> 00:03:10,275
 The verified record becomes a signed passport with a QR. It
-carries only a pseudonymous label and the confirmed hours, never
-a name.
+shows a pseudonym and the confirmed hours and work, never a
+name.
 
 26
-00:03:12,411 --> 00:03:19,628
+00:03:10,275 --> 00:03:17,498
 Opened here on the laptop: the server re-checks the signature
 and says Valid. No real phone scan yet.
 
 27
-00:03:19,628 --> 00:03:27,638
+00:03:17,498 --> 00:03:25,518
 A simulated night. The agent applies within a standing mandate,
 skips weak matches, and queues the rest for one tap.
 
 28
-00:03:27,638 --> 00:03:34,481
+00:03:25,518 --> 00:03:32,359
 Tailored lines show the facts they came from, and the truth gate
 checks them. This resume passes.
 
 29
-00:03:34,481 --> 00:03:57,332
+00:03:32,359 --> 00:03:59,641
 A naive AI rewrite put an invented line in 32 percent of lines
 on dev and 37 percent on blind. The gate path had none in 157
-and 80 lines. Zero means none in this sample: 12 plus 12
-resumes, one model, synthetic. The gate also wrongly held 7
-lines, and ATS keyword coverage did not improve.
+and 80 lines, from 48 and 21 resumes. Zero means none in this
+sample; the naive rewrite used 12 plus 12 resumes and one model;
+all synthetic. The gate also wrongly held 7 lines, and ATS
+keyword coverage did not improve.
 
 30
-00:03:57,332 --> 00:04:11,348
+00:03:59,641 --> 00:04:13,675
 AI reads and drafts. A solver decides. A person approves.
 Nothing is called verified without a host. All data is synthetic
 and we are not affiliated with MY Bharat, the UP government or
