@@ -5,16 +5,16 @@
 ## Times (IST)
 | When | What |
 |---|---|
-| Sat 6 / Sun 7 Dec, at home | **Install on both laptops** (Shubh's and Sugandhi's): clone + `setup.ps1` + one `-Stage` run in a visible window (click Allow on the Firewall prompt). After the 7 Dec freeze, build the USB kit: `ops\make-kit.ps1` (40 s) and copy the folder to a USB stick |
-| Mon 8 Dec 08:00 / 09:00 | Report / registration closes |
-| Mon 11:00 | Build starts. **No fresh clone at the venue** (the repo is about 400 MB; at the 26 KB/s measured on 5 Dec a clone takes hours). `git pull` only; if it fails, the USB kit (82 s offline, 5 Dec) |
-| Mon 15:00 | **Gate 1**: stage path green live on the stage laptop, `replay` green on the second |
-| Mon 18:00-19:00 | No new code after 19:00 unless it fixes a red step |
-| Mon 19:00-20:00 | **Gate 2**: full timed rehearsal under 5 min |
-| Tue 03:00 | `main` frozen |
-| Tue 07:00-09:00 | **Gate 3**: `git pull` of frozen `main` (or clone the kit's bundle), `-Stage` green, one clean rehearsal |
-| Tue 10:30 | Everything uploaded (portal closes **11:00**): **3-5 min video** + slides/docs (format given on the day) + repo link. Both open each upload from their own device |
-| Tue 16:00-19:00 | Final demos (if selected) |
+| Sun 6 / Mon 7 Dec, at home | **Install on both laptops** (Shubh's and Sugandhi's): clone + `setup.ps1` + one `-Stage` run in a visible window (click Allow on the Firewall prompt). After the 7 Dec freeze, build the USB kit: `ops\make-kit.ps1` (40 s) and copy the folder to a USB stick |
+| Tue 8 Dec 08:00 / 09:00 | Report / registration closes |
+| Tue 11:00 | Build starts. **No fresh clone at the venue** (the repo is about 400 MB; at the 26 KB/s measured on 5 Dec a clone takes hours). `git pull` only; if it fails, the USB kit (82 s offline, 5 Dec) |
+| Tue 15:00 | **Gate 1**: stage path green live on the stage laptop, `replay` green on the second |
+| Tue 18:00-19:00 | No new code after 19:00 unless it fixes a red step |
+| Tue 19:00-20:00 | **Gate 2**: full timed rehearsal under 5 min |
+| Wed 03:00 | `main` frozen |
+| Wed 07:00-09:00 | **Gate 3**: `git pull` of frozen `main` (or clone the kit's bundle), `-Stage` green, one clean rehearsal |
+| Wed 10:30 | Everything uploaded (portal closes **11:00**): **3-5 min video** + slides/docs (format given on the day) + repo link. Both open each upload from their own device |
+| Wed 16:00-19:00 | Final demos (if selected) |
 
 ## Commands (stage laptop, PowerShell, repo root)
 ```

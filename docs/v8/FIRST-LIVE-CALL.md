@@ -1,8 +1,7 @@
-# First live call on Mon 8 Dec (5 minutes, Shubh, stage laptop)
+# First live call on Tue 8 Dec (5 minutes, Shubh, stage laptop)
 
 Why: every live run so far used the local gateway (`cc/claude-sonnet-5-5`). The organisers' key has **never** been called
-from this app. The site's Logistics tab says "Credits for OpenAI will be provided"; another block on the same page says
-"Claude credits". Be ready for either. The app needs **no code change** for either key: both go through the
+from this app. The organisers' 1 Dec email confirms OpenAI credits (models and limits shared 1 day before); the site's Logistics tab says "Credits for OpenAI will be provided" and another block on the same page mentions "Claude credits". Expect OpenAI; the app can also run on Claude, so be ready for either. The app needs **no code change** for either key: both go through the
 `LLM_PROVIDER=openai` path (`backend/app/llm/client.py`), which posts `{model, stream:false, max_completion_tokens, messages}`
 to `{OPENAI_BASE_URL}/chat/completions` with `Authorization: Bearer <key>` and sends no `temperature`.
 

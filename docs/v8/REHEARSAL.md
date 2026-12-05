@@ -1,4 +1,4 @@
-# Fresh-clone rehearsal, 5 Dec 2026 (what the team does at 11:00 on Mon 8 Dec)
+# Fresh-clone rehearsal, 5 Dec 2026 (what the team does at 11:00 on Tue 8 Dec)
 
 Measured numbers only. One run on one laptop (Windows 11, Python 3.13, Node 24, Wi-Fi), real model through the local 9Router gateway (`cc/claude-sonnet-5-5`, `127.0.0.1:20128`), following `docs/HACKDAY.md` "First 30 minutes" literally in a fresh clone of `https://github.com/shubhsaxena2020/sewacircle.git` (`main` at 090c305) with the `ops/stage-mode` branch fetched on top (3f00cf4). The gateway key came from the shell environment (`NINEROUTER_API_KEY`); the clone's `.env` is the untouched copy of `.env.example` (so it says `SEWA_LLM_MODE=replay`, and `-Stage` printed that it overrides this for the run). Nothing was written into `.env`, and no key is in this file or in any log.
 

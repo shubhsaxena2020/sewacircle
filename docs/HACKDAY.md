@@ -1,7 +1,7 @@
 # HACKDAY runbook - AI Kaushal, IIIT Lucknow
 
-Build window: **11:00 Mon 8 Dec -> 11:00 Tue 9 Dec 2026**. Team of two: **Shubh** (lead: AI, code, merge, drives the demo) and **Sugandhi** (pitch, QA, judge questions). Plan below: "24 hours for two".
-Key times (source: the schedule on https://www.inmobi.com/ai-kaushal, read 5 Dec 2026): **submissions close 11:00 AM Tue 9 Dec**; **final demos and prize ceremony 4:00-7:00 PM Tue 9 Dec** ("The final demo stage is reserved for the most innovative MVPs ... you'll pitch live"). Reporting 8:00 AM Mon 8 Dec, registration closes 9:00 AM (shortlist email, 1 Dec). **Submission requirements** (the site's "Submission" tab, read 5 Dec): a **3-5 minute video recording** and **slides/docs with the solution overview and technical details**; "format of the submission will be shared on the day". So the video is required: cut the final version by the night of Mon 8 Dec. **Judged on six criteria** (the site's "Evaluation Criteria" tab): working solution and completeness; technical execution and architecture (incl. how effectively AI is applied); innovation and differentiation; impact and outcome against the use case (show or reasonably estimate the gain); scalability and path to production (integration, cost, regulatory fit); responsible AI as built, not only as described. Credits: the Logistics tab says "Credits for OpenAI will be provided"; another block on the same page says Claude credits; follow what is handed out on the day.
+Build window: **11:00 Tue 8 Dec -> 11:00 Wed 9 Dec 2026**. Team of two: **Shubh** (lead: AI, code, merge, drives the demo) and **Sugandhi** (pitch, QA, judge questions). Plan below: "24 hours for two".
+Key times (source: the schedule on https://www.inmobi.com/ai-kaushal, read 5 Dec 2026): **submissions close 11:00 AM Wed 9 Dec**; **final demos and prize ceremony 4:00-7:00 PM Wed 9 Dec** ("The final demo stage is reserved for the most innovative MVPs ... you'll pitch live"). Reporting 8:00 AM Tue 8 Dec, registration closes 9:00 AM (shortlist email, 1 Dec). **Submission requirements** (the site's "Submission" tab, read 5 Dec): a **3-5 minute video recording** and **slides/docs with the solution overview and technical details**; "format of the submission will be shared on the day". So the video is required: cut the final version by the night of Tue 8 Dec. **Judged on six criteria** (the site's "Evaluation Criteria" tab): working solution and completeness; technical execution and architecture (incl. how effectively AI is applied); innovation and differentiation; impact and outcome against the use case (show or reasonably estimate the gain); scalability and path to production (integration, cost, regulatory fit); responsible AI as built, not only as described. Credits: OpenAI credits (confirmed in the organisers' 1 Dec email; models and limits shared 1 day before). The site's Logistics tab says the same ("Credits for OpenAI will be provided"); a block elsewhere on the page mentions Claude credits, so follow what is handed out. The app can also run on Claude.
 Ports: backend **8010**, site **5173** (Docker often holds 8000). All data is synthetic. Organiser OpenAI model names and limits arrive one day before; **prepared-code rules are unconfirmed (ADR-001), so follow whatever the organisers say on the day.**
 
 ## First 30 minutes
@@ -16,7 +16,7 @@ Ports: backend **8010**, site **5173** (Docker often holds 8000). All data is sy
 **Smoke test:** `curl http://127.0.0.1:8010/api/health` shows `"ok": true` plus the model and mode; the site loads and the drive list is not empty (a red banner means the site cannot reach the backend); in `backend/`, `..\.venv\Scripts\python -m pytest -q` is green (1403 passed, 1 skipped, about 60 s on a fresh clone; no network). No backend? Open `http://localhost:5173/?mock=1`.
 
 ## Who owns what (two people)
-The modules planned for the day (apply loop, Hinglish profile reader, per-youth record, guardian consent gate, OpenAI switch) are already on `main` with tests. The build day is therefore about the organiser model, fixes on the stage path, rehearsal and submission, not new modules. **No new features after 18:00 Sun 7 Dec**; on the day only fixes, each with a test.
+The modules planned for the day (apply loop, Hinglish profile reader, per-youth record, guardian consent gate, OpenAI switch) are already on `main` with tests. The build day is therefore about the organiser model, fixes on the stage path, rehearsal and submission, not new modules. **No new features after 18:00 Mon 7 Dec**; on the day only fixes, each with a test.
 
 | Area | Owner | Backup |
 |---|---|---|
@@ -29,12 +29,12 @@ The modules planned for the day (apply loop, Hinglish profile reader, per-youth 
 | Timekeeping on stage: calls the cuts in DEMO-SCRIPT "Cut list" | Sugandhi | |
 | Video (required, 3-5 min) and the submission upload | Shubh uploads | Sugandhi checks each upload opens |
 
-## 24 hours for two (Mon 8 Dec 11:00 -> Tue 9 Dec 11:00)
+## 24 hours for two (Tue 8 Dec 11:00 -> Wed 9 Dec 11:00)
 Rules for the night: one person always awake; only the awake Shubh merges; when Sugandhi is the one awake she does not change code, she logs and, if the stage path breaks, prepares the `replay` fallback. Wake the other person only if the stage path is red.
 
 | Time (IST) | Shubh | Sugandhi | Gate |
 |---|---|---|---|
-| Mon 08:00-11:00 | Report 8:00, registration by 9:00. Both laptops charged, repo cloned on both | Same; prints the run sheet | |
+| Tue 08:00-11:00 | Report 8:00, registration by 9:00. Both laptops charged, repo cloned on both | Same; prints the run sheet | |
 | 11:00-11:30 | Fresh clone + `ops\setup.ps1` on the stage laptop | Same on the second laptop | Smoke test green on both |
 | 11:30-12:30 | Organiser model into `.env`; one live extraction in `record`; `ops\start.ps1 -Stage` | `replay` run of the whole DEMO-SCRIPT on her laptop; starts `ISSUES-DAY.md` | |
 | 12:30-15:00 | Fixes what the organiser model breaks (`_request_body` in `llm/client.py`, model names); `ops\prewarm.ps1` with the organiser model, commit the new cache files | Projector widths 1366 and 1024, Hindi pass, model-unreachable variant (wrong key) on her laptop | |

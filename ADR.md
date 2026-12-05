@@ -24,7 +24,7 @@ Format: Context, Decision, Consequences. Status values: Accepted, Conditional, S
 
 ## ADR-005 Default LLM: Claude Sonnet 5.5 through an OpenAI-compatible gateway; not DeepSeek
 **Context.** A same-prompt test on 2026-11-18 (Hindi task brief, JSON-only output) gave: Claude Sonnet 5.5 valid JSON with correct Hindi roles in about 11 s; Gemini 3.8 Flash valid JSON but all counts 0; DeepSeek v4.1 Flash is a reasoning model that consumed 3000 tokens thinking and returned empty content; a GPT route returned 503.
-**Decision.** Default to Claude Sonnet 5.5, `max_tokens` >= 3000, `temperature` 0, with a provider interface so the model is configurable (hackathon credits cover Claude, OpenAI and Gemini).
+**Decision.** Default to Claude Sonnet 5.5, `max_tokens` >= 3000, `temperature` 0, with a provider interface so the model is configurable (hackathon credits: OpenAI credits, confirmed in the organisers' 1 Dec email, with models and limits shared 1 day before; the app can also run on Claude).
 **Consequences.** DeepSeek is used for build workers only. Model choice must be re-tested before the event; the extraction eval is the gate.
 
 ## ADR-006 Record/replay LLM cache
