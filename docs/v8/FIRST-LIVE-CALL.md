@@ -54,7 +54,7 @@ Backend http://127.0.0.1:8010  model: <your model>  llm_mode: record
     x.x s  scam shield: self-test posting     scam_check='rules + AI check', ai_source=live  [held=True]
 ```
 Rows with "no model" (crew build, profile, opportunity check, confirm hours) are not AI calls. Pass = no row says `NO AI ANSWER` or `FAILED`, the last line says `0 failed, 0 without an AI answer`.
-Run it **a second time**: every AI row must say `ai_source=saved` in well under a second (proves the cache is written).
+Run it **a second time without `--live-probe`**: every AI row must say `ai_source=saved` in well under a second (proves the cache is written). The live probe uses a fresh nonce, so it is always live by design; the pass criterion is "every row except the live probe is saved".
 
 ## 4. If a row fails (read the error text in the row or the server log)
 | Error | Meaning | Do |
@@ -69,6 +69,7 @@ Run it **a second time**: every AI row must say `ai_source=saved` in well under 
 | `cannot reach` / connect timeout | venue network | try the phone hotspot; else go offline (`HACKDAY.md` "Offline stage") |
 
 ## 5. Then the stage run
+First stop the plain run from section 1 with Ctrl+C; otherwise `-Stage` exits with "Port 8010 is already in use".
 `ops\start.ps1 -Stage` must end all green (it repeats the scam self-test, the prewarm and a live probe, then resets).
 Write the model name, the per-row seconds from step 3 and any error you hit into `docs/v8/ISSUES-DAY.md`.
 
