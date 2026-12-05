@@ -59,3 +59,38 @@ Run `ops\start.ps1 -Stage` once **interactively** (a visible PowerShell window, 
 - A real phone scan, and Chrome's hardware acceleration (`-Stage` prints it as MANUAL).
 - A second laptop, and `npm run build` or the frontend tests in the clone (not part of "First 30 minutes").
 - Ports 8010 and 5173 were free. Port 8097 was held by something unrelated and was not used or touched.
+
+---
+
+# Rehearsal 2, 5 Dec 2026 evening: fresh clone of main, following RUN_SHEET exactly
+
+Same laptop (Windows 11, Python 3.13.14, Node 24.18), real model through the local 9Router gateway (`cc/claude-sonnet-5-5`). Code: main 582e66d, then 696a490 for the kit. Measured numbers only.
+
+## Timings (wall seconds)
+
+| Step (RUN_SHEET order) | Seconds | Notes |
+|---|---|---|
+| `git clone https://github.com/...` | **did not finish** | The network measured about 26 KB/s (a ranged GET of the repo zip). The repo is about 400 MB on GitHub, and the HEAD tree is 333 MB (mostly `design/scrolly/media` videos). After about 4 min the pack stood at 4.6 MB and was no longer growing, so it was stopped. At that speed a clone takes hours. |
+| clone from the local repo instead (to time the rest) | 11 | |
+| `ops\setup.ps1` (new venv, pip, npm ci, `.env`) | 84 | exit 0. pip and npm were served mostly from this laptop's caches; a laptop without those caches needs the network here. |
+| `ops\start.ps1 -Stage`, launch to "All automatic checks green" | 22 | live probe 3.7 s `ai_source=live`; every other AI row saved (committed cache); demo reset OK; 2 MANUAL rows (phone, Chrome GPU) |
+| stage path walked by `frontend/scripts/walk-stage.mjs` (machine-paced, all 20 steps incl. 1h, 2c) | 35.3 | 0 problems: no role banner, no 404 page, no raw "Failed to fetch". Notice bar read "AI: live when the model answers". |
+| **Offline kit** (`ops\make-kit.ps1`) build | 40 | bundle 310 MB, wheels 52 MB (32), node_modules.tgz 98 MB |
+| **Offline install** from the kit in an empty folder, network blocked for that shell (proxy env; a pip index probe failed as intended) | 82 | clone from bundle 11 + `setup.ps1 -Offline` 71; imports OK, tsc 0, app served (health ok, page 200, 10 tasks) |
+
+The human-paced 5-minute run (Gate 2) was not part of this; it needs Shubh clicking and Sugandhi timing.
+
+## Breaks found and fixes
+
+| # | What broke or was wrong | Fix |
+|---|---|---|
+| 1 | A fresh GitHub clone at venue speed is not possible (see above), and `setup.ps1` also needs pip and npm downloads | RUN_SHEET: install on both laptops at home on 6-7 Dec; at the venue only `git pull`; if that fails, the USB kit (`ops\make-kit.ps1`, `setup.ps1 -Offline -Kit`, 82 s measured offline) |
+| 2 | The kit's first test: Git's GNU `tar` (first on PATH from Git Bash) reads `C:\...` as a remote host, so node_modules was not unpacked | Both kit scripts call `%SystemRoot%\System32\tar.exe` |
+| 3 | After `-Stage` (which ends with a demo reset), `/trust` shows only "rules-only check" badges, so beat 3b ("the badge says whether a model also read it") has no AI badge to point at | RUN_SHEET pre-stage step: post the self-test once after `-Stage` is green (`curl.exe` POST of `ops\scam-ai-selftest.json`, tested in PowerShell 5.1); the badge then reads "rules + AI check ... saved AI answer". A live badge needs a new posting typed on `/post`. |
+| 4 | RUN_SHEET Gate 3 said "fresh clone of frozen main" at the venue | Now "pull frozen main (or clone the kit's bundle)" |
+
+## Not verified here
+
+- The Windows Firewall prompt for the clone's own `python.exe` and `node.exe` (a new venv path gets a new prompt; non-interactive run, no dialog seen).
+- Sugandhi's laptop: Python must be 3.13 for the kit's wheels (`setup.ps1 -Offline` warns otherwise); Windows x64 only.
+- A phone scan and Chrome hardware acceleration (MANUAL rows).

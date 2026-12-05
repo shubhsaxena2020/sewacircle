@@ -5,20 +5,28 @@
 ## Times (IST)
 | When | What |
 |---|---|
+| Sat 6 / Sun 7 Dec, at home | **Install on both laptops** (Shubh's and Sugandhi's): clone + `setup.ps1` + one `-Stage` run in a visible window (click Allow on the Firewall prompt). After the 7 Dec freeze, build the USB kit: `ops\make-kit.ps1` (40 s) and copy the folder to a USB stick |
 | Mon 8 Dec 08:00 / 09:00 | Report / registration closes |
-| Mon 11:00 | Build starts. Fresh clone + setup on both laptops (measured about 4 min cold, 5 Dec) |
+| Mon 11:00 | Build starts. **No fresh clone at the venue** (the repo is about 400 MB; at the 26 KB/s measured on 5 Dec a clone takes hours). `git pull` only; if it fails, the USB kit (82 s offline, 5 Dec) |
 | Mon 15:00 | **Gate 1**: stage path green live on the stage laptop, `replay` green on the second |
 | Mon 18:00-19:00 | No new code after 19:00 unless it fixes a red step |
 | Mon 19:00-20:00 | **Gate 2**: full timed rehearsal under 5 min |
 | Tue 03:00 | `main` frozen |
-| Tue 07:00-09:00 | **Gate 3**: fresh clone of frozen `main`, `-Stage` green, one clean rehearsal |
+| Tue 07:00-09:00 | **Gate 3**: `git pull` of frozen `main` (or clone the kit's bundle), `-Stage` green, one clean rehearsal |
 | Tue 10:30 | Everything uploaded (portal closes **11:00**): **3-5 min video** + slides/docs (format given on the day) + repo link. Both open each upload from their own device |
 | Tue 16:00-19:00 | Final demos (if selected) |
 
 ## Commands (stage laptop, PowerShell, repo root)
 ```
+# at home (6-7 Dec), online:
 git clone <repo>; cd sewacircle; git checkout main
 powershell -ExecutionPolicy Bypass -File ops\setup.ps1
+# at the venue: only this
+git pull
+# venue, git pull failed (no network): from the USB kit (E: = the stick), in an empty folder
+git clone E:\sewa-kit\sewacircle-main.bundle sewacircle; cd sewacircle; git checkout main
+powershell -ExecutionPolicy Bypass -File ops\setup.ps1 -Offline -Kit E:\sewa-kit   # needs Python 3.13, Windows x64
+# every time:
 powershell -ExecutionPolicy Bypass -File ops\start.ps1 -Stage   # internet + model
 powershell -ExecutionPolicy Bypass -File ops\start.ps1 -Lan     # internet down: set SEWA_LLM_MODE=replay in .env first
 curl http://127.0.0.1:8010/api/health                           # "ok": true, model, llm_mode
@@ -27,6 +35,8 @@ Site http://localhost:5173 (phone: the printed `Phone URL`). No backend at all: 
 First call with the organisers' key: `docs/v8/FIRST-LIVE-CALL.md` (5 min) before `-Stage`. `-Stage` must end all green. A red "live model probe" means no model: switch to `replay` + `-Lan`, do not wait it out.
 
 ## Before going on stage (5 min)
+- [ ] After `-Stage` is green (it ends with a demo reset), post the scam self-test once, so beat 3b has a "rules + AI check" badge (it says "saved AI answer"; a live badge needs a new posting typed on `/post`):
+  `curl.exe -s -X POST -H "X-Demo-Role: organiser" -H "Content-Type: application/json" --data-binary "@ops\scam-ai-selftest.json" http://127.0.0.1:8010/api/portal/opportunities`
 - [ ] Notice bar reads **"AI: live when the model answers"** (stage) or **"AI: saved answers only (replay mode)"** (offline). In replay never say "live".
 - [ ] Chrome graphics acceleration ON; `chrome://gpu` says WebGL "Hardware accelerated".
 - [ ] Phone on the same Wi-Fi/hotspot; Firewall prompt allowed; issue a passport, scan, "Valid". Fallback: open the verify link on the laptop.
