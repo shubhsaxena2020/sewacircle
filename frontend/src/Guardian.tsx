@@ -33,6 +33,7 @@ export default function Guardian() {
   const [error, setError] = useState('')
   const [notMinor, setNotMinor] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [erased, setErased] = useState(false)   // after "Delete their data" the summary is gone but the receipt stays on screen
   const langRef = useRef(lang)   // the summary carries both languages, so a language switch must not refetch (it flashed "Saving…" on the button)
   langRef.current = lang
 
@@ -49,7 +50,7 @@ export default function Guardian() {
     <div className="page-intro"><span className="kicker">{t.kicker}</span><h1>{t.title}</h1><p>{t.sub}</p>
       <div aria-live="polite">{error && <div className="callout bad" role="alert">{error}</div>}{notMinor && <p className="callout" role="status" data-testid="guardian-not-minor">{t.notMinor}</p>}</div>
       <p><Link to="/profile" className="btn ghost">{t.toProfile}</Link></p></div>
-    {!g && !error && !notMinor && <p className="small-caveat">{t.loading}</p>}
+    {!g && !error && !notMinor && !erased && <p className="small-caveat">{t.loading}</p>}
     {g && <>
       <section className="work-panel" aria-labelledby="gv-consent" data-testid="guardian-consent">
         <h2 id="gv-consent">{t.consent}</h2>
@@ -80,8 +81,8 @@ export default function Guardian() {
             </dl></li>)}
         </ul>}
       </section>
-      <DataRights youthId={youthId} guardian onErased={() => setG(null)} />
       <p className="small-caveat">{g.note}</p>
     </>}
+    {(g || erased) && <DataRights youthId={youthId} guardian onErased={() => { setG(null); setErased(true) }} />}
   </div>
 }

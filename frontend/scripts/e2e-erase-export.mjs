@@ -64,6 +64,7 @@ try {
     const s = r.status(), u = r.url()
     if (s < 400 || /\.(woff2?|ttf)(\?|$)/.test(u)) return
     if (s === 404 && /\/api\/(portal\/profile|agent\/mandate|portal\/guardian\/)/.test(u)) return    // after a delete the profile is gone: expected
+    if (s === 403 && /\/api\/volunteers/.test(u)) return                                         // the organiser-only roster call a page makes under another role
     if (s === 410 && /\/api\/passport\//.test(u)) return                                           // the revoked passport (asserted below)
     problems.push(`HTTP ${s} ${u}`)
   })
@@ -127,11 +128,11 @@ try {
   const asOrg = await page.request.post(base + '/api/portal/erase', { headers: ORG, data: { youth_id: ADULT, confirm: 'DELETE' } })
   expect(asOrg.status() === 403, 'organiser erase is 403, got ' + asOrg.status())
   expect((await page.request.get(`${base}/api/portal/export?youth_id=${ADULT}`, { headers: ORG })).status() === 403, 'organiser export is 403')
-  await page.evaluate(() => localStorage.setItem('sewa-role', 'organiser'))
   await go('/profile')
+  await page.locator('select[aria-label^="Demo role"]').selectOption('organiser')
   expect(await page.getByTestId('download-data').isDisabled() && await page.getByTestId('delete-data').isDisabled(), 'buttons disabled for the organiser role')
   await page.getByTestId('data-role-note').waitFor()
-  await page.evaluate(() => localStorage.setItem('sewa-role', 'volunteer'))
+  await page.locator('select[aria-label^="Demo role"]').selectOption('volunteer')
   expect((await page.request.get(`${base}/api/portal/profile?youth_id=${ADULT}`)).ok(), 'profile still there')
   step('5 organiser is refused (403) and the buttons are disabled')
 
