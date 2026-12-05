@@ -26,6 +26,11 @@ Paths are relative to the repo root. Line numbers are in the files as of branch 
 | 12 (optional) | Interview AI tip about 7 to 9 s live | `docs/v8/TIMINGS-LIVE.md` line 131 | as the latency row |
 | 12 notes only | Voice profile: 42 chips, 0 failing gate, 42/42 hand-judged precision | `docs/VOICE-EVAL.md` ("After the fixes") | Own dev set, not blind; one model; microphone untested. Not shown on a slide; prefer not to quote on stage |
 | 4 | Demo beat times (0:20, 1:10, 0:50, 1:10, 0:25, 0:20, 0:35; 5:00 max) | `docs/v8/DEMO-SCRIPT.md` beat headings (70 s, 50 s, 70 s, 25 s, 20 s, 35 s) | Speaking budget, not measured; the dry run measured clicks, not speech |
+| 8 (notes), 9 (notes), scripts | Stage path walked by `frontend/scripts/walk-stage.mjs` in 35.3 s, 20 steps, 0 problems | `docs/v8/REHEARSAL.md`, section "Rehearsal 2", Timings table, row "stage path walked" | Machine-paced, not the human-paced 5-minute run (stated in that section); one laptop, local clone, real model via local gateway |
+| 8 (notes) | `ops\start.ps1 -Stage` green in 22 s | same, Timings table, row "`ops\start.ps1 -Stage`" | Notes only, not spoken; 2 MANUAL rows (phone, Chrome GPU) remained |
+| 8 (notes) | Offline kit build 40 s (`ops\make-kit.ps1`) | same, Timings table, row "Offline kit" | Notes only; needs a laptop that already ran setup online |
+| 9 (notes), scripts | Offline install from the USB kit in 82 s, network blocked for that shell | same, Timings table, row "Offline install"; also `docs/v8/RUN_SHEET.md` (venue step) | Python 3.13 and Windows x64 only; Sugandhi's laptop not verified (same file, "Not verified here"); firewall prompt for a new venv not seen |
+| 9 (notes), scripts | "The venue needs only git pull; the USB kit is the backup" | `docs/v8/RUN_SHEET.md` (venue rows and the git pull / kit commands); `docs/v8/REHEARSAL.md` "Breaks found" 1 | A plan, not a result: a fresh GitHub clone did not finish at about 26 KB/s (repo about 400 MB), so installs are done at home first |
 | 3 | Young person 16+; agent 18+ | `docs/v8/ONE-PAGER.md` ("Young people (16+)", item 8); `docs/v8/JUDGE-QA.md` line 90 | n/a |
 | 3, 2, 10 | "A 17-year-old has none at all" | `docs/v8/ONE-PAGER.md` Problem section | A narrow claim; we have no evidence volunteering gets youth hired (`JUDGE-QA.md` line 99) |
 
@@ -47,11 +52,15 @@ Paths are relative to the repo root. Line numbers are in the files as of branch 
 | 11 (optional) | Pathway: six types, one explained match, locks say why; what-if re-runs the match on a copy; passport HMAC, pseudonymous, QR not yet scanned on a real phone | `docs/v8/ONE-PAGER.md` items 5-6; `docs/v8/ARCHITECTURE.md` (What-if, Seva Passport); `docs/v8/JUDGE-QA.md` line 105 | Numbers visible in the screenshots (8 verified hours, 71%) are demo data and are not quoted |
 | 12 (optional) | Schemes check is rules, no model | `docs/v8/TIMINGS-LIVE.md` row 24 | No accuracy claim |
 
+## PENDING
+PENDING: numbers from bench/scale, fix/redteam-3, fix/openai-path branches. Not merged, not measured: no scale benchmark, no third red-team round and no OpenAI provider path is described as done in the deck or scripts. Add source lines here only when those branches land and the numbers are in a committed file.
+
 ## Screenshots (real captures, synthetic data)
 `docs/screens/v6/chapter-05-verdict.png`, `chapter-06-gap.png`, `chapter-07-dropout.png` (slide 6); `docs/screens/pathway-real/02-pathway.png`, `08-internship-unlocked.png`, `09-passport.png` (slide 11); `docs/screens/interview/01-questions-with-sources.png`, `docs/screens/schemes/01-groups.png`, `docs/screens/teams/01-teams-formed.png` (slide 12). None edited. The v6 and pathway-real captures predate wave 2; the app may look slightly different on the day.
 
 ## Wanted but not sourced (not in the deck)
 - Any user, pilot or field-impact number: none exists.
+- Human-paced timing of the 5-minute demo and a venue-speed clone: not measured (REHEARSAL.md, Rehearsal 2).
 - "Compliant" with any law: not claimed anywhere.
 - An ATS-gain number: the repo shows none on the synthetic set.
 - Excel export carries no taxonomy id: reported by the team but the repo has no Excel export code (`JUDGE-QA.md` line 107); left out.
