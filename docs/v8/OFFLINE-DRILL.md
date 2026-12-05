@@ -24,7 +24,7 @@ Seconds are A / B. A "NEW" input is one that is not in the cache.
 | 1f build crew | 0.9 | 0.4 | works | none |
 | 1g Evidence, Draft contribution cards, the exact prepared notes | 3.3 | 0.8 | degraded | the UI shows no AI label on cards; the API says `drafted_by=human` (fixed-rules parser). The prepared notes are NOT in the committed cache (see Findings 3) |
 | 1h host Confirm, 1i Verify hash chain | 0.2, 0.7 | 0.2, 0.6 | works | none |
-| 1f NEW brief typed in the console | 4.3 | 1.4 | degraded | red box "AI unavailable: model endpoint unreachable (http://127.0.0.1:9)..." (A) or "AI unavailable: replay mode: cache miss for extract" (B). No roles are invented; the organiser enters roles by hand |
+| 1f NEW brief typed in the console | 4.3 | 1.4 | degraded | red box "AI unavailable: model endpoint unreachable (http://127.0.0.1:9)..." (A) or "AI unavailable: replay mode: cache miss for extract" (B). No roles are invented; the organiser enters roles by hand. Since the friendly-error change (main 90d4a23) the box reads "AI offline / AI is offline right now. Use a sample brief (saved answers) or enter roles manually.", raw error in a closed "Technical details" (B rerun on the rebased warm-cache branch, 5 Dec: 39 steps, 30 works, 9 degraded, 0 broken, slowest 8.3 s, 0 external requests) |
 | 1g NEW host notes | 5.1 | 3.1 | degraded | `drafted_by=human`: the rules parser drafted the cards |
 | 2a profile fields + upload sample resume (rules parser) | 0.9 + 3.0 | 0.8 + 0.2 | works | 11 facts, no AI label (resume parse is rules; in A the optional model refinement was tried and fell back, +2.8 s) |
 | voice "Read my words" (prepared words) | 3.1 | 0.3 | degraded | "Read by simple rules, no AI model." (`data-source=rules`) |
