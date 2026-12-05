@@ -27,6 +27,10 @@
     "lang": "en",
     "answer": "I helped run a small health awareness camp in my village in March. I handed out leaflets, kept the attendance sheet and explained hand washing to about 40 people in Hindi. It taught me to stay calm and to check the numbers twice."
   },
+  "confirm": {
+    "_note": "Beat 2d: the host confirms these hours (role \"Hygiene volunteer\", 14 h). The interview question then quotes the verified record, so its key differs; prewarm.py warms the interview questions and score again in that state, for each drive the stage may pick in the host form.",
+    "hours": 14, "role": "Hygiene volunteer", "skills": ["hygiene", "communication"]
+  },
   "scam": {
     "_note": "Scam shield beat. The posting is the self-test file from HACKDAY.md, so it is not copied here.",
     "posting_file": "ops/scam-ai-selftest.json"

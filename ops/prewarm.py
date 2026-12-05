@@ -196,22 +196,49 @@ def main() -> int:
 
     step("voice: Read my words", voice)
 
-    def iq():  # type: ignore[no-untyped-def]
-        r = api.call("POST", "/api/portal/interview/questions", {"youth_id": uid, "opportunity_id": inp["interview"]["opportunity_id"]}, role="volunteer")
-        state["qid"] = r["questions"][0]["id"]  # type: ignore[index]
-        return f"ai_source={r.get('ai_source')}", f"{len(r['questions'])} questions", r.get("ai_source") != "rules"  # type: ignore[index,arg-type]
+    def make_iq(tag: str):  # type: ignore[no-untyped-def]
+        def iq():  # type: ignore[no-untyped-def]
+            r = api.call("POST", "/api/portal/interview/questions", {"youth_id": uid, "opportunity_id": inp["interview"]["opportunity_id"]}, role="volunteer")
+            state["qid"] = r["questions"][0]["id"]  # type: ignore[index]
+            return f"ai_source={r.get('ai_source')}", f"{len(r['questions'])} questions", r.get("ai_source") != "rules"  # type: ignore[index,arg-type]
+        return iq
 
-    step("interview: questions", iq)
+    def make_isc(tag: str):  # type: ignore[no-untyped-def]
+        def isc():  # type: ignore[no-untyped-def]
+            if "qid" not in state:
+                raise RuntimeError("skipped: no questions")
+            r = api.call("POST", "/api/portal/interview/score", {"youth_id": uid, "opportunity_id": inp["interview"]["opportunity_id"],
+                                                                  "question_id": state["qid"], "answer": inp["interview"]["answer"],
+                                                                  "lang": inp["interview"]["lang"]}, role="volunteer")
+            return f"ai_source={r.get('ai_source')}", f"score {r.get('score')}", r.get("ai_source") != "rules"
+        return isc
 
-    def isc():  # type: ignore[no-untyped-def]
-        if "qid" not in state:
-            raise RuntimeError("skipped: no questions")
-        r = api.call("POST", "/api/portal/interview/score", {"youth_id": uid, "opportunity_id": inp["interview"]["opportunity_id"],
-                                                              "question_id": state["qid"], "answer": inp["interview"]["answer"],
-                                                              "lang": inp["interview"]["lang"]}, role="volunteer")
-        return f"ai_source={r.get('ai_source')}", f"score {r.get('score')}", r.get("ai_source") != "rules"
+    step("interview: questions", make_iq("before"))
+    step("interview: score the demo answer", make_isc("before"))
 
-    step("interview: score the demo answer", isc)
+    def confirm_hours(opp_id: str):  # type: ignore[no-untyped-def]
+        def confirm():  # type: ignore[no-untyped-def]
+            c = inp["confirm"]
+            r = api.call("POST", "/api/portal/record/confirm", {"youth_id": uid, "opportunity_id": opp_id, "hours": c["hours"], "role": c["role"],
+                                                                 "skills": c["skills"]}, role="host")
+            return "no model", f"{opp_id}: {r.get('hours')} verified hours", None  # type: ignore[union-attr]
+        return confirm
+
+    # DEMO-SCRIPT beat 2d: the host confirms 14 h. The question text then quotes the verified record, so the key changes (a second state).
+    # The Profile page's drive select lists the portal opportunities in order; the stage picks the second one (frontend/scripts/e2e-offline-drill.mjs)
+    # and the drive the person joined at beat 2c is the first volunteer drive. Warm each of them once (each on a fresh record).
+    opps = api.call("GET", "/api/portal/opportunities")
+    cand = [opps[1]["id"]] if len(opps) > 1 else []   # type: ignore[index]
+    drive = next((o["id"] for o in opps if o["type"] == "volunteer_drive"), None)  # type: ignore[union-attr]
+    if drive and drive not in cand:
+        cand.append(drive)
+    for n, oid in enumerate(cand):
+        if n:
+            api.call("POST", "/api/portal/reset")   # a fresh record for the next confirm state; the profile is rebuilt below
+            profile()
+        step(f"host confirms {inp['confirm']['hours']} h on {oid}", confirm_hours(oid))
+        step("interview (after confirm): questions", make_iq("after"))
+        step("interview (after confirm): score the demo answer", make_isc("after"))
 
     def scam():  # type: ignore[no-untyped-def]
         posting = json.loads((ROOT / inp["scam"]["posting_file"]).read_text(encoding="utf-8"))

@@ -27,6 +27,7 @@ const out = path.resolve(process.env.OUT_DIR ?? path.join(os.tmpdir(), 'sewa-off
 const backendDir = path.resolve('..', 'backend')
 const fixture = path.resolve('scripts', 'fixtures', 'sample-resume.txt')
 const selftest = JSON.parse(await readFile(path.resolve('..', 'ops', 'scam-ai-selftest.json'), 'utf8'))
+const demoInputs = JSON.parse(await readFile(path.resolve('..', 'ops', 'demo-inputs.json'), 'utf8'))   // the prepared stage text (voice words, interview answer)
 await mkdir(out, { recursive: true })
 await rm(stateRoot, { recursive: true, force: true }); await mkdir(stateRoot, { recursive: true })
 
@@ -220,7 +221,7 @@ try {
       beat = 'x voice'
       await step('Hinglish "Read my words" -> chips', async () => {
         await page.getByTestId('voice-panel').scrollIntoViewIfNeeded()
-        await page.getByTestId('voice-text').fill('Main 19 saal ki hoon, Kanpur Dehat se. Maine do saal tak gaon ke bachchon ko padhaya aur main Excel aur Canva chala leti hoon. Mujhe health camp mein volunteer karna accha lagta hai.')
+        await page.getByTestId('voice-text').fill(demoInputs.voice.text)
         await page.getByTestId('voice-extract').click()
         await page.getByTestId('voice-result').waitFor({ timeout: T }); await shot('voice')
         return `data-source=${await page.getByTestId('voice-result').getAttribute('data-source')}; ` + await text(page.getByTestId('voice-note')) + `; chips=${await page.getByTestId('voice-chip').count()}`
@@ -252,13 +253,15 @@ try {
         await page.getByTestId('mi-q').first().waitFor({ timeout: T }); await shot('interview-q')
         return await text(page.getByTestId('mi-basis'))
       }, { ai: true })
-      await step('type an answer -> Score it -> rules score (+ tips only if a model answered)', async () => {
-        await page.getByTestId('mi-answer').first().fill('Drill answer 4471: I ran a small health camp in my village in March, kept the attendance sheet and explained hand washing to about 40 people.')
+      const scoreAnswer = async answer => {
+        await page.getByTestId('mi-answer').first().fill(answer)
         await page.getByTestId('mi-score').first().click()
         await page.getByTestId('mi-result').first().waitFor({ timeout: T })
         const c = await page.getByTestId('mi-comment').count()
         return `score=${await page.getByTestId('mi-score-value').first().innerText()}; model comment shown=${c > 0}${c > 0 ? ': ' + await text(page.getByTestId('mi-comment')) : ' (rules score only)'}`
-      }, { ai: true })
+      }
+      await step('type the prepared answer -> Score it -> rules score + tips from the saved model answer', () => scoreAnswer(demoInputs.interview.answer), { ai: true })
+      await step('type a NEW answer -> Score it -> rules score (+ tips only if a model answered)', () => scoreAnswer('Drill answer 4471: I ran a small health camp in my village in March, kept the attendance sheet and explained hand washing to about 40 people.'), { ai: true })
       await step('close interview panel', async () => { await page.getByTestId('mi-close').click() })
       beat = '2d-2e host confirm + unlock'
       await step('host confirms 14 h', async () => {
@@ -274,6 +277,15 @@ try {
         await setRole('organiser'); await go('/pathway')
         await page.locator('.pw-card[data-type="fellowship"][data-locked="false"]').first().waitFor({ timeout: T })
       })
+
+      beat = 'x interview after 2d'
+      await step('Practise interview again after the host confirmed 14 h -> questions shown', async () => {
+        await page.locator('.pw-card[data-locked="false"]').filter({ has: page.getByTestId('practise-btn') }).first().getByTestId('practise-btn').click()
+        await page.getByTestId('mi-q').first().waitFor({ timeout: T }); await shot('interview-q-after')
+        const lab = await text(page.getByTestId('mi-basis'))
+        await page.getByTestId('mi-close').click()
+        return lab
+      }, { ai: true })
 
       beat = '3 scam shield'
       await step('/post: the scam self-test posting (cached answer) -> held, with the AI check label', async () => {
