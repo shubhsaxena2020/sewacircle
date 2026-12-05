@@ -271,7 +271,7 @@ export default function Story({ lang }: { lang: Lang }) {
 
     <section id="verdict" data-chapter="verdict" className={`ch ch-center ${chapter === 'verdict' ? 'on' : ''}`}>
       <p className="k">{t.verdictK}</p>
-      <p className={`verdict ${roster?.ready ? 'ok' : roster ? 'no' : ''}`}>{roster ? (roster.ready ? `${t.ready} · तैयार` : `${t.notReady}`) : '…'}</p>
+      <p className={`verdict ${roster?.ready ? 'ok' : roster ? 'no' : ''}`}>{roster ? (roster.ready ? (lang === 'hi' ? t.ready : `${t.ready} · तैयार`) : `${t.notReady}`) : '…'}</p>
       <p className="body">{roster?.ready ? t.verdictP : roster ? t.verdictNo : ''}</p>
       <button className="btn ghost" onClick={share} disabled={!roster}>{t.share}</button>
     </section>

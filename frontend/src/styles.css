@@ -219,3 +219,6 @@ button,select,input,textarea{font:inherit;color:inherit}
 .excluded h3{margin:0 0 8px;font-size:14px;color:var(--text-muted);font-weight:500}
 .excluded ul{margin:0;padding-left:18px;font-size:13px;color:var(--text-muted);display:grid;gap:3px}
 @media (max-width:900px){.youth-layout{grid-template-columns:1fr}.youth-form{position:static}}
+/* Devanagari matras need vertical room: small UI text no tighter than 1.5, section headings 1.35 (the big story headings keep their own 1.08) */
+html[lang=hi] :is(.notice,.notice-right,.logo small,small,b,p.k,.seat-label,.role-switch span){line-height:1.5}
+html[lang=hi] :is(h2,h3):not(.ch h2){line-height:1.35}
