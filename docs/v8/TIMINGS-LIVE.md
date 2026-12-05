@@ -149,3 +149,28 @@ What this shows, and does not show:
 | 3rd card, clicked 37 s after the cards appeared | 0.40 s, 0.31 s | 0.29 s, 0.31 s |
 
 Reading it honestly: opening a card **immediately** (about 1 s after the upload) is still a 6.6 to 7.1 s wait, only about 1 to 1.5 s shorter, because the warm-up has had only about 1 s head start on a single model call of about 6.5 to 8 s. The earlier "before" column was a different setup (profile saved by PUT, precompute started by `/match`), so the 1 to 1.5 s difference is within the 1 to 3 s run-to-run spread of the model and is not a proven gain. What the change does buy is a head start that grows with the time between the resume upload and the first open: in the stage order (pathway, profile, voice, what-if, host hours) that gap is expected to exceed 8 s (not measured). Not measured here: the whole stage flow end to end on the live model. After beat 2d (hours confirmed) the question text changes, so the first open of a card asks the model again.
+
+### 5 Dec 2026 (later): interview open staged like the score (branch `feat/interview-fast`)
+
+**Mode: LIVE / record, real gateway model `cc/claude-sonnet-5-5`**, real backend (port 8153) and vite, one machine, BelowNormal, CPU well under 55%. The rows above (19: open 7.2 s, 20: score 8.3 s) stay as the 5 Dec morning history.
+
+What was slow: the open waited for one model call (`interview_questions`, ~6.5 s) that rewords the rules questions; the score waited for `interview_feedback` (~7.5 s). Since 5 Dec the score is already two-phase (`defer_ai`); the open now is too: `POST /interview/questions` with `defer_ai` returns the rules questions (or the precomputed polished set) at once and `POST /interview/questions/ai` returns the polished set.
+
+**API level** (`measure.py` equivalent, n=4 each, medians, server-measured per request; "miss" = a unique verified-record role so neither the in-memory precompute nor the record/replay cache has it; "hit" = same request again, served from the saved cache):
+
+| Step | before (single request) | after: first useful content | after: AI part filled |
+|---|---|---|---|
+| Open, cache miss | 6.43 s (6.13 to 6.59) | **0.015 s** (0.01 to 0.04) | 7.08 s (6.56 to 8.75) |
+| Open, cache hit (saved) | 0.009 s | 0.008 s | 0.019 s (second request, same set) |
+| Score, cache miss | 7.37 s (7.10 to 7.55; old non-deferred call) | **0.008 s** (rules score and rubric) | 7.45 s (6.23 to 8.09) |
+| Score, cache hit | 0.010 s | not separately measured | 0.020 s |
+| Open, precomputed in memory (stage order) | 0.01 to 0.07 s (earlier rows above) | same, one request, polished set at once | not needed |
+
+**In the browser** (the 3 valid live journeys below, `docs/v8/dryrun/live.mjs`, step "Practise interview -> questions shown" and "type an answer -> Score it -> feedback"): questions on screen in **0.46, 0.53, 0.60 s** (median 0.53 s; previous live rows 7.2 s) with the line "AI is polishing these questions... For now they are made by fixed rules."; the rules score and rubric after "Score it" in **0.31, 0.32, 0.35 s** (median 0.32 s; previous 8.3 s). Those two steps start right after the pathway page, so the open is a cache miss there.
+
+Honest reading:
+- Under 3 s is true for **the first useful content** (readable questions, rules score). The **AI-polished questions and the AI coach tips still take the model's 6 to 9 s**; nothing here makes the model faster. The screen says so while it waits, and shows "Questions polished by AI" only after the AI answer is what is displayed.
+- If the stage order gives the precompute time to finish (pathway, profile, voice, what-if, hours), the open is one fast request with the polished set, as before.
+- A failed or refused polish keeps the rules questions and the existing "Questions made by fixed rules" label.
+
+e2e: `frontend/scripts/e2e-interview-staged.mjs` (4 steps, PASSED; rules questions on screen about 1.2 to 1.7 s after navigation while the real phase-2 request is held 1.5 s by the test, label flips to the AI label and the text is swapped, Hindi pending label, a failed phase 2 keeps the rules label).
