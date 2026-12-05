@@ -345,7 +345,7 @@ bullets(s, 6.85, 2.2, 5.9, 4.5, [
 # ------------------------------------------------------------------ 10 team
 s = new_slide(
     "SLIDE 10 - Team and close (about 12 s).\n"
-    "Roles as given by the team: Shubh = AI + merge, Kartik = backend, Shikhar = frontend, Sugandhi = pitch + QA. (Team names in the repo: TEAM-HANDOFF.md names the GitHub owner only; the role split here comes from the team lead's brief for this deck.)\n"
+    "ROLES TO CONFIRM WITH SHUBH: the split below was proposed, never confirmed. Members (confirmed): Shubh Saxena, Sugandhi Agrawal, Kartik Bajpai, Shikhar Raj, team Strangers, Kanpur. Proposed roles: Shubh = AI + merge, Kartik = backend, Shikhar = frontend, Sugandhi = pitch + QA. (TEAM-HANDOFF.md names the GitHub owner only.)\n"
     "Close with the loop and the honesty line: AI reads, a solver decides, a human approves, all data is synthetic; not affiliated with MY Bharat, the UP government, InMobi or IIIT Lucknow. Complement, not replacement, to MY Bharat (ADR.md ADR-002): we found no organiser-side team formation on its official pages, 'not found, not proof of absence'.\n"
     "No numbers on this slide.",
     n=10)
