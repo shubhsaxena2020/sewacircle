@@ -187,3 +187,24 @@ def test_summary_shows_names_for_bracketed_and_bare_ids(monkeypatch):
     monkeypatch.setattr(extract.client, "complete_json", _fake({"cards": [{"volunteer_id": "v-002", "role": "Photos", "claimed_hours": 5, "summary": "The notes say v-002 worked 5 hours; [v-001] helped too.", "evidence": ""}]}))
     by = {c.volunteer_id: c for c in extract.draft_cards(TASK, "x", ROWS, ASSIGN)}
     assert by["v-002"].summary == "The notes say Om P. worked 5 hours; Asha K. helped too."
+
+
+@pytest.mark.parametrize("cached,src", [(False, "live"), (True, "saved")])
+def test_draft_cards_ai_source_follows_meta_cached(monkeypatch, cached, src):
+    """Evidence cards carry the same live / saved / rules label as every other AI step."""
+    def f(purpose, system, user, max_tokens=3000, retries=2):
+        return {"cards": [{"volunteer_id": "v-002", "role": "Photos", "claimed_hours": 8, "summary": "Took photos.", "evidence": "Om took photos"}]}, \
+            {"cached": cached, "model": "fake/model", "ms": 0, "purpose": purpose}
+    monkeypatch.setattr(extract.client, "complete_json", f)
+    cards = extract.draft_cards(TASK, "Om took photos for 8 hours", ROWS, ASSIGN)
+    assert {c.ai_source for c in cards} == {src}                     # the unmentioned rostered card comes from the same answer
+    assert all(c.drafted_by == "ai" for c in cards)
+
+
+def test_draft_cards_rules_fallback_and_preview_say_rules(monkeypatch):
+    def down(*a, **k):
+        raise LLMError("down")
+    monkeypatch.setattr(extract.client, "complete_json", down)
+    assert {c.ai_source for c in extract.draft_cards(TASK, "Asha worked 6 hours.", ROWS, ASSIGN)} == {"rules"}
+    monkeypatch.setattr(extract.client, "complete_json", lambda *a, **k: (_ for _ in ()).throw(AssertionError("preview must not call the model")))
+    assert {c.ai_source for c in extract.draft_cards(TASK, "Asha worked 6 hours.", ROWS, ASSIGN, use_ai=False)} == {"rules"}

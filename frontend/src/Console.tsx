@@ -38,6 +38,7 @@ import type {
 } from "./types";
 import { RecruitRequests, VerdictPanel } from "./Verdict";
 import { modelLabel } from "./modelLabel";
+import { draftAiSource } from "./evidenceSource";
 import { aiOfflineView, isAiOffline } from "./aiError";
 import { SAMPLE_HOST_NOTES, sampleNotesAvailable } from "./sampleNotes";
 
@@ -949,6 +950,10 @@ function EvidenceStep() {
         {!busy && cards.some((c) => c.task_id === task?.id) && cards.filter((c) => c.task_id === task?.id).every((c) => c.drafted_by === "human") && (
           <p className="small-caveat" data-testid="draft-offline-note" role="status">{t("aiOfflineRules")}</p>
         )}
+        {!busy && (() => {
+          const src = draftAiSource(cards.filter((c) => c.task_id === task?.id));
+          return src ? <p className="small-caveat" data-testid="draft-ai-source" data-ai-source={src} role="status">{t(src === "saved" ? "cardsAiSaved" : "cardsAiLive")}</p> : null;
+        })()}
         <div className="cards-grid">
           {cards
             .filter((c) => c.task_id === task?.id)

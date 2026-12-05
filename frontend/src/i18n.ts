@@ -12,6 +12,8 @@ export const copy = {
   draftPreviewNote: ['Quick read by fixed rules, not saved and not a draft you can confirm. The AI draft is still being written.', 'तय नियमों से त्वरित पठन, सहेजा नहीं गया और पुष्टि के लिए मसौदा नहीं। एआई का मसौदा अभी बन रहा है।'],
   draftPreviewTag: ['Rules preview', 'नियमों से झलक'],
   aiOfflineNoRules: ['AI is offline right now. Use a sample brief (saved answers) or enter roles manually.', 'AI अभी बंद है। नमूना विवरण (सहेजे गए उत्तर) लें या भूमिकाएँ खुद लिखें।'],
+  cardsAiLive: ['Cards drafted by the AI model just now', 'AI मॉडल ने अभी ये कार्ड बनाए'],
+  cardsAiSaved: ['Cards drafted by the AI model (saved earlier)', 'AI मॉडल के पहले सहेजे गए उत्तर से बने कार्ड'],
   aiOfflineRules: ['The AI did not answer this time, so these are rule-based results.', 'इस बार AI से जवाब नहीं मिला, इसलिए ये नियमों पर आधारित नतीजे हैं।'],
   techDetails: ['Technical details', 'तकनीकी जानकारी'], aiOfflineTitle: ['AI offline', 'AI ऑफ़लाइन'], aiNoRolesTitle: ['No AI roles', 'AI से भूमिकाएँ नहीं मिलीं'], aiNoRoles: ["AI couldn't produce roles for this brief. Use a sample brief or enter roles manually.", 'AI इस विवरण से भूमिकाएँ नहीं बना सका। नमूना विवरण लें या भूमिकाएँ खुद लिखें।'],
   originalSolve: ['Original solve, before dropout', 'मूल योजना, अनुपस्थिति से पहले'],

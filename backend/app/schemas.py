@@ -437,6 +437,7 @@ class ContributionCard(BaseModel):
     status: CardStatus = "draft"
     flags: list[Flag] = Field(default_factory=list)
     drafted_by: Literal["ai", "human"] = "ai"
+    ai_source: Optional[Literal["live", "saved", "rules"]] = None   # live model call, saved (cached) model answer, or rules; None on cards made before this field
     confirmed_by: Optional[str] = None
     revision_reason: Optional[str] = None   # set by request_revision, cleared by the next re-draft
     created_at: datetime = Field(default_factory=datetime.utcnow)

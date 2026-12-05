@@ -133,9 +133,9 @@ def draft_cards(task: TaskSpec, host_notes: str, attendance_rows: list[Attendanc
             raise LLMError("quick rules read requested")
         data, _meta = client.complete_json("draft", DRAFT_SYSTEM, f"ROSTER:\n{roster_list}\n\nHOST NOTES:\n{clean}", max_tokens=3000)
         raw_cards = data.get("cards", []) if isinstance(data, dict) else []
-        drafted_by = "ai"
+        drafted_by, ai_source = "ai", client.answer_source(_meta)   # "saved" for a cache hit, else "live"
     except LLMError:
-        raw_cards, drafted_by = _fallback_cards(task, pii_clean, rows, assignments), "human"  # local parser, no model call
+        raw_cards, drafted_by, ai_source = _fallback_cards(task, pii_clean, rows, assignments), "human", "rules"  # local parser, no model call
     valid_ids = {a.volunteer_id for a in assignments}
     cards: dict[str, ContributionCard] = {}
     for c in raw_cards:
@@ -154,7 +154,7 @@ def draft_cards(task: TaskSpec, host_notes: str, attendance_rows: list[Attendanc
             recorded_hours=rows[vid].hours if vid in rows else None,
             summary=re.sub(r"\[?(v-\d+)\]?", lambda m: names.get(m.group(1), m.group(0)), str(c.get("summary", "")))[:300],
             evidence_refs=([f"host_note:{task.id}:{vid}:{_hash(ev)}"] if ev else []) + ([f"attendance:{task.id}:{vid}"] if vid in rows else []),
-            status="draft", drafted_by=drafted_by)  # type: ignore[arg-type]
+            status="draft", drafted_by=drafted_by, ai_source=ai_source)  # type: ignore[arg-type]
     for a in assignments:   # every rostered volunteer gets a card even if the notes skip them
         if not any(c.volunteer_id == a.volunteer_id for c in cards.values()):
             role = role_name.get(a.role_id, a.role_id)
@@ -163,5 +163,5 @@ def draft_cards(task: TaskSpec, host_notes: str, attendance_rows: list[Attendanc
                                           recorded_hours=rows[a.volunteer_id].hours if a.volunteer_id in rows else None,
                                           summary=f"{a.volunteer_name} is not mentioned in the host notes.",
                                           evidence_refs=[f"attendance:{task.id}:{a.volunteer_id}"] if a.volunteer_id in rows else [],
-                                          status="draft", drafted_by=drafted_by)  # type: ignore[arg-type]
+                                          status="draft", drafted_by=drafted_by, ai_source=ai_source)  # type: ignore[arg-type]
     return list(cards.values())

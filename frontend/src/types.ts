@@ -66,7 +66,7 @@ export interface Flag { code: string; severity: 'info' | 'warn' | 'block'; messa
 export interface ContributionCard {
   id: string; task_id: string; volunteer_id: string; role: string; claimed_hours: number
   recorded_hours: number | null; summary: string; evidence_refs: string[]; status: CardStatus
-  flags: Flag[]; drafted_by: 'ai' | 'human'; confirmed_by: string | null; created_at: string; synthetic: boolean
+  flags: Flag[]; drafted_by: 'ai' | 'human'; ai_source?: 'live' | 'saved' | 'rules' | null; confirmed_by: string | null; created_at: string; synthetic: boolean
   revision_reason?: string | null
 }
 export interface LedgerEntry {
