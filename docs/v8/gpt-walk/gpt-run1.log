@@ -1,0 +1,42 @@
+   1.3 s  0 notice bar  · AI: LIVE WHEN THE MODEL ANSWERS
+   META {"name":"0 notice bar","off":"","ban":"","notice":"· AI: LIVE WHEN THE MODEL ANSWERS"}
+   0.4 s  1b Plan the crew  
+   META {"name":"1b Plan the crew","off":"","ban":"","notice":"· AI: LIVE WHEN THE MODEL ANSWERS"}
+   0.1 s  1c verdict  06 · THE VERDICT / 
+   META {"name":"1c verdict","off":"","ban":"","notice":"· AI: LIVE WHEN THE MODEL ANSWERS"}
+   6.7 s  1d gap + recruit request  
+   META {"name":"1d gap + recruit request","off":"","ban":"","notice":"· AI: LIVE WHEN THE MODEL ANSWERS"}
+   6.9 s  1e dropout  
+   META {"name":"1e dropout","off":"","ban":"","notice":"· AI: LIVE WHEN THE MODEL ANSWERS"}
+   1.9 s  1f console extract (Hindi sample)  AI DRAFT gpt-5.6-luna · AI model answer (saved earlier)
+   META {"name":"1f console extract (Hindi sample)","off":"","ban":"","notice":"· AI: LIVE WHEN THE MODEL ANSWERS"}
+   0.4 s  1f2 Build crew  
+   META {"name":"1f2 Build crew","off":"","ban":"","notice":"· AI: LIVE WHEN THE MODEL ANSWERS"}
+   9.9 s  1g evidence: sample notes + draft  source=live
+   META {"name":"1g evidence: sample notes + draft","off":"","ban":"","notice":"· AI: LIVE WHEN THE MODEL ANSWERS"}
+   0.3 s  1h host confirms a card  
+   META {"name":"1h host confirms a card","off":"","ban":"","notice":"· AI: LIVE WHEN THE MODEL ANSWERS"}
+   0.6 s  1i ledger verify  
+   META {"name":"1i ledger verify","off":"","ban":"","notice":"· AI: LIVE WHEN THE MODEL ANSWERS"}
+  13.6 s  2a profile + resume  
+   META {"name":"2a profile + resume","off":"","ban":"","notice":"· AI: LIVE WHEN THE MODEL ANSWERS"}
+   0.9 s  2b pathway: internship locked  
+   META {"name":"2b pathway: internship locked","off":"","ban":"","notice":"· AI: LIVE WHEN THE MODEL ANSWERS"}
+   0.4 s  2c what-if  
+   META {"name":"2c what-if","off":"","ban":"","notice":"· AI: LIVE WHEN THE MODEL ANSWERS"}
+   1.0 s  2d host confirms 14 h  
+   META {"name":"2d host confirms 14 h","off":"","ban":"","notice":"· AI: LIVE WHEN THE MODEL ANSWERS"}
+   0.8 s  2e internship unlocked (organiser)  
+   META {"name":"2e internship unlocked (organiser)","off":"","ban":"","notice":"· AI: LIVE WHEN THE MODEL ANSWERS"}
+   0.2 s  3a /trust held postings  2 badges: rules-only check | rules-only check
+   META {"name":"3a /trust held postings","off":"","ban":"","notice":"· AI: LIVE WHEN THE MODEL ANSWERS"}
+   0.6 s  4a issue passport  
+   META {"name":"4a issue passport","off":"","ban":"","notice":"· AI: LIVE WHEN THE MODEL ANSWERS"}
+   0.2 s  4b verify -> Valid  
+   META {"name":"4b verify -> Valid","off":"","ban":"","notice":"· AI: LIVE WHEN THE MODEL ANSWERS"}
+   0.7 s  5a/5b mandate + Run overnight  
+   META {"name":"5a/5b mandate + Run overnight","off":"","ban":"","notice":"· AI: LIVE WHEN THE MODEL ANSWERS"}
+   0.1 s  5c tailored resume: truth gate  Truth gate: PASS
+   META {"name":"5c tailored resume: truth gate","off":"","ban":"","notice":"· AI: LIVE WHEN THE MODEL ANSWERS"}
+
+TOTAL 58.5 s machine-paced; 0 problem(s)
