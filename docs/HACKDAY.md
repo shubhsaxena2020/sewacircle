@@ -1,6 +1,7 @@
 # HACKDAY runbook - AI Kaushal, IIIT Lucknow
 
 Build window: **11:00 Mon 8 Dec -> 11:00 Tue 9 Dec 2026**. Team: Shubh (AI + merge), Kartik (backend), Shikhar (frontend), Sugandhi (pitch + QA).
+Key times (source: the schedule on https://www.inmobi.com/ai-kaushal, read 5 Dec 2026): **submissions close 11:00 AM Tue 9 Dec**; **final demos and prize ceremony 4:00-7:00 PM Tue 9 Dec** ("The final demo stage is reserved for the most innovative MVPs ... you'll pitch live"). Reporting 8:00 AM Mon 8 Dec, registration closes 9:00 AM (shortlist email, 1 Dec). The organisers have not yet published the submission format: the site does not mention a video and gives no length limit, so the "3-5 minute" target below is our own. If a video is required, cut the final version by the night of Mon 8 Dec.
 Ports: backend **8010**, site **5173** (Docker often holds 8000). All data is synthetic. Organiser OpenAI model names and limits arrive one day before; **prepared-code rules are unconfirmed (ADR-001), so follow whatever the organisers say on the day.**
 
 ## First 30 minutes
