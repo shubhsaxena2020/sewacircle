@@ -1,0 +1,10 @@
+ok  0 demo reset, crew planned (5), 5 cards drafted, 4 confirmed/corrected by a host, 1 left undecided
+ok  1 API report matches our recomputation from the stored cards (4 volunteers, 2 h)
+ok  2 host, viewer and volunteer get 403 (JSON and CSV)
+ok  3 console link for the current drive opens /impact/task-08
+ok  4 page figures, role rows, exclusions and omissions match the API; footer line exact; no names
+ok  5 CSV downloaded: 4 rows, 2 h, no names or ids
+ok  6 print stylesheet hides nav, header and buttons; EN prints on exactly 1 A4 page
+ok  7 Hindi: headings, buttons, footer, same numbers, line-height >= 1.5, prints on 1 A4 page
+ok  8 host and viewer: no console link, the route answers "organisers only", no figures rendered
+PASSED
