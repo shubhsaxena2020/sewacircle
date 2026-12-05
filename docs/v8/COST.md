@@ -36,3 +36,18 @@ Flows with no model call: resume parse, pathway match, schemes, team-up, passpor
 - Decision (5 Dec): the double extract stays too. Live mode skipping the saved cache is intentional (it proves the model answers now); in record/replay the second read costs nothing.
 - A real user's journey will differ (longer resume, more answers, more postings). Failed and retried calls that returned no usage are not counted.
 - The 4 expected page problems and the 1 failed step in the run are the same as in `TIMINGS-LIVE.md`.
+
+## Re-measure, 5 Dec 2026 (later, branch `feat/interview-fast`): n=3 live journeys
+
+Same method as above (live.mjs, `SEWA_LLM_MODE=live`, scratch `SEWA_DATA_DIR` per journey, `ops/cost_report.py`, $2 / $10 per MTok, 93.0431), run on the code that stages the interview open (phase 1 rules, phase 2 polish). Four journeys were run; the first is excluded because a failed first launch left a stale run in its data directory (25 calls, 3 failed steps), so it does not describe one journey. Valid: journeys 2, 3, 4.
+
+| Journey | Live calls | Input tokens | Output tokens | interview_questions calls | ₹ total |
+|---|---|---|---|---|---|
+| 2 | 12 | 31,433 | 8,714 | 6 | 13.96 |
+| 3 | 12 | 31,429 | 8,643 | 6 | 13.89 |
+| 4 | 12 | 31,433 | 8,313 | 6 | 13.58 |
+| **Median (n=3)** | 12 | 31,433 | 8,643 | 6 | **13.89** (range 13.58 to 13.96) |
+
+The previous n=1 figure (₹13.58) sits inside this range. Staging the open does not change the cost: phase 1 never calls the model, phase 2 is the same single `interview_questions` call as before (still 6 per journey: 3 at resume upload, 1 reorder, after-hours re-polish; see the verdict above). Each journey had 1 failed step (the known held-fabricated-resume step, no model call).
+
+Precompute duplicate re-check (5 Dec): `backend/tests/test_interview_precompute_dedupe.py` passes and the code agrees: `_pre_key` is the hash of the exact model input (model, posting text, every draft question text), `precompute_questions` skips a key that is stored, running or recently failed, and `polish_questions` (the open and phase 2) waits for a running precompute of the same key instead of calling the model. Nothing is polished twice for the same (youth, posting, record state); the 6 calls are 6 distinct inputs. The staged open adds no model call (phase 1 only peeks at the in-memory store).

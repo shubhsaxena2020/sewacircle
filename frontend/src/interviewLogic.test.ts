@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { appendTranscript, attemptAverage, bandOf, deltaFor, history, loadAttempts, MAX_ANSWER_CHARS, newAttempt, practiseAgain, practiseFrom, practiseLabel, practiseLink, progress, recordResult, saveAttempts, signed, speechLocaleFor, T } from './interviewLogic'
+import { aiAfterOpen, aiAfterPolish, appendTranscript, basisKind, attemptAverage, bandOf, deltaFor, history, loadAttempts, MAX_ANSWER_CHARS, newAttempt, practiseAgain, practiseFrom, practiseLabel, practiseLink, progress, recordResult, saveAttempts, signed, speechLocaleFor, T } from './interviewLogic'
 
 const s = (score: number) => ({ score, band: bandOf(score), tips: [{ en: 'tip', hi: 'सुझाव' }] })
 
@@ -91,5 +91,30 @@ describe('live vs saved AI answers', () => {
     expect(a[0].results.q1.ai_source).toBe('saved')
     expect(T.en.aiSaved).toMatch(/saved earlier/); expect(T.en.fromModelSaved).toMatch(/saved earlier/)
     expect(T.hi.aiSaved).toContain('सहेजे'); expect(T.hi.fromModelSaved).toContain('सहेजे')
+  })
+})
+
+describe('two-phase open: rules questions first, polished set after', () => {
+  const rules = { generated_by: 'rules' as const, ai_source: 'rules' as const }
+  it('pending only when the server says the polished set is still to come', () => {
+    expect(aiAfterOpen({ ai_pending: true })).toBe('pending')
+    expect(aiAfterOpen({ ai_pending: false })).toBe('idle')
+    expect(aiAfterOpen({})).toBe('idle')                                          // a precomputed hit (or the offline mock) is final at once
+  })
+  it('the polished set replaces the rules questions only when the model really reworded them', () => {
+    expect(aiAfterPolish({ generated_by: 'rules+ai' })).toEqual({ tip: 'idle', merge: true })
+    expect(aiAfterPolish({ generated_by: 'rules' })).toEqual({ tip: 'none', merge: false })
+    expect(aiAfterPolish(null)).toEqual({ tip: 'none', merge: false })           // request failed: keep the rules questions
+  })
+  it('never labels questions as AI-polished before the AI answer is on screen', () => {
+    expect(basisKind(rules, 'pending')).toBe('polishing')
+    expect(basisKind(rules, 'none')).toBe('rules')                                 // the model did not answer: the existing rules label
+    expect(basisKind(rules, 'idle')).toBe('rules')
+    expect(basisKind({ generated_by: 'rules+ai', ai_source: 'live' }, 'idle')).toBe('ai')
+    expect(basisKind({ generated_by: 'rules+ai', ai_source: 'saved' }, 'idle')).toBe('aiSaved')
+  })
+  it('has the pending label in both languages and it does not claim AI work is done', () => {
+    expect(T.en.aiPolishing).toMatch(/polishing/i); expect(T.en.aiPolishing).toMatch(/rules/i)
+    expect(T.hi.aiPolishing).toContain('निखार रहा है'); expect(T.hi.aiPolishing).toContain('नियमों')
   })
 })

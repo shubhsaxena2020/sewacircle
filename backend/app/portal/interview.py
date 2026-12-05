@@ -414,6 +414,15 @@ def polish_questions(opp: Opportunity, qs: list[dict[str, Any]]) -> tuple[list[d
     return _polish_call(opp, qs)
 
 
+def peek_polished(opp: Opportunity, qs: list[dict[str, Any]]) -> Optional[tuple[list[dict[str, Any]], str]]:
+    """The polish already precomputed for exactly this input, or None. Never waits and never calls the model (the staged open uses it to answer at once)."""
+    if not ai_enabled():
+        return None
+    with _pre_lock:
+        hit = _pre_done.get(_pre_key(opp, qs))
+    return (list(hit[0]), hit[1]) if hit is not None else None
+
+
 def _polish_call(opp: Opportunity, qs: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], str]:
     """Let the model reword the question text. Returns (questions, ai_source). Source, id, kind and keywords are never taken from the model, and a
     reworded text may not contain a number that the draft did not. Any failure returns the draft unchanged.
