@@ -740,11 +740,15 @@ function RolesStep() {
               <span className="role-number">
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <span
-                className={"tag " + (r.unresolved ? "warn-tag" : "draft-tag")}
-              >
-                {r.unresolved ? t("unresolved") : t("draft")}
-              </span>
+              {/* "AI draft" only on rows the extraction produced: a row typed by hand (id "manual-...", also every row after
+                  a failed extraction) is not an AI draft (red-team 77 bug 1, e2e-friendly-offline) */}
+              {(r.unresolved || (extraction && !r.id.startsWith("manual-"))) && (
+                <span
+                  className={"tag " + (r.unresolved ? "warn-tag" : "draft-tag")}
+                >
+                  {r.unresolved ? t("unresolved") : t("draft")}
+                </span>
+              )}
               <button
                 aria-label={t("removeRole")}
                 title={t("removeRole")}
