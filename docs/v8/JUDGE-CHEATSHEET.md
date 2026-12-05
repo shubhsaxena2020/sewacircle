@@ -9,7 +9,7 @@ Team Strangers, AI Kaushal, 8-9 Dec 2026 (Tue-Wed). All data is synthetic. Every
 | 1 | READY on **7/10** drives; nearest-skill **1/10**; careful organiser 7/10 | "As ready as a careful organiser, automatically. Nearest-skill matching is ready on 1 of 10." (n = 10, range 0.4 to 0.9) | `docs/EVAL_RESULTS.md` |
 | 2 | Dropout robustness **0.760** vs **0.153** | "When people drop out, we stay ready 76 percent of the time; nearest-skill 15." | `docs/EVAL_RESULTS.md` |
 | 3 | precision@10 **0.6375** DEV / **0.6571** BLIND | "A proxy score on 24 synthetic profiles, ceiling about 0.70; not a user result." 0 ineligible shown as open | `docs/EVAL_RESULTS.md`, `backend/eval/portal/results/round-3.md` |
-| 4 | Fabricated resume lines: **0/157** DEV, **0/80** BLIND with the gate; naive LLM prompt **32.0%** (57/178) and **37.4%** (64/171) | "A naive rewrite invents something in about a third of lines; our gate path, none in the sample." Zero means none in this sample | `backend/eval/portal/results/tailor-2026-12-05.md` |
+| 4 | Fabricated resume lines: **0/157** DEV (5 Dec; **0/162** on the 6 Dec re-run of the current app), **0/80** BLIND with the gate; naive LLM prompt **32.0%** (57/178) and **37.4%** (64/171) | "A naive rewrite invents something in about a third of lines; our gate path, none in the sample." Zero means none in this sample | `backend/eval/portal/results/tailor-2026-12-05.md`; 162: `docs/v8/OPENAI-PATH.md` row "Truth gate" |
 | 5 | Scam shield hybrid **recall 1.0** on both blind sets of 30 | "Held every scam on both sets. n = 30, wide range, LLM-written." | `backend/eval/scam/BLIND3_RESULT.md`, `BLIND4_RESULT.md` |
 | 6 | Scam hybrid precision **0.938** (set 3) / **1.0** (set 4) | "One false hold: a real government notice with a small exam fee. A person releases it." | same two files |
 | 7 | Rules-only scam recall **0.40** (set 3) / **0.80** (set 4) | "With no model the rules alone catch 40 to 80 percent. The AI layer matters, and we say so." | same two files |
@@ -19,7 +19,7 @@ Team Strangers, AI Kaushal, 8-9 Dec 2026 (Tue-Wed). All data is synthetic. Every
 | 11 | Role extraction from 30 briefs: recall **1.00**, precision **1.00** | "Perfect on an easy, team-written set. Not a claim about real briefs." | `PROJECT_REPORT.md` line 53, `docs/extraction_claude_sonnet_5_5.json` |
 | 12 | Hindi brief to editable roles in **4.3 s** live | "A Hindi brief becomes roles in about four seconds, each tied to the words it came from." | `docs/v8/TIMINGS-LIVE.md` row 7 |
 
-Also ready if asked: nDCG@10 0.9632 / 0.9594 (`docs/EVAL_RESULTS.md`); Plan the crew 0.5 s live (`TIMINGS-LIVE.md` row 2); local 7B model recall 0.932, Hindi 0.87 (`docs/LOCAL_MODEL_RESULTS.md`).
+Also ready if asked: on a GPT model (`cx/gpt-5.6-luna`, 6 Dec) the same checks gave extraction 1.0/1.0, scam hybrid recall 1.0 on both sets, truth gate 0/162 DEV and 0/80 BLIND, naive prompt 38.9%/43.9% fabricated (`docs/v8/OPENAI-PATH.md`; the real api.openai.com key and GPT cost are not measured); nDCG@10 0.9632 / 0.9594 (`docs/EVAL_RESULTS.md`); Plan the crew 0.5 s live (`TIMINGS-LIVE.md` row 2); local 7B model recall 0.932, Hindi 0.87 (`docs/LOCAL_MODEL_RESULTS.md`).
 
 ## Flags: where a number needed care (6 Dec)
 
