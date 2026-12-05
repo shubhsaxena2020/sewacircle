@@ -15,3 +15,18 @@ export function aiOfflineView(e: ApiError, lang: Lang): { title: string; text: s
   const offline = OFFLINE_CODES.includes(e.code ?? '')
   return { title: tr(lang, offline ? 'aiOfflineTitle' : 'aiNoRolesTitle'), text: tr(lang, offline ? 'aiOfflineNoRules' : 'aiNoRoles'), technical: e.technical || e.message }
 }
+
+// Flaky-model rehearsal (docs/v8/FLAKY-MODEL.md): a model that accepts the request and never answers left these pages on a spinner for
+// minutes (the server waits up to 120 s per attempt, with retries) and fetch() has no timeout of its own. The AI routes now give up here.
+export const AI_TIMEOUT_MS = 45000
+const AI_ROUTE = /^\/(extract-roles|evidence\/draft|portal\/profile\/(resume|voice\/extract)|portal\/interview\/(questions|score)\/ai|portal\/opportunities)$/
+/** Client timeout in ms for this call, or 0 for none (only POSTs to the routes that call the model). */
+export const aiTimeoutMs = (method: string, path: string): number => (method === 'POST' && AI_ROUTE.test(path.split('?')[0]) ? AI_TIMEOUT_MS : 0)
+
+/** Run `run` with an AbortSignal that fires after `ms`; on that timeout reject with `onTimeout()` (an ApiError the pages already show as the friendly "AI is offline" line). ms 0 = no timeout. */
+export async function withTimeout<T>(ms: number, run: (signal?: AbortSignal) => Promise<T>, onTimeout: () => Error): Promise<T> {
+  if (!ms) return run()
+  const ac = new AbortController()
+  const timer = setTimeout(() => ac.abort(), ms)
+  try { return await run(ac.signal) } catch (e) { throw ac.signal.aborted ? onTimeout() : e } finally { clearTimeout(timer) }
+}

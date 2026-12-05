@@ -62,6 +62,7 @@ First call with the organisers' key: `docs/v8/FIRST-LIVE-CALL.md` (5 min) before
 | Red banner "cannot reach the backend" | Restart `ops\start.ps1`; meanwhile continue in the `?mock=1` tab (no 1d gap there) |
 | "AI is offline right now" box | Click **Hindi sample** (saved answer) or enter roles by hand; say "saved earlier" |
 | Phone cannot load the site | Phone hotspot, re-run `-Lan`; else verify on the laptop |
+| An AI beat shows no result after 15 s (model slow, not dead) | Do not wait: click **Hindi sample** / sample notes (saved answer, 1 s) and say "saved earlier". The notice bar stays "live" even when the model is down; the per-answer tag is the true one. `docs/v8/FLAKY-MODEL.md` |
 | A number a judge asks for is not in JUDGE-QA | "Not measured." Never guess |
 
 ## Judge questions
