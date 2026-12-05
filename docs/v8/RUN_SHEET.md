@@ -32,7 +32,7 @@ powershell -ExecutionPolicy Bypass -File ops\start.ps1 -Lan     # internet down:
 curl http://127.0.0.1:8010/api/health                           # "ok": true, model, llm_mode
 ```
 Site http://localhost:5173 (phone: the printed `Phone URL`). No backend at all: http://localhost:5173/?mock=1.
-First call with the organisers' key: `docs/v8/FIRST-LIVE-CALL.md` (5 min) before `-Stage`. `-Stage` must end all green. A red "live model probe" means no model: switch to `replay` + `-Lan`, do not wait it out.
+First call with the organisers' key: `docs/v8/FIRST-LIVE-CALL.md` (5 min) before `-Stage`. **Saved AI answers are per model:** if the organisers' model differs from the one the cache was warmed on (for example an OpenAI key), `-Stage` must run its prewarm on that model, so allow the extra minutes (`docs/v8/TIMINGS-GPT.md`). `-Stage` must end all green. A red "live model probe" means no model: switch to `replay` + `-Lan`, do not wait it out.
 
 ## Before going on stage (5 min)
 - [ ] After `-Stage` is green (it ends with a demo reset), post the scam self-test once, so beat 3b has a "rules + AI check" badge (it says "saved AI answer"; a live badge needs a new posting typed on `/post`):

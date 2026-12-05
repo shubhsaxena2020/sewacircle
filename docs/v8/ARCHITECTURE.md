@@ -1,6 +1,6 @@
 # SevaSetu architecture (current, as of main d50c6d9)
 
-Built from `backend/app`, `frontend/src` and the existing docs. All data is synthetic. Backend tests run with no network (1533 passed, 1 skipped in the 6 Dec full run, `docs/v8/REHEARSAL.md`).
+Built from `backend/app`, `frontend/src` and the existing docs. All data is synthetic. Backend tests run with no network (1548 passed, 1 skipped in the 6 Dec full run, `docs/v8/REHEARSAL.md`).
 
 ## Overview
 

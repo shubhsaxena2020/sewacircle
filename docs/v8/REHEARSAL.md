@@ -101,3 +101,5 @@ On `main` at fd9dd5f (after the OpenAI-path branch), main laptop, BelowNormal pr
 
 - backend `pytest -q`: **1533 passed, 1 skipped**, 59.4 s
 - frontend vitest: all passed; `tsc -b --noEmit`: 0 errors
+
+After the solver fix, AI-label fix and solver UI (combo-3, `main` 5e20f69): backend **1548 passed, 1 skipped** in 62.5 s; vitest and tsc green; 12 e2e scripts green (verdict-markup, crew-gate, pathway-real, offline-drill A+B 0 broken, friendly-offline, scam-shield, projector 80 screens, phone-path 10, mock-interview, role-404, erase-export, voice-profile).

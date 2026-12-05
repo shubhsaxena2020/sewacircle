@@ -56,7 +56,7 @@ Every number comes from the file in the last column. Sample sizes are small and 
 | Role extraction from a brief | recall **1.00**, precision **1.00**. An easy set written by the team, not a claim about real briefs | 30 synthetic briefs | [PROJECT_REPORT.md](PROJECT_REPORT.md), [extraction results](docs/extraction_claude_sonnet_5_5.json) |
 | Hindi brief to editable roles | **4.3 s** live on Claude Sonnet 5.5 through the gateway. A GPT stand-in: 3.95 s median in the extraction eval, 9.0 s for the first call on an empty cache | one live run, plus [OPENAI-PATH.md](docs/v8/OPENAI-PATH.md) and [TIMINGS-GPT.md](docs/v8/TIMINGS-GPT.md) | [TIMINGS-LIVE.md](docs/v8/TIMINGS-LIVE.md) |
 | Model cost for a full demo journey | **Rs 13.89**, median of 3 live runs (12 model calls each). List price, not a deployment quote | demo path | [COST.md](docs/v8/COST.md) |
-| Backend tests, no network | **1533 passed, 1 skipped** in the last full run (6 Dec) | | [REHEARSAL.md](docs/v8/REHEARSAL.md) |
+| Backend tests, no network | **1548 passed, 1 skipped** in the last full run (6 Dec) | | [REHEARSAL.md](docs/v8/REHEARSAL.md) |
 | Fresh clone to green check | about **4 min** (235 s) cold, one laptop, a fast network. A clone over venue-speed internet did not finish, so at the venue we only `git pull` ([RUN_SHEET.md](docs/v8/RUN_SHEET.md)) | | [REHEARSAL.md](docs/v8/REHEARSAL.md) |
 
 ## Run it in 5 minutes
@@ -113,6 +113,7 @@ The longer list is in [JUDGE-QA.md](docs/v8/JUDGE-QA.md) section D.
 | [SCALE.md](docs/v8/SCALE.md) | What one laptop handles: solver, matching, concurrent users |
 | [OPENAI-PATH.md](docs/v8/OPENAI-PATH.md), [FIRST-LIVE-CALL.md](docs/v8/FIRST-LIVE-CALL.md) | The OpenAI path on a GPT stand-in; the 5-minute first call with the organisers' key |
 | [OFFLINE-DRILL.md](docs/v8/OFFLINE-DRILL.md) | Venue-failure drill: no model, no internet |
+| [AI-SOURCE-LABEL.md](docs/v8/AI-SOURCE-LABEL.md) | What the live / saved / made-a-moment-ago AI badges mean |
 | [TIMINGS-LIVE.md](docs/v8/TIMINGS-LIVE.md), [TIMINGS-GPT.md](docs/v8/TIMINGS-GPT.md) | Measured step times, live (Claude; one partial GPT run) |
 | [REHEARSAL.md](docs/v8/REHEARSAL.md) | Fresh-clone timings and test run |
 | [RUN_SHEET.md](docs/v8/RUN_SHEET.md) | Setup and run commands |

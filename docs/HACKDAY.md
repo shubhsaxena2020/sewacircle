@@ -13,7 +13,7 @@ Ports: backend **8010**, site **5173** (Docker often holds 8000). All data is sy
 | 20-25 | both | `ops\start.ps1` (or `bash ops/start.sh`) -> open http://localhost:5173. Stage laptop: `ops\start.ps1 -Stage` instead (next section) |
 | 25-30 | both | Smoke test (below). Shubh: stage laptop. Sugandhi: second laptop, `replay` mode, the backup and the QA machine |
 
-**Smoke test:** `curl http://127.0.0.1:8010/api/health` shows `"ok": true` plus the model and mode; the site loads and the drive list is not empty (a red banner means the site cannot reach the backend); in `backend/`, `..\.venv\Scripts\python -m pytest -q` is green (1533 passed, 1 skipped on `main` at fd9dd5f, 6 Dec, about 60 s; the exact count grows as tests are added; no network). No backend? Open `http://localhost:5173/?mock=1`.
+**Smoke test:** `curl http://127.0.0.1:8010/api/health` shows `"ok": true` plus the model and mode; the site loads and the drive list is not empty (a red banner means the site cannot reach the backend); in `backend/`, `..\.venv\Scripts\python -m pytest -q` is green (1548 passed, 1 skipped on `main` at 5e20f69, 6 Dec, about 60 s; the exact count grows as tests are added; no network). No backend? Open `http://localhost:5173/?mock=1`.
 
 ## Who owns what (two people)
 The modules planned for the day (apply loop, Hinglish profile reader, per-youth record, guardian consent gate, OpenAI switch) are already on `main` with tests. The build day is therefore about the organiser model, fixes on the stage path, rehearsal and submission, not new modules. **No new features after 18:00 Mon 7 Dec**; on the day only fixes, each with a test.

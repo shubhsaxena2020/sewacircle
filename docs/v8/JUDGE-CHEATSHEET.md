@@ -14,7 +14,7 @@ Team Strangers, AI Kaushal, 8-9 Dec 2026 (Tue-Wed). All data is synthetic. Every
 | 6 | Scam hybrid precision **0.938** (set 3) / **1.0** (set 4) | "One false hold: a real government notice with a small exam fee. A person releases it." | same two files |
 | 7 | Rules-only scam recall **0.40** (set 3) / **0.80** (set 4) | "With no model the rules alone catch 40 to 80 percent. The AI layer matters, and we say so." | same two files |
 | 8 | **Rs 13.9** per demo journey (median of 3 live runs: 13.58, 13.89, 13.96; 12 model calls) | "About 14 rupees of model use for a full journey at list price. Not a deployment quote." | `docs/v8/COST.md` |
-| 9 | **1533** backend tests passed, 1 skipped (full run, 59 s) | "About fifteen hundred backend tests, run with no network." | `docs/v8/REHEARSAL.md`, "Full test run, 6 Dec" |
+| 9 | **1548** backend tests passed, 1 skipped (full run, 62 s) | "About fifteen hundred backend tests, run with no network." | `docs/v8/REHEARSAL.md`, "Full test run, 6 Dec" |
 | 10 | Fresh clone to green stage check about **4 min** (235 s) cold | "From a fresh clone to a green check in about four minutes on one laptop." | `docs/v8/REHEARSAL.md` |
 | 11 | Role extraction from 30 briefs: recall **1.00**, precision **1.00** | "Perfect on an easy, team-written set. Not a claim about real briefs." | `PROJECT_REPORT.md` line 53, `docs/extraction_claude_sonnet_5_5.json` |
 | 12 | Hindi brief to editable roles in **4.3 s** live | "A Hindi brief becomes roles in about four seconds, each tied to the words it came from." | `docs/v8/TIMINGS-LIVE.md` row 7 (Claude). GPT stand-in: 3.95 s median per call, 9.0 s on a cold stage walk (`OPENAI-PATH.md`, `TIMINGS-GPT.md`) |
@@ -23,7 +23,7 @@ Also ready if asked: on a GPT model (`cx/gpt-5.6-luna`, 6 Dec) the same checks g
 
 ## Flags: where a number needed care (6 Dec)
 
-- **#9, test count:** fixed 6 Dec. A full run on `main` (fd9dd5f) gave 1533 passed, 1 skipped, now recorded in `docs/v8/REHEARSAL.md`. `docs/v8/ARCHITECTURE.md` and `docs/HACKDAY.md` now quote the same 1533 (swept 6 Dec). The count will rise when more tests merge; re-run before quoting a new number.
+- **#9, test count:** fixed 6 Dec. A full run on `main` (5e20f69, after the solver fix) gave 1548 passed, 1 skipped, now recorded in `docs/v8/REHEARSAL.md`. `docs/v8/ARCHITECTURE.md` and `docs/HACKDAY.md` now quote the same 1533 (swept 6 Dec). The count will rise when more tests merge; re-run before quoting a new number.
 - **#8, Rs 13.9:** `docs/v8/COST.md` now says 13.9 (median of 3, 13.89) in its first line; its first per-flow table is run 1 (13.58, 31,411 / 8,308 tokens). Use 13.89.
 - **#7, rules-only recall 0.40:** after the 5 Dec red-team rule additions, rules alone re-scored 0.47 on set 3 (set 4 unchanged); those sets are no longer blind for that change. We quote 0.40 / 0.80 as the conservative figures (`JUDGE-QA.md` section N).
 - No other number disagreed with its source file.
