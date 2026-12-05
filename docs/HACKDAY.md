@@ -1,30 +1,63 @@
 # HACKDAY runbook - AI Kaushal, IIIT Lucknow
 
-Build window: **11:00 Mon 8 Dec -> 11:00 Tue 9 Dec 2026**. Team: Shubh (AI + merge), Kartik (backend), Shikhar (frontend), Sugandhi (pitch + QA).
+Build window: **11:00 Mon 8 Dec -> 11:00 Tue 9 Dec 2026**. Team of two: **Shubh** (lead: AI, code, merge, drives the demo) and **Sugandhi** (pitch, QA, judge questions). Plan below: "24 hours for two".
 Key times (source: the schedule on https://www.inmobi.com/ai-kaushal, read 5 Dec 2026): **submissions close 11:00 AM Tue 9 Dec**; **final demos and prize ceremony 4:00-7:00 PM Tue 9 Dec** ("The final demo stage is reserved for the most innovative MVPs ... you'll pitch live"). Reporting 8:00 AM Mon 8 Dec, registration closes 9:00 AM (shortlist email, 1 Dec). The organisers have not yet published the submission format: the site does not mention a video and gives no length limit, so the "3-5 minute" target below is our own. If a video is required, cut the final version by the night of Mon 8 Dec.
 Ports: backend **8010**, site **5173** (Docker often holds 8000). All data is synthetic. Organiser OpenAI model names and limits arrive one day before; **prepared-code rules are unconfirmed (ADR-001), so follow whatever the organisers say on the day.**
 
 ## First 30 minutes
 | Min | Who | Do |
 |---|---|---|
-| 0-5 | all | `git clone <repo> && cd sewacircle && git checkout main` (needs Python 3.11+, Node 20+, git) |
-| 5-15 | all | Windows: `powershell -ExecutionPolicy Bypass -File ops\setup.ps1` - bash: `bash ops/setup.sh`. Add `-DryRun` / `--dry-run` first to see the plan. Creates `.venv`, installs backend + frontend deps, copies `.env.example` to `.env` |
+| 0-5 | both | `git clone <repo> && cd sewacircle && git checkout main` (needs Python 3.11+, Node 20+, git) |
+| 5-15 | both | Windows: `powershell -ExecutionPolicy Bypass -File ops\setup.ps1` - bash: `bash ops/setup.sh`. Add `-DryRun` / `--dry-run` first to see the plan. Creates `.venv`, installs backend + frontend deps, copies `.env.example` to `.env` |
 | 15-20 | Shubh | Put the organiser OpenAI details in `.env` (see below). Share the key over a private channel, never in git or chat history |
-| 20-25 | all | `ops\start.ps1` (or `bash ops/start.sh`) -> open http://localhost:5173. Stage laptop: `ops\start.ps1 -Stage` instead (next section) |
-| 25-30 | all | Smoke test (below), then each owner opens a branch `m1-...` etc. and starts |
+| 20-25 | both | `ops\start.ps1` (or `bash ops/start.sh`) -> open http://localhost:5173. Stage laptop: `ops\start.ps1 -Stage` instead (next section) |
+| 25-30 | both | Smoke test (below). Shubh: stage laptop. Sugandhi: second laptop, `replay` mode, the backup and the QA machine |
 
 **Smoke test:** `curl http://127.0.0.1:8010/api/health` shows `"ok": true` plus the model and mode; the site loads and the drive list is not empty (a red banner means the site cannot reach the backend); in `backend/`, `..\.venv\Scripts\python -m pytest -q` is green (1403 passed, 1 skipped, about 60 s on a fresh clone; no network). No backend? Open `http://localhost:5173/?mock=1`.
 
-## Who owns what
-| Module | Owner | Area |
+## Who owns what (two people)
+The modules planned for the day (apply loop, Hinglish profile reader, per-youth record, guardian consent gate, OpenAI switch) are already on `main` with tests. The build day is therefore about the organiser model, fixes on the stage path, rehearsal and submission, not new modules. **No new features after 18:00 Sun 7 Dec**; on the day only fixes, each with a test.
+
+| Area | Owner | Backup |
 |---|---|---|
-| M1 Apply loop (youth applies, organiser sees applicants against the drive) | Kartik (API) + Shikhar (UI) | `backend/app/main.py`, `youth.py`, `frontend/src/Youth.tsx` |
-| M2 AI Hinglish profile reader (free-text youth profile -> skills/interests, PII masked first) | Shubh | `backend/app/llm/extract.py`, `prompts.py`, `redact.py` |
-| M3 Per-youth record page (hours, roles, host-confirmed cards, ledger proof) | Shikhar (UI) + Kartik (endpoint) | `frontend/src`, `backend/app/evidence/` |
-| M4 Guardian consent gate (16-17 year olds blocked from a roster until consent is recorded) | Kartik | `backend/app/solver`, `schemas.py` |
-| M5 OpenAI env switch | Shubh - **done and unit-tested** | `backend/app/llm/client.py` |
-| S1-S4 stretch | unassigned; pick on the day after M1-M4 demo end to end | cut first, never cut tests or the demo |
-Merge rule: Shubh merges; only Shubh edits `schemas.py`, `taxonomy.py`, `llm/client.py` (CONTEXT.md rule 4). Sugandhi owns QA, the pitch and the video. Run the full backend tests before every merge to `main`.
+| Organiser model in `.env`, live check, `ops\start.ps1 -Stage`, prewarm, cache | Shubh | Sugandhi switches to `replay` (section "Offline stage") |
+| All code changes and merges to `main` (only Shubh edits `schemas.py`, `taxonomy.py`, `llm/client.py`; CONTEXT.md rule 4). Full backend tests before every merge | Shubh | nobody merges while Shubh sleeps |
+| QA: runs `docs/v8/DEMO-SCRIPT.md` beat by beat on the second laptop, writes every problem in `docs/v8/ISSUES-DAY.md` (time, beat, what happened, screenshot) | Sugandhi | Shubh |
+| Projector check (1366 and 1024 wide), Hindi toggle on every stage page | Sugandhi | Shubh |
+| Spoken pitch (`docs/pitch/script-3min.md`, `script-90s.md`) and slides | Sugandhi | Shubh gives the 90-second version |
+| Drives the demo on stage (clicks and says the beat lines) | Shubh | Sugandhi, from the run sheet, in `replay` |
+| Timekeeping on stage: calls the cuts in DEMO-SCRIPT "Cut list" | Sugandhi | |
+| Video (if the organisers ask for one) and the submission upload | Shubh uploads | Sugandhi checks each upload opens |
+
+## 24 hours for two (Mon 8 Dec 11:00 -> Tue 9 Dec 11:00)
+Rules for the night: one person always awake; only the awake Shubh merges; when Sugandhi is the one awake she does not change code, she logs and, if the stage path breaks, prepares the `replay` fallback. Wake the other person only if the stage path is red.
+
+| Time (IST) | Shubh | Sugandhi | Gate |
+|---|---|---|---|
+| Mon 08:00-11:00 | Report 8:00, registration by 9:00. Both laptops charged, repo cloned on both | Same; prints the run sheet | |
+| 11:00-11:30 | Fresh clone + `ops\setup.ps1` on the stage laptop | Same on the second laptop | Smoke test green on both |
+| 11:30-12:30 | Organiser model into `.env`; one live extraction in `record`; `ops\start.ps1 -Stage` | `replay` run of the whole DEMO-SCRIPT on her laptop; starts `ISSUES-DAY.md` | |
+| 12:30-15:00 | Fixes what the organiser model breaks (`_request_body` in `llm/client.py`, model names); `ops\prewarm.ps1` with the organiser model, commit the new cache files | Projector widths 1366 and 1024, Hindi pass, model-unreachable variant (wrong key) on her laptop | |
+| 15:00 | | | **Gate 1:** stage path green live on the stage laptop, offline `replay` green on the second |
+| 15:00-19:00 | Fixes from `ISSUES-DAY.md`, stage path first, each with a test and the full backend tests | Pitch twice with a timer; reads `docs/v8/JUDGE-QA.md` sections she answers (below) | Nothing new merged after 19:00 unless it fixes a red step |
+| 19:00-20:00 | Dinner. Full timed rehearsal: Sugandhi pitches, Shubh drives | Same | **Gate 2:** under 5 min, no broken step |
+| 20:00-23:00 | Video cut if the organisers require one; README and submission text | Re-runs the stage path on the merged `main` (fresh clone), offline and model-unreachable | |
+| 23:00-03:00 | Awake: last fixes only, each merged with the full tests; then freezes `main` | **Sleeps** | `main` frozen by 03:00 |
+| 03:00-07:00 | **Sleeps** | Awake: one more read-only run of the stage path on frozen `main`; logs, does not fix; drafts the portal submission fields | |
+| 07:00-09:00 | Fresh clone of frozen `main` on the stage laptop, `-Stage`, one full rehearsal | Watches the clock, notes cuts | **Gate 3:** green `-Stage` and one clean rehearsal |
+| 09:00-10:30 | Uploads repo link, slides (and video if required) | Opens each upload from her own device and confirms | Submitted by 10:30, 30 min before the 11:00 close |
+| 11:00-15:00 | Build frozen. Panel: drives the demo | Opens with the pitch, takes her judge questions | |
+| 16:00-19:00 | Final stage (if selected): same split | Same | |
+
+Scope if behind: cut in the DEMO-SCRIPT "Cut list" order; never cut tests, the honesty lines or the offline fallback.
+
+## Who answers which judge question (`docs/v8/JUDGE-QA.md`)
+| Sections | First answer | Why |
+|---|---|---|
+| A scam shield, B match/resumes/fabrication, G when the AI is wrong, H cost, I scale, J offline, F privacy and minors (technical part) | Shubh | needs the code and the eval files |
+| C design and responsibility, D known limits (say them before we are asked), K why not Naukri/Internshala/MY Bharat, L data ownership, M bias and fairness, O government integration and sustainability, P accessibility and Hindi | Sugandhi | product and policy answers, all written in JUDGE-QA |
+| Anything with a number not in JUDGE-QA | either: "not measured", never a guess | |
+The one not answering watches the time and hands over the laptop or the next slide.
 
 ## Switching LLM providers (env only, no code change)
 Edit `.env`, then restart `ops\start.ps1`. Full variable list: `.env.example`.
@@ -99,7 +132,7 @@ All inputs live in `ops/demo-inputs.json`; the demo script and this script use t
 
 ## Recording the 3-5 minute demo video
 1. `?mock=1` is for emergencies only; record against the real backend in `replay`/`record` mode so answers are stable.
-2. Script (Sugandhi): problem in one sentence -> brief in Hindi -> roles -> READY / NOT READY + recruit request -> drop a volunteer -> your new modules (M1-M4) -> evidence card -> ledger verify -> "AI reads, solver decides, human approves, all data synthetic".
+2. Script (Sugandhi writes it, Shubh records): problem in one sentence -> brief in Hindi -> roles -> READY / NOT READY + recruit request -> drop a volunteer -> your new modules (M1-M4) -> evidence card -> ledger verify -> "AI reads, solver decides, human approves, all data synthetic".
 3. Record the screen with OBS or Win+G at 1080p, mic on, notifications off, zoom the browser to 110-125%. Do one dry take, then the real one; keep the best take under 5 min. Optional scripted capture: `cd frontend; node scripts/record-demo.mjs` (needs Playwright browsers; output `docs/demo`).
 4. Save as `.mp4`, check it plays on another machine and is under the portal size limit.
 
@@ -112,6 +145,6 @@ All inputs live in `ops/demo-inputs.json`; the demo script and this script use t
 - [ ] Numbers in slides come from a command that printed them (docs/EVAL_RESULTS.md); unverified claims removed
 - [ ] Scam shield AI self-test passed on the stage laptop and network ("rules + AI check"), or the pitch quotes the rules-only number
 - [ ] OpenAI key not in slides, screenshots, video or shell history shown on screen
-- [ ] Repo link, video and slides uploaded to the portal before the deadline; each member confirmed the upload
+- [ ] Repo link, video and slides uploaded to the portal before the deadline; both of us confirmed the upload from our own devices
 - [ ] Stage laptop: Chrome → Settings → System → "Use graphics acceleration when available" is ON (then relaunch). Without it the 3D story scene renders on software GL: in the mock dry run (docs/v8/TIMINGS.md, run 1) two steps took 6.0 s and 8.1 s (1.8 s and 1.4 s with the GPU) and one hit its 15 s timeout at 17 s. Check `chrome://gpu` shows "Hardware accelerated" for WebGL
 - [ ] Pitch rehearsed twice with a timer; laptop charged; offline `replay` demo works with Wi-Fi off
