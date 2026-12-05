@@ -42,6 +42,7 @@ import { modelLabel } from "./modelLabel";
 import { draftAiSource } from "./evidenceSource";
 import { aiOfflineView, isAiOffline } from "./aiError";
 import { SAMPLE_HOST_NOTES, sampleNotesAvailable } from "./sampleNotes";
+import { isNetworkError, unreachableText } from "./netError";
 
 const EvaluationChart = lazy(() => import("./EvaluationChart"));
 
@@ -88,7 +89,7 @@ const blankRole = (): RoleSpec => ({
   unresolved: false,
 });
 function errorText(err: unknown) {
-  return err instanceof Error ? err.message : String(err);
+  return isNetworkError(err) ? unreachableText() : err instanceof Error ? err.message : String(err);
 }
 
 function useConsoleModel() {
