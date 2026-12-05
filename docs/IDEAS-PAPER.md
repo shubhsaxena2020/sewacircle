@@ -266,7 +266,7 @@ Order of work:
 | 5 | Trust strip, verified organiser, report-and-hold | c0 #7 (part) | Shipped in B3 |
 | 6 | Scam shield on posting: fee, deposit or WhatsApp-only patterns auto-held | c0 #7 | Next wave (~1.5 h) |
 | 7 | Organiser response score and "expected reply by" | c0 #8 | Next wave (~1.5 h) |
-| 8 | Credit mapping on the passport (UGC community-engagement course, Vidyanjali 1 credit / 45 h, NSS 240 h) | I01 | Next wave (~1.5 h); show as "estimate, check with your college" |
+| 8 | Credit mapping on the passport (UGC community-engagement course, Vidyanjali 1 credit / 45 h, NSS 240 h) | I01 | **Post-event backlog** (decided 5 Dec: not built before 8 Dec). If built later, show it only as "estimate, check with your college" |
 | 9 | What-if slider ("learn Excel → 6 more internships open") | c0 #12 | Partly shipped in B5 (strength meter); extend to the pathway |
 | 10 | Team-up / crew application for non-drive types | I04 / c0 #9 | Later; reuse the crew solver |
 | 11 | Voice and Hinglish profile builder | c0 #4 | Later; M2 reader already planned |
