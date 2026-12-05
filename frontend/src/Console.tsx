@@ -37,6 +37,7 @@ import type {
   Volunteer,
 } from "./types";
 import { RecruitRequests, VerdictPanel } from "./Verdict";
+import { modelLabel } from "./modelLabel";
 
 const EvaluationChart = lazy(() => import("./EvaluationChart"));
 
@@ -680,8 +681,8 @@ function RolesStep() {
       {extraction && (
         <div className="info-strip">
           <span className="tag draft-tag">{t("draft")}</span>
-          <span data-testid="extract-model" data-ai-source={extraction.ai_source ?? (extraction.cached ? "saved" : "live")}>
-            {extraction.model} {extraction.cached && `· ${t("cached")}`}
+          <span data-testid="extract-model" title={extraction.model} data-ai-source={extraction.ai_source ?? (extraction.cached ? "saved" : "live")}>
+            {modelLabel(extraction.model)} {extraction.cached && `· ${t("cached")}`}
           </span>
           {extraction.redactions > 0 && (
             <span>

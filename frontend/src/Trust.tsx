@@ -3,6 +3,7 @@ import { api, type TrustReports } from './api'
 import { useUi } from './ui-context'
 import { canDo } from './trustLogic'
 import { invalidateTrust } from './TrustBits'
+import { modelLabel } from './modelLabel'
 import './trust.css'
 
 const CHECK_HI: Record<string, string> = { 'rules + AI check': 'नियम + AI जाँच', 'rules-only check': 'सिर्फ़ नियमों से जाँच' }
@@ -45,7 +46,7 @@ export default function Trust() {
       <section className="work-panel" aria-labelledby="ts" data-testid="scam-held"><h2 id="ts">{t.scam}</h2><p>{t.scamSub}</p>
         {!data || !data.scam_held?.length ? <p className="empty-state">{t.scamNone}</p> : <ul className="trust-list">{data.scam_held.map(h => <li key={h.opportunity_id} className="trust-item" data-opp={h.opportunity_id}>
           <div><b>{h.title}</b> <small>({h.opportunity_id}{h.synthetic_sample ? ` · ${t.sample}` : ''})</small></div>
-          {h.check && <p className="small-caveat" data-testid="scam-check" data-ai-source={h.ai_source ?? "rules"}>{lang === 'hi' ? (CHECK_HI[h.check] ?? h.check) : h.check}{h.ai?.model ? ` · ${h.ai.model}` : ''}{h.ai_source === 'saved' ? ` · ${SAVED[lang]}` : ''}{typeof h.ai?.scam_likelihood === 'number' ? ` · AI ${Math.round(h.ai.scam_likelihood * 100)}%` : ''}</p>}
+          {h.check && <p className="small-caveat" data-testid="scam-check" title={h.ai?.model ?? undefined} data-ai-source={h.ai_source ?? "rules"}>{lang === 'hi' ? (CHECK_HI[h.check] ?? h.check) : h.check}{h.ai?.model ? ` · ${modelLabel(h.ai.model)}` : ''}{h.ai_source === 'saved' ? ` · ${SAVED[lang]}` : ''}{typeof h.ai?.scam_likelihood === 'number' ? ` · AI ${Math.round(h.ai.scam_likelihood * 100)}%` : ''}</p>}
           <ul className="scam-signals">{h.signals.map(s => <li key={s.code} data-code={s.code}>{lang === 'hi' ? s.hi : s.en} <small>({s.evidence})</small></li>)}</ul>
           <div className="release-row"><input type="text" aria-label={t.resolution} placeholder={t.resolution} value={notes[h.opportunity_id] ?? ''} maxLength={500} onChange={e => setNotes(n => ({ ...n, [h.opportunity_id]: e.target.value }))} />
             <button type="button" className="btn" data-testid="scam-release" disabled={busy === h.opportunity_id || !(notes[h.opportunity_id] ?? '').trim()} onClick={() => release(h.opportunity_id)}>{busy === h.opportunity_id ? t.releasing : t.release}</button></div>
