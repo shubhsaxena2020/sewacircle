@@ -1,6 +1,6 @@
 # SevaSetu submission video, narration script (DRAFT)
 
-For the team to read over the draft video. No voice was synthesised. Times are positions in `sevasetu-demo-v8-draft.mp4` (total 3:56). The "Say" column is the on-screen caption; each cue is timed at about 150 words a minute, so read at a calm pace and let the screen action finish.
+For the team to read over the draft video. No voice was synthesised. Times are positions in `sevasetu-demo-v8-draft.mp4` (total 4:12). The "Say" column is the on-screen caption; each cue is timed at about 150 words a minute, so read at a calm pace and let the screen action finish.
 
 If you re-record or change the cut, regenerate this file (see README.md): the AI wording below depends on what that capture actually showed.
 
@@ -15,8 +15,8 @@ What this capture showed (so the lines below are true):
 | 0:00 - 0:04 | Title card | A district organiser has willing young volunteers and a task. |
 | 0:04 - 0:13 | Title card | The hard part is turning them into a crew that can actually run, and later showing who really did what. That is SevaSetu. |
 | 0:13 - 0:17 | Title card | AI reads and drafts. A solver decides. A person approves. |
-| 0:17 - 0:24 | Architecture diagram | Deterministic engines decide: a CP-SAT solver picks the crew, rules check the evidence, a truth gate checks resume lines. |
-| 0:24 - 0:34 | Architecture diagram | The AI layer only reads and drafts. Personal details are masked before any model call, and every AI step has a rules fallback. |
+| 0:17 - 0:25 | Architecture diagram | Deterministic engines decide: a CP-SAT solver picks the crew, rules check the evidence, a truth gate checks resume lines. |
+| 0:25 - 0:34 | Architecture diagram | The AI layer only reads and drafts. Personal details are masked before any model call, and every AI step has a rules fallback. |
 | 0:34 - 0:41 | Architecture diagram | State is in memory and there is no real authentication: stated limits. |
 | 0:41 - 0:51 | Story page, section "brief": click a highlighted phrase | AI reads the Hindi brief and proposes roles. Each role points at the words it came from. This sample brief is a saved model answer. |
 | 0:51 - 0:59 | Section "crew": click Plan the crew | A solver, not the AI, picks the crew from people who opted in, weighing skills, availability and travel. |
@@ -34,12 +34,13 @@ What this capture showed (so the lines below are true):
 | 2:22 - 2:24 | /pathway as organiser: Community data internship open | The internship unlocked. |
 | 2:24 - 2:33 | /trust: postings held by the scam shield | Postings that look like fee or deposit scams are held for a person to check. A hold is a pause, not a verdict. |
 | 2:33 - 2:41 | Badge on the held posting | The badge on this held posting reads "rules + AI check · Claude Sonnet 5.5", labelled as a saved answer. |
-| 2:41 - 2:47 | Trust page | No model answered here, so rules alone held these postings, and each badge says so. |
-| 2:47 - 2:57 | /profile: Issue my passport | The verified record becomes a signed passport with a QR. It carries only a pseudonymous label and the confirmed hours, never a name. |
-| 2:57 - 3:04 | Passport verify page: Valid | Opened here on the laptop: the server re-checks the signature and says Valid. No real phone scan yet. |
-| 3:04 - 3:12 | /agent: consent, Save mandate, Run overnight | A simulated night. The agent applies within a standing mandate, skips weak matches, and queues the rest for one tap. |
-| 3:12 - 3:19 | Digest: View tailored resume, Truth gate: PASS, fact chip | Tailored lines show the facts they came from, and the truth gate checks them. This resume passes. |
-| 3:19 - 3:41 | Backup slide: fabrication contrast with caveats | A naive AI rewrite put an invented line in 32 percent of lines on dev and 37 percent on blind. The gate path had none in 157 and 80 lines. Zero means none in this sample: 12 plus 12 resumes, one model, synthetic. The gate also wrongly held 7 lines, and ATS keyword coverage did not improve. |
-| 3:41 - 3:55 | Closing card | AI reads and drafts. A solver decides. A person approves. Nothing is called verified without a host. All data is synthetic and we are not affiliated with MY Bharat, the UP government or IIIT Lucknow. |
+| 2:41 - 2:49 | Trust page | The other held postings show rules-only check: rules alone held them, and each badge says which check ran. |
+| 2:49 - 3:03 | Slide: scam shield blind sets, with caveats | On two blind sets of 30 synthetic postings, rules plus AI held all 15 scams both times; rules alone caught 40 and 80 percent. The sets were written by LLMs, so treat this as optimistic. |
+| 3:03 - 3:12 | /profile: Issue my passport | The verified record becomes a signed passport with a QR. It carries only a pseudonymous label and the confirmed hours, never a name. |
+| 3:12 - 3:19 | Passport verify page: Valid | Opened here on the laptop: the server re-checks the signature and says Valid. No real phone scan yet. |
+| 3:19 - 3:27 | /agent: consent, Save mandate, Run overnight | A simulated night. The agent applies within a standing mandate, skips weak matches, and queues the rest for one tap. |
+| 3:27 - 3:34 | Digest: View tailored resume, Truth gate: PASS, fact chip | Tailored lines show the facts they came from, and the truth gate checks them. This resume passes. |
+| 3:34 - 3:57 | Backup slide: fabrication contrast with caveats | A naive AI rewrite put an invented line in 32 percent of lines on dev and 37 percent on blind. The gate path had none in 157 and 80 lines. Zero means none in this sample: 12 plus 12 resumes, one model, synthetic. The gate also wrongly held 7 lines, and ATS keyword coverage did not improve. |
+| 3:57 - 4:11 | Closing card | AI reads and drafts. A solver decides. A person approves. Nothing is called verified without a host. All data is synthetic and we are not affiliated with MY Bharat, the UP government or IIIT Lucknow. |
 
 Not in this draft: the optional measured-claim line (READY on 7 of 10 vs 1 of 10), the what-if panel, the host-confirm click on a card, the "Not valid" tamper check and the red held line of the truth gate (not reachable on the real backend). Say "synthetic" and "n = 10" if you add the measured claim.
