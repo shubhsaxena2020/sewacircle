@@ -6,13 +6,16 @@ when .env says so). It starts nothing. A new input is a live model call (a few s
 AI call as saved.
 
 Inputs: ops/demo-inputs.json (the same text the demo script uses). Usage:
-    python ops/prewarm.py [--api http://127.0.0.1:8010] [--inputs ops/demo-inputs.json] [--reset]
+    python ops/prewarm.py [--api http://127.0.0.1:8010] [--inputs ops/demo-inputs.json] [--reset] [--live-probe] [--json-out FILE]
 --reset calls POST /api/demo/reset at the end, which removes the cards, postings and profile this script created (the cache stays).
+--live-probe first sends one input that can never be in the cache, so it proves the model answers NOW (the demo inputs may all be saved).
+--json-out writes the result rows to FILE for ops\\start.ps1 -Stage.
 Standard library only. All data is synthetic.
 """
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 import sys
@@ -60,6 +63,8 @@ def main() -> int:
     ap.add_argument("--api", default=os.environ.get("PREWARM_API", "http://127.0.0.1:8010"))
     ap.add_argument("--inputs", default=str(ROOT / "ops" / "demo-inputs.json"))
     ap.add_argument("--reset", action="store_true", help="POST /api/demo/reset at the end")
+    ap.add_argument("--live-probe", action="store_true", help="one uncached extract call: proves the model is reachable now")
+    ap.add_argument("--json-out", default="", help="write the result rows as JSON to this file")
     args = ap.parse_args()
     inp = json.loads(Path(args.inputs).read_text(encoding="utf-8"))
     api = Api(args.api)
@@ -76,7 +81,7 @@ def main() -> int:
               + ("In replay a miss falls back to rules and nothing is cached; this run only shows what is already saved."
                  if mode == "replay" else "In live mode every call goes to the model and nothing is reused."))
 
-    rows: list[tuple[str, float, str, str]] = []   # step, seconds, result, cache note
+    rows: list[tuple[str, float, str, str, bool | None]] = []   # step, seconds, result, note, ai_ok (None = no model involved)
     failed = 0
     unwarmed = 0     # AI calls that fell back to rules (no model answer, so nothing was cached)
 
@@ -93,12 +98,12 @@ def main() -> int:
             if ai_ok is False:
                 unwarmed += 1
                 note += "  <-- NO AI ANSWER (rules fallback, not warmed)"
-            rows.append((name, secs, "ok", note))
+            rows.append((name, secs, "ok", note, ai_ok))
             print(f"  {secs:6.1f} s  {name:<34} {note}" + (f"  [{detail}]" if detail else ""))
         except Exception as e:  # noqa: BLE001
             secs = time.perf_counter() - t0
             failed += 1
-            rows.append((name, secs, "FAILED", str(e)))
+            rows.append((name, secs, "FAILED", str(e), False))
             print(f"  {secs:6.1f} s  {name:<34} FAILED: {e}")
 
     state: dict = {}
@@ -114,6 +119,14 @@ def main() -> int:
         print("Cannot continue without the task list.")
         return 1
     task = state["task"]
+
+    def probe():  # type: ignore[no-untyped-def]
+        # The nonce makes the prompt text new, so the cache cannot answer: only a reachable model gives ai_source=live.
+        r = api.call("POST", "/api/extract-roles", {"brief_text": task["brief_text"] + f" (live probe {time.time_ns()})"})
+        return f"ai_source={r.get('ai_source')}", f"model {r.get('model')}", r.get("ai_source") == "live"
+
+    if args.live_probe:
+        step("live model probe (uncached input)", probe)
 
     def extract():  # type: ignore[no-untyped-def]
         brief = inp["extract_roles"].get("brief_text") or task["brief_text"]
@@ -155,8 +168,29 @@ def main() -> int:
 
     uid = inp["youth_id"]
 
+    def profile():  # type: ignore[no-untyped-def]
+        # The stage profile of DEMO-SCRIPT beat 2a: age 19, Education + Health, Saturday morning, the sample resume.
+        p = inp["profile"]
+        content = base64.b64encode((ROOT / p["resume_file"]).read_bytes()).decode()
+        r = api.call("POST", "/api/portal/profile/resume", {"youth_id": uid, "filename": Path(p["resume_file"]).name, "content_base64": content,
+                     "age": p["age"], "district": p["district"], "education": p["education"], "interests": p["interests"], "slots": p["slots"]}, role="volunteer")
+        return "no model unless SEWA_PORTAL_LLM=1", f"{len(r['skills'])} skills", None  # type: ignore[index]
+
+    step("profile: stage profile + sample resume", profile)
+
+    def opp_check():  # type: ignore[no-untyped-def]
+        # Fails loudly when the interview id is not an unlocked card for the stage profile (the seed or the profile changed).
+        oid = inp["interview"]["opportunity_id"]
+        m = api.call("POST", "/api/portal/match", {"youth_id": uid, "lang": "en"}, role="volunteer")
+        unlocked = [x["opportunity_id"] for x in m if not x.get("locked")]  # type: ignore[union-attr]
+        if oid not in unlocked:
+            raise RuntimeError(f"interview.opportunity_id '{oid}' is not an unlocked card for the stage profile (first unlocked: "
+                               f"'{unlocked[0] if unlocked else None}'): fix ops/demo-inputs.json")
+        return "no model", f"'{oid}' is unlocked, " + ("the first card with a Practise button" if unlocked[0] == oid else f"but the first is '{unlocked[0]}'"), None
+
+    step("interview: opportunity id is unlocked", opp_check)
+
     def voice():  # type: ignore[no-untyped-def]
-        api.call("PUT", "/api/portal/profile", {"youth_id": uid, "age": 19}, role="volunteer")
         r = api.call("POST", "/api/portal/profile/voice/extract", {"youth_id": uid, "text": inp["voice"]["text"], "lang": inp["voice"]["lang"]}, role="volunteer")
         return f"ai_source={r.get('ai_source')}", f"{len(r['chips'])} chips", r.get("ai_source") != "rules"  # type: ignore[index]
 
@@ -194,6 +228,10 @@ def main() -> int:
             print(f"Reset failed: {e}")
             failed += 1
 
+    if args.json_out:
+        Path(args.json_out).write_text(json.dumps({"mode": mode, "model": health.get("model"), "failed": failed, "unwarmed": unwarmed,  # type: ignore[union-attr]
+                                                   "rows": [{"step": r[0], "seconds": round(r[1], 2), "result": r[2], "note": r[3], "ai_ok": r[4]} for r in rows]},
+                                                  indent=1), encoding="utf-8")
     total = sum(r[1] for r in rows)
     print(f"\n{len(rows)} calls, {total:.1f} s total, {failed} failed, {unwarmed} without an AI answer.")
     if failed:

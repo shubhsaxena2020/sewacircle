@@ -4,6 +4,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DRY=0; [ "${1:-}" = "--dry-run" ] && DRY=1
+[ "${1:-}" = "--stage" ] && { echo "Stage mode is PowerShell-only (LAN detection, prewarm and checklist): run  powershell -ExecutionPolicy Bypass -File ops\start.ps1 -Stage"; exit 2; }
 loaded=""
 if [ -f "$ROOT/.env" ]; then
   while IFS= read -r line || [ -n "$line" ]; do

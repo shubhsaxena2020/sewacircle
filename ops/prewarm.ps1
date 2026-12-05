@@ -1,7 +1,7 @@
 # Pre-warm the AI answer cache with the exact demo inputs (ops\demo-inputs.json) through the running backend.
-# Usage: powershell -ExecutionPolicy Bypass -File ops\prewarm.ps1 [-Api http://127.0.0.1:8010] [-Reset]
+# Usage: powershell -ExecutionPolicy Bypass -File ops\prewarm.ps1 [-Api http://127.0.0.1:8010] [-Reset] [-LiveProbe] [-JsonOut file]
 # Starts nothing: the backend must already be running (ops\start.ps1) with SEWA_LLM_MODE=record. Safe to run twice. See docs\HACKDAY.md.
-param([string]$Api = '', [switch]$Reset)
+param([string]$Api = '', [switch]$Reset, [switch]$LiveProbe, [string]$JsonOut = '')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $py = Join-Path $root '.venv\Scripts\python.exe'
@@ -15,5 +15,7 @@ if (-not $Api) {
 }
 $argv = @((Join-Path $PSScriptRoot 'prewarm.py'), '--api', $Api)
 if ($Reset) { $argv += '--reset' }
+if ($LiveProbe) { $argv += '--live-probe' }
+if ($JsonOut) { $argv += '--json-out', $JsonOut }
 & $py -X utf8 @argv
 exit $LASTEXITCODE

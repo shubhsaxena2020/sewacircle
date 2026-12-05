@@ -1,6 +1,11 @@
 {
   "_about": "The exact demo inputs. ops/prewarm.py reads this file; type or paste the SAME text on stage (a model answer is cached by the exact prompt text). All data is synthetic. Do not edit one side without the other.",
   "youth_id": "prewarm-youth",
+  "profile": {
+    "_note": "The stage profile of DEMO-SCRIPT beat 2a (age 19, Education + Health, Saturday morning, the sample resume). prewarm.py builds it, then checks interview.opportunity_id against its match list.",
+    "age": 19, "district": "Kanpur Nagar", "education": "ug_student", "interests": ["education", "health"], "slots": ["sat_morning"],
+    "resume_file": "frontend/scripts/fixtures/sample-resume.txt"
+  },
   "extract_roles": {
     "_note": "The 'Hindi sample' button loads the brief of the first task from /api/tasks. brief_text stays null to use that task as the app does; set a string only to warm a different brief.",
     "task_index": 0,
@@ -17,7 +22,7 @@
     "text": "Main 19 saal ki hoon, Kanpur Dehat se. Maine do saal tak gaon ke bachchon ko padhaya aur main Excel aur Canva chala leti hoon. Mujhe health camp mein volunteer karna accha lagta hai."
   },
   "interview": {
-    "_note": "Pathway, Practise interview. The questions depend on the posting and the person's verified record, so warm it while the person has no verified hours yet (before 'Confirm hours'). opportunity_id is the first unlocked card of the demo profile on the seeded data; change it if your stage profile shows a different first card. The answer is scored for the first question.",
+    "_note": "Pathway, Practise interview. The questions depend on the posting and the person's verified record, so warm it while the person has no verified hours yet (before 'Confirm hours'). opportunity_id is the first unlocked card of the stage profile above (verified against the backend; prewarm.py fails if it is not unlocked). The interview is not in the DEMO-SCRIPT path; warm it only if you show it. The answer is scored for the first question.",
     "opportunity_id": "opp-ws-resume",
     "lang": "en",
     "answer": "I helped run a small health awareness camp in my village in March. I handed out leaflets, kept the attendance sheet and explained hand washing to about 40 people in Hindi. It taught me to stay calm and to check the numbers twice."
