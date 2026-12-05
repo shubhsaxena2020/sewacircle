@@ -49,6 +49,10 @@ The scam-AI self-test (the first call of the run, before prewarm) passed with `r
 | 4 | vite silently moves to 5174 when 5173 is busy, which would put a wrong address in the passport QR | `-Stage` refuses to start if either port is taken, and starts vite with `--strictPort`. Tested with an occupied 8010: message printed, exit 1, nothing started |
 | 5 | Two typos in my own first draft (an f-string with a raw newline, an unescaped `\s` in a docstring) | Caught by running `prewarm.py` before the rehearsal; fixed before the commit |
 
+## Step to add on the real stage laptop (not run here)
+
+Run `ops\start.ps1 -Stage` once **interactively** (a visible PowerShell window, not from a script or an agent), so Shubh clicks **Allow** on the Windows Firewall prompt for `node.exe` and `python.exe` on **both Private and Public networks** (a venue Wi-Fi is often classed as Public). No script adds or changes a firewall rule: that is a machine-security change and stays a manual click. Then do the `-Stage` MANUAL row "Phone reaches the QR URL" with a real phone.
+
 ## Not verified here
 
 - The Windows Firewall prompt for `node.exe` / `python.exe` (non-interactive run, no dialog was visible; the "LAN URL answers" check talks to this laptop's own address, so it does not prove a phone can reach it).

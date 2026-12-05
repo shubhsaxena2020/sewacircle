@@ -69,7 +69,7 @@ The pitch word is "pathway", never "portal".
 | 4a | `/profile`, passport card | Click **Issue my passport** | "The verified record becomes a signed passport with a QR. It carries only a pseudonymous label and the confirmed hours, never a name." | 10 s | OFFLINE (HMAC signing, no model) |
 | 4b | Judge's phone | A judge scans the QR; the page shows "Valid" | "The phone re-checks the signature on our server. Change one number and it says Not valid." | 10 s | OFFLINE, but needs the phone on the same Wi-Fi as the laptop and `ops\start.ps1 -Lan` |
 
-Backup if the phone cannot reach the laptop: open the verify link on the laptop; in mock mode the verify page also shows "Valid" and a tampered link shows "Not valid" (dry run: Valid shown).
+Backup if the phone cannot reach the laptop (check the `-Stage` MANUAL row "Phone reaches the QR URL" beforehand): open the verify link shown under the QR in the laptop's own browser, say "same check, run from this laptop" and do not claim a phone scan; in mock mode the verify page also shows "Valid" and a tampered link shows "Not valid" (dry run: Valid shown).
 
 **Honest limit to say if asked:** no real phone scan has been done yet (see `JUDGE-QA.md`). Run the 30-second phone test in `docs/HACKDAY.md` before going on stage.
 

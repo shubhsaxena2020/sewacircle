@@ -158,6 +158,53 @@ def test_open_during_a_running_precompute_waits_for_it_instead_of_calling_twice(
     assert calls == ["interview_questions"] and box["b"]["ai_source"] == "live"
 
 
+# ---------------------------------------------------------------- warm-up at profile save (beat 2a)
+
+def test_resume_upload_starts_the_precompute_before_any_match(client, monkeypatch):
+    calls = fake_model(monkeypatch)
+    upload(client)                                               # no /match yet: the profile save itself starts the polish
+    assert 1 <= calls.count("interview_questions") <= interview.PRECOMPUTE_TOP
+    n = len(calls)
+    top = next(r["opportunity_id"] for r in match(client) if not r["locked"])
+    assert len(calls) == n                                       # the pathway's own precompute finds the same keys already stored
+    body = questions(client, top)
+    assert len(calls) == n and body["ai_source"] == "live"      # opening straight after the pathway is served from the warm-up
+
+
+def test_warm_up_is_skipped_when_ai_is_off(client, monkeypatch):
+    calls = fake_model(monkeypatch)
+    monkeypatch.setenv("SEWA_INTERVIEW_AI", "off")
+    upload(client)
+    assert calls == []
+
+
+def test_warm_up_is_for_the_zero_hour_record_and_hours_change_the_key(client, monkeypatch):
+    calls = fake_model(monkeypatch)
+    upload(client)
+    n = len(calls)
+    top = next(r["opportunity_id"] for r in match(client) if not r["locked"])
+    assert questions(client, top)["has_record"] is False and len(calls) == n       # zero-hour record: served warm
+    record_mod.add_entry("y1", "opp-ws-health", "First aid and community health basics", 6, "Desk volunteer", ["first_aid"])
+    assert questions(client, top)["has_record"] is True and len(calls) == n + 1    # after hours are confirmed: new key, the warm-up is not reused
+
+
+def test_two_concurrent_precomputes_of_the_same_input_call_the_model_once(client, monkeypatch):
+    upload(client)
+    gate = threading.Event()
+    calls = fake_model(monkeypatch, gate=gate)
+    opp, rec = seed.get_opportunity(DATA_OPP), record_mod.get_record("y1")
+    results = []
+    ts = [threading.Thread(target=lambda: results.append(interview.precompute_questions(opp, rec))) for _ in range(2)]
+    ts[0].start()
+    while not calls:
+        pass
+    ts[1].start()
+    ts[1].join(10)                                               # the second sees the running key and returns at once
+    gate.set()
+    ts[0].join(10)
+    assert calls == ["interview_questions"] and sorted(results) == [False, True]
+
+
 # ---------------------------------------------------------------- two-phase score
 
 def score(client, qid, answer, path="score", **kw):

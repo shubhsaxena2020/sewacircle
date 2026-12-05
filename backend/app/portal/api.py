@@ -122,7 +122,7 @@ def _label(youth_id: str) -> str:
 
 
 @router.post("/profile/resume", response_model=Profile)
-def upload_resume(req: ResumeReq) -> Any:
+def upload_resume(req: ResumeReq, background: BackgroundTasks) -> Any:
     try:
         data = base64.b64decode(req.content_base64, validate=True)
     except (binascii.Error, ValueError) as exc:
@@ -144,7 +144,9 @@ def upload_resume(req: ResumeReq) -> Any:
                    guardian_consent=consent)
     if old is not None:
         guardian.note_change(req.youth_id, old.guardian_consent, consent)
-    return profiles.put_profile(prof)
+    stored = profiles.put_profile(prof)
+    background.add_task(_warm_interviews, req.youth_id)     # beat 2a: the pathway and interview come next, so start the polish now (no-op when AI is off)
+    return stored
 
 
 class ProfileUpdate(BaseModel):
@@ -255,6 +257,22 @@ def _precompute_interviews(youth_id: str, opp_ids: list[str]) -> None:
                 interview.precompute_questions(opp, rec)
         except Exception:  # noqa: BLE001
             continue
+
+
+def _warm_interviews(youth_id: str) -> None:
+    """Background task after a resume upload: the same top open cards /match would show next, polished now so the interview opens fast even
+    straight after the pathway. Uses the record as it is at this moment (0 hours before beat 2d); once hours are confirmed the question text
+    changes, so the key changes and this answer is never served for the new record. Never raises."""
+    from . import interview
+    try:
+        prof = profiles.get_profile(youth_id)
+        if not prof or not interview.ai_enabled():
+            return
+        out = match_all(prof, seed.list_opportunities(), record_mod.get_record(youth_id), "en", demo_today(), None, held=trust.held_map())
+        top = [m.opportunity_id for m in out if not m.locked][:interview.PRECOMPUTE_TOP]
+        _precompute_interviews(youth_id, top)
+    except Exception:  # noqa: BLE001
+        return
 
 
 @router.post("/match", response_model=list[OppMatch])

@@ -10,7 +10,7 @@ import path from 'node:path'
 import os from 'node:os'
 import { createRequire } from 'node:module'
 import { spawn, execSync } from 'node:child_process'
-import { mkdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { openSync } from 'node:fs'
 const { chromium } = createRequire(path.resolve('package.json'))('@playwright/test')
 
@@ -84,6 +84,13 @@ async function oneRun(n) {
     res.evidence = { first_useful_ms: tFirst, ai_filled_ms: tFilled, first_was_preview: tFirst < tFilled - 50, label: await text(page.locator('.contribution-card .card-top')) }
 
     // ---- INTERVIEW OPEN: three cards. The 1st is opened the moment the cards are on screen; the 2nd and 3rd after SETTLE_MS of "reading the page".
+    // SETUP=resume: the profile is saved by the resume upload (beat 2a) right before the pathway page opens, which is what starts the interview warm-up
+    if (process.env.SETUP === 'resume') {
+      const cv = await readFile(path.join(codeRoot, 'backend', 'app', 'portal', 'data', 'sample_resume_class12.txt'))
+      const up = await context.request.post(`${base}/api/portal/profile/resume`, { headers: hdr, data: { youth_id: 'lat-youth', filename: 'cv.txt', content_base64: cv.toString('base64'), age: 19, district: 'Kanpur Dehat', education: 'class12', interests: ['education', 'health'], slots: ['sat_morning'] } })
+      if (!up.ok()) throw new Error('resume upload failed: ' + up.status())
+      res.resume_uploaded_at = performance.now()
+    }
     await go('/pathway')
     await page.locator('.pw-card').first().waitFor({ timeout: T })
     const matches = await (await context.request.post(`${base}/api/portal/match`, { headers: hdr, data: { youth_id: 'lat-youth' } })).json()
@@ -99,7 +106,7 @@ async function oneRun(n) {
       await page.getByTestId('mi-q').first().waitFor({ timeout: TAI })
       const t = ms(o0)
       const basis = await page.getByTestId('mi-basis').getAttribute('data-ai-source')
-      res.interview_open.push({ opp: top[i], click_after_cards_ms: sinceCards, open_ms: t, ai_source: basis })
+      res.interview_open.push({ opp: top[i], click_after_cards_ms: sinceCards, open_ms: t, ai_source: basis, ...(res.resume_uploaded_at ? { click_after_resume_upload_ms: ms(res.resume_uploaded_at) - t } : {}) })
       if (i === 1) {
         // ---- INTERVIEW SCORE on this (2nd) panel
         await page.getByTestId('mi-answer').first().fill(ANSWER)

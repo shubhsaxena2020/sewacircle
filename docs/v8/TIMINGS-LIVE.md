@@ -137,3 +137,15 @@ What this shows, and does not show:
 - The interview score and the evidence draft are not faster to complete: the AI part still takes the same model time. What changed is that readable content (rules score, rubric and tips; rules-read preview cards) appears first and the UI says plainly that the AI part is coming.
 - Labels after the change (read from the page): interview questions `ai_source = live`, coach comment `ai_source = live`, evidence cards "CONTRIBUTION CARD DRAFT". The preview cards are tagged "Rules preview", are not stored, and have no confirm button.
 - n=2 per variant; the model's own time varies by 1 to 3 s between runs (before open: 6.6 to 9.7 s). One machine, one network, dev build. The CPU was not below 55% for every run, so absolute numbers may be a little inflated.
+
+### Follow-up: interview warm-up starts at the resume upload (branch `fix/wave5-followups`)
+
+**Mode: LIVE**, same setup as above (model `cc/claude-sonnet-5-5` through 9Router, real backend and vite, headless Chromium), `docs/v8/dryrun/latency3.mjs` with `SETUP=resume` (the profile is saved by `POST /api/portal/profile/resume` right before `/pathway` opens, which now starts the precompute). Raw: `dryrun/timings-latency-warmup.json`. n=2.
+
+| Interview open | before this change (table above, run 1, run 2) | with warm-up at resume upload (run 1, run 2) |
+|---|---|---|
+| 1st card, clicked 0.15 s after the cards appeared (1.09 s and 1.08 s after the upload) | 8.6 s, 7.6 s | 6.6 s, 7.1 s |
+| 2nd card, clicked 15 s after the cards appeared | 0.32 s, 0.46 s | 0.27 s, 0.29 s |
+| 3rd card, clicked 37 s after the cards appeared | 0.40 s, 0.31 s | 0.29 s, 0.31 s |
+
+Reading it honestly: opening a card **immediately** (about 1 s after the upload) is still a 6.6 to 7.1 s wait, only about 1 to 1.5 s shorter, because the warm-up has had only about 1 s head start on a single model call of about 6.5 to 8 s. The earlier "before" column was a different setup (profile saved by PUT, precompute started by `/match`), so the 1 to 1.5 s difference is within the 1 to 3 s run-to-run spread of the model and is not a proven gain. What the change does buy is a head start that grows with the time between the resume upload and the first open: in the stage order (pathway, profile, voice, what-if, host hours) that gap is expected to exceed 8 s (not measured). Not measured here: the whole stage flow end to end on the live model. After beat 2d (hours confirmed) the question text changes, so the first open of a card asks the model again.

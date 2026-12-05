@@ -148,6 +148,7 @@ try {
     try { $null = Invoke-RestMethod -Method Post -Uri "$api/api/demo/reset" -Headers $hdr -TimeoutSec 60; Add-Check 'Demo reset (clean state, cache kept)' 'OK' 'POST /api/demo/reset' }
     catch { Add-Check 'Demo reset (clean state, cache kept)' 'FAIL' $_.Exception.Message }
   }
+  Add-Check 'Phone reaches the QR URL' 'MANUAL' "on a phone on the venue Wi-Fi or hotspot, open $($env:PUBLIC_BASE_URL) (the QR address). The check above only proves this laptop can reach itself. If it does not load, see HACKDAY, Phone verification"
   Add-Check 'Chrome hardware acceleration' 'MANUAL' 'cannot be read by a script. Chrome: Settings > System > "Use graphics acceleration when available" ON, relaunch, then chrome://gpu must say "Hardware accelerated" for WebGL'
 
   Write-Host ''
