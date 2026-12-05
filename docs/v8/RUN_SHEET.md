@@ -24,7 +24,7 @@ powershell -ExecutionPolicy Bypass -File ops\start.ps1 -Lan     # internet down:
 curl http://127.0.0.1:8010/api/health                           # "ok": true, model, llm_mode
 ```
 Site http://localhost:5173 (phone: the printed `Phone URL`). No backend at all: http://localhost:5173/?mock=1.
-`-Stage` must end all green. A red "live model probe" means no model: switch to `replay` + `-Lan`, do not wait it out.
+First call with the organisers' key: `docs/v8/FIRST-LIVE-CALL.md` (5 min) before `-Stage`. `-Stage` must end all green. A red "live model probe" means no model: switch to `replay` + `-Lan`, do not wait it out.
 
 ## Before going on stage (5 min)
 - [ ] Notice bar reads **"AI: live when the model answers"** (stage) or **"AI: saved answers only (replay mode)"** (offline). In replay never say "live".
