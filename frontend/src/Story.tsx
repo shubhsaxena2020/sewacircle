@@ -6,6 +6,7 @@ import { formatNumber, type Lang } from './i18n'
 import type { EvalReport, ExtractionResult, LedgerVerification, RosterResult, TaskSpec, Volunteer } from './types'
 import type { Seat, SceneData } from './RingScene'
 
+import SceneBoundary from './SceneBoundary'
 const RingScene = lazy(() => import('./RingScene'))
 
 const CHAPTERS = ['intro', 'interest', 'brief', 'crew', 'bench', 'verdict', 'gap', 'dropout', 'evidence', 'numbers', 'districts', 'try'] as const
@@ -213,7 +214,7 @@ export default function Story({ lang }: { lang: Lang }) {
 
   return <div className={`story chapter-${chapter}`} ref={root}>
     <div className="stage" aria-hidden="true">
-      {gl ? <>{!stageLive && <picture className="stage-still"><source media="(max-width: 820px)" srcSet="/media/ring-hero-m.webp" /><img src="/media/ring-hero.webp" alt="" fetchPriority="high" /></picture>}{stageOn && <Suspense fallback={null}><RingScene data={sceneData} labelEls={labelEls} motion={motion} onHover={setHovered} onReady={() => setStageLive(true)} /></Suspense>}</> : <svg className="stage-fallback" viewBox="0 0 800 500"><ellipse cx="520" cy="250" rx="240" ry="100" fill="none" stroke="#c98a2e" strokeWidth="26" /></svg>}
+      {gl ? <>{!stageLive && <picture className="stage-still"><source media="(max-width: 820px)" srcSet="/media/ring-hero-m.webp" /><img src="/media/ring-hero.webp" alt="" fetchPriority="high" /></picture>}{stageOn && <SceneBoundary onError={() => setStageLive(false)}><Suspense fallback={null}><RingScene data={sceneData} labelEls={labelEls} motion={motion} onHover={setHovered} onReady={() => setStageLive(true)} /></Suspense></SceneBoundary>}</> : <svg className="stage-fallback" viewBox="0 0 800 500"><ellipse cx="520" cy="250" rx="240" ry="100" fill="none" stroke="#c98a2e" strokeWidth="26" /></svg>}
       <div className={`seat-labels ${showLabels ? 'on' : ''}`}>
         {seats.map((s, i) => <div key={`${chapter}-${i}`} ref={el => { labelEls.current[i] = el }} className={`seat-label s-${s.state} ${hovered === i ? 'hot' : ''}`} onMouseEnter={() => setHovered(i)} onMouseLeave={() => setHovered(null)}>
           <div className="seat-inner">
