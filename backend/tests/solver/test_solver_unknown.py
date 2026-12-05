@@ -152,3 +152,48 @@ def test_share_snapshot_carries_undecided(monkeypatch):
     assert snap.ready is None and snap.undecided is True
     ok = main._share_snapshot(T, api.build_roster(T, V).model_copy(update={"undecided": False, "ready": True}), "v2")
     assert ok.ready is True and ok.undecided is False
+
+
+# --- tier-3 UNKNOWN keeps the tier-2 crew; why_not UNKNOWN is honest -------------------------------------------------
+
+def _tier_status(monkeypatch, per_call):
+    real = cp_model.CpSolver.Solve
+    calls = {"n": 0}
+
+    def fake(self, m, *a, **k):
+        real(self, m, *a, **k)
+        i = calls["n"]
+        calls["n"] += 1
+        return per_call[min(i, len(per_call) - 1)]
+    monkeypatch.setattr(cp_model.CpSolver, "Solve", fake)
+
+
+def test_tier3_unknown_keeps_tier2_crew(monkeypatch):
+    _tier_status(monkeypatch, [cp_model.OPTIMAL, cp_model.OPTIMAL, cp_model.UNKNOWN])
+    r = api.build_roster(T, V)
+    assert r.assignments and r.metrics.solver_status == "FEASIBLE" and not r.undecided
+    assert any("ran out of time" in e for e in r.explanations)
+    assert r.ready is not None
+
+
+def test_tier3_unknown_with_unfilled_must_slot_is_never_ready(monkeypatch):
+    _tier_status(monkeypatch, [cp_model.OPTIMAL, cp_model.OPTIMAL, cp_model.UNKNOWN])
+    r = api.build_roster(T, V[:3])
+    must_ids = {x.id for x in T.roles if x.priority == "must"}
+    assert r.assignments and any(u.role_id in must_ids for u in r.unfilled_slots)
+    assert r.metrics.solver_status == "FEASIBLE" and not r.undecided
+    assert r.ready is False and any("ran out of time" in e for e in r.explanations)
+
+
+def test_tier1_unknown_still_undecided(monkeypatch):
+    _tier_status(monkeypatch, [cp_model.UNKNOWN])
+    r = api.build_roster(T, V)
+    assert r.undecided is True and r.ready is None and not r.assignments
+
+
+def test_why_not_unknown_is_honest(monkeypatch):
+    base = api.build_roster(T, V)
+    outsider = next(v.id for v in V if is_eligible(v, T.roles[0], T) and not any(a.volunteer_id == v.id for a in base.assignments))
+    monkeypatch.setattr(cp_model.CpSolver, "Solve", lambda self, m, *a, **k: cp_model.UNKNOWN)
+    cf = api.why_not(T, V, base, outsider)
+    assert "ran out of time" in cf.narrative and "could not fit" not in cf.narrative.lower()

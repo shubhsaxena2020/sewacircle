@@ -111,6 +111,9 @@ def _solve_assignment(task: TaskSpec, vols: list[Volunteer], opts: RosterOptions
     fill = lambda group: sum(x[(v.id, r.id, i)] for (r, i) in group for v in pool if (v.id, r.id, i) in x)  # noqa: E731
     solver = _solver(opts.seed, opts.time_limit_s / 3)
     status_codes: list[int] = []
+    vol_by = {v.id: v for v in pool}
+    pick = lambda: {(k[1], k[2]): vol_by[k[0]] for k, var in x.items() if solver.Value(var)}  # noqa: E731
+    tier2_chosen: dict[tuple[str, int], Volunteer] = {}
     for group in (must, should):                          # tiers 1 and 2: lexicographic coverage
         if not group:
             continue
@@ -120,10 +123,10 @@ def _solve_assignment(task: TaskSpec, vols: list[Volunteer], opts: RosterOptions
         if st not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
             return {}, _status_name(st), notes + ["The solver found no feasible roster (forced choices may conflict)."]
         m.Add(fill(group) >= int(round(solver.ObjectiveValue())))
+        tier2_chosen = pick()
     # tier 3: quality, fairness, mentoring
     terms = [_quality(next(v for v in pool if v.id == k[0]), next(r for r in task.roles if r.id == k[1]), task, opts) * var
              for k, var in x.items()]
-    vol_by = {v.id: v for v in pool}
     if opts.fairness:
         novice_vars = [var for k, var in x.items() if vol_by[k[0]].is_novice]
         total_vars = list(x.values())
@@ -146,12 +149,11 @@ def _solve_assignment(task: TaskSpec, vols: list[Volunteer], opts: RosterOptions
     m.Maximize(sum(terms))
     st = solver.Solve(m)
     status_codes.append(st)
+    if st == cp_model.UNKNOWN and tier2_chosen:   # coverage tiers solved; keep that valid crew rather than discard it
+        return tier2_chosen, "FEASIBLE", notes + ["The planner ran out of time improving fit and fairness; this is the best crew found in time, not proven optimal."]
     if st not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         return {}, _status_name(st), notes
-    chosen: dict[tuple[str, int], Volunteer] = {}
-    for k, var in x.items():
-        if solver.Value(var):
-            chosen[(k[1], k[2])] = vol_by[k[0]]
+    chosen = pick()
     status = "OPTIMAL" if all(c == cp_model.OPTIMAL for c in status_codes) else "FEASIBLE"
     return chosen, status, notes
 
@@ -334,6 +336,10 @@ def why_not(task: TaskSpec, volunteers: list[Volunteer], roster: RosterResult, v
     names = {x.id: x.display_name for x in volunteers}
     dcov = alt.metrics.role_coverage - roster.metrics.role_coverage
     drob = alt.metrics.robustness - roster.metrics.robustness
+    if alt.metrics.solver_status == "UNKNOWN":
+        return Counterfactual(volunteer_id=v.id, volunteer_name=v.display_name, feasible=False,
+                              narrative=f"The planner ran out of time checking whether {v.display_name} can be added; try again or narrow the pool.",
+                              blocking_reasons=["Time limit reached before the check finished"])
     if placed is None:
         return Counterfactual(volunteer_id=v.id, volunteer_name=v.display_name, feasible=False,
                               narrative=f"The solver could not fit {v.display_name} in without leaving a required slot empty.",
