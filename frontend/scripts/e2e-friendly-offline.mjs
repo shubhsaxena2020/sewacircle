@@ -26,7 +26,7 @@ await rm(stateRoot, { recursive: true, force: true }); await mkdir(stateRoot, { 
 const T = 20000
 const DEAD_MODEL = 'http://127.0.0.1:9'
 const EN = 'AI is offline right now. Use a sample brief (saved answers) or enter roles manually.'
-const HI = 'AI अभी बंद है। नमूना विवरण (सहेजे गए उत्तर) लें या भूमिकाएँ खुद लिखें।'
+const HI = 'AI अभी ऑफ़लाइन है। नमूना विवरण (सहेजे गए उत्तर) लें या भूमिकाएँ खुद लिखें।'
 const EN_RULES = 'The AI did not answer this time, so these are rule-based results.'
 const OFFLINE = { code: null, en: EN, hi: HI, title: { en: 'AI offline', hi: 'AI ऑफ़लाइन' } }
 // C: the model answers, but with no roles list. That is not "offline", so the page must not say so.

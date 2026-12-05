@@ -17,7 +17,7 @@ export const EXPLAIN: Record<ScamCode, [string, string]> = {
   whatsapp_only: ['The only contact is WhatsApp or a personal number.', 'संपर्क सिर्फ़ WhatsApp या निजी नंबर है।'],
   urgency_pressure: ['It pressures people to pay or decide at once.', 'यह तुरंत पैसे देने या फ़ैसला लेने का दबाव डालता है।'],
 }
-export const HOLD_REASON = { en: 'On hold: SevaSetu is checking this posting. Never pay anyone to apply.', hi: 'रोक पर: SevaSetu इस पोस्टिंग की जाँच कर रहा है। आवेदन के लिए किसी को पैसे न दें।' }
+export const HOLD_REASON = { en: 'On hold: SevaSetu is checking this posting. Never pay anyone to apply.', hi: 'रोक पर: सेवासेतु इस पोस्टिंग की जाँच कर रहा है। आवेदन के लिए किसी को पैसे न दें।' }
 export const HOLD_TITLE = { en: 'Posting on hold for review', hi: 'जाँच के लिए रोकी गई पोस्टिंग' }
 
 /** True for the lock text of a scam-shield hold (English or Hindi); the card then hides the "how to unlock" button. */

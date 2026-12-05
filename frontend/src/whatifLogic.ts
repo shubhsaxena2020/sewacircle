@@ -64,7 +64,7 @@ export function toggleSkill(list: string[], skill: string, max = 5): string[] {
 
 export const PART_NAME: Record<Lang, Record<string, string>> = {
   en: { skills: 'skills', schedule: 'start date', location: 'location', interests: 'interest', verified: 'verified record', availability: 'time', distance: 'distance' },
-  hi: { skills: 'कौशल', schedule: 'आरंभ तिथि', location: 'स्थान', interests: 'रुचि', verified: 'सत्यापित रिकॉर्ड', availability: 'समय', distance: 'दूरी' },
+  hi: { skills: 'कौशल', schedule: 'शुरू होने की तारीख', location: 'स्थान', interests: 'रुचि', verified: 'सत्यापित रिकॉर्ड', availability: 'समय', distance: 'दूरी' },
 }
 
 export const W = {
@@ -80,12 +80,12 @@ export const W = {
     unlockedN: (n: number) => `${n} would unlock`, strongN: (n: number) => `${n} would become a strong match (60% or more)`,
   },
   hi: {
-    kicker: 'अगर ऐसा हो', title: 'अगर आप कुछ नया सीख लें तो?', sub: 'कोई कौशल चुनें या सत्यापित घंटे जोड़ें। हम आपकी प्रोफ़ाइल की प्रति पर वही मेल दोबारा चलाकर दिखाते हैं कि क्या बदलेगा। कुछ भी सहेजा नहीं जाता।',
+    kicker: 'अगर ऐसा हो', title: 'अगर आप कुछ नया सीख लें तो?', sub: 'कोई कौशल चुनें या सत्यापित घंटे जोड़ें। हम आपकी प्रोफ़ाइल की कॉपी पर वही मेल दोबारा चलाकर दिखाते हैं कि क्या बदलेगा। कुछ भी सहेजा नहीं जाता।',
     chips: 'एक आज़माएँ', hoursChip: (n: number) => `+${n} सत्यापित घंटे`, opens: (n: number) => `${signed(n)} खुलेंगे`, skillBox: 'कोई भी कौशल जोड़ें', skillPh: 'जैसे एक्सेल, पायथन, प्राथमिक चिकित्सा', add: 'जोड़ें',
-    hoursLabel: 'अतिरिक्त सत्यापित घंटे', hoursHint: (cur: number) => `अभी आपके पास ${cur} हैं। घंटे तभी गिने जाते हैं जब होस्ट उन्हें पक्का करे।`, remove: 'हटाएँ',
+    hoursLabel: 'अतिरिक्त सत्यापित घंटे', hoursHint: (cur: number) => `अभी आपके पास ${cur} हैं। घंटे तभी गिने जाते हैं जब होस्ट उनकी पुष्टि कर दे।`, remove: 'हटाएँ',
     prompt: 'देखने के लिए कि क्या खुलेगा, कोई कौशल चुनें या स्लाइडर चलाएँ।', loading: 'हिसाब लगा रहे हैं…', err: 'हिसाब नहीं लग सका।',
-    unlockedH: 'ये खुल जाएँगे', changedH: 'जिन मेल में बदलाव होगा', wasLocked: 'अभी बंद', none: 'इस बदलाव से कुछ नया नहीं खुलेगा।', noChange: 'कोई मेल नहीं बदलेगा।',
-    getIt: 'यहाँ से पाएँ', openCard: 'कार्ड खोलें', free: 'निःशुल्क', alsoHave: 'यह कौशल आपके पास पहले से है।', noWay: 'अभी प्लैटफ़ॉर्म पर कोई निःशुल्क कार्यशाला या अभियान यह नहीं सिखाता।',
+    unlockedH: 'ये खुल जाएँगे', changedH: 'जिन मेल में बदलाव होगा', wasLocked: 'अभी लॉक', none: 'इस बदलाव से कुछ नया नहीं खुलेगा।', noChange: 'कोई मेल नहीं बदलेगा।',
+    getIt: 'यहाँ से पाएँ', openCard: 'कार्ड खोलें', free: 'निःशुल्क', alsoHave: 'यह कौशल आपके पास पहले से है।', noWay: 'अभी प्लेटफ़ॉर्म पर कोई निःशुल्क कार्यशाला या अभियान यह नहीं सिखाता।',
     hoursWays: 'घंटे यहाँ कमाएँ', more: (n: number) => `${n} और नहीं दिखाए`, strong: 'मज़बूत मेल', before: 'अभी', after: 'तब',
     beforeAfter: (n: number) => `अभी ${n} खुले`, rowTop: 'आपके शीर्ष 10 खुले मेल का औसत',
     unlockedN: (n: number) => `${n} खुल जाएँगे`, strongN: (n: number) => `${n} मज़बूत मेल (60% या अधिक) बन जाएँगे`,

@@ -11,7 +11,7 @@ export const TYPE_ONE: Record<'en' | 'hi', Record<OppType, string>> = {
 }
 export const PART_LABEL: Record<'en' | 'hi', Record<string, string>> = {
   en: { skills: 'skills', availability: 'time', distance: 'distance', interests: 'interest', schedule: 'start date', location: 'location', verified: 'verified record' },
-  hi: { skills: 'कौशल', availability: 'समय', distance: 'दूरी', interests: 'रुचि', schedule: 'आरंभ तिथि', location: 'स्थान', verified: 'सत्यापित रिकॉर्ड' },
+  hi: { skills: 'कौशल', availability: 'समय', distance: 'दूरी', interests: 'रुचि', schedule: 'शुरू होने की तारीख', location: 'स्थान', verified: 'सत्यापित रिकॉर्ड' },
 }
 export const KIND_LABEL: Record<'en' | 'hi', Record<string, string>> = {
   en: { applied: 'Applied', enrolled: 'Enrolled', opted_in: 'Opted in', queued_for_approval: 'Queued for your tap', held_by_truth_gate: 'Held by the truth gate', skipped: 'Skipped' },
@@ -26,7 +26,7 @@ export function fmtPay(pay: Pay | null | undefined, hi = false): string | null {
   if (!pay) return null
   if (pay.kind === 'free') return hi ? 'निःशुल्क' : 'Free'
   const per = { month: hi ? '/माह' : '/month', year: hi ? '/वर्ष' : '/year', hour: hi ? '/घंटा' : '/hour', total: '' }[pay.period]
-  const range = pay.amount_min && pay.amount_min !== pay.amount_max ? `Rs ${pay.amount_min.toLocaleString('en-IN')} to ${pay.amount_max.toLocaleString('en-IN')}` : `Rs ${pay.amount_max.toLocaleString('en-IN')}`
+  const range = pay.amount_min && pay.amount_min !== pay.amount_max ? (hi ? `रु ${pay.amount_min.toLocaleString('en-IN')} से ${pay.amount_max.toLocaleString('en-IN')}` : `Rs ${pay.amount_min.toLocaleString('en-IN')} to ${pay.amount_max.toLocaleString('en-IN')}`) : `${hi ? 'रु' : 'Rs'} ${pay.amount_max.toLocaleString('en-IN')}`
   return `${pay.kind === 'fee' ? (hi ? 'शुल्क ' : 'Fee ') : ''}${range}${per}`
 }
 

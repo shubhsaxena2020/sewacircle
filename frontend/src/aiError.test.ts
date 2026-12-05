@@ -17,7 +17,7 @@ describe('aiError', () => {
     const e = new ApiError(502, 'AI unavailable: ' + raw, 'model_unreachable', raw)
     const en = aiOfflineView(e, 'en'), hi = aiOfflineView(e, 'hi')
     expect(en.text).toBe('AI is offline right now. Use a sample brief (saved answers) or enter roles manually.')
-    expect(hi.text).toMatch(/AI अभी बंद है/)
+    expect(hi.text).toMatch(/AI अभी ऑफ़लाइन है/)
     for (const v of [en, hi]) { expect(v.text).not.toMatch(/WinError|127\.0\.0\.1|http/); expect(v.technical).toBe(raw) }
   })
   it('says "offline" only when the model did not answer; a reachable model with no usable roles gets its own line', () => {
