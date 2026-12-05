@@ -56,7 +56,7 @@ Every number comes from the file in the last column. Sample sizes are small and 
 | Role extraction from a brief | recall **1.00**, precision **1.00**. An easy set written by the team, not a claim about real briefs | 30 synthetic briefs | [PROJECT_REPORT.md](PROJECT_REPORT.md), [extraction results](docs/extraction_claude_sonnet_5_5.json) |
 | Hindi brief to editable roles | **4.3 s** live | one live run | [TIMINGS-LIVE.md](docs/v8/TIMINGS-LIVE.md) |
 | Model cost for a full demo journey | **Rs 13.89**, median of 3 live runs (12 model calls each). List price, not a deployment quote | demo path | [COST.md](docs/v8/COST.md) |
-| Backend tests, no network | **1403 passed, 1 skipped** in the last full run (5 Dec) | | [REHEARSAL.md](docs/v8/REHEARSAL.md) |
+| Backend tests, no network | **1533 passed, 1 skipped** in the last full run (6 Dec) | | [REHEARSAL.md](docs/v8/REHEARSAL.md) |
 | Fresh clone to green check | about **4 min** (235 s) cold, one laptop | | [REHEARSAL.md](docs/v8/REHEARSAL.md) |
 
 ## Run it in 5 minutes
@@ -73,7 +73,7 @@ curl http://127.0.0.1:8010/api/health                           # "ok": true, mo
 
 Open http://localhost:5173. No backend at all: http://localhost:5173/?mock=1 (a few backend-only screens, such as the NOT READY gap, are not shown there).
 
-- **Model:** copy your own key into `.env` (never commit it). Set `LLM_PROVIDER=openai` with `OPENAI_API_KEY` and `OPENAI_MODEL`, or leave it empty to use an OpenAI-compatible gateway (default model Claude Sonnet 5.5). See [FIRST-LIVE-CALL.md](docs/v8/FIRST-LIVE-CALL.md). The OpenAI path has not been tested live yet.
+- **Model:** copy your own key into `.env` (never commit it). Set `LLM_PROVIDER=openai` with `OPENAI_API_KEY` and `OPENAI_MODEL`, or leave it empty to use an OpenAI-compatible gateway (default model Claude Sonnet 5.5). See [FIRST-LIVE-CALL.md](docs/v8/FIRST-LIVE-CALL.md). The OpenAI path was tested on a GPT model through an OpenAI-compatible gateway (6 Dec, [OPENAI-PATH.md](docs/v8/OPENAI-PATH.md)); not yet on the organisers' key.
 - **No internet or no model:** `SEWA_LLM_MODE=replay` runs from saved answers, and the page says "saved answers only". See [OFFLINE-DRILL.md](docs/v8/OFFLINE-DRILL.md).
 - **Demo script:** [DEMO-SCRIPT.md](docs/v8/DEMO-SCRIPT.md). Full run sheet: [RUN_SHEET.md](docs/v8/RUN_SHEET.md).
 
@@ -105,6 +105,7 @@ The longer list is in [JUDGE-QA.md](docs/v8/JUDGE-QA.md) section D.
 | [ONE-PAGER.md](docs/v8/ONE-PAGER.md) | The project on one page |
 | [DEMO-SCRIPT.md](docs/v8/DEMO-SCRIPT.md) | The 3 to 5 minute demo, beat by beat |
 | [ARCHITECTURE.md](docs/v8/ARCHITECTURE.md) | Components, LLM provider chain, state |
+| [JUDGE-CHEATSHEET.md](docs/v8/JUDGE-CHEATSHEET.md) | One page: the 12 numbers to know, each with its source |
 | [JUDGE-QA.md](docs/v8/JUDGE-QA.md) | Likely questions, with sources and limits |
 | [PATH-TO-PRODUCTION.md](docs/v8/PATH-TO-PRODUCTION.md) | What a pilot would need; what is decided and what is not |
 | [DPDP-MAPPING.md](docs/v8/DPDP-MAPPING.md) | Guardian design mapped to DPDP section 9 |
