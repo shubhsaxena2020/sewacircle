@@ -45,9 +45,9 @@ export function b64urlDecode(text: string): string {
   const bin = atob(padded)
   return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)))
 }
-/** `raw` is the passport JSON text exactly as the server issued it (see portalApi.issuePassport). */
 /** A passport can be issued, and its signature verified, before any host has confirmed hours; it must then say so instead of reading as plain "Valid". */
 export const hasConfirmedHours = (claims: { hours?: number | null; entries?: unknown[] } | null | undefined) => (Number(claims?.hours) || 0) > 0 && (claims?.entries?.length ?? 1) > 0
+/** `raw` is the passport JSON text exactly as the server issued it (see portalApi.issuePassport). */
 export const passportUrl = (origin: string, passportId: string, raw: string) => `${origin}/passport/${passportId}#${b64urlEncode(raw)}`
 /** Base URL a phone can reach: the server's PUBLIC_BASE_URL when set, else the page's own origin. */
 export const publicBase = (configured: string | null | undefined, origin: string) => (configured?.trim() || origin).replace(/\/+$/, '')
