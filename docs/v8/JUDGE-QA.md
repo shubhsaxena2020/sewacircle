@@ -185,6 +185,8 @@ On the stage path "Plan the crew" took 0.5 s live and the verdict screen 0.5 to 
 **Q: What happens if the process restarts mid-drive?**
 Profiles, applications, agent history, passports and trust holds are in memory and disappear (`docs/v8/ARCHITECTURE.md`, "Data and state"). The ledger journal and the model cache survive. This is acceptable for a demo and not for a deployment; a database is the first thing a pilot would need.
 
+See also section W (hard questions) for the spoken versions of the hardest judge questions.
+
 ## J. Offline and low connectivity
 
 **Q: Does it work with poor internet in a village?**
@@ -257,3 +259,72 @@ Yes, you can, and the code says so in its first lines: "THIS IS A DEMO ROLE SWIT
 
 **Q: The passport signature, is it secure?**
 It is tamper-evident to the issuing server only. HMAC-SHA256 with a default demo key that "must never be used in production" (`backend/app/portal/passport.py:1-8,20`). Asymmetric signing is the stated next step and is not built.
+
+---
+
+## W. Hard questions (added 6 Dec)
+
+The 25 questions a sceptical judge is most likely to ask against the six criteria (working prototype, technical depth, innovation, impact, scalability, responsible AI), including the ones other finalists kept getting this week. Speaker split is unchanged: **Shubh** takes scam, match, AI-wrong, cost, scale, offline and technical; **Sugandhi** takes design, limits, competitors, data, bias, government and Hindi. Where a question is already answered well above, this table points at the section and nothing is repeated. The new spoken answers are below the table: short, plain words, every fact tied to a file, and "not measured" where we have no number. All data is synthetic.
+
+| # | Question | Status | Speaker | Where |
+|---|---|---|---|---|
+| 1 | Any LLM does this. Why use you over ChatGPT or Gemini? | New | Shubh | W1 |
+| 2 | Your website looks AI-generated. | New | Sugandhi | W2 |
+| 3 | Is this just a prototype with no real users? | Thin (D, E list it, no spoken line) | Sugandhi | W3 |
+| 4 | Why not just use MY Bharat, Internshala or Naukri? | Covered | Sugandhi | K, C ("How is this different...") |
+| 5 | What happens when the AI is wrong about a minor? | Thin (F, G in pieces) | Shubh | W4 |
+| 6 | Who pays for this? | Thin (O says "not decided") | Sugandhi | W5 |
+| 7 | How do you get NGOs onto it? | New | Sugandhi | W6 |
+| 8 | Your data is synthetic. Are your numbers meaningless? | Thin (header, A, E) | Sugandhi | W7 |
+| 9 | A perfect scam score? Why should we trust it? | Covered | Shubh | A |
+| 10 | What if the scam shield misses a scam or blocks an honest organiser? | Covered | Shubh | G, N |
+| 11 | Does the AI make up things on a resume? | Covered | Shubh | B (fabrication) |
+| 12 | What does the AI add over a careful organiser? | Covered | Shubh | C |
+| 13 | Is the AI deciding who gets chosen? | Covered | Shubh | C |
+| 14 | Will it work for a whole district or all of UP? | Covered | Shubh | I (another agent is adding measured scale numbers there) |
+| 15 | Does it work with poor internet? | Covered | Shubh | J |
+| 16 | Show me the AI on my own sentence. Is the demo canned? | Covered | Shubh | J |
+| 17 | Is guardian consent real? Does it meet DPDP? | Covered | Sugandhi | F, `docs/v8/DPDP-MAPPING.md` |
+| 18 | Who owns the data? Can it be deleted? | Covered | Sugandhi | F, L |
+| 19 | How secure is it? Can I pick the organiser role? | Covered | Shubh | P |
+| 20 | Is the Hindi good enough? | Covered | Sugandhi | P |
+| 21 | Is it fair to first-timers and under-served youth? | Covered | Sugandhi | M |
+| 22 | What if your AI provider changes, or the credits run out? | New | Shubh | W8 |
+| 23 | What is actually new here? | New | Shubh | W9 |
+| 24 | What impact have you measured? | Thin (C, E in pieces) | Sugandhi | W10 |
+| 25 | Did you build this before the event? | Thin (D table row only) | Shubh | W11 |
+
+Count: 14 already covered well (4 and 9 to 21), 5 new (1, 2, 7, 22, 23), 6 thin and now given a spoken answer (3, 5, 6, 8, 24, 25).
+
+**W1. Any LLM does this. Why would anyone use your product over ChatGPT or Gemini?** (Shubh)
+A chat assistant can read a Hindi brief; we use one for that too. What it cannot give an organiser is a decision they can check: our solver picks the crew, puts a standby on every critical role, and says NOT READY with the exact recruit request when the drive cannot run (`docs/v8/ARCHITECTURE.md`, `ADR.md` ADR-003). On 10 synthetic drives the planner is READY on 7 and nearest-skill matching on 1 (`docs/EVAL_RESULTS.md`), and a plain LLM prompt invented a fact in 32.0 percent and 37.4 percent of resume lines where our gate path had 0 of 157 and 0 of 80 (`backend/eval/portal/results/tailor-2026-12-05.md`). We did not test a chat assistant as a roster maker on our 10 drives: not measured.
+
+**W2. Your website looks AI-generated.** (Sugandhi)
+We built it with AI coding help, as this event expects, and the look comes from a written design system, not a default template: `DESIGN.md` sets the colours, the Hindi type at the same size as English, a reason next to every result, and a banner that says "synthetic data" on every screen. Judge the choices, not the polish: ask me why any screen does what it does. We have not run a user test on the interface: not measured.
+
+**W3. Is this just a prototype with no real users?** (Sugandhi)
+Yes. It is a prototype on synthetic data and no real young person or organiser has used it; we say that on every screen and in the one-pager (`docs/v8/ONE-PAGER.md`, "What is honestly not done"; section D and E above). What we can show is that the logic works against baselines on the same data, and a written list of what a pilot needs in order, with what is decided and what is not (`docs/v8/PATH-TO-PRODUCTION.md`).
+
+**W4. What happens when the AI is wrong about a minor?** (Shubh)
+The AI never acts alone on a minor. Under 18 the agent only queues one-tap suggestions and only with guardian consent on file; it never submits (`backend/app/portal/agent.py:229-232`). Without consent no model is called for that child, hazardous opportunities are hidden, and every match shows its reason so a wrong one can be spotted (`backend/app/portal/voice.py:11,446`; `backend/app/portal/guardian.py:162`; section F). The limit we say out loud: the consent is a ticked box, not a verified parent (`docs/v8/DPDP-MAPPING.md`).
+
+**W5. Who pays for this?** (Sugandhi)
+Not decided, and we will not pretend otherwise: there is no pricing and no letter of intent from anyone (section O). What we know is the running cost: about Rs 13.9 of model use for one full demo journey, median of 3 live runs at list price (`docs/v8/COST.md`), and repeated inputs come from a cache. The realistic route is a pilot funded by one district youth office or NGO, or an open tool a department hosts; we have not tested either (`docs/v8/PATH-TO-PRODUCTION.md`, steps 7 and 9).
+
+**W6. How do you get NGOs onto it?** (Sugandhi)
+We have not. No NGO or government office has used it or signed anything, and we have no relationship with MY Bharat (`docs/MYBHARAT-COMPARISON.md`; section O). The plan is one pilot partner who brings their own postings, not scraping others (`docs/v8/PATH-TO-PRODUCTION.md`, step 9), and the pitch to them is the thing they do by phone and spreadsheet today: can this drive run, and who do we still need to recruit.
+
+**W7. Your data is synthetic, so are your numbers meaningless?** (Sugandhi)
+They do not tell you what happens in the field, and we never claim that. They do tell you whether the logic beats simple alternatives on the same inputs: on the same 10 drives the planner was READY on 7 against 1 for nearest-skill, with a 95 percent range of 0.4 to 0.9 on n = 10, and the match rubric shares assumptions with the engine (`docs/EVAL_RESULTS.md`; section B caveats). Real-user outcomes, real-world scam recall and field impact are not measured (section E).
+
+**W8. What if your AI provider changes or the credits run out?** (Shubh)
+The model is a setting, not a dependency. Any provider that speaks the OpenAI chat format works with no code change (`docs/v8/FIRST-LIVE-CALL.md`, `backend/app/llm/client.py`), saved answers are replayed from a cache, and every AI step has a rules fallback that the page labels (`docs/v8/PATH-TO-PRODUCTION.md` section 2; section H). The organisers' 1 Dec email confirms OpenAI credits; all our model numbers are from Claude, and a run with the OpenAI model is not measured (section E). A local 7B model read our 30 briefs at recall 0.932, Hindi 0.87 (`docs/LOCAL_MODEL_RESULTS.md`).
+
+**W9. What is actually new here?** (Shubh)
+Not a new model. The new part is the crew-level decision: coverage, a standby for every critical role, safety roles accepted only on host-checked skills, and an honest NOT READY with a recruit request (`docs/MYBHARAT-COMPARISON.md`, "What this means for the pitch" item 4). Around it, a truth gate that holds any resume line it cannot trace to the person's own facts, and a record that counts only after a host confirms it. The risk we state ourselves: simple skill matching may arrive on MY Bharat anyway.
+
+**W10. What impact have you measured?** (Sugandhi)
+None in the field, and we will not estimate one. On synthetic drives, when volunteers drop out the plan stays ready 0.760 of the time against 0.153 for nearest-skill (95 percent range for the difference 0.323 to 0.867), and it picks fewer heavily used volunteers than a careful organiser (`docs/EVAL_RESULTS.md`). Time saved for a real organiser, and whether volunteering helps anyone get hired, are not measured (sections C and E).
+
+**W11. Did you build this before the event?** (Shubh)
+Yes, a prototype, and the repo says so. Our own decision record says the organisers did not state whether prepared code is allowed, and we will follow whatever they say on the day (`ADR.md` ADR-001; section D). What is left for the build day is the organiser model, fixes on the stage path and the submission, not new modules (`docs/HACKDAY.md`, "Who owns what").
