@@ -202,7 +202,7 @@ let flagMsgs = []
 await step('1g evidence: draft contribution cards', async () => {
   const nav = page.getByRole('navigation', { name: 'Organiser console' })
   await nav.getByRole('button', { name: /Evidence/ }).click(); await wait(600)
-  await page.getByLabel('Host notes').fill('The team finished the water and hygiene setup by about a quarter before noon. One paper attendance entry needs review: 8 hours claimed, 5 recorded.')
+  await page.getByLabel('Host notes').fill('The team completed its water and hygiene setup. Heena P., Mohit Z. and Divya H. each worked 5 hours. Kabir Z. claimed 8 hours; the paper sheet shows 5.')
   for (const f of await page.locator('.attendance-row input[type="number"]').all()) await f.fill('5')
   const s = performance.now()
   await page.getByRole('button', { name: 'Draft contribution cards' }).click(); await page.locator('.contribution-card').first().waitFor({ timeout: TAI })
