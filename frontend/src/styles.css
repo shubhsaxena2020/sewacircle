@@ -222,3 +222,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 /* Devanagari matras need vertical room: small UI text no tighter than 1.5, section headings 1.35 (the big story headings keep their own 1.08) */
 html[lang=hi] :is(.notice,.notice-right,.logo small,small,b,p.k,.seat-label,.role-switch span){line-height:1.5}
 html[lang=hi] :is(h2,h3):not(.ch h2){line-height:1.35}
+/* Projector mode only (header toggle): legible small text from the back of a hall, and the Hindi hero in at most 3 lines at 1024 wide */
+.projector .logo small{font-size:12px;letter-spacing:.12em}
+.projector .notice{font-size:14px}
+.projector .ch h1:lang(hi){font-size:clamp(52px,7.6vw,150px)}

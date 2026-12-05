@@ -3,7 +3,7 @@
 // at 1366x768 and 1024x768, in English and in Hindi (the site's language toggle). For each screen it screenshots, detects horizontal overflow,
 // clipped text, Devanagari line-height trouble, and runs axe color-contrast (WCAG AA). Asserts: no horizontal overflow, no AA contrast violation.
 // Run from frontend/:  node scripts/e2e-projector.mjs
-// Env: SEWA_PYTHON, E2E_STATE, SCREENSHOT_DIR (default ../docs/screens/projector), API_PORT (8203), WEB_PORT (5403), ONLY (e.g. "1024x768-hi"), AUDIT_ONLY=1
+// Env: SEWA_PYTHON, E2E_STATE, SCREENSHOT_DIR (default ../docs/screens/projector), API_PORT (8203), WEB_PORT (5403), ONLY (e.g. "1024x768-hi"), AUDIT_ONLY=1, PROJECTOR=1 (turn the header's projector mode on for every screen)
 // (report findings but do not fail). If BASE_URL is set, that already-running stack is used and no servers are started.
 import { chromium } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
@@ -114,7 +114,7 @@ try {
     if (process.env.ONLY && !combo.includes(process.env.ONLY)) continue
     const context = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 })
     const page = await context.newPage()
-    await page.addInitScript(id => { localStorage.setItem('sewa-role', 'organiser'); if (!localStorage.getItem('sewa-youth-id')) localStorage.setItem('sewa-youth-id', id) }, ADULT)
+    await page.addInitScript(([id, PROJ]) => { localStorage.setItem('sewa-role', 'organiser'); if (PROJ) localStorage.setItem('sewa-projector', 'true'); if (!localStorage.getItem('sewa-youth-id')) localStorage.setItem('sewa-youth-id', id) }, [ADULT, Boolean(process.env.PROJECTOR)])
     page.on('pageerror', e => problems.push(`${combo} pageerror: ${e.message}`))
     const go = async p => { await page.goto(`${base}${p}`, { waitUntil: 'load' }); await page.waitForSelector('main h1, main h2') }
     // language through the site's own toggle
