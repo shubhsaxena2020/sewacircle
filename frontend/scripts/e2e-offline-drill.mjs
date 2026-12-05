@@ -255,8 +255,10 @@ try {
       }, { ai: true })
       const scoreAnswer = async answer => {
         await page.getByTestId('mi-answer').first().fill(answer)
+        const resp = page.waitForResponse(r => r.url().endsWith('/api/portal/interview/score') && r.request().method() === 'POST', { timeout: T })
         await page.getByTestId('mi-score').first().click()
-        await page.getByTestId('mi-result').first().waitFor({ timeout: T })
+        await resp
+        await page.getByTestId('mi-score-value').first().waitFor({ timeout: T })
         const c = await page.getByTestId('mi-comment').count()
         return `score=${await page.getByTestId('mi-score-value').first().innerText()}; model comment shown=${c > 0}${c > 0 ? ': ' + await text(page.getByTestId('mi-comment')) : ' (rules score only)'}`
       }
