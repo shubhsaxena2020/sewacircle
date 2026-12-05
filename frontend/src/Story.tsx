@@ -7,6 +7,7 @@ import type { EvalReport, ExtractionResult, LedgerVerification, RosterResult, Ta
 import type { Seat, SceneData } from './RingScene'
 
 import SceneBoundary from './SceneBoundary'
+import { errorText } from './netError'
 const RingScene = lazy(() => import('./RingScene'))
 
 const CHAPTERS = ['intro', 'interest', 'brief', 'crew', 'bench', 'verdict', 'gap', 'dropout', 'evidence', 'numbers', 'districts', 'try'] as const
@@ -18,7 +19,7 @@ const T = {
     kicker: 'Willing volunteers are here', h1: 'Can this\ndrive run?', sub: 'SevaSetu answers READY or NOT READY for a volunteer drive, and names exactly who is still needed.', start: 'Plan a crew',
     interestK: '02 · Interest', interestH: 'Many said yes.', interestP: 'National platforms bring interest at scale: 2.22+ crore youth are registered on MY Bharat (PIB backgrounder, 05 July 2026). An organiser still has to turn a list of willing people into a crew that actually shows up.', optedIn: 'people opted in to this drive',
     briefK: '03 · The brief', briefH: 'A brief becomes roles.', briefP: 'The organiser writes the drive in Hindi, English or Hinglish. AI proposes roles and shows the phrase each came from. Tap a phrase.', aiProposed: 'AI proposed · you confirm', confidence: 'confidence',
-    crewK: '04 · The crew', crewH: 'Fill the ring.', crewP: 'Only people who opted in. A solver weighs skills, availability, travel, guardian consent for 16–17 year olds, and fairness — so the same few are not picked every time.', plan: 'Plan the crew', planning: 'Planning…', planned: 'Planned live from the API',
+    crewK: '04 · The crew', crewH: 'Fill the ring.', crewP: 'Only people who opted in. A solver weighs skills, availability, travel, guardian consent for 16–17 year olds, and fairness — so the same few are not picked every time.', plan: 'Plan the crew', planning: 'Planning…', planned: 'Planned live from the API', unreachable: "Can't reach the SevaSetu server right now. Nothing was changed; check the connection and try again.",
     benchK: '05 · The bench', benchH: 'Every seat needs\na second plan.', benchP: 'A standby with the right skills is ready for the essential roles. Safety roles accept host-checked skills only.', standby: 'Standby', covers: 'can cover',
     verdictK: '06 · The verdict', ready: 'READY', notReady: 'NOT READY', verdictP: 'Every essential role is filled and has cover.', verdictNo: 'Some roles have no cover yet.', share: 'Copy public summary link', copied: 'Link copied',
     gapK: '07 · Honest gaps', gapH: 'Not every drive\ncan run.', gapP: 'The solver will not pretend: it says what is missing and writes the recruit request.', copyReq: 'Copy recruit request',
@@ -33,7 +34,7 @@ const T = {
     kicker: 'इच्छुक स्वयंसेवक मौजूद हैं', h1: 'क्या यह अभियान\nचल सकता है?', sub: 'सेवासेतु बताता है — अभियान तैयार है या नहीं, और अभी ठीक किसकी ज़रूरत है।', start: 'टीम बनाएँ',
     interestK: '02 · रुचि', interestH: 'बहुतों ने हाँ कहा।', interestP: 'राष्ट्रीय मंच बड़े स्तर पर रुचि लाते हैं: MY Bharat पर 2.22+ करोड़ युवा पंजीकृत हैं (PIB, 05 जुलाई 2026)। फिर भी आयोजक को इच्छुक लोगों की सूची से ऐसी टीम बनानी होती है जो सच में पहुँचे।', optedIn: 'लोगों ने इस अभियान में रुचि दिखाई',
     briefK: '03 · विवरण', briefH: 'विवरण से भूमिकाएँ।', briefP: 'आयोजक हिन्दी, अंग्रेज़ी या हिंग्लिश में अभियान लिखता है। AI भूमिकाएँ सुझाता है और बताता है कि हर भूमिका किस वाक्यांश से आई। किसी वाक्यांश पर टैप करें।', aiProposed: 'AI ने सुझाया · आप पुष्टि करें', confidence: 'विश्वास',
-    crewK: '04 · टीम', crewH: 'घेरा भरें।', crewP: 'केवल वही लोग जिन्होंने रुचि दिखाई। सॉल्वर कौशल, उपलब्धता, दूरी, 16–17 वर्ष वालों के लिए अभिभावक अनुमति और निष्पक्षता देखता है।', plan: 'टीम बनाएँ', planning: 'योजना बन रही है…', planned: 'API से अभी बनी योजना',
+    crewK: '04 · टीम', crewH: 'घेरा भरें।', crewP: 'केवल वही लोग जिन्होंने रुचि दिखाई। सॉल्वर कौशल, उपलब्धता, दूरी, 16–17 वर्ष वालों के लिए अभिभावक अनुमति और निष्पक्षता देखता है।', plan: 'टीम बनाएँ', planning: 'योजना बन रही है…', planned: 'API से अभी बनी योजना', unreachable: 'अभी सेवासेतु सर्वर से संपर्क नहीं हो पा रहा। कुछ नहीं बदला; कनेक्शन जाँचें और फिर कोशिश करें।',
     benchK: '05 · विकल्प', benchH: 'हर सीट का\nदूसरा विकल्प।', benchP: 'ज़रूरी भूमिकाओं के लिए सही कौशल वाला विकल्प तैयार है। सुरक्षा भूमिकाओं में केवल होस्ट द्वारा जाँचे गए कौशल मान्य हैं।', standby: 'विकल्प', covers: 'संभाल सकते हैं',
     verdictK: '06 · फैसला', ready: 'तैयार', notReady: 'तैयार नहीं', verdictP: 'हर ज़रूरी भूमिका भरी है और उसका विकल्प भी है।', verdictNo: 'कुछ भूमिकाओं का अभी विकल्प नहीं है।', share: 'सार्वजनिक सारांश लिंक कॉपी करें', copied: 'लिंक कॉपी हो गया',
     gapK: '07 · ईमानदार कमी', gapH: 'हर अभियान\nनहीं चल सकता।', gapP: 'सॉल्वर दिखावा नहीं करता: वह बताता है क्या कम है और भर्ती अनुरोध लिखता है।', copyReq: 'भर्ती अनुरोध कॉपी करें',
@@ -125,7 +126,7 @@ export default function Story({ lang }: { lang: Lang }) {
   const root = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    api.tasksLang(lang).then(rows => { setTask(rows.find(x => x.id === 'task-01') ?? rows[0] ?? null); setGapTask(rows.find(x => x.id === 'task-05') ?? null) }).catch(e => setError(e.message))
+    api.tasksLang(lang).then(rows => { setTask(rows.find(x => x.id === 'task-01') ?? rows[0] ?? null); setGapTask(rows.find(x => x.id === 'task-05') ?? null) }).catch(e => setError(errorText(e, t.unreachable)))
     api.volunteers().then(setVols).catch(() => undefined)
     api.evalReport().then(setEvalReport).catch(() => undefined)
   }, [lang])
@@ -157,13 +158,13 @@ export default function Story({ lang }: { lang: Lang }) {
   const plan = async () => {
     if (!task || busy) return
     setBusy('plan'); setError('')
-    try { const r = await api.roster(task, defaultOptions, lang); setRoster(r.cp_sat); setDropRoster(null); setDropped(null) } catch (e) { setError((e as Error).message) } finally { setBusy('') }
+    try { const r = await api.roster(task, defaultOptions, lang); setRoster(r.cp_sat); setDropRoster(null); setDropped(null) } catch (e) { setError(errorText(e, t.unreachable)) } finally { setBusy('') }
   }
   // scrolling past the crew chapter without clicking still shows a live plan
   // eslint-disable-next-line react-hooks/exhaustive-deps, react/set-state-in-effect -- one-shot API call when the reader scrolls past the crew chapter without clicking
   useEffect(() => { if (['bench', 'verdict'].includes(chapter) && !roster && task && !busy) void plan() }, [chapter, roster, task])
   useEffect(() => {
-    if (chapter === 'gap' && gapTask && !gapRoster) api.roster(gapTask, defaultOptions, lang).then(r => setGapRoster(r.cp_sat)).catch(e => setError(e.message))
+    if (chapter === 'gap' && gapTask && !gapRoster) api.roster(gapTask, defaultOptions, lang).then(r => setGapRoster(r.cp_sat)).catch(e => setError(errorText(e, t.unreachable)))
     if (chapter === 'districts' && !drives.length) api.driveStatus().then(s => setDrives(((s.tasks as Array<{ ready: boolean | null }>) ?? []).map(x => ({ ready: x.ready })))).catch(() => undefined)
   }, [chapter, gapTask, gapRoster, drives.length, lang])
 
@@ -177,10 +178,10 @@ export default function Story({ lang }: { lang: Lang }) {
       const r = await api.dropout(task, base, target.volunteer_id, defaultOptions)
       setDropped({ id: target.volunteer_id, name: target.volunteer_name, healed: r.healed_with_standby })
       setDropRoster(r.roster_after)
-    } catch (e) { setError((e as Error).message) } finally { setBusy('') }
+    } catch (e) { setError(errorText(e, t.unreachable)) } finally { setBusy('') }
   }
   const copy = async (text: string) => { try { await navigator.clipboard.writeText(text); setToast(t.copied) } catch { setToast(text) } setTimeout(() => setToast(''), 2400) }
-  const share = async () => { if (!task) return; try { const r = await api.share(task.id); await copy(`${location.origin}/drive/${r.share_key}`) } catch (e) { setError((e as Error).message) } }
+  const share = async () => { if (!task) return; try { const r = await api.share(task.id); await copy(`${location.origin}/drive/${r.share_key}`) } catch (e) { setError(errorText(e, t.unreachable)) } }
 
   const shownRoster = chapter === 'dropout' && dropRoster ? dropRoster : roster
   const seats = useMemo(() => chapter === 'gap' ? seatsFor(gapTask, gapRoster) : seatsFor(task, shownRoster, chapter === 'dropout' ? undefined : undefined), [chapter, task, gapTask, gapRoster, shownRoster])
@@ -298,7 +299,7 @@ export default function Story({ lang }: { lang: Lang }) {
       <h2><Split text={t.evidenceH} /></h2>
       <p className="body">{t.evidenceP}</p>
       <div className="card-demo"><span className="flag">8 h claimed · 5 h recorded</span><span>Draft · AI</span></div>
-      <button className="btn ghost" onClick={() => api.verify().then(setLedger).catch(e => setError(e.message))}>{t.verify}</button>
+      <button className="btn ghost" onClick={() => api.verify().then(setLedger).catch(e => setError(errorText(e, t.unreachable)))}>{t.verify}</button>
       {ledger && <p className="meta" role="status">{ledger.entries === 0 ? t.empty : ledger.ok ? `${t.verified} · ${ledger.entries}` : `${t.broken} ${ledger.first_bad_index}`}</p>}
     </section>
 
