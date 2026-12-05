@@ -4,6 +4,7 @@ import { Context, useUi, type UiContext } from './ui-context'
 import { api, MOCK, setDemoRole } from './api'
 import { ROLE_DENIED_EVENT, type RoleDenied } from './roleDenied'
 import { tr, type Key, type Lang } from './i18n'
+import { ShareVerdict } from './verdictView'
 import './pathway.css'
 
 const Story = lazy(() => import('./Story'))
@@ -75,11 +76,12 @@ function Frame() {
 }
 
 function SharePage() {
+  const { t } = useUi()
   const [summary, setSummary] = useState<Record<string, unknown> | null>(null)
   const [error, setError] = useState('')
   useEffect(() => { api.drive(location.pathname.split('/').pop() ?? '').then(setSummary).catch(e => setError(e.message)) }, [])
   const roles = Array.isArray(summary?.roles) ? summary.roles as Array<{ role?: string; count?: number; required_skills?: string[]; safety_critical?: boolean }> : []
-  return <div className="page-shell share-page"><section className="page-intro"><span className="kicker">Public drive summary · synthetic</span><h1>{summary ? String(summary.title) : 'One drive, one snapshot.'}</h1>{error ? <p role="alert">{error}</p> : summary ? <><p>{String(summary.district)} · {String(summary.block)}</p><div className={`share-verdict ${summary.ready ? 'ready' : 'not-ready'}`}>{summary.ready ? 'READY' : summary.ready === false ? 'NOT READY' : 'Not computed'}<span>{summary.stale ? 'Stale plan · recompute before sharing' : 'Snapshot is current'}</span></div><p>{String(summary.notice ?? 'This summary contains no volunteer identities.')}</p><h2>Roles in this drive</h2><ul className="share-roles">{roles.map((r,i)=><li key={`${r.role}-${i}`}><strong>{r.count ?? '—'} × {r.role}</strong><small>{r.required_skills?.join(', ')}{r.safety_critical ? ' · host-checked skill required' : ''}</small></li>)}</ul><p className="small-caveat">Last computed: {String(summary.computed_at ?? 'Not computed')} · Synthetic data · Not affiliated with MY Bharat or any government body.</p></> : <p>Loading share…</p>}</section></div>
+  return <div className="page-shell share-page"><section className="page-intro"><span className="kicker">Public drive summary · synthetic</span><h1>{summary ? String(summary.title) : 'One drive, one snapshot.'}</h1>{error ? <p role="alert">{error}</p> : summary ? <><p>{String(summary.district)} · {String(summary.block)}</p><ShareVerdict summary={summary} t={t} /><p>{String(summary.notice ?? 'This summary contains no volunteer identities.')}</p><h2>Roles in this drive</h2><ul className="share-roles">{roles.map((r,i)=><li key={`${r.role}-${i}`}><strong>{r.count ?? '—'} × {r.role}</strong><small>{r.required_skills?.join(', ')}{r.safety_critical ? ' · host-checked skill required' : ''}</small></li>)}</ul><p className="small-caveat">Last computed: {String(summary.computed_at ?? 'Not computed')} · Synthetic data · Not affiliated with MY Bharat or any government body.</p></> : <p>Loading share…</p>}</section></div>
 }
 
 export default function App() { return <BrowserRouter><Frame /></BrowserRouter> }

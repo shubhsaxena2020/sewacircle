@@ -115,6 +115,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .verdict{margin:0;font-size:clamp(70px,11vw,180px);font-weight:250;letter-spacing:-.05em;line-height:.9;color:var(--text)}
 .verdict.ok{color:var(--accent-2);text-shadow:0 0 60px rgba(255,190,90,.35)}
 .verdict.no{color:var(--danger)}
+.verdict.undecided{font-size:clamp(34px,5vw,84px);line-height:1.05}
 .verdict.small{font-size:clamp(40px,5vw,72px);margin-top:24px}
 .recruit{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px;max-width:46ch}
 .recruit li{padding:14px 16px;border:1px solid var(--hairline);border-left:3px solid var(--danger);background:rgba(21,17,16,.85);display:grid;gap:4px}
