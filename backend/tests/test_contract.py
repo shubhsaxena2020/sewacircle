@@ -68,6 +68,21 @@ def test_llm_error_maps_to_502_with_manual_hint(monkeypatch):
     assert r.status_code == 502 and r.json()["code"] == "llm_unavailable"
 
 
+@pytest.mark.parametrize("message,code", [
+    ("model endpoint unreachable (http://127.0.0.1:9): [WinError 10061] refused", "model_unreachable"),
+    ("replay mode: cache miss for extract", "replay_cache_miss"),
+    ("empty content (reasoning model out of tokens?)", "llm_unavailable"),
+])
+def test_llm_error_code_mapping(monkeypatch, message, code):
+    def boom(*a, **k):
+        raise LLMError(message)
+    monkeypatch.setattr(main.llm_extract, "extract_roles", boom)
+    r = client.post("/api/extract-roles", json={"brief_text": "x"})
+    body = r.json()
+    assert r.status_code == 502 and body["code"] == code
+    assert body["technical"] == message and body["detail"] == f"AI unavailable: {message}"
+
+
 def test_cors_is_an_allowlist_not_wildcard():
     assert "*" not in main._origins
 

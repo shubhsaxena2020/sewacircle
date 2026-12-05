@@ -38,6 +38,7 @@ import type {
 } from "./types";
 import { RecruitRequests, VerdictPanel } from "./Verdict";
 import { modelLabel } from "./modelLabel";
+import { aiOfflineView, isAiOffline } from "./aiError";
 
 const EvaluationChart = lazy(() => import("./EvaluationChart"));
 
@@ -106,7 +107,9 @@ function useConsoleModel() {
   const [all, setAll] = useState<RosterBoth | null>(null);
   const [roster, setRoster] = useState<RosterResult | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [errState, setErrState] = useState({ text: "", technical: "" });
+  const error = errState.text;
+  const setError = (text: string, technical = "") => setErrState({ text, technical });
   const [notes, setNotes] = useState("");
   const [hours, setHours] = useState<Record<string, number>>({});
   const [cards, setCards] = useState<ContributionCard[]>([]);
@@ -230,7 +233,10 @@ function useConsoleModel() {
       );
       setStep("roles");
     } catch (e) {
-      setError(errorText(e));
+      if (isAiOffline(e)) {
+        const v = aiOfflineView(e, lang);   // a friendly line; the raw text goes in a closed "Technical details"
+        setError(v.text, v.technical);
+      } else setError(errorText(e));
       setRoles(site?.roles ?? []);
       setStep("roles");
     } finally {
@@ -419,6 +425,7 @@ function useConsoleModel() {
     roster,
     busy,
     error,
+    errorTechnical: errState.technical,
     setError,
     notes,
     setNotes,
@@ -492,6 +499,7 @@ export default function Console() {
     goEvidence,
     task,
     error,
+    errorTechnical,
     setError,
     canGo,
     build,
@@ -570,6 +578,12 @@ export default function Console() {
               <div className="error-box" role="alert">
                 <strong>{t("error")}</strong>
                 <p>{error}</p>
+                {errorTechnical && (
+                  <details data-testid="error-technical">
+                    <summary>{t("techDetails")}</summary>
+                    <p className="mono">{errorTechnical}</p>
+                  </details>
+                )}
                 <button className="small-icon" onClick={() => setError("")}>
                   {t("close")}
                 </button>
@@ -920,6 +934,9 @@ function EvidenceStep() {
               ))}
             </div>
           </div>
+        )}
+        {!busy && cards.some((c) => c.task_id === task?.id) && cards.filter((c) => c.task_id === task?.id).every((c) => c.drafted_by === "human") && (
+          <p className="small-caveat" data-testid="draft-offline-note" role="status">{t("aiOfflineRules")}</p>
         )}
         <div className="cards-grid">
           {cards

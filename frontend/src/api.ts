@@ -21,7 +21,7 @@ export type ApplicantsResult = { task_id: string; type?: string; task_title: str
 export const MOCK = ['true', '1'].includes(import.meta.env.VITE_MOCK ?? '') || new URLSearchParams(location.search).has('mock')
 let demoRole = localStorage.getItem('sewa-role') || 'organiser'
 export function setDemoRole(role: string) { demoRole = role }
-export class ApiError extends Error { status: number; code?: string; constructor(status: number, message: string, code?: string) { super(message); this.status = status; this.code = code } }
+export class ApiError extends Error { status: number; code?: string; technical?: string; constructor(status: number, message: string, code?: string, technical?: string) { super(message); this.status = status; this.code = code; this.technical = technical } }
 // The last profile sent to /youth/recommend: the Apply button posts the same profile so the match snapshot is the one the youth saw.
 let lastProfile: YouthProfile | null = null
 export const getLastProfile = () => lastProfile
@@ -30,10 +30,12 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
   if (MOCK) return mockHandler(method, path, body) as Promise<T>
   const response = await fetch('/api' + path, { method, headers: { 'X-Demo-Role': demoRole, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) }, body: body === undefined ? undefined : JSON.stringify(body) })
   if (!response.ok) {
-    let detail: unknown = response.statusText; try { detail = (await response.json()).detail ?? detail } catch { /* API may return plain text */ }
+    let detail: unknown = response.statusText; let top: { code?: string; technical?: string } = {}
+    try { const body = await response.json(); detail = body.detail ?? detail; top = body ?? {} } catch { /* API may return plain text */ }
     // The over-commit guard answers 409 with {code, message}; show the message, keep the code.
     const obj = detail !== null && typeof detail === 'object' && !Array.isArray(detail) ? detail as { code?: string; message?: string } : null
-    throw new ApiError(response.status, obj?.message ?? String(detail), obj?.code)
+    // The AI routes answer 502 with a top-level {code, technical} (model_unreachable, replay_cache_miss, llm_unavailable).
+    throw new ApiError(response.status, obj?.message ?? String(detail), obj?.code ?? top.code, top.technical)
   }
   return response.json() as Promise<T>
 }

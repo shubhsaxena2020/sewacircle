@@ -21,6 +21,7 @@ and the personal-data reads require X-Operator-Token, and X-Demo-Role can never 
 from __future__ import annotations
 
 import json
+import logging
 import os
 import tempfile
 import threading
@@ -60,9 +61,20 @@ _origins = [o.strip() for o in os.environ.get("SEWA_CORS", "http://localhost:517
 app.add_middleware(CORSMiddleware, allow_origins=_origins, allow_methods=["*"], allow_headers=["*"])
 
 
+def llm_error_code(message: str) -> str:
+    """A small stable code for the page (LLMError has no code field and client.py is not edited): the page shows a friendly line per code and keeps ``technical`` in a closed details."""
+    if message.startswith("model endpoint unreachable"):
+        return "model_unreachable"
+    if message.startswith("replay mode: cache miss"):
+        return "replay_cache_miss"
+    return "llm_unavailable"
+
+
 @app.exception_handler(LLMError)
-async def _llm_error(_: Request, exc: LLMError) -> JSONResponse:
-    return JSONResponse(status_code=502, content={"detail": f"AI unavailable: {exc}", "code": "llm_unavailable", "hint": "enter the roles manually"})
+async def _llm_error(request: Request, exc: LLMError) -> JSONResponse:
+    code = llm_error_code(str(exc))
+    logging.getLogger("uvicorn.error").warning("AI call failed on %s (%s): %s", request.url.path, code, exc)
+    return JSONResponse(status_code=502, content={"detail": f"AI unavailable: {exc}", "code": code, "hint": "enter the roles manually", "technical": str(exc)})
 
 
 def _guard(fn: Callable[[], Any]) -> Any:
