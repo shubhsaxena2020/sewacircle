@@ -5,7 +5,8 @@ import type {
 import recordedEval from './eval-report.recorded.json'
 import { mockApplyHandler } from './mockApply'
 import { strengthScore } from './trustLogic'
-import { mockScamHeld, mockScamRelease, mockScamRows } from './mockPortal'
+import { mockPathwayEntries, mockScamHeld, mockScamRelease, mockScamRows } from './mockPortal'
+import { buildMockImpact } from './impactLogic'
 import { resetMockTeams } from './mockTeams'
 
 const roles = [
@@ -82,6 +83,7 @@ const mkCard = (id: string, vid: string, role: string, claimed: number, recorded
   evidence_refs: ['host_note', `attendance_row_${vid}`], status, flags, drafted_by: 'ai', confirmed_by: null, created_at: new Date().toISOString(), synthetic: true,
 })
 let cards: ContributionCard[] = []
+let mockPlannedAt = ''   // set when the mock planner ran, so the impact report may show the plan verdict
 let ledger: LedgerEntry[] = []
 const hash = (s: string) => Array.from(s).reduce((h, c) => ((h << 5) - h + c.charCodeAt(0)) | 0, 7).toString(16).padStart(8, '0') + 'a41f9c2e'
 function log(action: string, c: ContributionCard, actor: string) {
@@ -137,7 +139,7 @@ export async function mockHandler(method: string, path: string, body: unknown): 
   if (path.startsWith('/tasks')) return [mockTask]
   if (path.startsWith('/capabilities')) {
     const role = new URLSearchParams(path.split('?')[1] ?? '').get('role') ?? 'organiser'
-    const actions = role === 'organiser' ? ['extract_roles', 'plan_roster', 'dropout', 'request_revision', 'read_cards', 'read_ledger', 'share_drive', 'read_applicants', 'decide_applicant', 'mark_attended', 'read_reports', 'release_drive', 'check_schemes', 'practise_interview', 'form_teams'] : role === 'host' ? ['draft_evidence', 'confirm_evidence', 'request_revision', 'read_cards', 'read_ledger', 'read_applicants', 'mark_attended', 'host_confirm_application'] : role === 'volunteer' ? ['view_own', 'practise_interview', 'export_own_data', 'erase_own_data'] : ['view_public']
+    const actions = role === 'organiser' ? ['extract_roles', 'plan_roster', 'dropout', 'request_revision', 'read_cards', 'read_ledger', 'share_drive', 'read_applicants', 'decide_applicant', 'mark_attended', 'read_reports', 'release_drive', 'check_schemes', 'practise_interview', 'form_teams', 'read_impact_report'] : role === 'host' ? ['draft_evidence', 'confirm_evidence', 'request_revision', 'read_cards', 'read_ledger', 'read_applicants', 'mark_attended', 'host_confirm_application'] : role === 'volunteer' ? ['view_own', 'practise_interview', 'export_own_data', 'erase_own_data'] : ['view_public']
     return { role, actions, screens: [], demo_only: true, note: 'Simulation, not authentication.' }
   }
   const applied = mockApplyHandler(method, path, b, mockTask)
@@ -148,6 +150,7 @@ export async function mockHandler(method: string, path: string, body: unknown): 
   if (method === 'GET' && path.startsWith('/drive/')) return { title: mockTask.title, district: mockTask.district, block: mockTask.block, roles: mockTask.roles.map(r => ({ role: r.role, count: r.count })), ready: mockCp.ready ?? null, computed_at: null, stale: false, synthetic: true, notice: 'Mock summary only.' }
   if (path === '/volunteers') return mockVolunteers
   if (path === '/extract-roles') return delay(mockExtraction, 900)
+  if (path === '/roster') mockPlannedAt = new Date().toISOString()
   if (path === '/roster') return delay<RosterBoth>({ cp_sat: { ...mockCp, ready: true }, nearest_skill: { ...mockBase, ready: false }, manual_greedy: { ...mockCp, method: 'manual_greedy', ready: true }, random_feasible: { ...mockBase, method: 'random_feasible', ready: false } }, 700)
   if (path === '/roster/why-not') {
     const v = mockVolunteers.find((x) => x.id === b.volunteer_id)
@@ -186,6 +189,13 @@ export async function mockHandler(method: string, path: string, body: unknown): 
     log(m[2], c, 'host')
     if (m[2] === 'request_revision') ledger[ledger.length - 1].reason = c.revision_reason ?? ''
     return delay({ ...c }, 200)
+  }
+  const imp = path.match(/^\/impact\/([\w-]+)(?:\?lang=(\w+))?$/)   // drive impact report (organiser only), rules over the mock cards
+  if (imp) {
+    if ((localStorage.getItem('sewa-role') || 'organiser') !== 'organiser') throw new Error('mock: 403 the demo role may not read_impact_report')
+    if (imp[1] !== mockTask.id) throw new Error('mock: 404 unknown drive')
+    return delay(buildMockImpact(mockTask, cards, mockVolunteers, mockPathwayEntries(mockTask.id), MOCK_SKILLS, imp[2] === 'hi' ? 'hi' : 'en',
+      mockPlannedAt ? { ready: mockCp.ready ?? false, computed_at: mockPlannedAt, stale: false } : undefined), 150)
   }
   if (path === '/ledger') return ledger
   if (path === '/ledger/verify') return { ok: true, entries: ledger.length, first_bad_index: null, note: 'Hash chain shows edits, not truth; truth comes from host confirmation.' }

@@ -17,6 +17,7 @@ import {
   UserRoundX,
 } from "lucide-react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { Link } from "react-router";
 import { ApiError, MOCK, api, defaultOptions } from "./api";
 import { useUi } from "./ui-context";
 import { formatNumber, formatPercent, formatSlot, type Key } from "./i18n";
@@ -615,6 +616,7 @@ function TaskStep() {
     setRoles,
     setStep,
   } = useConsoleView();
+  const ui = useUi();
   return (
     <section className="work-panel">
       <div className="panel-title">
@@ -645,6 +647,9 @@ function TaskStep() {
           </>
         )}
       </div>
+      {taskId && ui.actions?.includes("read_impact_report") && (
+        <Link className="button outline" to={`/impact/${taskId}`} data-testid="impact-link">{ui.t("impactLink")}</Link>
+      )}
       <label className="field">
         <span>{t("brief")}</span>
         <textarea

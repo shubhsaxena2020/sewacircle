@@ -1,0 +1,43 @@
+/* Drive impact report: a light "paper" sheet on screen that prints as exactly one A4 page. */
+.impact-page{padding:24px clamp(12px,3vw,40px) 48px}
+.impact-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 auto 18px;max-width:794px}
+.impact-actions .button{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border:1px solid var(--accent);border-radius:999px;background:transparent;color:var(--accent-2);text-decoration:none;cursor:pointer;font-size:14px}
+.impact-actions .button:disabled{opacity:.5;cursor:default}
+.impact-error{max-width:794px;margin:0 auto;padding:16px;border:1px solid var(--danger);color:var(--danger)}
+.impact-sheet{box-sizing:border-box;max-width:794px;margin:0 auto;padding:28px 32px;background:#fff;color:#1b1713;border:1px solid #d9d1c5;font-size:13px;line-height:1.4}
+.impact-sheet h1{margin:4px 0 2px;font-size:26px;font-weight:600;letter-spacing:-.01em;line-height:1.15}
+.impact-sheet h2{margin:12px 0 4px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#6b5a45}
+.impact-sheet p{margin:3px 0}
+.impact-kicker{font:400 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#8a5a00}
+.impact-meta{color:#4a3f33}
+.impact-lead{color:#4a3f33;font-size:12px}
+.impact-empty{padding:8px 10px;border:1px dashed #b9ad9c;color:#6b5a45}
+.impact-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0 4px}
+.impact-tile{padding:10px 12px;border:1px solid #d9d1c5;background:#faf6ee;display:flex;flex-direction:column;gap:2px}
+.impact-tile span{font-size:11px;color:#6b5a45}
+.impact-tile b{font-size:28px;font-weight:600;line-height:1.1}
+.impact-tile small{font-size:11px;color:#6b5a45}
+.impact-cols{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
+.impact-table{width:100%;border-collapse:collapse;font-size:12px}
+.impact-table th{text-align:left;font-weight:600;border-bottom:1px solid #1b1713;padding:3px 4px}
+.impact-table td{border-bottom:1px solid #e6dfd3;padding:3px 4px;vertical-align:top}
+.impact-table th:nth-child(n+2),.impact-table td:nth-child(n+2){text-align:right;white-space:nowrap}
+.impact-table small{color:#6b5a45}
+.impact-chips{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:2px 0;padding:0}
+.impact-chips li{padding:2px 8px;border:1px solid #c9bfae;border-radius:999px;font-size:11.5px;background:#faf6ee}
+.impact-notes{margin-top:6px;font-size:12px;color:#3d342a}
+.impact-notes ul{margin:2px 0;padding-left:18px}
+.impact-sheet footer{margin-top:12px;padding-top:8px;border-top:1px solid #1b1713;font-size:12px;font-weight:600}
+/* Hindi small text needs more leading than Latin: every line of the sheet is at least 1.5. */
+html[lang=hi] .impact-sheet,html[lang=hi] .impact-sheet *{line-height:1.5}
+@media (max-width:640px){.impact-cols{grid-template-columns:1fr}.impact-sheet{padding:18px 16px}}
+@media print{
+  @page{size:A4;margin:10mm}
+  html,body{background:#fff!important;color:#000}
+  .notice,.site-header,.site-footer,.skip,.backend-down,.impact-actions{display:none!important}
+  .page-shell,.impact-page{padding:0;min-height:0;background:#fff}
+  .impact-sheet{max-width:none;width:100%;padding:0;border:0;font-size:10pt;break-inside:avoid;page-break-inside:avoid}
+  .impact-sheet h1{font-size:19pt}
+  .impact-tile b{font-size:19pt}
+  .impact-cols{grid-template-columns:1.15fr 1fr}
+}

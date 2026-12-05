@@ -11,6 +11,7 @@ import type { WhatIfChips, WhatIfResult, WhatIfWay } from './whatifLogic'
 import { keepGoodChips, mergeVoiceChips, mockVoiceExtract, normalizeText } from './voiceLogic'
 import { mockSchemesCheck } from './mockSchemes'
 import { mockGuardianSummary } from './guardianLogic'
+import { pseudoLabel } from './impactLogic'
 
 const TODAY = SIM_BASE_DATE
 const day = (n: number) => { const [y, m, d] = TODAY.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10) }
@@ -548,3 +549,7 @@ async function route(method: string, path: string, q: URLSearchParams, b: Body, 
   if (path.startsWith('/portal/interview/') && method === 'POST') return delay(mockInterview(path.replace(/\/ai$/, ''), b, { opp: allOpps().find(o => o.id === b.opportunity_id), held: mockScamHeld().has(b.opportunity_id), profile: S.profiles[b.youth_id], entries: entries(b.youth_id) }), path.endsWith('/score/ai') ? 400 : 60)
   throw new ApiError(404, `mock portal: no handler for ${method} ${path}`)
 }
+
+/** Host-confirmed pathway records for one drive, labels only (read by the mock impact report in mock.ts). */
+export const mockPathwayEntries = (oppId: string) => Object.entries(S.records).flatMap(([yid, es]) => es.filter(e => e.opportunity_id === oppId)
+  .map(e => ({ label: S.profiles[yid]?.label || pseudoLabel('Youth', yid), district: S.profiles[yid]?.district ?? '', role: e.role ?? null, hours: e.hours, skills: e.skills })))

@@ -60,6 +60,7 @@ CAPABILITIES: dict[str, dict[str, tuple[str, ...]]] = {
         "actions": ("read_roster", "read_cards", "read_ledger", "read_eval", "read_drive_summary", "read_volunteers",
                     "draft_cards", "confirm_card", "correct_card", "reject_card", "request_revision",
                     "export_credential", "share_drive", "reset_demo", "post_opportunity", "confirm_record",
+                    "read_impact_report",
                     "read_applicants", "decide_applicant", "mark_attended",
                     "read_reports", "release_drive", "check_schemes", "practise_interview", "form_teams"),
     },
