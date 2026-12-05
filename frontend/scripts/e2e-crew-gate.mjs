@@ -89,6 +89,9 @@ try {
   // 2. organiser opens Applicants for that drive
   await page.goto(`${base}/applicants`, { waitUntil: 'load' }); await page.waitForSelector('main h1')
   await page.getByRole('combobox', { name: 'Drive or opportunity' }).selectOption(taskId)
+  // red-team 77 (c): every page says when new inputs cannot reach a model (this harness runs the backend in replay)
+  const mode = page.getByTestId('ai-mode'); await mode.waitFor({ timeout: 20000 })
+  expect(await mode.getAttribute('data-mode') === 'replay' && /saved answers only \(replay mode\)/.test(await mode.innerText()), 'notice bar says replay mode: ' + await mode.innerText())
   const minorCard = page.locator(`[data-applicant="${minorApp.id}"]`), medicCard = page.locator(`[data-applicant="${medicApp.id}"]`)
   await minorCard.waitFor({ timeout: 20000 }); await medicCard.waitFor({ timeout: 20000 })
   const mBlock = minorCard.locator('[data-testid="crew-block"][data-code="needs_guardian_consent"]')

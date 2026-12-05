@@ -28,6 +28,7 @@ function Frame() {
   const [role, setRole] = useState(() => localStorage.getItem('sewa-role') || 'organiser')
   const [actions, setActions] = useState<string[]>([])
   const [backendDown, setBackendDown] = useState(false)
+  const [llmMode, setLlmMode] = useState('')   // from /api/health; says on every page whether new inputs can reach the model
   const location = useLocation()
   useEffect(() => { localStorage.setItem('sewa-lang', lang); document.documentElement.lang = lang }, [lang])
   useEffect(() => { localStorage.setItem('sewa-projector', String(projector)); document.documentElement.classList.toggle('projector', projector) }, [projector])
@@ -38,14 +39,14 @@ function Frame() {
   useEffect(() => {
     if (MOCK) return
     let active = true
-    const check = () => api.health().then(() => { if (active) setBackendDown(false) }).catch(() => { if (active) setBackendDown(true) })
+    const check = () => api.health().then(h => { if (active) { setBackendDown(false); setLlmMode(h.llm_mode ?? '') } }).catch(() => { if (active) setBackendDown(true) })
     check(); const id = setInterval(check, 15000)
     return () => { active = false; clearInterval(id) }
   }, [])
   const ctx: UiContext = { lang, role, actions, t: key => tr(lang, key), toggleLang: () => setLang(v => v === 'en' ? 'hi' : 'en') }
   return <Context.Provider value={ctx}>
     <a className="skip" href="#main">{ctx.t('skip')}</a>
-    <div className="notice"><span className="notice-dot" />{ctx.t('synthetic')}{MOCK && <b className="mock-notice">MOCK · not live</b>}<span className="notice-right">{ctx.t('unaffiliated')}</span></div>
+    <div className="notice"><span className="notice-dot" />{ctx.t('synthetic')}{MOCK && <b className="mock-notice">MOCK · not live</b>}{!MOCK && llmMode && <span className={'ai-mode' + (llmMode === 'replay' ? ' mock-notice' : '')} data-testid="ai-mode" data-mode={llmMode}> · {ctx.t(llmMode === 'replay' ? 'aiModeReplay' : 'aiModeLive')}</span>}<span className="notice-right">{ctx.t('unaffiliated')}</span></div>
     {backendDown && <div className="backend-down" role="alert"><b>The SevaSetu backend is not running or not reachable</b>, so drives, crews and numbers cannot load. Start it in a second terminal (see <code>TEAM-HANDOFF.md</code> or run <code>start.ps1</code> / <code>start.sh</code>), or <a href={`${location.pathname}?mock=1`}>open the site with built-in demo data</a>.</div>}
     <header className="site-header">
       <Link to="/" className="logo"><span className="logo-mark">◉</span><span>Seva<span className="logo-accent">Setu</span><small>{ctx.t('logoTag')}</small></span></Link>
