@@ -1,6 +1,6 @@
-# SevaSetu spoken pitch, 3 minutes (about 145 words a minute, 439 words counted by script, about 3:01; rehearse with a timer, and if it runs over, cut slide 3 first)
+# SevaSetu spoken pitch, 3 minutes (about 145 words a minute, 422 words counted by script, about 2:55; rehearse with a timer, and if it runs over, cut slide 3 first)
 
-Team Strangers, AI Kaushal Hackathon 2026, UC16. Audience: industry leaders and senior government officials. Slides are in `SevaSetu-pitch.pptx` (core slides 1-10; optional 11-12 are not spoken here). Caveats are spoken where the numbers are said. Sources for every number: `SOURCES.md`. Live-demo beats are separate (`docs/v8/DEMO-SCRIPT.md`); if the demo runs inside this slot, drop slides 3 and 4 first.
+Team Strangers, AI Kaushal Hackathon 2026, UC16. Audience: industry leaders and senior government officials. Slides are in `SevaSetu-pitch.pptx` (core slides 1-10; optional 11-12 are not spoken here). Caveats are spoken where the numbers are said. Sources for every number: `SOURCES.md`. Live-demo beats are separate (`docs/v8/DEMO-SCRIPT.md`); if the demo runs inside this slot, drop slides 3, 4 and 9 first.
 
 Rules for the speaker: never claim deployed, pilot, users, or compliant. Say "synthetic" at least three times. Say "about five to nine seconds" for the AI tip.
 
@@ -30,8 +30,8 @@ Four guards. A truth gate: every resume line cites its facts, or is held. Labels
 **Slide 8, Measured numbers (1:53-2:28, 35 s, about 85 words)**
 Scam shield, two blind sets of thirty synthetic postings: the hybrid held every scam and wrongly held one of thirty legitimate postings, but rules alone caught forty percent on one set, eighty on the other. AI wrote and judged both, so treat it as optimistic. With the truth gate, zero of one hundred fifty-seven lines, and zero of eighty, were fabricated; a naive AI rewrite did thirty-two and thirty-seven percent. Twelve pairs, one model. The AI tip still takes about five to nine seconds live.
 
-**Slide 9, Roadmap (2:28-2:48, 20 s, about 48 words)**
-Not done: no field trial, no real login, no database, no real-phone passport scan. Rehearsed: the stage path walks in 35.3 seconds with zero problems; an offline install from our USB kit took 82 seconds, no network. The venue needs only git pull; the kit is the backup.
+**Slide 9, Roadmap (2:28-2:41, 13 s, about 31 words)**
+Not done: no field trial, no real login, no database, the passport QR not yet scanned on a real phone. Our path-to-production page says what is decided and what is not.
 
-**Slide 10, Team and close (2:48-3:01, 13 s, about 32 words)**
+**Slide 10, Team and close (2:41-2:54, 13 s, about 32 words)**
 We are two: Shubh leads, builds the AI and drives the demo; Sugandhi runs testing and the pitch. AI reads, a solver decides, a human approves. All data is synthetic. Thank you.
