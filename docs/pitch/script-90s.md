@@ -17,7 +17,7 @@ The AI reads the Hindi brief and drafts roles; names and phone numbers are maske
 On ten synthetic drives, SevaSetu makes seven ready. A careful human organiser also makes seven; nearest-skill matching makes one. So we tie a careful organiser, automatically. Three drives fail for everyone; there we write the recruit request.
 
 **Slide 8, Measured numbers (0:50-1:20, about 70 words)**
-Two more numbers. On two blind sets of thirty synthetic postings, the hybrid held every scam, but rules alone caught forty and eighty percent; AI wrote and judged both, so treat it as optimistic. A naive AI resume rewrite fabricated thirty-two to thirty-seven percent of lines; our truth gate, zero, in a small sample. The AI tip takes about five to nine seconds live.
+Two more numbers. On two blind sets of thirty synthetic postings, the hybrid held every scam and wrongly held one of thirty legitimate postings, but rules alone caught forty and eighty percent; AI wrote and judged both, so treat it as optimistic. A naive AI resume rewrite fabricated thirty-two to thirty-seven percent of lines; our truth gate, zero, in a small sample. The AI tip takes about five to nine seconds live.
 
 **Slide 10, Close (1:20-1:30, about 25 words)**
 No field trial yet; everything is synthetic. AI reads, a solver decides, a human approves. Thank you.

@@ -28,7 +28,7 @@ On ten synthetic drives, with eighty synthetic volunteers, SevaSetu makes seven 
 Four guards. A truth gate: every resume line cites its facts, or is held. Labels saying whether an answer is live, saved, or rules. A scam shield where the AI can add a hold, never clear one. And under eighteen, the agent only suggests, with guardian consent on file.
 
 **Slide 8, Measured numbers (2:00-2:34, 34 s, about 79 words)**
-Numbers, with limits. Scam shield, two blind sets of thirty synthetic postings: the hybrid held every scam, but rules alone caught forty percent on one set, eighty on the other. AI wrote and judged both, so treat it as optimistic. With the truth gate, zero of one hundred fifty-seven lines, and zero of eighty, were fabricated; a naive AI rewrite did thirty-two and thirty-seven percent. Twelve pairs, one model. The AI tip still takes about five to nine seconds live.
+Numbers, with limits. Scam shield, two blind sets of thirty synthetic postings: the hybrid held every scam and wrongly held one of thirty legitimate postings, but rules alone caught forty percent on one set, eighty on the other. AI wrote and judged both, so treat it as optimistic. With the truth gate, zero of one hundred fifty-seven lines, and zero of eighty, were fabricated; a naive AI rewrite did thirty-two and thirty-seven percent. Twelve pairs, one model. The AI tip still takes about five to nine seconds live.
 
 **Slide 9, Roadmap (2:34-2:48, 14 s, about 33 words)**
 Not done: no field trial, no real login, the passport QR not yet scanned on a real phone. This is an idea-stage prototype for this event; we follow the organisers' rules on prepared code.
