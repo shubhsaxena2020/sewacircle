@@ -88,7 +88,7 @@ try {
 
   // 2. organiser opens Applicants for that drive
   await page.goto(`${base}/applicants`, { waitUntil: 'load' }); await page.waitForSelector('main h1')
-  await page.getByLabel('Drive or opportunity').selectOption(taskId)
+  await page.getByRole('combobox', { name: 'Drive or opportunity' }).selectOption(taskId)
   const minorCard = page.locator(`[data-applicant="${minorApp.id}"]`), medicCard = page.locator(`[data-applicant="${medicApp.id}"]`)
   await minorCard.waitFor({ timeout: 20000 }); await medicCard.waitFor({ timeout: 20000 })
   const mBlock = minorCard.getByTestId('crew-block')
