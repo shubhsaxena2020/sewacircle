@@ -116,3 +116,133 @@ We have no evidence that it does. The plan file says: a UCL study of 824 UK yout
 ## E. Numbers we do not have
 
 "Not measured": real-user outcomes of any kind; field impact; response-time score accuracy; real-world scam recall; scam shield with a non-Claude judge; ATS gain on real resumes beyond the 36-pair hand-written supplement; latency of the live LLM path on the stage network; fabrication rate with the OpenAI model.
+
+---
+
+# Round 2: harder questions (added 2026-12-05)
+
+Same rules as above: short honest answers, every fact points at a file in this repo (paths relative to the repo root; `file:line` where a line matters), and "we have not done that" is said plainly. All data is synthetic and nothing here is a field result. The data-protection mapping behind section F is in `docs/v8/DPDP-MAPPING.md` (read it before answering anything about the law; it is a design mapping, not a compliance claim).
+
+## F. Privacy and minors
+
+**Q: Is the guardian consent verifiable, the way the DPDP Act asks for children's data?**
+No. Consent is a checkbox the young person ticks themselves ("My guardian has agreed that I may use this pathway", `frontend/src/Profile.tsx:127`), and the guardian page is opened with the same browser-made `youth_id`, so anyone holding that id can grant or revoke (`backend/app/portal/guardian.py:6`). Nobody checks that the person pressing the button is an adult or a parent. What exists is the gate behind the checkbox: an under-18 profile without consent gets no queued applications, and `approve()` re-reads consent at the moment of the tap (`backend/app/portal/agent.py:546-547`). Details and the law's wording: `docs/v8/DPDP-MAPPING.md`.
+
+**Q: What stops a 14-year-old from lying about their age?**
+Nothing. Age is a number the person types; the API accepts 10 to 60 (`backend/app/portal/api.py:112`). Matching then refuses anyone under 16 (`backend/app/youth.py:18,117`), but the profile is still stored. We have no age verification and have not designed one.
+
+**Q: What personal data of a minor do you hold, and where?**
+A profile (age, district, education, skills, interests, free slots, resume lines, extracted facts, consent flag: `backend/app/portal/models.py:112-129`), the agent's action history, and applications. These sit in process memory and are lost on restart or reset (`backend/app/portal/profiles.py:1-4`). Two things do reach disk: model answers in `backend/data/llm_cache` (git-ignored apart from older tracked entries, `.gitignore`; keyed on the redacted prompt, `backend/app/llm/client.py:91`) and the evidence ledger journal, which is append-only and holds volunteer ids, not names (`backend/app/schemas.py:428-443`).
+
+**Q: Does a child's personal data go to an AI model?**
+Some of it can. Phone, email, Aadhaar, PAN, UPI and long account numbers are masked by regex before model calls (`backend/app/llm/redact.py:3-19`). Person names are not detected by that file; the 61k-name gazetteer that masks Latin-script names is applied on the organiser-side brief and host-notes path (`backend/app/llm/extract.py:41,128`) but we did not find it on the youth-side calls (voice, interview, tailoring), which use `redact()` only (`backend/app/portal/voice.py:400`, `backend/app/portal/interview.py:311`). One gate does exist: for an under-18 without guardian consent (or no profile) the voice reader never calls the model and uses rules only (`backend/app/portal/voice.py:11,446`). With consent, or for an adult, a name typed into the voice box can reach the model. The interview step has no such age or consent check that we could find (`backend/app/portal/interview.py` has none), and the answer text a young person types is redacted but not name-masked. Resume parsing is rules-only unless `SEWA_PORTAL_LLM=1` (`backend/app/portal/resume.py:255`); the agent's tailoring runs the rules path (`docs/v8/TIMINGS-LIVE.md`, row 35). The masking is documented in the code itself as "defence-in-depth, NOT a guarantee" and was measured only in unit tests, not on real data.
+
+**Q: Can a parent or a young person delete their data or download it?**
+No. There is no delete, erase or export route for a profile. Withdrawing guardian consent stops future submissions but explicitly leaves the record, applications and agent history untouched (`backend/app/portal/guardian.py:7-8`). The only wipe is the demo reset, and for the ledger it archives files under a timestamp and never deletes them (`backend/app/main.py:635-660`). An append-only hash chain and a right to erasure pull against each other; we have not resolved that.
+
+**Q: Do you track children or show them ads?**
+We found no advertising or analytics code in `frontend/src` or `backend/app` (a search for common analytics, pixel and ad-network names found nothing relevant), and the product has no ads. We do keep a per-person history of what the agent suggested and did, shown back to the person and their guardian (`backend/app/portal/guardian.py:143-185`). Whether that counts as "behavioural monitoring" under section 9(3) is a legal question we have not put to a lawyer.
+
+**Q: What is hidden from under-18s?**
+Hazardous opportunities never reach a minor or a guardian page, and jobs are hidden under 14 (`backend/app/portal/agent.py:219-225`; `backend/app/portal/guardian.py:162`). Under 18 the agent never auto-submits: it queues one-tap suggestions only with consent on file, otherwise it skips with "guardian consent needed" (`backend/app/portal/agent.py:229-232`). Drives also have to allow minors (`backend/app/youth.py:120`).
+
+## G. When the AI is wrong
+
+**Q: What if the AI reads the Hindi brief wrong and the crew is built on it?**
+A person reviews the extracted roles before anything is solved, each role points at the words it came from, and a role needing a skill we do not track stays unresolved with nobody assigned (`README.md`, items 1 and 1a; `docs/v8/DEMO-SCRIPT.md` beat 1f "Review the AI draft"). Measured extraction was perfect on 30 briefs, but the report itself calls that set easy and team-written (`docs/v8/JUDGE-QA.md` section B, `PROJECT_REPORT.md`). We have not tested briefs written by people outside the team.
+
+**Q: What if the scam shield misses a scam, or blocks an honest organiser?**
+Misses happen: rules alone missed 9 of 15 scams on set 3 and 3 of 15 on set 4 (`backend/eval/scam/BLIND3_RESULT.md`, `BLIND4_RESULT.md`), and real-world recall is not measured. A false hold is a pause, not a verdict: an organiser can release it with a written reason (`backend/app/trust.py`, `backend/app/portal/scamai.py` docstring: the AI "can add a hold, never clear a rules hold"). The one false positive we saw is described in section A.
+
+**Q: What if a host confirms hours that never happened?**
+The system cannot tell. The rule checks compare claimed hours with the attendance sheet and the ledger is hash-chained, but the project's own description is that the chain "shows edits, not truth" (`docs/v8/ONE-PAGER.md` item 4; `docs/v8/ARCHITECTURE.md`). A dishonest host and a dishonest organiser can still agree on a lie. Nothing is called verified without a host, which moves the trust to the host; it does not remove it.
+
+**Q: What if the match is wrong for a young person?**
+Every match shows its reasons, and locked opportunities show why they are locked; ineligible opportunities were ranked open 0 times in the eval (`docs/EVAL_RESULTS.md`, pathway match table). The ranking quality numbers are proxy numbers against a rubric that shares assumptions with the engine, so precision@10 of 0.64 to 0.66 is not a user outcome. We have not measured whether anyone acted on a wrong match.
+
+## H. Cost per user
+
+**Q: What does it cost to serve one young person?**
+We cannot give a rupee figure from the repo. The client records which model answered, whether it was cached and the milliseconds, but not token counts or prices (`backend/app/llm/client.py:96-126`), and the gateway's price is not in any committed file. What we can say is how many model calls a flow makes: resume parse 0 (rules, `resume.py:255`), voice profile 1 per "Read my words", interview 1 for the questions and 1 per scored answer, scam review 1 per new posting, agent tailoring and the pathway match 0 (`docs/v8/TIMINGS-LIVE.md` rows 13, 24-35; latency table). To get a real number we would log the gateway's token usage per `purpose`, run the stage flow N times, and multiply by the then-current price.
+
+**Q: Could the model bill run away?**
+Repeated inputs are answered from an on-disk cache keyed on the exact prompt (`backend/app/llm/client.py:91-109`), each AI step has an off switch (`SEWA_VOICE_AI`, `SEWA_INTERVIEW_AI`, `SEWA_SCAM_AI`) and a rules fallback, and `replay` mode makes zero live calls. We have not built per-user quotas or rate limits, so an open public deployment would need them.
+
+## I. Scale
+
+**Q: Will it work for a whole district, or all of Uttar Pradesh?**
+Untested. Everything lives in one process in memory (`docs/v8/ARCHITECTURE.md`, "Data and state"), there is no database, no multi-worker setup and no load test. We have only run 80 synthetic volunteers over 10 drives and 24 synthetic profiles over 34 opportunities (`docs/EVAL_RESULTS.md`).
+
+**Q: How fast is the solver, and where does it stop being fast?**
+On the stage path "Plan the crew" took 0.5 s live and the verdict screen 0.5 to 1.4 s, including page work (`docs/v8/TIMINGS-LIVE.md` rows 2-4). The match engine had a median of 18.0 ms and p95 of 25.6 ms over 34 opportunities (`docs/EVAL_RESULTS.md`, round 4). The roster solver has a time budget (default 10 s, split across three passes: `backend/app/schemas.py:289`, `backend/app/solver/cp_sat.py:111`). For team-up with 96 people the solver stopped on that time limit rather than proving optimality in 3 of 3 runs, and its own eval notes it was strictly better than greedy in only 1 of 3 seeds there (`docs/TEAMS-EVAL.md`). Not tested: pools in the thousands, concurrent users, or the p99 on a real server.
+
+**Q: What happens if the process restarts mid-drive?**
+Profiles, applications, agent history, passports and trust holds are in memory and disappear (`docs/v8/ARCHITECTURE.md`, "Data and state"). The ledger journal and the model cache survive. This is acceptable for a demo and not for a deployment; a database is the first thing a pilot would need.
+
+## J. Offline and low connectivity
+
+**Q: Does it work with poor internet in a village?**
+Partly, and we have not tested it on a real weak connection. If the model is unreachable every AI step falls back to rules (rules parser, rules tailoring, rules-only scam check; `docs/v8/ARCHITECTURE.md`, LLM section), and `replay` mode answers only from cached model answers, so a new posting is checked by rules alone with recall of 0.40 and 0.80 on our two scam sets (`docs/HACKDAY.md` lines 60 and 74-78; `backend/eval/scam/BLIND3_RESULT.md`). The app itself still needs to reach our server; we found no service worker or offline-first mobile client in `frontend/`.
+
+**Q: What is mock mode, and is it the offline product?**
+No. `?mock=1` swaps the API for scripted answers so the screens run with no backend or model; it is an emergency stage fallback and it cannot show the NOT READY gap drive or the "rules + AI check" badge (`docs/v8/ARCHITECTURE.md`, Frontend; `docs/v8/TIMINGS.md`).
+
+## K. Why not Naukri, Internshala or MY Bharat?
+
+**Q: Why not just use Naukri or Internshala?**
+The repo contains no comparison with either, so we make no claim about them. Our scope is the organiser-side step for volunteering and community drives (crew, standby, safety roles, host-verified record), not a job or internship board (`README.md`; `docs/v8/ONE-PAGER.md`).
+
+**Q: MY Bharat already has 2 crore youth. Why would anyone use this?**
+We do not compete on discovery, registration or scale. From public documents only, we found no per-role crew needs, standby planning or "can this drive run?" verdict in MY Bharat's event flow, which ends in a list an officer approves one person at a time ("not found" is not proof of absence; `docs/MYBHARAT-COMPARISON.md`). The same file names the real risk: a news report puts AI skill mapping on MY Bharat's roadmap, so simple matching may arrive there. Our position is a complement, not a replacement (`ADR.md`, ADR-002).
+
+**Q: Could MY Bharat or a government team simply build this themselves?**
+Yes, and nothing here prevents it. The part we think is defensible is the crew-level constraint problem (coverage plus standby plus safety gating plus rotation), which is a solver problem, not a matching score (`docs/MYBHARAT-COMPARISON.md`, "What this means for the pitch" item 4). We have no relationship with MY Bharat and no access to its APIs.
+
+## L. Data ownership
+
+**Q: Who owns a young person's data and the verified record?**
+Undecided. The repo has no privacy notice, terms of use, data-fiduciary identity or grievance contact, and no decision on who would operate this. Technically the record is the person's: the Seva Passport carries a pseudonymous label and verified entries, no name, and the QR links to a read-only verify page (`backend/app/portal/passport.py:1-8`). Everything else about ownership is a decision for the pilot partner, not something we can answer from code.
+
+**Q: Can the record be used outside SevaSetu?**
+Only if the verifier calls our server. The passport is signed with HMAC and the default key is a demo key, so third parties cannot verify it themselves; a real version would sign asymmetrically (Open Badges 3.0 / W3C Verifiable Credentials) and we have not built that (`backend/app/portal/passport.py:1-8`). The QR has also not yet been scanned on a real phone (section D).
+
+## M. Bias and fairness
+
+**Q: Is the planner fair to first-timers and to people outside the usual circle?**
+It is designed to be. The quality score adds a bonus for newcomers (+12), penalises heavy recent picks (-40 at 3 or more in 90 days, -4 per recent pick) and softly caps newcomers at half the team (`backend/app/solver/cp_sat.py:34-46`). Measured on 10 synthetic drives, repeat-pick share was 0.197 lower than a careful organiser's [-0.310, -0.093] and exposure Gini 0.040 lower, with coverage and readiness tied (`docs/EVAL_RESULTS.md`).
+
+**Q: Does it treat districts, genders or communities equally?**
+We did not measure that. The volunteer model has a `gender` field but the solver never reads it (`backend/app/schemas.py:71`; no use under `backend/app/solver`), and the eval has no labels for gender, caste, community, language or rural versus urban, so we have no outcome-by-group number. District appears as travel distance in the solver and as co-location for team-up (`docs/TEAMS-EVAL.md`), which is about logistics, not equity. The synthetic pool was written by us, so it cannot show real-world skew.
+
+**Q: Could the match engine encode bias against under-served young people?**
+Possibly, and the proxy evaluation would not show it. The pathway rubric "shares assumptions with the engine" (`docs/EVAL_RESULTS.md`), the verified-hours boost favours people who already volunteered, and the product says openly that a verified record is something many young people lack (`docs/v8/ONE-PAGER.md`). Verified hours are a boost, never a gate unless an organiser sets a minimum (section C above). We have not audited either for disparate impact.
+
+## N. Scam shield limits
+
+**Q: What can the scam shield not do?**
+It judges posting text only: a polished scam with no fee wording, a real organisation's name used by an impostor, or a scam that moves to WhatsApp after the first message can pass. Real-world recall is not measured; our two sets are 30 postings each, LLM-written, with a Claude judge and no Hindi legitimate cases in set 4 (section A; `backend/eval/scam/BLIND4_RESULT.md`). The shield also lives only inside SevaSetu: it cannot see anything a person is told outside the app.
+
+**Q: Can an organiser game the AI check?**
+The AI reads each posting as data, and it can only hold when its quote is a verbatim span of that posting (`backend/app/portal/scamai.py` docstring; `docs/v8/ARCHITECTURE.md`, Scam shield). We did not run an adversarial prompt-injection test against it, so we cannot quantify resistance.
+
+## O. Government integration, sustainability
+
+**Q: How would this plug into MY Bharat, DYO offices or NSS?**
+Nothing is integrated today (`README.md` honest notice). It would need, at minimum: an authenticated identity (Aadhaar-based or DigiLocker login, which we have not designed), an approved data feed from the partner's platform (MY Bharat 2.0 is said to plan open APIs, but we found no API documentation; `docs/MYBHARAT-COMPARISON.md`), a data-sharing agreement naming who is the data fiduciary, and hosting the department can accept. Each of these is an open decision.
+
+**Q: Where would this run, and who would pay?**
+Not decided. The prototype runs on a laptop or a demo host; there is no cost model, no pricing, no sustainability plan and no letter of intent from any organisation in the repo. The honest options are a pilot with one DYO or NGO funded by that partner, or an open-source tool the department hosts; we have not chosen or tested either.
+
+## P. Accessibility, Hindi, security
+
+**Q: Is the Hindi good enough for a district officer or a volunteer in Kanpur?**
+It is built from structured facts so the verdict, reasons and recruit requests stay consistent with the English (`backend/app/i18n.py:1-23`; tests assert Hindi never changes the English fields), but no native Hindi reader has reviewed the wording and we found no such review in the repo. Awadhi and Bhojpuri-type text is discussed only as a risk in `docs/research/R2-nlp-hindi.md`, and we measured Hindi extraction only on a small set (Hindi recall 0.87 for a local 7B model, `docs/LOCAL_MODEL_RESULTS.md`). There is no tested voice interface beyond typed or pasted words.
+
+**Q: Is it accessible, for example to a screen-reader user?**
+The Guardian page marks status regions as live and alerts (`frontend/src/Guardian.tsx`), but we have run no WCAG audit or screen-reader test. A WCAG target appears in the research and review notes (for example `docs/research/R5-demo-ux.md`) but we have not tested against it.
+
+**Q: How secure is it? Can I just pick the organiser role?**
+Yes, you can, and the code says so in its first lines: "THIS IS A DEMO ROLE SWITCH, NOT AUTHENTICATION"; the caller picks its role with a header and any client can send any role (`backend/app/capabilities.py:3-13`). A young person's `youth_id` is a random id kept in the browser (`backend/app/portal/profiles.py:3-4`). The optional operator token gates a public demo (`backend/app/demo_mode.py`), but there is no login, no sessions and no penetration test. Real deployment needs authenticated identity first.
+
+**Q: The passport signature, is it secure?**
+It is tamper-evident to the issuing server only. HMAC-SHA256 with a default demo key that "must never be used in production" (`backend/app/portal/passport.py:1-8,20`). Asymmetric signing is the stated next step and is not built.
