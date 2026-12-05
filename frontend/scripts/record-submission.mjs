@@ -117,6 +117,10 @@ const archCard = () => `<style>${css}</style><div class="foot"><span class="draf
 const fabCard = () => `<style>${css}</style><div class="foot"><span class="draft">DRAFT for team review</span> · backend/eval/portal/results/tailor-2026-12-05.md</div><h2>Why the truth gate: lines with an invented fact</h2>
 <div class="cmp"><div class="box bad"><span>Naive AI rewrite prompt</span><b>32.0% / 37.4%</b><span>of lines (57/178 dev, 64/171 blind); every resume (12/12, 12/12)</span></div><div class="box good"><span>Rules path with the truth gate</span><b>0 / 0</b><span>of 157 dev lines and 80 blind lines</span></div></div>
 <ul class="cv"><li>12 + 12 resume and posting pairs, one model (Claude Sonnet 5.5), synthetic profiles. Zero means none in this sample, not none in general.</li><li>The naive rate is mostly generic-word embellishment; only a few invented numbers or names. The checker is rule-based and shares the notion of "claim" with the gate.</li><li>The gate also held 7 lines the checker finds traceable (false holds).</li><li>ATS keyword coverage did not improve on the synthetic set (0.139 to 0.139 dev). We do not claim an ATS gain.</li></ul>`
+// Figures copied from backend/eval/scam/BLIND3_RESULT.md + BLIND4_RESULT.md (raw: blind3/4_score_output.txt) and worded as the deck (docs/pitch/SOURCES.md row 8).
+const scamCard = () => `<style>${css}</style><div class="foot"><span class="draft">DRAFT for team review</span> · backend/eval/scam/BLIND3_RESULT.md, BLIND4_RESULT.md</div><h2>Scam shield: two blind test sets</h2>
+<div class="cmp"><div class="box bad"><span>Rules alone</span><b>40% / 80%</b><span>of scams caught (6/15 on set 3, 12/15 on set 4)</span></div><div class="box good"><span>Rules plus AI, as the app runs</span><b>15/15 / 15/15</b><span>scams held on both sets</span></div></div>
+<ul class="cv"><li>2 sets x 30 synthetic postings, 15 scams and 15 legitimate in each. Written by LLMs (set 3 by a Claude model, set 4 by a GPT-family model), judged by Claude, so probably optimistic.</li><li>Recall 1.0 means "at least about 0.80" at 95%. Both sets are spent.</li><li>One false hold on set 3: a government notice with an exam fee. By design the AI cannot release a rules hold; a person does.</li><li>With no model reachable the app falls back to rules and says so.</li></ul>`
 const closeCard = () => `<style>${css}</style><div class="foot"><span class="draft">DRAFT for team review</span></div><h1>SevaSetu</h1><p class="sub">AI reads and drafts. A solver decides. A person approves.<br>Nothing is called verified without a host.</p>
 <p class="sub" style="font-size:30px;color:#bfae8a;max-width:1400px">Team Strangers · AI Kaushal Hackathon 2026 · UC16. All data is synthetic. Not affiliated with InMobi, the Government of Uttar Pradesh, MY Bharat or IIIT Lucknow.</p>`
 const showCard = async fn => { await settle(); cardHtml = fn(); await page.goto(`${base}/__card`, { waitUntil: 'load' }) }
@@ -280,6 +284,10 @@ await step('3b scroll to the posting a model read', async () => { await page.get
 await say(hybridLive
   ? 'The other held postings show rules-only check: rules alone held them, and each badge says which check ran.'
   : 'No model answered here, so rules alone held these postings, and each badge says so.', { screen: 'Trust page' })
+if (hybridLive) {   // the measured numbers go on screen as a card, so the caption only says what the card shows
+  await showCard(scamCard)
+  await say('On two blind sets of 30 synthetic postings, rules plus AI held all 15 scams both times; rules alone caught 40 and 80 percent. The sets were written by LLMs, so treat this as optimistic.', { screen: 'Slide: scam shield blind sets, with caveats' })
+}
 
 // ======================= BEAT 4: passport =======================
 await say('The verified record becomes a signed passport with a QR. It carries only a pseudonymous label and the confirmed hours, never a name.', { screen: '/profile: Issue my passport' })
