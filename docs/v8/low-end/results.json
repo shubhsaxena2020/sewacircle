@@ -1,0 +1,1644 @@
+{
+ "when": "2026-12-05T20:26:27.468Z",
+ "serve": "dev",
+ "node": "v24.18.0",
+ "note": "CPU throttling is a CDP emulation (renderer only), not a real low-end device. One run per config.",
+ "results": [
+  {
+   "name": "baseline",
+   "desc": "no throttling, 1440x900",
+   "cpu": 1,
+   "view": {
+    "width": 1440,
+    "height": 900
+   },
+   "mult": 1,
+   "net": null,
+   "rows": [
+    {
+     "step": "0 notice bar (first load of /)",
+     "ms": 984,
+     "failed": false,
+     "longTasks": 5,
+     "longTaskTotalMs": 474,
+     "longTaskMaxMs": 132,
+     "heapMB": 18.4,
+     "transferKB": 6617,
+     "requests": 64,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 250ms",
+      "/src/main.tsx 103ms",
+      "/ 7ms"
+     ],
+     "errors": [],
+     "note": "· AI: SAVED ANSWERS ONLY (REPLAY MODE)"
+    },
+    {
+     "step": "0b WebGL state",
+     "ms": 16,
+     "failed": false,
+     "longTasks": 0,
+     "longTaskTotalMs": 0,
+     "longTaskMaxMs": 0,
+     "heapMB": 18.4,
+     "transferKB": 0,
+     "requests": 0,
+     "topScripts": [],
+     "errors": [],
+     "note": "webgl=true fallbackSVG=false stillImg=true canvases=0"
+    },
+    {
+     "step": "1b Plan the crew",
+     "ms": 326,
+     "failed": false,
+     "longTasks": 1,
+     "longTaskTotalMs": 51,
+     "longTaskMaxMs": 51,
+     "heapMB": 18.4,
+     "transferKB": 2747,
+     "requests": 12,
+     "topScripts": [
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 37ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1c verdict",
+     "ms": 109,
+     "failed": false,
+     "longTasks": 0,
+     "longTaskTotalMs": 0,
+     "longTaskMaxMs": 0,
+     "heapMB": 18.4,
+     "transferKB": 280,
+     "requests": 0,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 32ms"
+     ],
+     "errors": [],
+     "note": "06 · THE VERDICT / "
+    },
+    {
+     "step": "1d gap + recruit request",
+     "ms": 416,
+     "failed": false,
+     "longTasks": 2,
+     "longTaskTotalMs": 301,
+     "longTaskMaxMs": 237,
+     "heapMB": 18.4,
+     "transferKB": 18524,
+     "requests": 2,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 136ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1e dropout",
+     "ms": 1917,
+     "failed": false,
+     "longTasks": 3,
+     "longTaskTotalMs": 1222,
+     "longTaskMaxMs": 805,
+     "heapMB": 18.4,
+     "transferKB": 15,
+     "requests": 1,
+     "topScripts": [
+      "/node_modules/.vite/deps/react-three-fiber.esm-DA2tcbbW.js 798ms",
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 447ms",
+      "/src/RingScene.tsx 235ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1f console extract (Hindi sample)",
+     "ms": 1152,
+     "failed": false,
+     "longTasks": 2,
+     "longTaskTotalMs": 115,
+     "longTaskMaxMs": 65,
+     "heapMB": 18.4,
+     "transferKB": 8651,
+     "requests": 67,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 70ms",
+      "/src/Console.tsx 48ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1f2 Build crew",
+     "ms": 622,
+     "failed": false,
+     "longTasks": 0,
+     "longTaskTotalMs": 0,
+     "longTaskMaxMs": 0,
+     "heapMB": 18.4,
+     "transferKB": 20,
+     "requests": 1,
+     "topScripts": [],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1g evidence: sample notes + draft",
+     "ms": 869,
+     "failed": false,
+     "longTasks": 0,
+     "longTaskTotalMs": 0,
+     "longTaskMaxMs": 0,
+     "heapMB": 18.4,
+     "transferKB": 5,
+     "requests": 2,
+     "topScripts": [],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1h host confirms a card",
+     "ms": 266,
+     "failed": false,
+     "longTasks": 0,
+     "longTaskTotalMs": 0,
+     "longTaskMaxMs": 0,
+     "heapMB": 18.4,
+     "transferKB": 6,
+     "requests": 6,
+     "topScripts": [],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1i ledger verify",
+     "ms": 658,
+     "failed": false,
+     "longTasks": 0,
+     "longTaskTotalMs": 0,
+     "longTaskMaxMs": 0,
+     "heapMB": 18.4,
+     "transferKB": 4,
+     "requests": 3,
+     "topScripts": [],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "2a profile + resume",
+     "ms": 1062,
+     "failed": false,
+     "longTasks": 0,
+     "longTaskTotalMs": 0,
+     "longTaskMaxMs": 0,
+     "heapMB": 18.4,
+     "transferKB": 300,
+     "requests": 64,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 31ms"
+     ],
+     "errors": [
+      "HTTP 404 /api/portal/profile?youth_id=youth-5pohnm",
+      "HTTP 404 /api/portal/profile?youth_id=youth-5pohnm"
+     ],
+     "note": ""
+    },
+    {
+     "step": "2b pathway: internship locked",
+     "ms": 851,
+     "failed": false,
+     "longTasks": 4,
+     "longTaskTotalMs": 478,
+     "longTaskMaxMs": 134,
+     "heapMB": 18.4,
+     "transferKB": 430,
+     "requests": 76,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 236ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "2c what-if",
+     "ms": 394,
+     "failed": false,
+     "longTasks": 0,
+     "longTaskTotalMs": 0,
+     "longTaskMaxMs": 0,
+     "heapMB": 18.4,
+     "transferKB": 4,
+     "requests": 1,
+     "topScripts": [],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "2d host confirms 14 h",
+     "ms": 1631,
+     "failed": false,
+     "longTasks": 1,
+     "longTaskTotalMs": 141,
+     "longTaskMaxMs": 141,
+     "heapMB": 18.4,
+     "transferKB": 86,
+     "requests": 66,
+     "topScripts": [
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 226ms",
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 37ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "2e internship unlocked (organiser)",
+     "ms": 1152,
+     "failed": false,
+     "longTasks": 3,
+     "longTaskTotalMs": 618,
+     "longTaskMaxMs": 352,
+     "heapMB": 18.4,
+     "transferKB": 206,
+     "requests": 78,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 619ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "3a /trust held postings",
+     "ms": 304,
+     "failed": false,
+     "longTasks": 0,
+     "longTaskTotalMs": 0,
+     "longTaskMaxMs": 0,
+     "heapMB": 18.4,
+     "transferKB": 49,
+     "requests": 52,
+     "topScripts": [],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "4a issue passport",
+     "ms": 990,
+     "failed": false,
+     "longTasks": 1,
+     "longTaskTotalMs": 71,
+     "longTaskMaxMs": 71,
+     "heapMB": 18.4,
+     "transferKB": 313,
+     "requests": 68,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 81ms",
+      "/src/Profile.tsx 71ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "4b verify -> Valid",
+     "ms": 464,
+     "failed": false,
+     "longTasks": 0,
+     "longTaskTotalMs": 0,
+     "longTaskMaxMs": 0,
+     "heapMB": 18.4,
+     "transferKB": 33,
+     "requests": 54,
+     "topScripts": [],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "5a/5b mandate + Run overnight",
+     "ms": 1065,
+     "failed": false,
+     "longTasks": 0,
+     "longTaskTotalMs": 0,
+     "longTaskMaxMs": 0,
+     "heapMB": 18.4,
+     "transferKB": 251,
+     "requests": 66,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 32ms"
+     ],
+     "errors": [
+      "HTTP 404 /api/agent/mandate?youth_id=youth-5pohnm",
+      "HTTP 404 /api/agent/mandate?youth_id=youth-5pohnm"
+     ],
+     "note": ""
+    },
+    {
+     "step": "5c tailored resume: truth gate",
+     "ms": 137,
+     "failed": false,
+     "longTasks": 0,
+     "longTaskTotalMs": 0,
+     "longTaskMaxMs": 0,
+     "heapMB": 18.4,
+     "transferKB": 1,
+     "requests": 1,
+     "topScripts": [
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 44ms"
+     ],
+     "errors": [],
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "totalMs": 15385
+  },
+  {
+   "name": "x4",
+   "desc": "CPU x4, 1440x900",
+   "cpu": 4,
+   "view": {
+    "width": 1440,
+    "height": 900
+   },
+   "mult": 2,
+   "net": null,
+   "rows": [
+    {
+     "step": "0 notice bar (first load of /)",
+     "ms": 4589,
+     "failed": false,
+     "longTasks": 14,
+     "longTaskTotalMs": 3164,
+     "longTaskMaxMs": 666,
+     "heapMB": 19.6,
+     "transferKB": 6617,
+     "requests": 64,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 1041ms",
+      "/src/main.tsx 644ms",
+      "/ 69ms"
+     ],
+     "errors": [],
+     "note": "· AI: SAVED ANSWERS ONLY (REPLAY MODE)"
+    },
+    {
+     "step": "0b WebGL state",
+     "ms": 21,
+     "failed": false,
+     "longTasks": 0,
+     "longTaskTotalMs": 0,
+     "longTaskMaxMs": 0,
+     "heapMB": 19.6,
+     "transferKB": 0,
+     "requests": 0,
+     "topScripts": [],
+     "errors": [],
+     "note": "webgl=true fallbackSVG=false stillImg=true canvases=0"
+    },
+    {
+     "step": "1b Plan the crew",
+     "ms": 1691,
+     "failed": false,
+     "longTasks": 9,
+     "longTaskTotalMs": 2710,
+     "longTaskMaxMs": 1270,
+     "heapMB": 19.6,
+     "transferKB": 21533,
+     "requests": 13,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 625ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 184ms",
+      "(inline) 16ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1c verdict",
+     "ms": 168,
+     "failed": false,
+     "longTasks": 2,
+     "longTaskTotalMs": 2491,
+     "longTaskMaxMs": 1438,
+     "heapMB": 19.6,
+     "transferKB": 0,
+     "requests": 0,
+     "topScripts": [
+      "/src/RingScene.tsx 1270ms",
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 47ms"
+     ],
+     "errors": [],
+     "note": "06 · THE VERDICT / "
+    },
+    {
+     "step": "1d gap + recruit request",
+     "ms": 1401,
+     "failed": false,
+     "longTasks": 9,
+     "longTaskTotalMs": 1042,
+     "longTaskMaxMs": 244,
+     "heapMB": 19.6,
+     "transferKB": 18,
+     "requests": 1,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 2381ms",
+      "/node_modules/.vite/deps/react-three-fiber.esm-DA2tcbbW.js 1243ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1e dropout",
+     "ms": 1977,
+     "failed": false,
+     "longTasks": 8,
+     "longTaskTotalMs": 1242,
+     "longTaskMaxMs": 336,
+     "heapMB": 19.6,
+     "transferKB": 6,
+     "requests": 1,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 784ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 318ms",
+      "/node_modules/.vite/deps/react-three-fiber.esm-DA2tcbbW.js 109ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1f console extract (Hindi sample)",
+     "ms": 4395,
+     "failed": false,
+     "longTasks": 19,
+     "longTaskTotalMs": 2611,
+     "longTaskMaxMs": 344,
+     "heapMB": 19.6,
+     "transferKB": 8651,
+     "requests": 67,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 1327ms",
+      "/src/Console.tsx 323ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 186ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1f2 Build crew",
+     "ms": 1401,
+     "failed": false,
+     "longTasks": 5,
+     "longTaskTotalMs": 946,
+     "longTaskMaxMs": 310,
+     "heapMB": 19.6,
+     "transferKB": 20,
+     "requests": 1,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 486ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 143ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1g evidence: sample notes + draft",
+     "ms": 2186,
+     "failed": false,
+     "longTasks": 11,
+     "longTaskTotalMs": 1057,
+     "longTaskMaxMs": 160,
+     "heapMB": 19.6,
+     "transferKB": 5,
+     "requests": 2,
+     "topScripts": [
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 637ms",
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 248ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1h host confirms a card",
+     "ms": 1715,
+     "failed": false,
+     "longTasks": 7,
+     "longTaskTotalMs": 1321,
+     "longTaskMaxMs": 291,
+     "heapMB": 19.6,
+     "transferKB": 6,
+     "requests": 6,
+     "topScripts": [
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 710ms",
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 558ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1i ledger verify",
+     "ms": 1199,
+     "failed": false,
+     "longTasks": 5,
+     "longTaskTotalMs": 518,
+     "longTaskMaxMs": 145,
+     "heapMB": 19.6,
+     "transferKB": 4,
+     "requests": 3,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 569ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 130ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "2a profile + resume",
+     "ms": 3627,
+     "failed": false,
+     "longTasks": 16,
+     "longTaskTotalMs": 1927,
+     "longTaskMaxMs": 223,
+     "heapMB": 19.6,
+     "transferKB": 300,
+     "requests": 64,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 877ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 523ms",
+      "/src/main.tsx 78ms"
+     ],
+     "errors": [
+      "HTTP 404 /api/portal/profile?youth_id=youth-1fm2sl",
+      "HTTP 404 /api/portal/profile?youth_id=youth-1fm2sl"
+     ],
+     "note": ""
+    },
+    {
+     "step": "2b pathway: internship locked",
+     "ms": 3171,
+     "failed": false,
+     "longTasks": 12,
+     "longTaskTotalMs": 3163,
+     "longTaskMaxMs": 869,
+     "heapMB": 19.6,
+     "transferKB": 372,
+     "requests": 71,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 2126ms",
+      "/src/main.tsx 79ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "2c what-if",
+     "ms": 669,
+     "failed": false,
+     "longTasks": 3,
+     "longTaskTotalMs": 200,
+     "longTaskMaxMs": 90,
+     "heapMB": 19.6,
+     "transferKB": 3,
+     "requests": 1,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 99ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 27ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "2d host confirms 14 h",
+     "ms": 4710,
+     "failed": false,
+     "longTasks": 15,
+     "longTaskTotalMs": 2160,
+     "longTaskMaxMs": 231,
+     "heapMB": 19.6,
+     "transferKB": 86,
+     "requests": 66,
+     "topScripts": [
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 930ms",
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 837ms",
+      "/src/main.tsx 63ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "2e internship unlocked (organiser)",
+     "ms": 3190,
+     "failed": false,
+     "longTasks": 11,
+     "longTaskTotalMs": 2674,
+     "longTaskMaxMs": 1094,
+     "heapMB": 19.6,
+     "transferKB": 149,
+     "requests": 73,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 2361ms",
+      "/src/main.tsx 61ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "3a /trust held postings",
+     "ms": 1377,
+     "failed": false,
+     "longTasks": 4,
+     "longTaskTotalMs": 493,
+     "longTaskMaxMs": 182,
+     "heapMB": 19.6,
+     "transferKB": 49,
+     "requests": 52,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 435ms",
+      "/src/main.tsx 81ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "4a issue passport",
+     "ms": 3308,
+     "failed": false,
+     "longTasks": 16,
+     "longTaskTotalMs": 2143,
+     "longTaskMaxMs": 294,
+     "heapMB": 19.6,
+     "transferKB": 313,
+     "requests": 68,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 1425ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 270ms",
+      "/src/Profile.tsx 147ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "4b verify -> Valid",
+     "ms": 1315,
+     "failed": false,
+     "longTasks": 5,
+     "longTaskTotalMs": 539,
+     "longTaskMaxMs": 172,
+     "heapMB": 19.6,
+     "transferKB": 33,
+     "requests": 54,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 497ms",
+      "/src/main.tsx 87ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "5a/5b mandate + Run overnight",
+     "ms": 3155,
+     "failed": false,
+     "longTasks": 16,
+     "longTaskTotalMs": 1972,
+     "longTaskMaxMs": 298,
+     "heapMB": 19.6,
+     "transferKB": 251,
+     "requests": 66,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 1209ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 441ms",
+      "/src/main.tsx 73ms"
+     ],
+     "errors": [
+      "HTTP 404 /api/agent/mandate?youth_id=youth-1fm2sl",
+      "HTTP 404 /api/agent/mandate?youth_id=youth-1fm2sl"
+     ],
+     "note": ""
+    },
+    {
+     "step": "5c tailored resume: truth gate",
+     "ms": 611,
+     "failed": false,
+     "longTasks": 3,
+     "longTaskTotalMs": 503,
+     "longTaskMaxMs": 232,
+     "heapMB": 19.6,
+     "transferKB": 1,
+     "requests": 1,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 222ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 204ms"
+     ],
+     "errors": [],
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "totalMs": 45876
+  },
+  {
+   "name": "x6",
+   "desc": "CPU x6, 1440x900",
+   "cpu": 6,
+   "view": {
+    "width": 1440,
+    "height": 900
+   },
+   "mult": 3,
+   "net": null,
+   "rows": [
+    {
+     "step": "0 notice bar (first load of /)",
+     "ms": 9621,
+     "failed": false,
+     "longTasks": 18,
+     "longTaskTotalMs": 7407,
+     "longTaskMaxMs": 1209,
+     "heapMB": 20.7,
+     "transferKB": 6636,
+     "requests": 64,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 2902ms",
+      "/src/main.tsx 1102ms",
+      "/ 91ms"
+     ],
+     "errors": [],
+     "note": "· AI: SAVED ANSWERS ONLY (REPLAY MODE)"
+    },
+    {
+     "step": "0b WebGL state",
+     "ms": 75,
+     "failed": false,
+     "longTasks": 1,
+     "longTaskTotalMs": 400,
+     "longTaskMaxMs": 400,
+     "heapMB": 20.7,
+     "transferKB": 0,
+     "requests": 0,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 757ms"
+     ],
+     "errors": [],
+     "note": "webgl=true fallbackSVG=false stillImg=true canvases=0"
+    },
+    {
+     "step": "1b Plan the crew",
+     "ms": 3118,
+     "failed": false,
+     "longTasks": 8,
+     "longTaskTotalMs": 5058,
+     "longTaskMaxMs": 2355,
+     "heapMB": 20.7,
+     "transferKB": 21523,
+     "requests": 13,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 1472ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 544ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1c verdict",
+     "ms": 326,
+     "failed": false,
+     "longTasks": 6,
+     "longTaskTotalMs": 6796,
+     "longTaskMaxMs": 4057,
+     "heapMB": 20.7,
+     "transferKB": 0,
+     "requests": 1,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 131ms"
+     ],
+     "errors": [],
+     "note": "06 · THE VERDICT / "
+    },
+    {
+     "step": "1d gap + recruit request",
+     "ms": 3172,
+     "failed": false,
+     "longTasks": 22,
+     "longTaskTotalMs": 2993,
+     "longTaskMaxMs": 463,
+     "heapMB": 20.7,
+     "transferKB": 18,
+     "requests": 1,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 2569ms",
+      "/node_modules/.vite/deps/react-three-fiber.esm-DA2tcbbW.js 1163ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1e dropout",
+     "ms": 4165,
+     "failed": false,
+     "longTasks": 21,
+     "longTaskTotalMs": 3455,
+     "longTaskMaxMs": 786,
+     "heapMB": 20.7,
+     "transferKB": 6,
+     "requests": 1,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 1532ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 646ms",
+      "/node_modules/.vite/deps/react-three-fiber.esm-DA2tcbbW.js 395ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1f console extract (Hindi sample)",
+     "ms": 8001,
+     "failed": false,
+     "longTasks": 22,
+     "longTaskTotalMs": 5072,
+     "longTaskMaxMs": 655,
+     "heapMB": 20.7,
+     "transferKB": 8651,
+     "requests": 67,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 2488ms",
+      "/src/Console.tsx 651ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 279ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1f2 Build crew",
+     "ms": 2552,
+     "failed": false,
+     "longTasks": 5,
+     "longTaskTotalMs": 2002,
+     "longTaskMaxMs": 651,
+     "heapMB": 20.7,
+     "transferKB": 20,
+     "requests": 1,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 1006ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 332ms",
+      "/node_modules/.vite/deps/motion_react.js 6ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1g evidence: sample notes + draft",
+     "ms": 3287,
+     "failed": false,
+     "longTasks": 11,
+     "longTaskTotalMs": 1856,
+     "longTaskMaxMs": 308,
+     "heapMB": 20.7,
+     "transferKB": 5,
+     "requests": 2,
+     "topScripts": [
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 1041ms",
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 458ms",
+      "/node_modules/.vite/deps/motion_react.js 11ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1h host confirms a card",
+     "ms": 2546,
+     "failed": false,
+     "longTasks": 9,
+     "longTaskTotalMs": 2076,
+     "longTaskMaxMs": 413,
+     "heapMB": 20.7,
+     "transferKB": 6,
+     "requests": 7,
+     "topScripts": [
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 1107ms",
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 841ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1i ledger verify",
+     "ms": 1806,
+     "failed": false,
+     "longTasks": 7,
+     "longTaskTotalMs": 1187,
+     "longTaskMaxMs": 321,
+     "heapMB": 20.7,
+     "transferKB": 4,
+     "requests": 3,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 1240ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 312ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "2a profile + resume",
+     "ms": 5873,
+     "failed": false,
+     "longTasks": 18,
+     "longTaskTotalMs": 3408,
+     "longTaskMaxMs": 376,
+     "heapMB": 20.7,
+     "transferKB": 300,
+     "requests": 64,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 1392ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 883ms",
+      "/src/main.tsx 139ms"
+     ],
+     "errors": [
+      "HTTP 404 /api/portal/profile?youth_id=youth-vn1iqp",
+      "HTTP 404 /api/portal/profile?youth_id=youth-vn1iqp"
+     ],
+     "note": ""
+    },
+    {
+     "step": "2b pathway: internship locked",
+     "ms": 6540,
+     "failed": false,
+     "longTasks": 19,
+     "longTaskTotalMs": 6865,
+     "longTaskMaxMs": 1847,
+     "heapMB": 20.7,
+     "transferKB": 372,
+     "requests": 71,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 4419ms",
+      "/src/main.tsx 139ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "2c what-if",
+     "ms": 1385,
+     "failed": false,
+     "longTasks": 6,
+     "longTaskTotalMs": 732,
+     "longTaskMaxMs": 280,
+     "heapMB": 20.7,
+     "transferKB": 3,
+     "requests": 1,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 190ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 60ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "2d host confirms 14 h",
+     "ms": 9426,
+     "failed": false,
+     "longTasks": 21,
+     "longTaskTotalMs": 4582,
+     "longTaskMaxMs": 466,
+     "heapMB": 20.7,
+     "transferKB": 86,
+     "requests": 66,
+     "topScripts": [
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 1876ms",
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 1707ms",
+      "/src/main.tsx 156ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "2e internship unlocked (organiser)",
+     "ms": 10081,
+     "failed": false,
+     "longTasks": 22,
+     "longTaskTotalMs": 9164,
+     "longTaskMaxMs": 2824,
+     "heapMB": 20.7,
+     "transferKB": 149,
+     "requests": 73,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 8016ms",
+      "/src/main.tsx 74ms",
+      "/src/Pathway.tsx 18ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "3a /trust held postings",
+     "ms": 3281,
+     "failed": false,
+     "longTasks": 10,
+     "longTaskTotalMs": 1540,
+     "longTaskMaxMs": 359,
+     "heapMB": 20.7,
+     "transferKB": 52,
+     "requests": 53,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 1031ms",
+      "/src/main.tsx 217ms",
+      "/src/Trust.tsx 12ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "4a issue passport",
+     "ms": 7224,
+     "failed": false,
+     "longTasks": 21,
+     "longTaskTotalMs": 4982,
+     "longTaskMaxMs": 615,
+     "heapMB": 20.7,
+     "transferKB": 313,
+     "requests": 68,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 2934ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 540ms",
+      "/src/Profile.tsx 406ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "4b verify -> Valid",
+     "ms": 2643,
+     "failed": false,
+     "longTasks": 9,
+     "longTaskTotalMs": 1276,
+     "longTaskMaxMs": 338,
+     "heapMB": 20.7,
+     "transferKB": 33,
+     "requests": 54,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 992ms",
+      "/src/main.tsx 118ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "5a/5b mandate + Run overnight",
+     "ms": 7005,
+     "failed": false,
+     "longTasks": 19,
+     "longTaskTotalMs": 4331,
+     "longTaskMaxMs": 478,
+     "heapMB": 20.7,
+     "transferKB": 251,
+     "requests": 66,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 2407ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 834ms",
+      "/src/main.tsx 157ms"
+     ],
+     "errors": [
+      "HTTP 404 /api/agent/mandate?youth_id=youth-vn1iqp",
+      "HTTP 404 /api/agent/mandate?youth_id=youth-vn1iqp"
+     ],
+     "note": ""
+    },
+    {
+     "step": "5c tailored resume: truth gate",
+     "ms": 2253,
+     "failed": false,
+     "longTasks": 3,
+     "longTaskTotalMs": 1378,
+     "longTaskMaxMs": 717,
+     "heapMB": 20.7,
+     "transferKB": 1,
+     "requests": 1,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 716ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 407ms"
+     ],
+     "errors": [],
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "totalMs": 94380
+  },
+  {
+   "name": "phone",
+   "desc": "phone: 390x844, CPU x6, Fast-3G-like (150 ms, 1.6/0.75 Mbps)",
+   "cpu": 6,
+   "view": {
+    "width": 390,
+    "height": 844
+   },
+   "mobile": true,
+   "net": {
+    "offline": false,
+    "latency": 150,
+    "downloadThroughput": 200000,
+    "uploadThroughput": 93750
+   },
+   "mult": 6,
+   "rows": [
+    {
+     "step": "0 notice bar (first load of /)",
+     "ms": 30017,
+     "failed": true,
+     "longTasks": 1,
+     "longTaskTotalMs": 71,
+     "longTaskMaxMs": 71,
+     "heapMB": 9.5,
+     "transferKB": 3128,
+     "requests": 38,
+     "topScripts": [
+      "/ 72ms"
+     ],
+     "errors": [],
+     "note": "FAILED: page.goto: Timeout 30000ms exceeded."
+    },
+    {
+     "step": "0b WebGL state",
+     "ms": 57,
+     "failed": false,
+     "longTasks": 0,
+     "longTaskTotalMs": 0,
+     "longTaskMaxMs": 0,
+     "heapMB": 9.5,
+     "transferKB": 0,
+     "requests": 0,
+     "topScripts": [],
+     "errors": [],
+     "note": "webgl=true fallbackSVG=false stillImg=false canvases=0"
+    },
+    {
+     "step": "1b Plan the crew",
+     "ms": 14382,
+     "failed": false,
+     "longTasks": 27,
+     "longTaskTotalMs": 9223,
+     "longTaskMaxMs": 1300,
+     "heapMB": 9.5,
+     "transferKB": 3641,
+     "requests": 37,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 4163ms",
+      "/src/main.tsx 1270ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 584ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1c verdict",
+     "ms": 415,
+     "failed": false,
+     "longTasks": 3,
+     "longTaskTotalMs": 742,
+     "longTaskMaxMs": 578,
+     "heapMB": 9.5,
+     "transferKB": 0,
+     "requests": 0,
+     "topScripts": [],
+     "errors": [],
+     "note": "06 · THE VERDICT / "
+    },
+    {
+     "step": "1d gap + recruit request",
+     "ms": 7415,
+     "failed": false,
+     "longTasks": 5,
+     "longTaskTotalMs": 1245,
+     "longTaskMaxMs": 458,
+     "heapMB": 9.5,
+     "transferKB": 262,
+     "requests": 2,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 960ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1e dropout",
+     "ms": 5939,
+     "failed": false,
+     "longTasks": 18,
+     "longTaskTotalMs": 3534,
+     "longTaskMaxMs": 652,
+     "heapMB": 9.5,
+     "transferKB": 6,
+     "requests": 1,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 2022ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 464ms",
+      "/node_modules/.vite/deps/lenis.js 13ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1f console extract (Hindi sample)",
+     "ms": 53830,
+     "failed": false,
+     "longTasks": 23,
+     "longTaskTotalMs": 5406,
+     "longTaskMaxMs": 614,
+     "heapMB": 9.5,
+     "transferKB": 8689,
+     "requests": 70,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 2926ms",
+      "/src/Console.tsx 585ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 285ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1f2 Build crew",
+     "ms": 2244,
+     "failed": false,
+     "longTasks": 7,
+     "longTaskTotalMs": 1851,
+     "longTaskMaxMs": 651,
+     "heapMB": 9.5,
+     "transferKB": 20,
+     "requests": 1,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 1061ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 280ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1g evidence: sample notes + draft",
+     "ms": 4089,
+     "failed": false,
+     "longTasks": 14,
+     "longTaskTotalMs": 2545,
+     "longTaskMaxMs": 404,
+     "heapMB": 9.5,
+     "transferKB": 5,
+     "requests": 2,
+     "topScripts": [
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 1150ms",
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 889ms",
+      "/node_modules/.vite/deps/motion_react.js 9ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1h host confirms a card",
+     "ms": 2687,
+     "failed": false,
+     "longTasks": 9,
+     "longTaskTotalMs": 2209,
+     "longTaskMaxMs": 711,
+     "heapMB": 9.5,
+     "transferKB": 5,
+     "requests": 7,
+     "topScripts": [
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 1438ms",
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 683ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "1i ledger verify",
+     "ms": 2123,
+     "failed": false,
+     "longTasks": 8,
+     "longTaskTotalMs": 1500,
+     "longTaskMaxMs": 383,
+     "heapMB": 9.5,
+     "transferKB": 5,
+     "requests": 3,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 951ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 354ms",
+      "/node_modules/.vite/deps/motion_react.js 5ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "2a profile + resume",
+     "ms": 8703,
+     "failed": false,
+     "longTasks": 18,
+     "longTaskTotalMs": 3655,
+     "longTaskMaxMs": 370,
+     "heapMB": 9.5,
+     "transferKB": 300,
+     "requests": 64,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 1506ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 1085ms",
+      "/src/main.tsx 126ms"
+     ],
+     "errors": [
+      "HTTP 404 /api/portal/profile?youth_id=youth-m7869q",
+      "HTTP 404 /api/portal/profile?youth_id=youth-m7869q"
+     ],
+     "note": ""
+    },
+    {
+     "step": "2b pathway: internship locked",
+     "ms": 9970,
+     "failed": false,
+     "longTasks": 24,
+     "longTaskTotalMs": 7852,
+     "longTaskMaxMs": 2422,
+     "heapMB": 9.5,
+     "transferKB": 431,
+     "requests": 76,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 5683ms",
+      "/src/main.tsx 107ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "2c what-if",
+     "ms": 1522,
+     "failed": false,
+     "longTasks": 7,
+     "longTaskTotalMs": 841,
+     "longTaskMaxMs": 268,
+     "heapMB": 9.5,
+     "transferKB": 3,
+     "requests": 1,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 188ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 77ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "2d host confirms 14 h",
+     "ms": 13161,
+     "failed": false,
+     "longTasks": 22,
+     "longTaskTotalMs": 5234,
+     "longTaskMaxMs": 458,
+     "heapMB": 9.5,
+     "transferKB": 87,
+     "requests": 67,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 3849ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 1748ms",
+      "/src/main.tsx 141ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "2e internship unlocked (organiser)",
+     "ms": 10341,
+     "failed": false,
+     "longTasks": 20,
+     "longTaskTotalMs": 7584,
+     "longTaskMaxMs": 2302,
+     "heapMB": 9.5,
+     "transferKB": 209,
+     "requests": 78,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 6590ms",
+      "/src/main.tsx 199ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "3a /trust held postings",
+     "ms": 4074,
+     "failed": false,
+     "longTasks": 11,
+     "longTaskTotalMs": 1478,
+     "longTaskMaxMs": 312,
+     "heapMB": 9.5,
+     "transferKB": 52,
+     "requests": 53,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 1120ms",
+      "/src/main.tsx 98ms",
+      "/src/Trust.tsx 13ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "4a issue passport",
+     "ms": 9364,
+     "failed": false,
+     "longTasks": 19,
+     "longTaskTotalMs": 4323,
+     "longTaskMaxMs": 468,
+     "heapMB": 9.5,
+     "transferKB": 313,
+     "requests": 68,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 2975ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 374ms",
+      "/src/Profile.tsx 235ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "4b verify -> Valid",
+     "ms": 4630,
+     "failed": false,
+     "longTasks": 9,
+     "longTaskTotalMs": 1227,
+     "longTaskMaxMs": 334,
+     "heapMB": 9.5,
+     "transferKB": 33,
+     "requests": 54,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 810ms",
+      "/src/main.tsx 170ms"
+     ],
+     "errors": [],
+     "note": ""
+    },
+    {
+     "step": "5a/5b mandate + Run overnight",
+     "ms": 7463,
+     "failed": false,
+     "longTasks": 19,
+     "longTaskTotalMs": 3379,
+     "longTaskMaxMs": 438,
+     "heapMB": 9.5,
+     "transferKB": 251,
+     "requests": 66,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 2078ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 644ms",
+      "/src/main.tsx 62ms"
+     ],
+     "errors": [
+      "HTTP 404 /api/agent/mandate?youth_id=youth-m7869q",
+      "HTTP 404 /api/agent/mandate?youth_id=youth-m7869q"
+     ],
+     "note": ""
+    },
+    {
+     "step": "5c tailored resume: truth gate",
+     "ms": 1052,
+     "failed": false,
+     "longTasks": 3,
+     "longTaskTotalMs": 835,
+     "longTaskMaxMs": 405,
+     "heapMB": 9.5,
+     "transferKB": 1,
+     "requests": 1,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 405ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 291ms"
+     ],
+     "errors": [],
+     "note": ""
+    }
+   ],
+   "problems": [
+    "0 notice bar (first load of /): page.goto: Timeout 30000ms exceeded."
+   ],
+   "totalMs": 193478
+  },
+  {
+   "name": "nowebgl",
+   "desc": "/ with WebGL disabled, no throttling",
+   "cpu": 1,
+   "view": {
+    "width": 1440,
+    "height": 900
+   },
+   "mult": 1,
+   "only": "story",
+   "net": null,
+   "rows": [
+    {
+     "step": "0 notice bar (first load of /)",
+     "ms": 966,
+     "failed": false,
+     "longTasks": 4,
+     "longTaskTotalMs": 337,
+     "longTaskMaxMs": 98,
+     "heapMB": 20.7,
+     "transferKB": 6590,
+     "requests": 63,
+     "topScripts": [
+      "/src/main.tsx 95ms",
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 54ms"
+     ],
+     "errors": [],
+     "note": "· AI: SAVED ANSWERS ONLY (REPLAY MODE)"
+    },
+    {
+     "step": "0b WebGL state",
+     "ms": 2,
+     "failed": false,
+     "longTasks": 0,
+     "longTaskTotalMs": 0,
+     "longTaskMaxMs": 0,
+     "heapMB": 20.7,
+     "transferKB": 0,
+     "requests": 0,
+     "topScripts": [],
+     "errors": [],
+     "note": "webgl=false fallbackSVG=true stillImg=false canvases=0"
+    },
+    {
+     "step": "1b Plan the crew",
+     "ms": 236,
+     "failed": false,
+     "longTasks": 0,
+     "longTaskTotalMs": 0,
+     "longTaskMaxMs": 0,
+     "heapMB": 20.7,
+     "transferKB": 22,
+     "requests": 1,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 47ms"
+     ],
+     "errors": [],
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "totalMs": 1204
+  },
+  {
+   "name": "nowebgl-x4",
+   "desc": "/ with WebGL disabled, CPU x4",
+   "cpu": 4,
+   "view": {
+    "width": 1440,
+    "height": 900
+   },
+   "mult": 2,
+   "only": "story",
+   "net": null,
+   "rows": [
+    {
+     "step": "0 notice bar (first load of /)",
+     "ms": 4137,
+     "failed": false,
+     "longTasks": 13,
+     "longTaskTotalMs": 2952,
+     "longTaskMaxMs": 580,
+     "heapMB": 19.6,
+     "transferKB": 6600,
+     "requests": 63,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 1027ms",
+      "/src/main.tsx 565ms",
+      "/ 59ms"
+     ],
+     "errors": [],
+     "note": "· AI: SAVED ANSWERS ONLY (REPLAY MODE)"
+    },
+    {
+     "step": "0b WebGL state",
+     "ms": 5,
+     "failed": false,
+     "longTasks": 0,
+     "longTaskTotalMs": 0,
+     "longTaskMaxMs": 0,
+     "heapMB": 19.6,
+     "transferKB": 0,
+     "requests": 0,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 128ms"
+     ],
+     "errors": [],
+     "note": "webgl=false fallbackSVG=true stillImg=false canvases=0"
+    },
+    {
+     "step": "1b Plan the crew",
+     "ms": 1459,
+     "failed": false,
+     "longTasks": 5,
+     "longTaskTotalMs": 1128,
+     "longTaskMaxMs": 301,
+     "heapMB": 19.6,
+     "transferKB": 32,
+     "requests": 1,
+     "topScripts": [
+      "/node_modules/.vite/deps/scheduler-a4chfTIc.js 360ms",
+      "/node_modules/.vite/deps/client-Cm1ZYcE8.js 199ms"
+     ],
+     "errors": [],
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "totalMs": 5601
+  }
+ ]
+}
