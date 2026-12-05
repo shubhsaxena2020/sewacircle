@@ -1,0 +1,46 @@
+{
+  "captured_at": "2026-12-05T18:45:07.960Z",
+  "base": "http://localhost:5473",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "llm_mode_requested": "record",
+  "clips": [
+    {
+      "name": "n1-crew-gate",
+      "path": "submission/out_v9/raw/n1-crew-gate.webm",
+      "duration_s": 21.04,
+      "duration_source": "ffprobe"
+    },
+    {
+      "name": "n2-travel-block",
+      "path": "submission/out_v9/raw/n2-travel-block.webm",
+      "duration_s": 14.24,
+      "duration_source": "ffprobe"
+    },
+    {
+      "name": "n3-ai-mode",
+      "path": "submission/out_v9/raw/n3-ai-mode.webm",
+      "duration_s": 7.88,
+      "duration_source": "ffprobe"
+    }
+  ],
+  "ai_mode": {
+    "text": "· AI: LIVE WHEN THE MODEL ANSWERS",
+    "data_mode": "record"
+  },
+  "block_reasons": {
+    "minor_consent": "Needs guardian consent: under 18, and no consent is recorded yet.",
+    "adult_host_check": "Needs a host check: the safety-role skill is self-declared, and safety roles take only host-checked skills.",
+    "beyond_travel_limit": "Beyond the travel limit: 38 km away, the drive's limit is 25 km. Seat only after they confirm they can travel."
+  },
+  "problems": [],
+  "seed": {
+    "task_id": "task-01",
+    "minor_age": 16,
+    "adult_skill": "first_aid (self-declared)",
+    "far_km_factor": 1.5,
+    "task_max_travel_km": 25
+  }
+}

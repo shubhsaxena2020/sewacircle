@@ -22,3 +22,9 @@ submission/out_v8/*.mp4
 submission/out_v8/*.webm
 submission/out_v8/raw/
 submission/out_v8/frames/
+
+# v9 beats: raw captures never committed
+submission/out_v9/raw/
+submission/out_v9/*.webm
+submission/out_v9/*.mp4
+submission/out_v9/frames/
