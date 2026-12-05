@@ -637,7 +637,7 @@ function TaskStep() {
         <small>{t("briefHelp")}</small>
       </label>
       <div className="sample-row">
-        <button onClick={() => setBrief(site?.brief_text ?? "")}>
+        <button disabled={!site?.brief_text} onClick={() => setBrief(site?.brief_text ?? "")}>
           {t("sampleHi")}
         </button>
         <button onClick={() => setBrief(englishSample)}>{t("sampleEn")}</button>
