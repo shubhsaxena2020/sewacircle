@@ -62,7 +62,7 @@ await step('Build crew -> crew board', async () => { await page.getByRole('butto
 await step('Evidence tab -> Draft contribution cards', async () => {
   const nav = page.getByRole('navigation', { name: 'Organiser console' })
   await nav.getByRole('button', { name: /Evidence/ }).click()
-  await page.getByLabel('Host notes').fill('The team completed its water and hygiene setup. One paper attendance entry needs review: 8 hours claimed, 5 recorded.')
+  await page.getByLabel('Host notes').fill('The team completed its water and hygiene setup. Kabir Z. claimed 8 hours; the paper sheet shows 5.')
   for (const f of await page.locator('.attendance-row input[type="number"]').all()) await f.fill('5')
   await page.getByRole('button', { name: 'Draft contribution cards' }).click(); await page.locator('.contribution-card').first().waitFor({ timeout: T }); await shot('b1b-evidence')
 })

@@ -75,6 +75,8 @@ def test_every_stage_ai_step_is_a_cache_hit_offline(stage):
     cards = c.post("/api/evidence/draft", headers=ORG, json={"task": sent, "host_notes": ev["host_notes"], "assignments": assign,
                    "attendance_rows": [{"volunteer_id": a["volunteer_id"], "task_id": task["id"], "hours": ev["attendance_hours"]} for a in assign]}).json()
     assert {x["drafted_by"] for x in cards} == {"ai"}, "evidence draft for the prepared notes is not in the committed cache: " + FIX_HINT
+    flagged = [x for x in cards if x["claimed_hours"] == 8 and x["recorded_hours"] == 5]   # DEMO-SCRIPT beat 1g: 8 h claimed against 5 recorded
+    assert len(flagged) == 1 and flagged[0]["status"] == "flagged" and flagged[0]["flags"], "the prepared notes must name one rostered volunteer with the 8 h claim: " + FIX_HINT
 
     _profile(c)
     v = c.post("/api/portal/profile/voice/extract", headers=VOL, json={"youth_id": uid, "text": INP["voice"]["text"], "lang": INP["voice"]["lang"]}).json()
