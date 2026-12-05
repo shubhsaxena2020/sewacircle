@@ -60,7 +60,7 @@ await page.getByRole('button', { name: 'Build crew', exact: true }).click(); awa
 await caption('A drive that cannot run gets NOT READY plus exactly who to recruit.'); await wait(4000); await shot('screen3b_console_not_ready')
 const nav = page.getByRole('navigation', { name: 'Organiser console' })
 await nav.getByRole('button', { name: /Evidence/ }).click(); await wait(800)
-await page.getByLabel('Host notes').fill('The team completed its water and hygiene setup. Kabir Z. claimed 8 hours; the paper sheet shows 5.')
+await page.getByLabel('Host notes').fill('The team completed its water and hygiene setup. Heena P., Mohit Z. and Divya H. each worked 5 hours. Kabir Z. claimed 8 hours; the paper sheet shows 5.')
 for (const f of await page.locator('.attendance-row input[type="number"]').all()) await f.fill('5')
 await page.getByRole('button', { name: 'Draft contribution cards' }).click(); await page.locator('.contribution-card').first().waitFor({ timeout: 30000 })
 await caption('Contribution cards are drafts until a host confirms them. Nothing is auto-verified.'); await wait(4000); await shot('screen5_console_evidence')

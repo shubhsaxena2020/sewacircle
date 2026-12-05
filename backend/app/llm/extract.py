@@ -152,7 +152,7 @@ def draft_cards(task: TaskSpec, host_notes: str, attendance_rows: list[Attendanc
         cards[cid] = ContributionCard(
             id=cid, task_id=task.id, volunteer_id=vid, role=role, claimed_hours=hours,
             recorded_hours=rows[vid].hours if vid in rows else None,
-            summary=re.sub(r"\[(v-\d+)\]", lambda m: names.get(m.group(1), m.group(0)), str(c.get("summary", "")))[:300],
+            summary=re.sub(r"\[?(v-\d+)\]?", lambda m: names.get(m.group(1), m.group(0)), str(c.get("summary", "")))[:300],
             evidence_refs=([f"host_note:{task.id}:{vid}:{_hash(ev)}"] if ev else []) + ([f"attendance:{task.id}:{vid}"] if vid in rows else []),
             status="draft", drafted_by=drafted_by)  # type: ignore[arg-type]
     for a in assignments:   # every rostered volunteer gets a card even if the notes skip them

@@ -181,3 +181,9 @@ def test_answer_source_follows_cached_not_env_mode(monkeypatch):
     from app.llm import client
     monkeypatch.setenv("SEWA_LLM_MODE", "record")
     assert client.answer_source({"cached": True}) == "saved" and client.answer_source({"cached": False}) == "live" and client.answer_source({}) == "live"
+
+
+def test_summary_shows_names_for_bracketed_and_bare_ids(monkeypatch):
+    monkeypatch.setattr(extract.client, "complete_json", _fake({"cards": [{"volunteer_id": "v-002", "role": "Photos", "claimed_hours": 5, "summary": "The notes say v-002 worked 5 hours; [v-001] helped too.", "evidence": ""}]}))
+    by = {c.volunteer_id: c for c in extract.draft_cards(TASK, "x", ROWS, ASSIGN)}
+    assert by["v-002"].summary == "The notes say Om P. worked 5 hours; Asha K. helped too."

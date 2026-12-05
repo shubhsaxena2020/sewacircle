@@ -12,8 +12,8 @@
     "brief_text": null
   },
   "evidence": {
-    "_note": "Console, Evidence tab: the host notes box (names Kabir Z., a rostered volunteer of the stage crew, so the 8 h claim is attributed and flagged against the 5 recorded) and one attendance hours box per rostered volunteer (every box is 5).",
-    "host_notes": "The team completed its water and hygiene setup. Kabir Z. claimed 8 hours; the paper sheet shows 5.",
+    "_note": "Console, Evidence tab: the host notes box (names the four rostered volunteers of the stage crew: three at 5 hours, Kabir Z. claiming 8 against 5 recorded, so the claim is attributed and flagged) and one attendance hours box per rostered volunteer (every box is 5).",
+    "host_notes": "The team completed its water and hygiene setup. Heena P., Mohit Z. and Divya H. each worked 5 hours. Kabir Z. claimed 8 hours; the paper sheet shows 5.",
     "attendance_hours": 5
   },
   "voice": {
