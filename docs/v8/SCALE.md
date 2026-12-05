@@ -1,4 +1,4 @@
-# Scale: what we measured on one laptop (7 Dec 2026)
+# Scale: what we measured on one laptop (6 Dec 2026)
 
 Judging criterion: scalability. Before this page the answer was "not measured". This page is the measurement. It is **one laptop,
 one process, synthetic data, no database**. It says how far the current prototype goes, not how far a deployment would go.
