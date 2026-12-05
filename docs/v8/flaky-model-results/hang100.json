@@ -1,0 +1,34 @@
+{
+ "mode": "hang100",
+ "proxy_mode": {
+  "latency": 0,
+  "fail_pct": 0,
+  "hang_pct": 100,
+  "outage": false
+ },
+ "cap_ms": 60000,
+ "nonce": " [ref 27507]",
+ "beats": [
+  {
+   "beat": "1 Hindi brief -> Extract roles (new text)",
+   "outcome": "ERROR",
+   "seconds": 46.4,
+   "shown": "title/body=\"AI offlineAI is offline right now. Use a sample brief (saved answers) or enter roles manually.Close\" raw_text_visible=false has_technical_details=true",
+   "notice_bar": "· AI: LIVE WHEN THE MODEL ANSWERS"
+  },
+  {
+   "beat": "1b same page: Task step, Hindi sample, Extract roles (saved answer?)",
+   "outcome": "RESULT",
+   "seconds": 0.9,
+   "shown": "source=saved",
+   "notice_bar": "· AI: LIVE WHEN THE MODEL ANSWERS"
+  }
+ ],
+ "notice_bar_start": "· AI: LIVE WHEN THE MODEL ANSWERS",
+ "quick": {
+  "friendly_text_seen": true,
+  "error_box_text": "AI offline AI is offline right now. Use a sample brief (saved answers) or enter roles manually. Technical details Close",
+  "raw_visible": false
+ },
+ "fatal": "TypeError: Cannot read properties of null (reading 'status')\n    at file:///C:/Users/shubh/Projects/sewacircle-chaos/frontend/scripts/e2e-flaky-model.mjs:127:44"
+}

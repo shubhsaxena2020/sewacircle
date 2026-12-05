@@ -36,7 +36,7 @@ First call with the organisers' key: `docs/v8/FIRST-LIVE-CALL.md` (5 min) before
 
 ## Before going on stage (5 min)
 - [ ] After `-Stage` is green (it ends with a demo reset), post the scam self-test once, so beat 3b has a "rules + AI check" badge (it says "saved AI answer"; a live badge needs a new posting typed on `/post`):
-  `curl.exe -s -X POST -H "X-Demo-Role: organiser" -H "Content-Type: application/json" --data-binary "@ops\scam-ai-selftest.json" http://127.0.0.1:8010/api/portal/opportunities`
+  `curl.exe -s --max-time 40 -X POST -H "X-Demo-Role: organiser" -H "Content-Type: application/json" --data-binary "@ops\scam-ai-selftest.json" http://127.0.0.1:8010/api/portal/opportunities`
 - [ ] Notice bar reads **"AI: live when the model answers"** (stage) or **"AI: saved answers only (replay mode)"** (offline). In replay never say "live".
 - [ ] Chrome graphics acceleration ON; `chrome://gpu` says WebGL "Hardware accelerated".
 - [ ] Phone on the same Wi-Fi/hotspot; Firewall prompt allowed; issue a passport, scan, "Valid". Fallback: open the verify link on the laptop.

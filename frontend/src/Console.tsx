@@ -322,7 +322,7 @@ function useConsoleModel() {
       const result = await api.draft(task, notes, rows, roster.assignments);
       if (version === planVersion.current) setCards(result);
     } catch (e) {
-      setError(errorText(e));
+      if (isAiOffline(e)) { const v = aiOfflineView(e, lang); setError(v.text, v.technical, v.title); } else setError(errorText(e));
     } finally {
       drafting = false;
       setPreview([]);

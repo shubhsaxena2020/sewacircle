@@ -1,3 +1,4 @@
+import { aiErrorMessage } from './aiError'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useUi } from './ui-context'
@@ -82,7 +83,7 @@ export default function Profile() {
 
   const toggle = (list: string[], set: (v: string[]) => void, v: string) => set(list.includes(v) ? list.filter(x => x !== v) : [...list, v])
   const guardian = age < 18 ? consent : null
-  const run = async (name: string, fn: () => Promise<void>) => { setBusy(name); setError(''); setMsg(''); try { await fn() } catch (e) { setError(errText(e)) } finally { setBusy('') } }
+  const run = async (name: string, fn: () => Promise<void>) => { setBusy(name); setError(''); setMsg(''); try { await fn() } catch (e) { setError(aiErrorMessage(e, lang, errText(e))) } finally { setBusy('') } }
 
   const upload = () => run('upload', async () => {
     if (!file) throw new Error(t.needFile)

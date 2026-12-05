@@ -22,6 +22,7 @@ const MODES = {
 }
 const MODE = process.env.MODE ?? 'healthy'
 if (!MODES[MODE]) { console.error('unknown MODE', MODE, Object.keys(MODES)); process.exit(2) }
+const QUICK = process.env.QUICK === '1'   // only beat 1, then Hindi sample on the same page, then beat 7; with screenshots
 const CAP = Number(process.env.CAP_MS ?? 60000)
 const NONCE = process.env.NONCE === '0' ? '' : ` [ref ${Date.now() % 100000}]`
 const repoPy = path.resolve('..', '.venv', 'Scripts', 'python.exe')
@@ -65,6 +66,7 @@ try {
   // run one beat: `act` starts it; `outcomes` = {name: locator}; first to appear wins; CAP_MS without any = SPINNER
   let t0 = 0
   const beat = async (name, act, outcomes, describe) => {
+    if (QUICK && /^[2-6]/.test(name)) return null
     t0 = performance.now(); let outcome = 'SPINNER', shown = ''
     try {
       await act()
@@ -87,6 +89,18 @@ try {
   await beat('1 Hindi brief -> Extract roles (new text)', async () => { await hindi(NONCE); await page.getByRole('button', { name: 'Extract roles' }).click() },
     { RESULT: page.getByRole('heading', { name: 'Review the AI draft' }), ERROR: page.locator('.error-box') },
     async w => w === 'ERROR' ? await errBox() : `source=${await page.getByTestId('extract-model').getAttribute('data-ai-source')} model=${await page.getByTestId('extract-model').getAttribute('title')}`)
+  if (QUICK) {
+    const shot = n => page.screenshot({ path: path.resolve('..', 'docs', 'v8', 'flaky-model-results', `${MODE}-${n}.png`) })
+    const box = page.locator('.error-box').first()
+    const txt = (await box.count()) ? (await box.innerText()).replace(/\s+/g, ' ') : ''
+    results.quick = { friendly_text_seen: /AI is offline right now|No AI roles|AI did not/i.test(txt), error_box_text: txt.slice(0, 220), raw_visible: false }
+    await shot('1-error-box')
+    // the page must stay usable: click Hindi sample again on THIS page (no reload) and extract: a saved answer, about 1 s
+    await beat('1b same page: Task step, Hindi sample, Extract roles (saved answer?)', async () => { await page.getByRole('navigation', { name: 'Organiser console' }).getByRole('button', { name: /Task/ }).click(); await page.getByRole('button', { name: 'Hindi sample' }).click(); await page.getByRole('button', { name: 'Extract roles' }).click() },
+      { RESULT: page.getByRole('heading', { name: 'Review the AI draft' }), ERROR: page.locator('.error-box') },
+      async w => w === 'ERROR' ? await errBox() : `source=${await page.getByTestId('extract-model').getAttribute('data-ai-source')}`)
+    await shot('1b-saved-after-timeout')
+  }
   // 2 evidence notes (sample notes + nonce), draft cards
   await beat('2 Evidence: Draft contribution cards (new notes)', async () => {
     await hindi(''); await page.getByRole('button', { name: 'Extract roles' }).click(); await page.getByRole('heading', { name: 'Review the AI draft' }).waitFor({ timeout: 30000 }); await page.getByRole('button', { name: 'Build crew', exact: true }).click(); await page.locator('.crew-board').waitFor({ timeout: 30000 }); t0 = performance.now()
@@ -115,7 +129,7 @@ try {
   const youth = await page.evaluate(() => localStorage.getItem('sewa-youth-id'))
   const opps = await api('/portal/opportunities', { method: 'GET' }); const pool = (opps.j?.items ?? opps.j ?? []).filter?.(o => !o.held) ?? []; const opp = pool[Math.floor(Math.random() * pool.length)]   // a random posting each run so the polish is not already saved
   let q = null, qa = null, sa = null
-  if (youth && opp) {
+  if (!QUICK && youth && opp) {
     q = await api('/portal/interview/questions', { method: 'POST', body: JSON.stringify({ youth_id: youth, opportunity_id: opp.id, defer_ai: true }) })
     qa = await api('/portal/interview/questions/ai', { method: 'POST', body: JSON.stringify({ youth_id: youth, opportunity_id: opp.id }) })
     const qid = q.j?.questions?.[0]?.id
