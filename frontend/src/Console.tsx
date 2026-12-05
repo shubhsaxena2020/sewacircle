@@ -39,6 +39,7 @@ import type {
 import { RecruitRequests, VerdictPanel } from "./Verdict";
 import { modelLabel } from "./modelLabel";
 import { aiOfflineView, isAiOffline } from "./aiError";
+import { SAMPLE_HOST_NOTES, sampleNotesAvailable } from "./sampleNotes";
 
 const EvaluationChart = lazy(() => import("./EvaluationChart"));
 
@@ -882,6 +883,14 @@ function EvidenceStep() {
           />
           <small>{t("notesHelp")}</small>
         </label>
+        <div className="sample-row">
+          <button
+            disabled={!sampleNotesAvailable(roster.assignments.map((a) => a.volunteer_name))}
+            onClick={() => setNotes(SAMPLE_HOST_NOTES)}
+          >
+            {t("sampleNotes")}
+          </button>
+        </div>
         <div className="attendance-head">
           <h3>{t("attendance")}</h3>
           <span>{t("synthetic")}</span>
