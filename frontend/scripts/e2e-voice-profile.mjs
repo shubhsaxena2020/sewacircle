@@ -124,6 +124,23 @@ try {
   await panel(page).scrollIntoViewIfNeeded()
   await shot(page, '02-chips-with-spans'); step('4 chips with spans: ' + got.join(' | '))
 
+  expect(await panel(page).getByTestId('voice-unused').count() === 0, 'the saved sentence is fully read, so there is no "Not used" line')
+
+  // 4b. (5 Dec red-team B4) a Hinglish sentence the rules read only in part: nurse and Lucknow are kept, and the one word nobody could use is SHOWN, not dropped.
+  // A second page (not watched for the one-extract-call check above); reading saves nothing. Replay mode, cache miss -> the rules reader.
+  const page2 = await context.newPage()
+  await go(page2, '/profile')
+  await panel(page2).getByTestId('voice-text').fill('mujhe gaadi chalana aata hai aur main nurse hoon, Lucknow me, pilot bhi')
+  await panel(page2).getByTestId('voice-extract').click()
+  await chips(page2).first().waitFor()
+  const got2 = await values(page2)
+  for (const w of ['skill:driving', 'skill:nursing basics', 'location:Lucknow']) expect(got2.includes(w), `chip ${w} in ${got2}`)
+  expect(await panel(page2).getByTestId('voice-note').getAttribute('data-ai-source') === 'rules', 'rules reader (no model)')
+  const unused = (await panel(page2).getByTestId('voice-unused').innerText()).trim()
+  expect(unused === 'Not used: pilot', 'the Not used line names the unread word: ' + unused)
+  await panel(page2).scrollIntoViewIfNeeded()
+  await shot(page2, '02b-not-used'); await page2.close(); step('4b rules read nurse + Lucknow; "' + unused + '" shown')
+
   // 5. remove the Excel chip
   await panel(page).locator('[data-testid="voice-chip"][data-value="ms excel"]').getByTestId('voice-chip-remove').click()
   expect(!(await values(page)).includes('skill:ms excel') && (await values(page)).length === got.length - 1, 'one chip fewer, the Excel chip gone')

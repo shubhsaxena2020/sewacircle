@@ -92,6 +92,12 @@ _FEE_PATTERNS = [
     # index 14: penalty / renewal / unblocking money ("work rejected, pay the penalty"), English and Hinglish
     re.compile(r"\b(?:penalty|fine|renewal|licen[cs]e|reactivation|unblock(?:ing)?)\s+(?:fee|fees|charges?|amount|money|payment)\b|"
                r"\bpay\s+(?:a\s+|the\s+)?(?:penalty|fine)\b|\b(?:penalty|jurmana)\s+(?:bharo|bharein|bharna|bharni|jama|do|dein|dena)\b"),
+    # index 15 (5 Dec red-team): a fee/charge sent to a person before work: "send the bundle charge to the coordinator"
+    re.compile(r"\b(?:send|pay|transfer|remit|deposit|submit)\b[^.!?\n]{0,30}?\b(?:fee|fees|charge|charges)\b[^.!?\n]{0,30}?"
+               r"\bto\s+(?:the\s+|our\s+|your\s+|a\s+)?(?:coordinator|manager|agent|executive|recruiter|supervisor|hr|team\s+(?:lead|member)|"
+               r"person|officer)\b"),
+    # index 16: a starter / bundle / onboarding / login / access / setup / selection charge in front of work or login
+    re.compile(r"\b(?:bundle|starter|onboarding|login|access|setup|set-up|welcome|trial|selection|confirmation)\s+(?:fee|fees|charge|charges)\b"),
 ]
 _FEE_DEV = ("पंजीकरण शुल्क", "पंजीकरण फीस", "रजिस्ट्रेशन फीस", "रजिस्ट्रेशन शुल्क", "रजिस्ट्रेशन चार्ज", "जमा राशि", "सिक्योरिटी डिपॉज़िट",
             "सिक्योरिटी डिपॉजिट", "प्रशिक्षण शुल्क", "ट्रेनिंग फीस", "किट शुल्क", "किट चार्ज", "प्रोसेसिंग फीस",
@@ -155,7 +161,7 @@ def _negated(text: str, start: int, end: int) -> bool:
     return bool(_LATIN_NEG.search(around)) or any(w in around for w in _DEV_NEG)
 
 
-_PAID_PROGRAMME_OK = {3, 10, 12, 13}   #_FEE_PATTERNS indices skipped for programmes and workshops (they may disclose a course fee or refund policy)
+_PAID_PROGRAMME_OK = {3, 10, 12, 13, 16}   #_FEE_PATTERNS indices skipped for programmes and workshops (they may disclose a course fee or refund policy)
 
 
 def _find_fee(text: str, typ: str = "") -> Optional[str]:

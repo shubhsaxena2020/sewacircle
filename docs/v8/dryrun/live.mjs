@@ -181,7 +181,7 @@ await step('/post: post the scam self-test posting -> held', async () => {
   await page.getByLabel('Title', { exact: true }).fill('Sample: Back-office helper (pre-stage AI check)')
   await page.getByLabel('Organisation name').fill('Selftest Desk (sample)')
   await page.locator('label.field', { hasText: /^Mode/ }).locator('select').selectOption('remote')
-  await page.getByLabel('Summary').fill('Simple back-office work. Before your first assignment our team sends a starter bundle; send the bundle charge to the coordinator and work starts the same day.')
+  await page.getByLabel('Summary').fill('Simple data work. Before your first assignment the coordinator asks every new joiner to cover the laptop lease by UPI; the lease amount is returned with your first month's pay.')
   await page.getByLabel('Pay type').selectOption('salary')
   await page.getByLabel('Pay from (Rs)').fill('15000'); await page.getByLabel('Pay up to (Rs)').fill('15000')
   await page.getByLabel('Minimum age').fill('18')

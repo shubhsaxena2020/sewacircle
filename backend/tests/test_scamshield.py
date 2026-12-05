@@ -262,3 +262,43 @@ def test_paid_programme_may_state_a_refund_policy_but_an_internship_may_not():
     assert "fee" not in codes(summary=text, type_="program")
     assert "fee" not in codes(summary=text, type_="workshop")
     assert "fee" in codes(summary="Stipend Rs 8000. Pay Rs 2,500, fully refundable after joining.", type_="internship")
+
+
+# ---- 5 Dec red-team (B3): generic "fee sent to a person before work" phrasing, rules alone (no model) ----
+
+def test_reworded_bundle_charge_is_held_by_rules_alone_whatever_the_title():
+    summary = ("Simple back-office work. Before your first assignment our team sends a starter bundle; "
+               "send the bundle charge to the coordinator and work starts the same day.")
+    for title in ("Sample: Back-office helper", "Sample: Data helper (any other title)"):
+        r = scamshield.scan(opp(summary=summary, title=title, type_="job"))
+        assert r["flagged"] and "fee" in {s["code"] for s in r["signals"]}
+
+
+@pytest.mark.parametrize("text", [
+    "Pay the joining charge to our agent first and your login is activated.",
+    "Transfer the registration amount to the recruiter by UPI before work starts.",
+    "A small onboarding fee is collected before access to your account.",
+])
+def test_generic_fee_to_a_person_is_a_fee_signal(text):
+    assert "fee" in codes(summary=text, type_="job")
+
+
+@pytest.mark.parametrize("text,type_", [
+    ("Government exam notice. Examination fee Rs 500 payable online through the official portal; no fee for women and SC/ST candidates. "
+     "Written test and interview rounds follow.", "job"),
+    ("Free workshop on hand washing. No fee, no registration charge. Bring your own water bottle.", "workshop"),
+    ("Weekend course. Course fee Rs 800 is shown on the portal and paid at the centre office.", "program"),
+    ("Volunteers should send their availability to the coordinator. No charge to join.", "volunteer_drive"),
+    ("Never send any fee to anyone. Do not pay a coordinator to apply; this drive is free.", "job"),
+])
+def test_legitimate_postings_with_fee_words_are_not_held(text, type_):
+    assert not scamshield.scan(opp(summary=text, type_=type_))["flagged"]
+
+
+def test_api_reworded_scam_is_held_with_no_model(client, monkeypatch):
+    monkeypatch.setenv("SEWA_LLM_MODE", "replay")     # AI review is a cache miss: rules-only path
+    body = {"type": "job", "title": "Sample: Back-office helper", "org_name": "Selftest Desk (sample)", "mode": "remote",
+            "summary": "Simple back-office work. Before your first assignment our team sends a starter bundle; send the bundle charge to the coordinator and work starts the same day.",
+            "pay": {"kind": "salary", "amount_min": 15000, "amount_max": 15000, "period": "month"}, "min_age": 18}
+    r = client.post("/api/portal/opportunities", headers={"X-Demo-Role": "organiser"}, json=body).json()
+    assert r["held"] is True and r["scam_check"] == scamshield.RULES_ONLY

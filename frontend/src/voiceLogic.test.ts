@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Profile, VoiceChip } from './portalTypes'
-import { appendTranscript, defaultSpeechLang, getRecognitionCtor, keepGoodChips, mergeVoiceChips, micError, mockVoiceExtract, normalizeText, removeChip, selfReportedLabel, spanInText, transcriptFromResults, VOICE_L } from './voiceLogic'
+import { appendTranscript, unusedWords, defaultSpeechLang, getRecognitionCtor, keepGoodChips, mergeVoiceChips, micError, mockVoiceExtract, normalizeText, removeChip, selfReportedLabel, spanInText, transcriptFromResults, VOICE_L } from './voiceLogic'
 
 const chip = (text: string, span: string, o: Partial<VoiceChip> = {}): VoiceChip => { const start = text.indexOf(span); return { kind: 'skill', value: span.toLowerCase(), span, start, end: start + span.length, ...o } }
 
@@ -95,5 +95,25 @@ describe('mock stand-in', () => {
     const c: VoiceChip = { kind: 'education', value: 'Class 10', canonical: 'class10', span: 'class 10', start: 0, end: 8 }
     expect(mergeVoiceChips(profile, [c], 'typed').education).toBe('class12')
     expect(mergeVoiceChips({ ...profile, education: 'none' }, [c], 'typed').education).toBe('class10')
+  })
+})
+
+describe('unusedWords (the "Not used" line)', () => {
+  const t = 'mujhe gaadi chalana aata hai aur main pilot hoon, Lucknow me, 2 saal'
+  it('lists content words no chip covers and skips stop words, numbers and covered words', () => {
+    const chips = [chip(t, 'gaadi chalana', { value: 'driving' }), chip(t, 'Lucknow me', { kind: 'location', value: 'Lucknow' })]
+    expect(unusedWords(t, chips)).toEqual(['pilot'])
+  })
+  it('lists every word when nothing was read, once each, in the order said', () => {
+    expect(unusedWords('main pilot hoon aur pilot bhi, Devanagari: मैं पायलट हूँ', [])).toEqual(['pilot', 'Devanagari', 'पायलट'])
+  })
+  it('is empty when every content word is covered, and caps the list', () => {
+    const s = 'main nurse hoon'
+    expect(unusedWords(s, [chip(s, 'nurse')])).toEqual([])
+    expect(unusedWords('alpha beta gamma delta', [], 2)).toEqual(['alpha', 'beta'])
+  })
+  it('a chip that only overlaps part of a word still covers it', () => {
+    const s = 'kaam karta hoon bazaar'
+    expect(unusedWords(s, [{ start: 17, end: 20 }])).toEqual(['kaam'])
   })
 })

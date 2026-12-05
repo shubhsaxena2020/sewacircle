@@ -8,8 +8,8 @@ from app.portal import scamshield, state
 
 # rules see nothing here: no amount, no fee word, no chat-only contact, ordinary pay
 SUBTLE = {"type": "job", "title": "Sample: Back-office helper", "org_name": "Quiet Desk (sample)", "mode": "remote",
-          "summary": "Simple back-office work. Before your first assignment our team sends a starter bundle; "
-                     "send the bundle charge to the coordinator at desk@freemail.example.com or 90000 12345 and work starts.",
+          "summary": "Simple data work. Before your first assignment the coordinator asks every new joiner to cover the laptop lease by UPI; "
+                     "the lease amount is returned with your first month's pay. Write to desk@freemail.example.com or 90000 12345.",
           "pay": {"kind": "salary", "amount_min": 15000, "amount_max": 15000, "period": "month"}, "min_age": 18}
 RULES_SCAM = {"type": "internship", "title": "Sample: Typing internship", "org_name": "Fake Trust (sample)", "mode": "remote",
               "summary": "Rs 499 registration fee to confirm your seat.", "pay": {"kind": "stipend", "amount_min": 4000,
@@ -45,12 +45,12 @@ def fake_model(monkeypatch, answer=None, error=None):
 def test_ai_holds_a_paraphrase_the_rules_miss_and_shows_its_quoted_reason(client, monkeypatch):
     assert not scamshield.scan(type("O", (), {**SUBTLE, "pay": None, "keywords": [], "summary": SUBTLE["summary"]})())["flagged"]
     fake_model(monkeypatch, {"scam_likelihood": 0.93, "signals": ["advance charge"], "reason": "Asks for money before work starts.",
-                             "quote": "send the bundle charge to the coordinator"})
+                             "quote": "cover the laptop lease by UPI"})
     r = client.post("/api/portal/opportunities", json=SUBTLE).json()
     assert r["held"] is True and r["scam_check"] == scamshield.RULES_AND_AI
     assert r["ai_review"]["holds"] and r["ai_review"]["model"] == "fake/model"
     ai = next(s for s in r["scam_signals"] if s["code"] == "ai_review")
-    assert "bundle charge" in ai["evidence"] and ai["en"].startswith("AI review:") and ai["hi"]
+    assert "laptop lease" in ai["evidence"] and ai["en"].startswith("AI review:") and ai["hi"]
     assert r["id"] in scamshield.held_ids() and r["id"] in trust.held_ids()
     row = next(x for x in client.get("/api/trust/reports").json()["scam_held"] if x["opportunity_id"] == r["id"])
     assert row["check"] == scamshield.RULES_AND_AI and row["ai"]["reason"]
@@ -63,7 +63,7 @@ def test_high_score_without_a_verbatim_quote_does_not_hold(client, monkeypatch):
 
 
 def test_low_score_does_not_hold(client, monkeypatch):
-    fake_model(monkeypatch, {"scam_likelihood": 0.55, "signals": [], "reason": "Unclear.", "quote": "send the bundle charge"})
+    fake_model(monkeypatch, {"scam_likelihood": 0.55, "signals": [], "reason": "Unclear.", "quote": "cover the laptop lease"})
     assert client.post("/api/portal/opportunities", json=SUBTLE).json()["held"] is False
 
 
@@ -89,7 +89,7 @@ def test_bad_json_shape_falls_back_to_rules_only(client, monkeypatch):
 
 
 def test_switched_off_never_calls_the_model(client, monkeypatch):
-    calls = fake_model(monkeypatch, {"scam_likelihood": 1, "reason": "x", "quote": "send the bundle charge"})
+    calls = fake_model(monkeypatch, {"scam_likelihood": 1, "reason": "x", "quote": "cover the laptop lease"})
     monkeypatch.setenv("SEWA_SCAM_AI", "off")
     r = client.post("/api/portal/opportunities", json=SUBTLE).json()
     assert calls == [] and r["scam_check"] == scamshield.RULES_ONLY and r["held"] is False
@@ -107,7 +107,7 @@ def test_prompt_treats_posting_as_redacted_data(client, monkeypatch):
 
 
 def test_demo_reset_forgets_ai_reviews(client, monkeypatch):
-    fake_model(monkeypatch, {"scam_likelihood": 0.9, "signals": [], "reason": "Advance charge.", "quote": "send the bundle charge"})
+    fake_model(monkeypatch, {"scam_likelihood": 0.9, "signals": [], "reason": "Advance charge.", "quote": "cover the laptop lease"})
     client.post("/api/portal/opportunities", json=SUBTLE)
     scamshield.reset()
     assert scamshield._ai == {}
@@ -116,7 +116,7 @@ def test_demo_reset_forgets_ai_reviews(client, monkeypatch):
 @pytest.mark.parametrize("cached,src", [(False, "live"), (True, "saved")])
 def test_ai_source_follows_meta_cached(client, monkeypatch, cached, src):
     answer = {"scam_likelihood": 0.93, "signals": ["advance charge"], "reason": "Asks for money before work starts.",
-              "quote": "send the bundle charge to the coordinator"}
+              "quote": "cover the laptop lease by UPI"}
     monkeypatch.setattr(llm_client, "complete_json", lambda purpose, system, user, max_tokens=3000, retries=2: (answer, {"cached": cached, "model": "fake/model", "ms": 0, "purpose": purpose}))
     r = client.post("/api/portal/opportunities", json=SUBTLE).json()
     assert r["scam_check"] == scamshield.RULES_AND_AI and r["scam_ai_source"] == src and r["ai_review"]["ai_source"] == src and r["ai_review"]["model"] == "fake/model"

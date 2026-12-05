@@ -370,3 +370,33 @@ def test_rules_only_note_has_ai_source_rules(client):
     make_profile(client)
     r = client.post(f"{X}/extract", json={"youth_id": Y, "text": DEV[0][0]}).json()
     assert r["source"] == "rules" and r["ai_source"] == "rules" and r["model"] is None and r["note"].startswith("Read by simple rules, no AI model.")
+
+
+# ---- 5 Dec red-team (B4): the rules reader kept only "driving" from this sentence and dropped "nurse" and "Lucknow" silently ----
+
+def _got(text):
+    return {(c.kind, c.value) for c in voice.extract_rules(text)}
+
+
+def test_hinglish_nurse_and_bare_district_are_kept():
+    got = _got("mujhe gaadi chalana aata hai aur main nurse hoon, Lucknow me")
+    assert {("skill", "driving"), ("skill", "nursing basics"), ("location", "Lucknow")} <= got
+
+
+@pytest.mark.parametrize("text,want", [
+    ("main nurse hoon", ("skill", "nursing basics")),
+    ("मैं नर्स हूँ", ("skill", "nursing basics")),
+    ("Kanpur me hoon", ("location", "Kanpur Nagar")),
+    ("मैं लखनऊ में हूँ", ("location", "Lucknow")),
+])
+def test_more_hinglish_rules_cases(text, want):
+    assert want in _got(text)
+
+
+def test_nurse_is_not_forced_into_a_safety_critical_taxonomy_id():
+    chip = next(c for c in voice.extract_rules("main nurse hoon") if c.kind == "skill")
+    assert chip.canonical is None and chip.span == "nurse"       # no invented / mismapped taxonomy id: it stays a free-text, self-reported skill
+
+
+def test_main_alone_is_not_a_place():
+    assert not [c for c in voice.extract_rules("main Lucknow nahin gaya") if c.kind == "location"]

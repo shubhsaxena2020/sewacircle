@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useUi } from './ui-context'
 import { errText, portal } from './portalApi'
 import type { Profile, VoiceChip, VoiceExtract } from './portalTypes'
-import { appendTranscript, defaultSpeechLang, getRecognitionCtor, keepGoodChips, micError, normalizeText, removeChip, SPEECH_LANGS, transcriptFromResults, VOICE_L, MAX_TEXT } from './voiceLogic'
+import { appendTranscript, defaultSpeechLang, getRecognitionCtor, keepGoodChips, micError, normalizeText, removeChip, SPEECH_LANGS, transcriptFromResults, unusedWords, VOICE_L, MAX_TEXT } from './voiceLogic'
 import type { MicError, RecognitionLike, SpeechLang } from './voiceLogic'
 
 type Read = Omit<VoiceExtract, 'chips'> & { text: string; chips: VoiceChip[] }
@@ -55,6 +55,7 @@ export default function VoicePanel({ youthId, profile, onProfile }: { youthId: s
       setRead(null); setText(''); setUsedMic(false); setMsg(t.added)
     } catch (e) { setError(errText(e)) } finally { setBusy('') }
   }
+  const notUsed = read ? unusedWords(read.text, read.chips) : []
   const micMsg = !Ctor ? t.micOff : micErr === 'denied' ? t.micDenied : micErr === 'none' ? t.micNone : micErr === 'network' ? t.micNetwork : micErr ? t.micOther : ''
 
   return <section className="work-panel pf-voice" aria-labelledby="pf-v" data-testid="voice-panel">
@@ -75,6 +76,7 @@ export default function VoicePanel({ youthId, profile, onProfile }: { youthId: s
     {read && <div className="vp-read" data-testid="voice-result" data-source={read.source}>
       <h3>{t.chips}</h3><p className="small-caveat">{t.chipsHint}</p>
       <p className="small-caveat" data-testid="voice-note" data-ai-source={read.ai_source ?? read.source}>{read.ai_source === 'saved' && <><span className="tag" data-testid="voice-saved-tag">{t.savedTag}</span> </>}{read.note}{read.redactions > 0 ? ` (${read.redactions} ${t.hidden})` : ''}{read.dropped > 0 ? ` (${read.dropped} ${t.dropped})` : ''}</p>
+      {notUsed.length > 0 && <p className="small-caveat" data-testid="voice-unused" title={t.notUsedHint}>{t.notUsed}: {notUsed.join(', ')}</p>}
       {read.chips.length === 0 ? <p className="empty-state" data-testid="voice-empty">{t.empty}</p> :
         <ul className="vp-chips" data-testid="voice-chips">{read.chips.map((c, i) => <li key={`${c.kind}:${c.start}:${c.value}`} className="vp-chip" data-testid="voice-chip" data-kind={c.kind} data-value={c.value}>
           <span className="vp-kind">{t.kind[c.kind] ?? c.kind}</span> <b>{c.value}</b>{c.duration ? <span className="vp-dur"> · {c.duration}</span> : null}
