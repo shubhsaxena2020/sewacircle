@@ -136,6 +136,15 @@ def main() -> int:
 
     step("extract roles (Hindi sample)", extract)
 
+    def extra_brief(b: dict):  # type: ignore[no-untyped-def,type-arg]
+        def run():  # type: ignore[no-untyped-def]
+            r = api.call("POST", "/api/extract-roles", {"brief_text": b["brief_text"]})
+            return f"ai_source={r.get('ai_source')}", f"{len(r['roles'])} roles, model {r.get('model')}", r.get("ai_source") != "rules"  # type: ignore[index]
+        return run
+
+    for b in inp.get("extra_briefs", {}).get("briefs", []):   # extra Hinglish briefs for improvising (extract only: no crew, no cards)
+        step(f"extract roles ({b['id']})", extra_brief(b))
+
     def roster():  # type: ignore[no-untyped-def]
         ex = state.get("extracted")
         brief = inp["extract_roles"].get("brief_text") or task["brief_text"]

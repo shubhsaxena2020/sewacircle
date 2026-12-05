@@ -64,6 +64,9 @@ def test_every_stage_ai_step_is_a_cache_hit_offline(stage):
     r = c.post("/api/extract-roles", headers=ORG, json={"brief_text": task["brief_text"]})
     assert r.status_code == 200, r.text
     assert r.json()["ai_source"] == "saved", "extract roles (Hindi sample) is not in the committed cache: " + FIX_HINT
+    for b in INP["extra_briefs"]["briefs"]:       # the extra Hinglish briefs for improvising (ops/demo-inputs.json "extra_briefs")
+        x = c.post("/api/extract-roles", headers=ORG, json={"brief_text": b["brief_text"]})
+        assert x.status_code == 200 and x.json()["ai_source"] == "saved" and x.json()["roles"], f"extra brief '{b['id']}' is not in the committed cache: " + FIX_HINT
     roles = [{"id": f"role-{i + 1:02d}", "role": x["role"], "count": x["count"], "required_skills": x["required_skills"], "min_level": 1, "priority": "must",
               "needs_experienced": False, "evidence_span": x.get("evidence_span", ""), "confidence": x.get("confidence", "high"),
               "unresolved": bool(x.get("unresolved")), "safety_critical": any(s in {"first_aid", "disaster_response", "driving_transport"} for s in x["required_skills"])}

@@ -78,7 +78,9 @@ _HI_SKILL = {nfc(k): v for k, v in {
     "पढ़ाना": "teaching", "पढ़ाने": "teaching", "एक्सेल": "ms excel", "टैली": "tally", "टाइपिंग": "typing", "computer": "computer basics",
     "कंप्यूटर": "computer basics", "कम्प्यूटर": "computer basics", "फोटोग्राफी": "photography", "वीडियो एडिटिंग": "video editing",
     "कैनवा": "canva", "ड्राइविंग": "driving", "gaadi chalana": "driving", "गाड़ी चलाना": "driving", "khana banana": "cooking",
-    "खाना बनाना": "cooking", "फर्स्ट एड": "first aid", "silai": "sewing", "सिलाई": "sewing", "stitching": "sewing"}.items()}
+    "खाना बनाना": "cooking", "फर्स्ट एड": "first aid", "silai": "sewing", "सिलाई": "sewing", "stitching": "sewing",
+    # 5 Dec red-team (B4): "nurse" was silently dropped. "nursing basics" is already in the lexicon (it maps to the taxonomy's first_aid)
+    "nurse": "nursing basics", "nurses": "nursing basics", "nursing": "nursing basics", "नर्स": "nursing basics", "नर्सिंग": "nursing basics"}.items()}
 _LANGS = {nfc(k): v for k, v in {
     "hindi": "Hindi", "हिंदी": "Hindi", "हिन्दी": "Hindi", "english": "English", "इंग्लिश": "English", "अंग्रेज़ी": "English", "अंग्रेजी": "English",
     "angrezi": "English", "urdu": "Urdu", "उर्दू": "Urdu", "awadhi": "Awadhi", "अवधी": "Awadhi", "bhojpuri": "Bhojpuri", "भोजपुरी": "Bhojpuri",
@@ -139,6 +141,7 @@ _VERB_HI = r"(?:reh|rah|रह)" + W + r"*(?:\s+(?:raha|rahi|rahe|रहा|र�
 _RES = [_c(_PLACE + rf"{_R}\s+(?:mein|main|mei|me|में|मे)\s+{_VERB_HI}"),
         _c(rf"{_L}(?:live[sd]?|living|stay(?:s|ed|ing)?|based|resid\w+|resident)\s+(?:in|at|near|of)\s+(?:the\s+)?" + _PLACE + _R),
         _c(rf"{_L}(?:i\s*am|i'm|im|i\s+come)\s+from\s+" + _PLACE + _R),
+        _c(_PLACE + rf"{_R}\s+(?:mein|mei|me|में|मे){_R}"),     # a bare "Lucknow me" (5 Dec red-team B4); "main" is left out, it also means "I"
         _c(_PLACE + rf"{_R}\s+(?:se\s+h(?:oon|un|u)|(?:ka|ki)\s+reh(?:ne)?\s+wal[ai]|(?:का|की)\s+रहने\s+वाल[ाी]|से\s+(?:हूँ|हूं))")]
 _EDU = [(_c(rf"(?:{_L}(?:class|कक्षा|standard|std)\s*(?:10|x|दस|१०)(?:th)?|(?<!\d)10(?:th|वीं|वी)|दसवीं|दसवी|हाईस्कूल|high\s*school|matric\w*){_R}"), "class10", "Class 10"),
         (_c(rf"(?:{_L}(?:class|कक्षा|standard|std)\s*(?:12|xii|बारह|१२)(?:th)?|(?<!\d)12(?:th|वीं|वी)|बारहवीं|बारहवी|intermediate){_R}"), "class12", "Class 12"),

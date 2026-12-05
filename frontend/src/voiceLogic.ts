@@ -58,6 +58,26 @@ export function micError(code: string): MicError {
 export const spanInText = (text: string, c: VoiceChip) => c.span.length > 0 && text.slice(c.start, c.end) === c.span
 export const keepGoodChips = (text: string, chips: VoiceChip[]) => chips.filter(c => spanInText(text, c))
 export const removeChip = (chips: VoiceChip[], i: number) => chips.filter((_, k) => k !== i)
+/** Everyday Hindi / Hinglish / English function words and fillers: never worth reporting as "not used". */
+const STOP = new Set(('aur main mai mein me mei mujhe mujhko mera meri mere hum hoon hun hu hai hain ho tha thi the se ka ki ke ko ne bhi toh to par pe lekin phir ' +
+  'kar karta karti karte kiya raha rahi rahe rehta rehti rehte aata aati aate aur saal sal mahine mahina year years month months ' +
+  'ek do teen kuch bahut thoda thodi accha acchi achha nahi nahin na ya ' +
+  'i am is are was were be a an the and or of in at on to for with my me we you it this that have has had do does can also from ' +
+  'मैं मैं मे में मुझे मुझको मेरा मेरी मेरे हम हूँ हूं है हैं हो था थी थे से का की के को ने भी तो पर पे लेकिन फिर और या ' +
+  'कर करता करती करते किया रहा रही रहे रहता रहती रहते आता आती आते साल महीने महीना एक दो तीन कुछ बहुत थोड़ा थोड़ी अच्छा अच्छी नहीं ना').split(/\s+/))
+const WORD = /[\p{L}\p{M}][\p{L}\p{M}\p{N}'’-]*/gu
+/** Content words of ``text`` that no chip covers, in the order said, each once (max ``limit``). Stop words, numbers and one-letter words are skipped.
+ *  This is what the voice panel shows as "Not used", so a word the reader could not use is never silently dropped. */
+export function unusedWords(text: string, chips: Pick<VoiceChip, 'start' | 'end'>[], limit = 8): string[] {
+  const out: string[] = [], seen = new Set<string>()
+  for (const m of text.matchAll(WORD)) {
+    const w = m[0], k = w.toLowerCase().normalize('NFC'), a = m.index ?? 0, b = a + w.length
+    if ([...k].length < 2 || STOP.has(k) || seen.has(k) || chips.some(c => a < c.end && c.start < b)) continue
+    seen.add(k); out.push(w)
+    if (out.length >= limit) break
+  }
+  return out
+}
 export const chipKey = (c: VoiceChip) => `${c.kind}:${c.start}:${c.value}`
 
 // ---- strings
@@ -71,6 +91,7 @@ export const VOICE_L = {
     read: 'Read my words', reading: 'Reading…', chips: 'What we understood', chipsHint: 'Each chip shows your own words under it. Remove anything that is wrong.', remove: 'Remove', empty: 'No chips left, so nothing will be saved.',
     savedTag: 'saved', hidden: 'private details hidden before the AI model', dropped: 'AI suggestions refused because their words were not in yours',
     confirm: 'Confirm and add to my profile', confirming: 'Adding…', added: 'Added to your profile as things you told us (self-reported, not verified).', needProfile: 'Save your details or upload a resume first, then you can confirm.',
+    notUsed: 'Not used', notUsedHint: 'We could not use these words. Add them in another way if they matter.',
     again: 'Start again', selfVoice: 'self-reported (voice)', selfTyped: 'self-reported (typed)', youSaid: 'You said',
     kind: { skill: 'Skill', experience: 'Experience', location: 'Place', education: 'Education', language: 'Language' } as Record<string, string>,
   },
@@ -83,6 +104,7 @@ export const VOICE_L = {
     read: 'मेरे शब्द पढ़ें', reading: 'पढ़ रहे हैं…', chips: 'हमने यह समझा', chipsHint: 'हर चिप के नीचे आपके अपने शब्द दिखते हैं। जो ग़लत हो उसे हटा दें।', remove: 'हटाएँ', empty: 'कोई चिप नहीं बची, इसलिए कुछ सहेजा नहीं जाएगा।',
     savedTag: 'सहेजा हुआ', hidden: 'AI मॉडल से पहले छिपाई गई निजी जानकारी', dropped: 'AI के सुझाव जो नकारे गए क्योंकि उनके शब्द आपके शब्दों में नहीं थे',
     confirm: 'पक्का करें और प्रोफ़ाइल में जोड़ें', confirming: 'जोड़ रहे हैं…', added: 'आपकी प्रोफ़ाइल में जोड़ा गया, जैसा आपने बताया (स्वयं बताया, सत्यापित नहीं)।', needProfile: 'पहले अपना विवरण सहेजें या रिज़्यूमे अपलोड करें, फिर पक्का कर सकते हैं।',
+    notUsed: 'इस्तेमाल नहीं हुए', notUsedHint: 'ये शब्द हम समझ नहीं पाए। ज़रूरी हों तो दूसरे तरीके से जोड़ें।',
     again: 'फिर से शुरू करें', selfVoice: 'स्वयं बताया (आवाज़)', selfTyped: 'स्वयं बताया (लिखकर)', youSaid: 'आपने कहा',
     kind: { skill: 'कौशल', experience: 'अनुभव', location: 'जगह', education: 'शिक्षा', language: 'भाषा' } as Record<string, string>,
   },

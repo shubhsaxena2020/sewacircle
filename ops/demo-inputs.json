@@ -31,6 +31,17 @@
     "_note": "Beat 2d: the host confirms these hours (role \"Hygiene volunteer\", 14 h). The interview question then quotes the verified record, so its key differs; prewarm.py warms the interview questions and score again in that state, for each drive the stage may pick in the host form.",
     "hours": 14, "role": "Hygiene volunteer", "skills": ["hygiene", "communication"]
   },
+  "extra_briefs": {
+    "_note": "Extra Hinglish organiser briefs (synthetic) for improvising on stage: paste one into the Console brief box. Not on the DEMO-SCRIPT path and not behind a sample button; ops/prewarm.py warms the role extraction for each so it is a saved answer offline, and backend/tests/test_warm_cache.py checks the committed cache for them. The brief text must stay byte-identical to what is pasted (the cache key is the exact prompt).",
+    "briefs": [
+      {"id": "kanpur-eye-camp", "district": "Kanpur Nagar",
+       "brief_text": "Agle Ravivaar ko Kanpur Nagar ke ek gaon mein free eye checkup camp hai, lagbhag 120 log aayenge. Humein 2 nurse chahiye jo BP aur sugar check kar sakein, ek registration desk sambhalne wala, ek driver jo mobile van chala sake aur 2 volunteers jo logon ko line mein lagayein aur Hindi mein samjhayein."},
+      {"id": "lucknow-kids-mela", "district": "Lucknow",
+       "brief_text": "Lucknow ke Chinhat mein Shanivaar shaam ko basti ke bachchon ke liye padhai aur drawing ka mela hai. 3 volunteers chahiye jo bachchon ko padha sakein, ek poster aur banner banane wala, ek photo aur video record karne wala, aur ek person jo parents se baat karke attendance likhe."},
+      {"id": "kanpur-dehat-tika-rally", "district": "Kanpur Dehat",
+       "brief_text": "Kanpur Dehat mein Somvaar ko tika-karan jaagrukta rally hai. 4 log chahiye jo gaon mein ghoom kar logon ko batayein, ek first aid wala, ek logistics wala jo paani aur pamphlet ka intezaam kare, aur ek person jo Hindi aur English dono mein baat kar sake."}
+    ]
+  },
   "scam": {
     "_note": "Scam shield beat. The posting is the self-test file from HACKDAY.md, so it is not copied here.",
     "posting_file": "ops/scam-ai-selftest.json"
