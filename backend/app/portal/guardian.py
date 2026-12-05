@@ -141,7 +141,8 @@ def consent_state(profile: Profile, log: list[dict[str, str]]) -> str:
 
 
 def build_summary(profile: Profile, actions: list[AgentAction], get_opp: Callable[[str], Optional[Opportunity]],
-                  org_name: Callable[[str], str], log: list[dict[str, str]], held: frozenset[str] | set[str] = frozenset()) -> dict[str, Any]:
+                  org_name: Callable[[str], str], log: list[dict[str, str]], held: frozenset[str] | set[str] = frozenset(),
+                  now: Optional[datetime] = None) -> dict[str, Any]:
     """The guardian summary for ONE under-18 profile. ``actions`` must already be that youth's own actions."""
     if profile.age >= 18:
         raise NotApplicable()
@@ -154,15 +155,20 @@ def build_summary(profile: Profile, actions: list[AgentAction], get_opp: Callabl
             continue
         if a.kind == "queued_for_approval" or (a.kind == "skipped" and a.reason == _CONSENT_SKIP_REASON):
             latest[a.opportunity_id] = a
+    today = agent_mod._n(agent_mod.agent_now(profile.youth_id, now)).date()     # the agent's simulated clock, never the wall clock
     items: list[dict[str, Any]] = []
     for opp_id, a in latest.items():
         opp = get_opp(opp_id)
         if opp is None or opp_id in held or not agent_mod._shown_to_minor(opp, profile.age):          # hazardous (and under-14 jobs) never reach a minor or a guardian page
             continue
-        if a.kind == "skipped":                 # nothing is queued yet: with consent the agent lines it up on its next run
+        if a.approved:
+            status = "withdrawn" if a.id in withdrawn_sent else "sent"      # an already-sent line stays as it was
+        elif opp.deadline is not None and opp.deadline < today:             # same rules as match.py: past deadline / no seats left
+            status = "closed_deadline"
+        elif opp.seats is not None and opp.seats_taken >= opp.seats:
+            status = "closed_full"
+        elif a.kind == "skipped":               # nothing is queued yet: with consent the agent lines it up on its next run
             status = "next_run" if granted else "waiting_consent"
-        elif a.approved:
-            status = "withdrawn" if a.id in withdrawn_sent else "sent"
         else:
             status = "queued" if granted else "waiting_consent"
         items.append(_item(opp, org_name(opp.org_id), status))
@@ -199,6 +205,14 @@ def summary_for(youth_id: str) -> dict[str, Any]:
         log = list(_LOG.get(youth_id, []))
     from .. import trust
     return build_summary(p, list(agent_mod.STORE.actions.get(youth_id, [])), seed.get_opportunity, org_name, log, set(trust.held_map()))
+
+
+def note_change(youth_id: str, before: Optional[bool], after: Optional[bool]) -> None:
+    """Log a consent flip made outside the guardian page (a re-upload), so consent_state and the log agree. No change, no line."""
+    if (before is True) != (after is True):
+        with _LOCK:
+            _LOG.setdefault(youth_id, []).append({"action": "granted" if after is True else "revoked",
+                                                  "at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
 
 
 def set_consent(youth_id: str, grant: bool) -> dict[str, Any]:

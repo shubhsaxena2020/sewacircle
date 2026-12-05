@@ -357,6 +357,8 @@ GUARDIAN_TEXT: dict[str, tuple[str, str]] = {
     "money_distrust": ("Do not rely on the money details. Do not pay anything.", "पैसे की जानकारी पर भरोसा न करें। कुछ भी पैसा न दें।"),
     "status_withdrawn": ("Withdrawn after it was sent", "भेजने के बाद वापस ले लिया गया"),
     "status_next_run": ("Consent given. The agent will line it up on its next run.", "सहमति दी गई है। एजेंट अगली बार इसे तैयार करेगा।"),
+    "status_closed_deadline": ("Closed: the deadline has passed", "बंद: आवेदन की अंतिम तारीख निकल चुकी है"),
+    "status_closed_full": ("Closed: no seats left", "बंद: कोई सीट नहीं बची"),
     "money_free": ("No fee. The listing says it is free.", "कोई फीस नहीं। सूचना में लिखा है कि यह मुफ्त है।"),
     "money_none_listed": ("No fee is listed.", "कोई फीस नहीं लिखी है।"),
     "money_fee": ("Costs money: {amount}. The agent never pays. Ask before you agree.",
