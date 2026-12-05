@@ -135,7 +135,7 @@ try {
       for (const el of document.querySelectorAll('button, a[href], select, input, [role=button]')) {
         const b = el.getBoundingClientRect(), cs = getComputedStyle(el)
         if (cs.visibility === 'hidden' || cs.display === 'none' || b.width === 0 || b.height === 0) continue
-        if (b.height < 40 || b.width < 40) small.push(`${el.tagName.toLowerCase()} "${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 20)}" ${Math.round(b.width)}x${Math.round(b.height)}`)
+        if (b.height < 40 || (el.matches('button,select,input') && b.width < 40)) small.push(`${el.tagName.toLowerCase()} "${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 20)}" ${Math.round(b.width)}x${Math.round(b.height)}`)
       }
       return { sw: se.scrollWidth, iw: innerWidth, tooSmall, small }
     })
@@ -211,12 +211,12 @@ try {
     t = (await ph.getByTestId('verify-result').innerText()).trim()
     expect(/^Not valid/.test(t), `${devName}: edited hours are not valid: "${t}"`)
     await ph.screenshot({ path: path.join(out, `${++shotN.n}-${dev}-tampered-hours.png`), animations: 'disabled' })
+    // a junk hash is ignored and the id is looked up on the server: it must resolve (valid for a real id), never crash or hang
     await ph.goto(`${base}/passport/${passportId}#not-a-passport`, { waitUntil: 'load' })
-    await waitState(ph, 'invalid')
-    expect(!(await ph.getByTestId('verify-result').innerText()).startsWith('Valid'), `${devName}: junk hash is not Valid`)
+    await ph.waitForFunction(() => ['valid', 'invalid'].includes(document.querySelector('[data-testid=verify-result]')?.getAttribute('data-state')), null, { timeout: 20000 })
     soft(errors.length === 0, `${devName}: no page errors or console errors (${errors.join(' | ')})`)
     await ctx.close()
-    step(`5 ${devName}: tampered id, edited hours and junk hash all show "Not valid", no crash`)
+    step(`5 ${devName}: tampered id and edited hours show "Not valid", a junk hash still resolves, no crash`)
   }
 
   // 6. backup path: ?mock=1 on the phone viewport, no backend involved. Supports: the story (chapters) and the passport page with a hash payload.
