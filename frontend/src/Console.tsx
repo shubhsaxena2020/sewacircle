@@ -712,7 +712,7 @@ function RolesStep() {
         <div className="info-strip">
           <span className="tag draft-tag">{t("draft")}</span>
           <span data-testid="extract-model" title={extraction.model} data-ai-source={extraction.ai_source ?? (extraction.cached ? "saved" : "live")}>
-            {modelLabel(extraction.model)} {extraction.cached && `· ${t("cached")}`}
+            {modelLabel(extraction.model)} {extraction.cached && `· ${t(extraction.reused_this_run ? "cachedNow" : "cached")}`}
           </span>
           {extraction.redactions > 0 && (
             <span>

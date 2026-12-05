@@ -27,6 +27,9 @@ class LLMError(RuntimeError):
     pass
 
 
+_WRITTEN_THIS_RUN: set[str] = set()   # cache files this process wrote from a live call; a later hit on one is "made a moment ago", not "saved earlier"
+
+
 OPENAI_DEFAULT_BASE = "https://api.openai.com/v1"
 
 
@@ -144,7 +147,8 @@ def complete_json(purpose: str, system: str, user: str, max_tokens: int = 3000, 
         for m in models:
             if paths[m].exists():
                 d = json.loads(paths[m].read_text(encoding="utf-8"))
-                return d["json"], {"cached": True, "model": d.get("model", m), "ms": 0, "purpose": purpose, "input_tokens": 0, "output_tokens": 0}
+                return d["json"], {"cached": True, "model": d.get("model", m), "ms": 0, "purpose": purpose, "input_tokens": 0, "output_tokens": 0,
+                                   "fresh": str(paths[m]) in _WRITTEN_THIS_RUN}
     if c["mode"] == "replay":
         raise LLMError(f"replay mode: cache miss for {purpose}")
     if c["provider"] == "openai" and not c["key"]:
@@ -164,6 +168,7 @@ def complete_json(purpose: str, system: str, user: str, max_tokens: int = 3000, 
                 parsed = extract_json(content)
                 ms = int((time.time() - t0) * 1000)
                 paths[model].write_text(json.dumps({"json": parsed, "model": model, "purpose": purpose}, ensure_ascii=False), encoding="utf-8")
+                _WRITTEN_THIS_RUN.add(str(paths[model]))
                 tin, tout = _usage_tokens(resp)
                 _log_usage(purpose, model, tin, tout, ms)
                 return parsed, {"cached": False, "model": model, "ms": ms, "purpose": purpose, "input_tokens": tin, "output_tokens": tout}
