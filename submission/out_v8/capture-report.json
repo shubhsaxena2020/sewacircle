@@ -17,32 +17,32 @@
     "model": "cc/claude-sonnet-5-5",
     "ai_source": null
   },
-  "total_ms": 236740,
-  "cache_files_before": 223,
+  "total_ms": 252019,
+  "cache_files_before": 225,
   "cache_files_after": 225,
   "evidence_new_model_call": false,
-  "evidence_ms": 278,
+  "evidence_ms": 284,
   "console_label": "AI DRAFT Claude Sonnet 5.5 · AI model answer (saved earlier)",
   "scam_badge": "rules + AI check · Claude Sonnet 5.5 · saved AI answer · AI 93%",
   "scam_ai_source": "saved",
   "ai_log": [
     {
-      "t": 40311,
+      "t": 40172,
       "path": "/api/extract-roles",
       "ai_source": "saved",
       "cached": true,
       "model": "cc/claude-sonnet-5-5"
     },
     {
-      "t": 80810,
+      "t": 80789,
       "path": "/api/extract-roles",
       "ai_source": "saved",
       "cached": true,
       "model": "cc/claude-sonnet-5-5"
     },
     {
-      "t": 192385,
-      "path": "/api/agent/tailored/TR-a31cf8e760",
+      "t": 207657,
+      "path": "/api/agent/tailored/TR-b123f2806a",
       "ai_source": "rules",
       "cached": null,
       "model": "rules"
@@ -51,63 +51,63 @@
   "steps": [
     {
       "name": "open / (Story)",
-      "at_ms": 40376,
-      "ms": 1395,
+      "at_ms": 40447,
+      "ms": 1430,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "1a brief: click a phrase",
-      "at_ms": 46410,
-      "ms": 4518,
+      "at_ms": 46482,
+      "ms": 4532,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "1b Plan the crew",
-      "at_ms": 54903,
-      "ms": 2996,
+      "at_ms": 54936,
+      "ms": 2979,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "1c verdict",
-      "at_ms": 61355,
-      "ms": 2225,
+      "at_ms": 61363,
+      "ms": 2197,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "1d gap + recruit request",
-      "at_ms": 66992,
-      "ms": 2248,
+      "at_ms": 67044,
+      "ms": 2267,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "1e dropout",
-      "at_ms": 75706,
-      "ms": 2952,
+      "at_ms": 75732,
+      "ms": 2948,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "1f console: Hindi sample, Extract roles, Build crew",
-      "at_ms": 82332,
-      "ms": 3973,
+      "at_ms": 82298,
+      "ms": 3891,
       "ok": true,
       "error": null,
       "info": "AI DRAFT Claude Sonnet 5.5 · AI model answer (saved earlier)"
     },
     {
       "name": "1f2 Build crew",
-      "at_ms": 88379,
+      "at_ms": 88438,
       "ms": 404,
       "ok": true,
       "error": null,
@@ -115,96 +115,96 @@
     },
     {
       "name": "1g evidence: draft contribution cards",
-      "at_ms": 93773,
-      "ms": 5389,
+      "at_ms": 93774,
+      "ms": 5333,
       "ok": true,
       "error": null,
-      "info": "draft took 278 ms; flags: 5 hours is a round number shared by at least 3 cards in this batch; worth a quick spot-check, but round shifts are normal and this is not a rejection. | 5 hours is a round number shared by at least 3 cards in this batch; worth a quick spot-check, but round shifts are normal and this is not a rejection. | Claims 8 hours but attendance records at most 5; ask the host to check the difference.; CONTRIBUTION CARD DRAFT"
+      "info": "draft took 284 ms; flags: 5 hours is a round number shared by at least 3 cards in this batch; worth a quick spot-check, but round shifts are normal and this is not a rejection. | 5 hours is a round number shared by at least 3 cards in this batch; worth a quick spot-check, but round shifts are normal and this is not a rejection. | Claims 8 hours but attendance records at most 5; ask the host to check the difference.; CONTRIBUTION CARD DRAFT"
     },
     {
       "name": "1i ledger verify",
-      "at_ms": 112728,
-      "ms": 727,
+      "at_ms": 112782,
+      "ms": 714,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "2a profile + resume",
-      "at_ms": 121634,
-      "ms": 2825,
+      "at_ms": 121737,
+      "ms": 2853,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "2b pathway",
-      "at_ms": 128631,
-      "ms": 1404,
+      "at_ms": 128611,
+      "ms": 1322,
       "ok": true,
       "error": null,
       "info": "Locked: Needs 8 verified hours, you have 0. How to unlock"
     },
     {
       "name": "2d host confirms 14 h",
-      "at_ms": 140019,
-      "ms": 3176,
+      "at_ms": 140093,
+      "ms": 3200,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "2e internship unlocked",
-      "at_ms": 143569,
-      "ms": 3550,
+      "at_ms": 143610,
+      "ms": 3516,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "3a /trust held postings",
-      "at_ms": 146321,
-      "ms": 1755,
+      "at_ms": 146357,
+      "ms": 1747,
       "ok": true,
       "error": null,
       "info": "3 badges [rules-only check | rules-only check | rules + AI check · Claude Sonnet 5.5 · saved AI answer · AI 93%]; shown: rules + AI check · Claude Sonnet 5.5 · saved AI answer · AI 93%; ai_source=saved"
     },
     {
       "name": "3b scroll to the posting a model read",
-      "at_ms": 153798,
-      "ms": 16,
+      "at_ms": 153846,
+      "ms": 18,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "4a issue passport",
-      "at_ms": 169887,
-      "ms": 2086,
+      "at_ms": 185511,
+      "ms": 2411,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "4b verify link -> Valid",
-      "at_ms": 178970,
-      "ms": 1960,
+      "at_ms": 194238,
+      "ms": 1932,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "5a/5b mandate + Run overnight",
-      "at_ms": 186746,
-      "ms": 2517,
+      "at_ms": 202041,
+      "ms": 2520,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "5c tailored resume PASS",
-      "at_ms": 192922,
-      "ms": 691,
+      "at_ms": 208147,
+      "ms": 621,
       "ok": true,
       "error": null,
       "info": "Truth gate: PASS"
@@ -212,176 +212,182 @@
   ],
   "cues": [
     {
-      "start": 55,
-      "end": 4094,
+      "start": 50,
+      "end": 4103,
       "text": "A district organiser has willing young volunteers and a task.",
       "screen": "Title card"
     },
     {
-      "start": 4095,
-      "end": 13312,
+      "start": 4103,
+      "end": 13315,
       "text": "The hard part is turning them into a crew that can actually run, and later showing who really did what. That is SevaSetu.",
       "screen": "Title card"
     },
     {
-      "start": 13312,
-      "end": 17361,
+      "start": 13315,
+      "end": 17352,
       "text": "AI reads and drafts. A solver decides. A person approves.",
       "screen": "Title card"
     },
     {
-      "start": 17361,
-      "end": 24966,
+      "start": 17352,
+      "end": 24986,
       "text": "Deterministic engines decide: a CP-SAT solver picks the crew, rules check the evidence, a truth gate checks resume lines.",
       "screen": "Architecture diagram"
     },
     {
-      "start": 24966,
-      "end": 34174,
+      "start": 24986,
+      "end": 34203,
       "text": "The AI layer only reads and drafts. Personal details are masked before any model call, and every AI step has a rules fallback.",
       "screen": "Architecture diagram"
     },
     {
-      "start": 34174,
-      "end": 41880,
+      "start": 34203,
+      "end": 41948,
       "text": "State is in memory and there is no real authentication: stated limits.",
       "screen": "Architecture diagram"
     },
     {
-      "start": 41880,
-      "end": 51902,
+      "start": 41948,
+      "end": 51951,
       "text": "AI reads the Hindi brief and proposes roles. Each role points at the words it came from. This sample brief is a saved model answer.",
       "screen": "Story page, section \"brief\": click a highlighted phrase"
     },
     {
-      "start": 51902,
-      "end": 59121,
+      "start": 51951,
+      "end": 59163,
       "text": "A solver, not the AI, picks the crew from people who opted in, weighing skills, availability and travel.",
       "screen": "Section \"crew\": click Plan the crew"
     },
     {
-      "start": 59121,
-      "end": 64733,
+      "start": 59163,
+      "end": 64772,
       "text": "READY means every essential role is filled and every critical role has a standby.",
       "screen": "Section \"verdict\""
     },
     {
-      "start": 64733,
-      "end": 72750,
+      "start": 64772,
+      "end": 72778,
       "text": "A drive that cannot run says NOT READY and writes the recruit request: who is missing, which skill, which slot.",
       "screen": "Section \"gap\" (task-05)"
     },
     {
-      "start": 72750,
-      "end": 78356,
+      "start": 72778,
+      "end": 78396,
       "text": "Someone drops out. The plan re-runs live and says honestly what is still missing.",
       "screen": "Section \"dropout\": click drop a volunteer"
     },
     {
-      "start": 78356,
-      "end": 82762,
+      "start": 78396,
+      "end": 82818,
       "text": "The same flow for real work. AI drafts, a person reviews.",
       "screen": "Console: Hindi sample, Extract roles, Build crew"
     },
     {
-      "start": 82762,
-      "end": 88381,
+      "start": 82818,
+      "end": 88439,
       "text": "The role draft on screen is a saved model answer, labelled as saved.",
       "screen": "Console role draft with its AI label"
     },
     {
-      "start": 88381,
-      "end": 100792,
+      "start": 88439,
+      "end": 100853,
       "text": "After the drive the host fills in the notes, here the prepared sample, and the AI drafts a contribution card for each volunteer. Rules check every card against the attendance sheet.",
       "screen": "Console, Evidence tab: type host notes, Draft contribution cards"
     },
     {
-      "start": 100792,
-      "end": 111997,
+      "start": 100853,
+      "end": 112065,
       "text": "The label says these cards came from a saved model answer. A card claims 8 hours where the sheet records 5, so rules flagged it for the host.",
       "screen": "Contribution cards; flags seen: 5 hours is a round number shared by at least 3 cards in this batch; worth a quick spot-check, but round shifts are normal and this is not a rejection. | 5 hours is a round number shared by at least 3 cards in this batch; worth a quick spot-check, but round shifts are normal and this is not a rejection. | Claims 8 hours but attendance records at most 5; ask the host to check the difference."
     },
     {
-      "start": 111997,
-      "end": 118805,
+      "start": 112065,
+      "end": 118880,
       "text": "Every decision is in a hash-chained log. It shows edits, not truth. Truth comes from the host.",
       "screen": "Ledger tab: Verify hash chain"
     },
     {
-      "start": 118805,
-      "end": 127224,
+      "start": 118880,
+      "end": 127285,
       "text": "A young person uploads a resume. We list each fact we read, and selecting one shows the line it came from.",
       "screen": "/profile: age 19, Education + Health, Sat morning, upload resume"
     },
     {
-      "start": 127224,
-      "end": 136840,
+      "start": 127285,
+      "end": 136891,
       "text": "Six kinds of opportunity. The data internship is locked: it needs 8 verified hours and the person has 0. A locked card stays visible.",
       "screen": "/pathway: locked Community data internship (needs 8 verified hours)"
     },
     {
-      "start": 136840,
-      "end": 142058,
+      "start": 136891,
+      "end": 142100,
       "text": "A host confirms 14 hours. That, not a self-claim, builds the verified record.",
       "screen": "/profile as host: 14 h, Hygiene volunteer, Confirm hours"
     },
     {
-      "start": 142058,
-      "end": 144562,
+      "start": 142100,
+      "end": 144606,
       "text": "The internship unlocked.",
       "screen": "/pathway as organiser: Community data internship open"
     },
     {
-      "start": 144562,
-      "end": 153778,
+      "start": 144606,
+      "end": 153824,
       "text": "Postings that look like fee or deposit scams are held for a person to check. A hold is a pause, not a verdict.",
       "screen": "/trust: postings held by the scam shield"
     },
     {
-      "start": 153778,
-      "end": 161787,
+      "start": 153824,
+      "end": 161831,
       "text": "The badge on this held posting reads \"rules + AI check · Claude Sonnet 5.5\", labelled as a saved answer.",
       "screen": "Badge on the held posting"
     },
     {
-      "start": 161787,
-      "end": 167798,
-      "text": "No model answered here, so rules alone held these postings, and each badge says so.",
+      "start": 161831,
+      "end": 169070,
+      "text": "The other held postings show rules-only check: rules alone held them, and each badge says which check ran.",
       "screen": "Trust page"
     },
     {
-      "start": 167798,
-      "end": 177007,
+      "start": 169070,
+      "end": 183097,
+      "text": "On two blind sets of 30 synthetic postings, rules plus AI held all 15 scams both times; rules alone caught 40 and 80 percent. The sets were written by LLMs, so treat this as optimistic.",
+      "screen": "Slide: scam shield blind sets, with caveats"
+    },
+    {
+      "start": 183097,
+      "end": 192303,
       "text": "The verified record becomes a signed passport with a QR. It carries only a pseudonymous label and the confirmed hours, never a name.",
       "screen": "/profile: Issue my passport"
     },
     {
-      "start": 177007,
-      "end": 184224,
+      "start": 192303,
+      "end": 199516,
       "text": "Opened here on the laptop: the server re-checks the signature and says Valid. No real phone scan yet.",
       "screen": "Passport verify page: Valid"
     },
     {
-      "start": 184224,
-      "end": 192229,
+      "start": 199516,
+      "end": 207522,
       "text": "A simulated night. The agent applies within a standing mandate, skips weak matches, and queues the rest for one tap.",
       "screen": "/agent: consent, Save mandate, Run overnight"
     },
     {
-      "start": 192229,
-      "end": 199058,
+      "start": 207522,
+      "end": 214361,
       "text": "Tailored lines show the facts they came from, and the truth gate checks them. This resume passes.",
       "screen": "Digest: View tailored resume, Truth gate: PASS, fact chip"
     },
     {
-      "start": 199058,
-      "end": 221906,
+      "start": 214361,
+      "end": 237199,
       "text": "A naive AI rewrite put an invented line in 32 percent of lines on dev and 37 percent on blind. The gate path had none in 157 and 80 lines. Zero means none in this sample: 12 plus 12 resumes, one model, synthetic. The gate also wrongly held 7 lines, and ATS keyword coverage did not improve.",
       "screen": "Backup slide: fabrication contrast with caveats"
     },
     {
-      "start": 221906,
-      "end": 235930,
+      "start": 237199,
+      "end": 251207,
       "text": "AI reads and drafts. A solver decides. A person approves. Nothing is called verified without a host. All data is synthetic and we are not affiliated with MY Bharat, the UP government or IIIT Lucknow.",
       "screen": "Closing card"
     }
