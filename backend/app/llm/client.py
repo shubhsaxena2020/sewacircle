@@ -92,6 +92,37 @@ def _key(model: str, system: str, user: str, max_tokens: int) -> str:
     return hashlib.sha256(json.dumps([model, system, user, max_tokens], ensure_ascii=False).encode()).hexdigest()
 
 
+def _usage_tokens(resp: Any) -> tuple[int | None, int | None]:
+    """(input, output) token counts from a provider response's usage field. Handles OpenAI-style prompt_tokens/completion_tokens
+    and Anthropic-style input_tokens/output_tokens; None for a number the provider did not report."""
+    u = resp.get("usage") if isinstance(resp, dict) else None
+    if not isinstance(u, dict):
+        return None, None
+
+    def num(*names: str) -> int | None:
+        for n in names:
+            if isinstance(u.get(n), (int, float)) and not isinstance(u.get(n), bool):
+                return int(u[n])
+        return None
+    return num("prompt_tokens", "input_tokens"), num("completion_tokens", "output_tokens")
+
+
+def _log_usage(purpose: str, model: str, tin: int | None, tout: int | None, ms: int) -> None:
+    """Append one JSON line per live call to $SEWA_DATA_DIR/llm_usage.jsonl (flow = the caller's purpose). Cache hits are not
+    logged (they cost nothing). Skipped when SEWA_DATA_DIR is unset, so nothing is written into the repo; never raises."""
+    d = os.environ.get("SEWA_DATA_DIR", "").strip()
+    if not d:
+        return
+    try:
+        Path(d).mkdir(parents=True, exist_ok=True)
+        line = json.dumps({"timestamp": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "flow": purpose, "model": model, "input_tokens": tin,
+                           "output_tokens": tout, "latency_ms": ms, "cached": False})
+        with open(Path(d) / "llm_usage.jsonl", "a", encoding="utf-8") as f:
+            f.write(line + "\n")
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def complete_json(purpose: str, system: str, user: str, max_tokens: int = 3000, retries: int = 2) -> tuple[Any, dict[str, Any]]:
     """Return (parsed_json, meta). meta: {cached, model, ms, purpose}."""
     c = _cfg()
@@ -104,7 +135,7 @@ def complete_json(purpose: str, system: str, user: str, max_tokens: int = 3000, 
         for m in models:
             if paths[m].exists():
                 d = json.loads(paths[m].read_text(encoding="utf-8"))
-                return d["json"], {"cached": True, "model": d.get("model", m), "ms": 0, "purpose": purpose}
+                return d["json"], {"cached": True, "model": d.get("model", m), "ms": 0, "purpose": purpose, "input_tokens": 0, "output_tokens": 0}
     if c["mode"] == "replay":
         raise LLMError(f"replay mode: cache miss for {purpose}")
     if c["provider"] == "openai" and not c["key"]:
@@ -119,11 +150,14 @@ def complete_json(purpose: str, system: str, user: str, max_tokens: int = 3000, 
                 r = httpx.post(f"{c['base']}/chat/completions", json=body, timeout=120,
                                headers={"Authorization": f"Bearer {c['key']}"})
                 r.raise_for_status()
-                content = r.json()["choices"][0]["message"].get("content")
+                resp = r.json()
+                content = resp["choices"][0]["message"].get("content")
                 parsed = extract_json(content)
                 ms = int((time.time() - t0) * 1000)
                 paths[model].write_text(json.dumps({"json": parsed, "model": model, "purpose": purpose}, ensure_ascii=False), encoding="utf-8")
-                return parsed, {"cached": False, "model": model, "ms": ms, "purpose": purpose}
+                tin, tout = _usage_tokens(resp)
+                _log_usage(purpose, model, tin, tout, ms)
+                return parsed, {"cached": False, "model": model, "ms": ms, "purpose": purpose, "input_tokens": tin, "output_tokens": tout}
             except Exception as e:  # noqa: BLE001
                 last = e
                 time.sleep(1.5 * (attempt + 1))
