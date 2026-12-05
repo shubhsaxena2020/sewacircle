@@ -137,7 +137,7 @@ export async function mockHandler(method: string, path: string, body: unknown): 
   if (path.startsWith('/tasks')) return [mockTask]
   if (path.startsWith('/capabilities')) {
     const role = new URLSearchParams(path.split('?')[1] ?? '').get('role') ?? 'organiser'
-    const actions = role === 'organiser' ? ['extract_roles', 'plan_roster', 'dropout', 'request_revision', 'read_cards', 'read_ledger', 'share_drive', 'read_applicants', 'decide_applicant', 'mark_attended', 'read_reports', 'release_drive', 'check_schemes', 'practise_interview', 'form_teams'] : role === 'host' ? ['draft_evidence', 'confirm_evidence', 'request_revision', 'read_cards', 'read_ledger', 'read_applicants', 'mark_attended', 'host_confirm_application'] : role === 'volunteer' ? ['view_own', 'practise_interview'] : ['view_public']
+    const actions = role === 'organiser' ? ['extract_roles', 'plan_roster', 'dropout', 'request_revision', 'read_cards', 'read_ledger', 'share_drive', 'read_applicants', 'decide_applicant', 'mark_attended', 'read_reports', 'release_drive', 'check_schemes', 'practise_interview', 'form_teams'] : role === 'host' ? ['draft_evidence', 'confirm_evidence', 'request_revision', 'read_cards', 'read_ledger', 'read_applicants', 'mark_attended', 'host_confirm_application'] : role === 'volunteer' ? ['view_own', 'practise_interview', 'export_own_data', 'erase_own_data'] : ['view_public']
     return { role, actions, screens: [], demo_only: true, note: 'Simulation, not authentication.' }
   }
   const applied = mockApplyHandler(method, path, b, mockTask)

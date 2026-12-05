@@ -8,6 +8,7 @@ import type { ExpectedReply, OrgResponse } from './responseLogic'
 import type { SkillHit, WhatIfChips, WhatIfResult } from './whatifLogic'
 import type { ApproveResult, Digest, GuardianSummary, Mandate, MatchFilters, NewOpportunity, OppMatch, Opportunity, Passport, PostedOpportunity, Profile, ProfileUpdate, ResearchResult, ResumeUpload, RunResult, TailoredResume, VerifiedRecord, VoiceChip, VoiceExtract } from './portalTypes'
 import type { Declared, SchemeCheck } from './schemesLogic'
+import type { Erased } from './eraseLogic'
 
 export { MOCK }
 /** The Application a portal apply returns (backend/app/applications.py); drive-only fields are null for other types. */
@@ -62,6 +63,9 @@ export const portal = {
   /** Under-18 only (404 otherwise). Consent grant and revoke return the refreshed summary. */
   guardian: (youth_id: string) => call<GuardianSummary>('GET', `/portal/guardian/${enc(youth_id)}`),
   guardianConsent: (youth_id: string, grant: boolean) => call<GuardianSummary>('POST', `/portal/guardian/${enc(youth_id)}/consent/${grant ? 'grant' : 'revoke'}`, {}),
+  /** Download my data / delete my data. Volunteer role only (the server answers 403 to any other). `guardian` uses the under-18 routes. */
+  exportData: (youth_id: string, guardian = false) => call<Record<string, unknown>>('GET', guardian ? `/portal/guardian/${enc(youth_id)}/export` : `/portal/export?youth_id=${enc(youth_id)}`),
+  eraseData: (youth_id: string, confirm: string, guardian = false) => call<Erased>('POST', guardian ? `/portal/guardian/${enc(youth_id)}/erase` : '/portal/erase', guardian ? { confirm } : { youth_id, confirm }),
   /** POST /api/portal/apply handles every type, drives included (it maps profile skills to the taxonomy itself). */
   apply: (youth_id: string, opportunity_id: string, lang: string) => call<PortalApplication>('POST', '/portal/apply', { youth_id, opportunity_id, lang }),
   myApplications: (youth_id: string) => call<PortalApplication[]>('GET', `/youth/applications?youth_id=${enc(youth_id)}`),
@@ -94,7 +98,7 @@ export const agent = {
     return { passport: JSON.parse(raw) as Passport, raw }
   },
   /** `raw` is the passport JSON text exactly as issued (see issuePassport). */
-  verifyPassport: async (raw: string): Promise<{ valid: boolean; reason: string }> => {
+  verifyPassport: async (raw: string): Promise<{ valid: boolean; reason: string; revoked?: boolean }> => {
     if (MOCK) return call('POST', '/agent/passport/verify', JSON.parse(raw))
     const response = await fetch('/api/agent/passport/verify', { method: 'POST', headers: { 'X-Demo-Role': role(), 'Content-Type': 'application/json' }, body: raw })
     if (!response.ok) throw new ApiError(response.status, response.statusText)
@@ -110,6 +114,7 @@ export async function publicBaseUrl(): Promise<string | null> {
 /** A passport by id, as the server issued it (raw text kept so the signature check sees the server's own bytes). */
 export async function passportById(id: string): Promise<{ passport: Passport; raw: string }> {
   const response = await fetch('/api/passport/' + encodeURIComponent(id))
+  if (response.status === 410) throw new ApiError(410, 'revoked: the holder deleted their data, so this passport is no longer valid', 'revoked')   // erased by its holder: nothing else is shown
   if (!response.ok) throw new ApiError(response.status, response.status === 404 ? 'This passport was not issued by this server, or the demo was reset.' : response.statusText)
   const raw = await response.text()
   return { passport: JSON.parse(raw) as Passport, raw }

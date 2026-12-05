@@ -5,6 +5,7 @@ import { agent, errText, getYouthId, MOCK, portal, publicBaseUrl } from './porta
 import { formatIst, passportIdUrl, passportUrl } from './pathwayLogic'
 import { fileToBase64 } from './pathwayShared'
 import type { Education, Fact, Opportunity, Passport, Profile as ProfileT, VerifiedRecord } from './portalTypes'
+import DataRights from './DataRights'
 import StrengthMeter from './StrengthMeter'
 import VoicePanel from './VoicePanel'
 import { selfReportedLabel, VOICE_L } from './voiceLogic'
@@ -172,6 +173,8 @@ export default function Profile() {
           {qr.img ? <img src={qr.img} width={240} height={240} alt={t.qrAlt} data-testid="passport-qr" /> : <p className="callout" role="status">{t.qrFail}<br /><code className="pf-url">{qr.url}</code></p>}
         </div>}
       </section>
+
+      <DataRights youthId={youthId} onErased={() => { setProfile(null); setRecord(null); setPassport(null); setQr(null); setSel(null) }} />
     </div>
   </div>
 }

@@ -60,9 +60,9 @@ const MOCK_INFLATE = new Set(['int-3'])
 
 type Store = {
   opps: Opportunity[]; extraOrgs: Org[]; profiles: Record<string, Profile>; records: Record<string, VerifiedEntry[]>; mandates: Record<string, Mandate>
-  actions: AgentAction[]; tailored: Record<string, TailoredResume>; applied: string[]; seq: number; released: string[]; consentLog: Record<string, { action: 'granted' | 'revoked'; at: string }[]>
+  actions: AgentAction[]; tailored: Record<string, TailoredResume>; applied: string[]; seq: number; released: string[]; consentLog: Record<string, { action: 'granted' | 'revoked'; at: string }[]>; issued: Record<string, string[]>; revoked: Record<string, string>
 }
-const fresh = (): Store => ({ opps: [], extraOrgs: [], profiles: {}, records: {}, mandates: {}, actions: [], tailored: {}, applied: [], seq: 0, released: [], consentLog: {} })
+const fresh = (): Store => ({ opps: [], extraOrgs: [], profiles: {}, records: {}, mandates: {}, actions: [], tailored: {}, applied: [], seq: 0, released: [], consentLog: {}, issued: {}, revoked: {} })
 const KEY = 'sewa-mock-portal'
 let S: Store = (() => { try { const raw = sessionStorage.getItem(KEY); if (raw) return { ...fresh(), ...JSON.parse(raw) } } catch { /* ignore */ } return fresh() })()
 const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(S)) } catch { /* ignore */ } }
@@ -375,6 +375,26 @@ const wiLookup = (q: string) => { const t = q.trim().toLowerCase(); if (!t) retu
   const all = [...new Set([...LEXICON.map(wiSkill), 'ms excel', 'canva', 'typing', 'computer basics', 'first_aid', ...allOpps().flatMap(o => [...o.skills_required, ...o.skills_nice].map(wiSkill))])]
   return all.filter(s => s.replace(/_/g, ' ').includes(t)).sort((a, c) => Number(c.startsWith(t)) - Number(a.startsWith(t)) || a.length - c.length).slice(0, 8).map(s => ({ skill: s, label: s.replace(/_/g, ' ') })) }
 
+function mockExport(yid: string) {
+  const prof = S.profiles[yid] ?? null, rec = entries(yid), acts = S.actions.filter(a => a.youth_id === yid), apps = S.applied.map(id => appOf(yid, id))
+  const pass = (S.issued[yid] ?? []).filter(id => !S.revoked[id])
+  if (!prof && !rec.length && !acts.length && !apps.length && !S.mandates[yid]) throw new ApiError(404, 'no data is held for this youth_id')
+  return delay({ exported_at: new Date().toISOString(), youth_id: yid, about: 'Everything SevaSetu holds about this demo identity (mock mode). Demo identity, not authentication. Synthetic data.', profile: prof,
+    consent: { guardian_consent: prof?.guardian_consent ?? null, guardian_log: S.consentLog[yid] ?? [], agent_mandate: S.mandates[yid] ?? null }, verified_record: { hours: hoursOf(yid), entries: rec },
+    applications: apps, agent: { actions: acts, tailored_resumes: Object.values(S.tailored).filter(t => t.youth_id === yid) }, passports: pass.map(id => ({ passport_id: id })), teams: [],
+    evidence_ledger: { items: [], note: 'The evidence ledger is about the volunteer roster, not portal profiles.' }, model_cache: { items: [], note: 'Saved model answers carry no youth_id.' } })
+}
+function mockErase(yid: string, confirm: string) {
+  if (confirm !== 'DELETE') throw new ApiError(422, 'type DELETE to confirm: deleting cannot be undone')
+  const acts = S.actions.filter(a => a.youth_id === yid), pids = S.issued[yid] ?? []
+  const removed = { profile: S.profiles[yid] ? 1 : 0, verified_entries: entries(yid).length, applications: S.applied.length, agent_mandates: S.mandates[yid] ? 1 : 0, agent_actions: acts.length,
+    consent_log_entries: (S.consentLog[yid] ?? []).length, passports_revoked: pids.length }
+  delete S.profiles[yid]; delete S.records[yid]; delete S.mandates[yid]; delete S.consentLog[yid]; delete S.issued[yid]
+  S.actions = S.actions.filter(a => a.youth_id !== yid); S.applied = []
+  for (const k of Object.keys(S.tailored)) if (S.tailored[k].youth_id === yid) delete S.tailored[k]
+  const at = new Date().toISOString(); for (const id of pids) S.revoked[id] = at
+  return delay({ erased: true, erased_at: at, removed, revoked_passport_ids: pids })
+}
 async function route(method: string, path: string, q: URLSearchParams, b: Body, role: string): Promise<unknown> {
   if (path.startsWith('/teams')) return delay(await mockTeamsRoute(method, path, q, b, role, allOpps(), new Set(mockScamHeld().keys())))
   if (path === '/portal/opportunities' && method === 'GET') return delay(applyFilters(openOpps(), { types: q.getAll('type'), district: q.get('district'), remote_only: q.get('remote_only') === 'true', min_pay: Number(q.get('min_pay') ?? 0), query: q.get('q') }))
@@ -442,6 +462,15 @@ async function route(method: string, path: string, q: URLSearchParams, b: Body, 
   }
   if (path === '/youth/applications') return delay(S.applied.map(id => appOf(q.get('youth_id') ?? '', id)))
   if (path === '/portal/reset') { S = fresh(); resetMockTeams(); return { ok: true } }
+  // ---- download / delete my data (volunteer role only; the guardian routes are for an under-18 only, like the backend)
+  const dm = /^\/portal\/(?:guardian\/([^/]+)\/)?(export|erase)$/.exec(path)
+  if (dm) {
+    const action = dm[2] === 'export' ? 'export_own_data' : 'erase_own_data'
+    if (role !== 'volunteer') throw new ApiError(403, `the demo role '${role}' may not ${action}. This is a demo role switch, not authentication.`)
+    const yid = decodeURIComponent(dm[1] ?? (dm[2] === 'export' ? q.get('youth_id') ?? '' : b.youth_id ?? ''))
+    if (dm[1]) { const gp = S.profiles[yid]; if (!gp) throw new ApiError(404, 'no profile for this youth_id'); if (gp.age >= 18) throw new ApiError(404, 'not applicable: the guardian view exists only for profiles under 18') }
+    return dm[2] === 'export' ? mockExport(yid) : mockErase(yid, String(b.confirm ?? ''))
+  }
   // ---- guardian view (under-18 only; 404 for 18+, like the backend)
   const gm = /^\/portal\/guardian\/([^/]+?)(?:\/consent\/(grant|revoke))?$/.exec(path)
   if (gm) {
@@ -502,11 +531,13 @@ async function route(method: string, path: string, q: URLSearchParams, b: Body, 
     const claims = { label: p.label, hours: hoursOf(b.youth_id), entries: e.map(x => ({ title: x.title, role: x.role, hours: x.hours, skills: x.skills, confirmed_at: x.confirmed_at })) }
     const issued_at = new Date().toISOString(), passport_id = 'SP-' + hashHex(b.youth_id + issued_at).slice(0, 8).toUpperCase()
     const pass: Passport = { passport_id, claims, issued_at, signature: sign(passport_id, claims, issued_at) }
+    ;(S.issued[b.youth_id] ??= []).push(passport_id)
     return delay(pass)
   }
   if (path === '/agent/passport/verify') {
     const p = b as Passport | undefined
     if (!p || !p.passport_id || !p.signature || !p.claims) return { valid: false, reason: 'this is not a SevaSetu passport' }
+    if (sign(p.passport_id, p.claims, p.issued_at) === p.signature && S.revoked[p.passport_id]) return delay({ valid: false, revoked: true, reason: 'revoked: the holder deleted their data, so this passport is no longer valid' })
     return delay(sign(p.passport_id, p.claims, p.issued_at) === p.signature ? { valid: true, reason: 'signature matches (demo key)' } : { valid: false, reason: 'signature does not match: the passport was changed after it was issued' })
   }
   if (path === '/portal/whatif' && method === 'POST') return delay(mockWhatIf(b), 40)

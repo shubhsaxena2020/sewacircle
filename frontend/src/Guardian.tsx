@@ -4,6 +4,7 @@ import { useUi } from './ui-context'
 import { errText, getYouthId, portal } from './portalApi'
 import { ApiError } from './api'
 import { consentAction, pick, STATUS_TONE } from './guardianLogic'
+import DataRights from './DataRights'
 import type { GuardianSummary } from './portalTypes'
 import './pathway.css'
 
@@ -79,6 +80,7 @@ export default function Guardian() {
             </dl></li>)}
         </ul>}
       </section>
+      <DataRights youthId={youthId} guardian onErased={() => setG(null)} />
       <p className="small-caveat">{g.note}</p>
     </>}
   </div>
