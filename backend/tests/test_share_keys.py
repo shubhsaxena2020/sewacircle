@@ -85,8 +85,9 @@ def test_public_summary_shape(client):
     assert body["computed_at"] is None
     assert body["plan_version"] == "" and body["stale"] is False     # no plan to be stale against
     assert body["synthetic"] is True and "synthetic" in body["notice"]
+    assert body["undecided"] is False                                # a boolean only: the solver could not decide in time
     assert set(body) == {"title", "district", "block", "slot", "roles", "ready", "computed_at", "plan_version",
-                         "stale", "notice", "synthetic"}
+                         "stale", "notice", "synthetic", "undecided"}
 
 
 def test_summary_contains_no_volunteer_id_or_name(client):
