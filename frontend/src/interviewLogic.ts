@@ -10,7 +10,7 @@ export const AI_WAITING: AiBlocked = { code: 'guardian_consent', en: 'waiting fo
 export const aiBlockedLabel = (b: AiBlocked | null | undefined, lang: Lang): string | null => b ? b[lang] : null
 export type QSource = { kind: 'posting' | 'record'; field: string; ref: string | null; quote: string; label: Bi; fact_id?: string; hours?: number }
 export type IQuestion = { id: string; kind: string; text: Bi; source: QSource }
-export type IQuestions = { opportunity: { id: string; type: string; title: string }; questions: IQuestion[]; has_record: boolean; generated_by: 'rules' | 'rules+ai'; ai_source?: AiSource; ai_blocked?: AiBlocked | null; private: boolean; note: Bi; rubric: { key: string; max: number; label: Bi }[] }
+export type IQuestions = { opportunity: { id: string; type: string; title: string }; questions: IQuestion[]; has_record: boolean; generated_by: 'rules' | 'rules+ai'; ai_source?: AiSource; ai_pending?: boolean; ai_blocked?: AiBlocked | null; private: boolean; note: Bi; rubric: { key: string; max: number; label: Bi }[] }
 export type IScore = { question_id: string; score: number; band: 'needs_work' | 'getting_there' | 'strong'; rubric: { key: string; score: number; max: number; label: Bi }[]; tips: Bi[]; words: number; feedback_by: 'rules' | 'rules+ai'; ai_source?: AiSource; ai_blocked?: AiBlocked | null; model?: string | null; comment?: Bi | null; private: boolean; ai_pending?: boolean }
 /** One run through all the questions. results is keyed by question id; answer is what was scored. */
 export type Attempt = { n: number; results: Record<string, { score: number; band: IScore['band']; tips: Bi[]; answer: string; comment?: Bi | null; ai_source?: AiSource }> }
@@ -38,6 +38,15 @@ export type AiTip = 'idle' | 'pending' | 'none'
 export const aiAfterScore = (s: Pick<IScore, 'ai_pending'>): AiTip => s.ai_pending ? 'pending' : 'idle'
 /** After phase 2: the coach's tips replace the rules tips only when the model really answered (feedback_by rules+ai); otherwise say it did not. The label comes from ai_source, as before. */
 export const aiAfterCoach = (s: Pick<IScore, 'feedback_by'> | null): { tip: AiTip; merge: boolean } => s && s.feedback_by === 'rules+ai' ? { tip: 'idle', merge: true } : { tip: 'none', merge: false }
+
+// ---- two-phase open: the rules questions first, the AI-polished set after ----
+/** After phase 1 of the open: pending only when the server says the polished set is still to come from interviewQuestionsAi. */
+export const aiAfterOpen = (q: Pick<IQuestions, 'ai_pending'>): AiTip => q.ai_pending ? 'pending' : 'idle'
+/** After phase 2: the polished set replaces the rules questions only when the model really reworded them (generated_by rules+ai); otherwise keep the rules questions and their rules label. */
+export const aiAfterPolish = (q: Pick<IQuestions, 'generated_by'> | null): { tip: AiTip; merge: boolean } => q && q.generated_by === 'rules+ai' ? { tip: 'idle', merge: true } : { tip: 'none', merge: false }
+/** Which basis line the panel shows. "polishing" only while phase 2 is running; the AI labels only once the AI answer is what is on screen. */
+export const basisKind = (q: Pick<IQuestions, 'generated_by' | 'ai_source'>, tip: AiTip): 'polishing' | 'ai' | 'aiSaved' | 'rules' =>
+  q.generated_by === 'rules+ai' ? (q.ai_source === 'saved' ? 'aiSaved' : 'ai') : tip === 'pending' ? 'polishing' : 'rules'
 
 // ---- speech: the mic only fills the textarea; typing always works ----
 export const SPEECH_LOCALES = { en: 'en-IN', hi: 'hi-IN' } as const
@@ -102,7 +111,7 @@ export const T = {
     answerLabel: 'Your answer (type here, or use the mic to fill it in)', mic: 'Speak', stop: 'Stop', micLang: 'Speaking language', noMic: 'This browser has no voice input. Type your answer instead; everything still works.',
     micError: 'The microphone did not work. Type your answer instead.', from: 'From', fromPosting: 'the posting', fromRecord: 'your verified record', tips: 'How to improve', was: 'before', outOf: 'out of 100',
     progress: 'Your progress', change: 'change', needs_work: 'Needs work', getting_there: 'Getting there', strong: 'Strong', fromModel: 'Tips from the AI coach, score from the rules', fromModelSaved: 'Tips from the AI coach (saved earlier), score from the rules', basedOn: 'Questions made from this posting',
-    aiSaved: 'Questions polished by AI (saved earlier)', ai: 'Questions polished by AI', rules: 'Questions made by fixed rules', yourRecord: 'Using your verified record', noRecord: 'You have no verified hours yet, so every question comes from the posting.', empty: 'Write or speak an answer first.',
+    aiSaved: 'Questions polished by AI (saved earlier)', ai: 'Questions polished by AI', rules: 'Questions made by fixed rules', aiPolishing: 'AI is polishing these questions… For now they are made by fixed rules.', yourRecord: 'Using your verified record', noRecord: 'You have no verified hours yet, so every question comes from the posting.', empty: 'Write or speak an answer first.',
     rubricTitle: 'Score breakdown', aiWait: 'AI coach tip coming… The score and these tips are from the rules for now.', aiNone: 'The AI coach did not answer this time. The tips above are from the rules.',
   },
   hi: {
@@ -111,7 +120,7 @@ export const T = {
     answerLabel: 'आपका उत्तर (यहाँ लिखें, या माइक से भरें)', mic: 'बोलें', stop: 'रोकें', micLang: 'बोलने की भाषा', noMic: 'इस ब्राउज़र में आवाज़ से इनपुट नहीं है। अपना उत्तर लिखें; बाकी सब कुछ काम करता है।',
     micError: 'माइक काम नहीं कर रहा। कृपया उत्तर लिखें।', from: 'स्रोत', fromPosting: 'पोस्टिंग', fromRecord: 'आपका सत्यापित रिकॉर्ड', tips: 'कैसे सुधारें', was: 'पहले', outOf: '100 में से',
     progress: 'आपकी प्रगति', change: 'बदलाव', needs_work: 'और मेहनत चाहिए', getting_there: 'ठीक रास्ते पर', strong: 'मज़बूत', fromModel: 'सुझाव एआई कोच के, अंक नियमों से', fromModelSaved: 'एआई कोच के पहले सहेजे गए सुझाव, अंक नियमों से', basedOn: 'इस पोस्टिंग से बने सवाल',
-    aiSaved: 'एआई से पहले निखारे गए (सहेजे) सवाल', ai: 'एआई से निखारे गए सवाल', rules: 'तय नियमों से बने सवाल', yourRecord: 'आपका सत्यापित रिकॉर्ड इस्तेमाल हुआ', noRecord: 'अभी आपके कोई सत्यापित घंटे नहीं हैं, इसलिए सभी सवाल पोस्टिंग से हैं।', empty: 'पहले उत्तर लिखें या बोलें।',
+    aiSaved: 'एआई से पहले निखारे गए (सहेजे) सवाल', ai: 'एआई से निखारे गए सवाल', rules: 'तय नियमों से बने सवाल', aiPolishing: 'एआई इन सवालों को निखार रहा है… अभी ये तय नियमों से बने हैं।', yourRecord: 'आपका सत्यापित रिकॉर्ड इस्तेमाल हुआ', noRecord: 'अभी आपके कोई सत्यापित घंटे नहीं हैं, इसलिए सभी सवाल पोस्टिंग से हैं।', empty: 'पहले उत्तर लिखें या बोलें।',
     rubricTitle: 'अंकों का ब्योरा', aiWait: 'एआई कोच का सुझाव आ रहा है… अभी अंक और ये सुझाव नियमों से हैं।', aiNone: 'इस बार एआई कोच जवाब नहीं दे सका। ऊपर के सुझाव नियमों से हैं।',
   },
 }

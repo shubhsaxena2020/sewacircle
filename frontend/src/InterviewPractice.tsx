@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { errText, portal } from './portalApi'
-import { aiAfterCoach, aiAfterScore, appendTranscript, bandOf, deltaFor, history, loadAttempts, MAX_ANSWER_CHARS, practiseAgain, progress, recordResult, saveAttempts, signed, speechLocaleFor, SPEECH_LOCALES, aiBlockedLabel, T, type Attempt, type IQuestions, type IScore, type Lang } from './interviewLogic'
+import { aiAfterCoach, aiAfterOpen, aiAfterPolish, aiAfterScore, basisKind, appendTranscript, bandOf, deltaFor, history, loadAttempts, MAX_ANSWER_CHARS, practiseAgain, progress, recordResult, saveAttempts, signed, speechLocaleFor, SPEECH_LOCALES, aiBlockedLabel, T, type AiTip, type Attempt, type IQuestions, type IScore, type Lang } from './interviewLogic'
 import './interview.css'
 
 type Props = { youthId: string; oppId: string; lang: Lang; onClose: () => void }
@@ -14,6 +14,7 @@ export default function InterviewPractice({ youthId, oppId, lang, onClose }: Pro
   const t = T[lang]
   const [data, setData] = useState<IQuestions | null>(null)
   const [err, setErr] = useState('')
+  const [qAi, setQAi] = useState<AiTip>('idle')                              // the polished question set: still coming, or the model did not reword them
   const [attempts, setAttempts] = useState<Attempt[]>(() => loadAttempts(youthId, oppId))
   const [answers, setAnswers] = useState<Record<string, string>>(() => { const a = loadAttempts(youthId, oppId); return Object.fromEntries(Object.entries(a[a.length - 1].results).map(([q, r]) => [q, r.answer])) })
   const [full, setFull] = useState<Record<string, IScore>>({})
@@ -30,7 +31,17 @@ export default function InterviewPractice({ youthId, oppId, lang, onClose }: Pro
   const speech = !!speechCtor()
   const cur = attempts[attempts.length - 1]
 
-  useEffect(() => { let live = true; setData(null); setErr(''); portal.interviewQuestions(youthId, oppId).then(d => { if (live) setData(d) }).catch(e => { if (live) setErr(errText(e)) }); return () => { live = false } }, [youthId, oppId])
+  // Two phases: the rules questions (or the precomputed polished set) show at once; the polished set is fetched next and replaces them when it arrives.
+  useEffect(() => {
+    let live = true; setData(null); setErr(''); setQAi('idle')
+    portal.interviewQuestions(youthId, oppId).then(d => {
+      if (!live) return
+      setData(d); setQAi(aiAfterOpen(d))
+      if (!d.ai_pending) return
+      portal.interviewQuestionsAi(youthId, oppId).then(p => { if (!live) return; const { tip, merge } = aiAfterPolish(p); if (merge) setData(p); setQAi(tip) }).catch(() => { if (live) setQAi('none') })
+    }).catch(e => { if (live) setErr(errText(e)) })
+    return () => { live = false }
+  }, [youthId, oppId])
   useEffect(() => { root.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }) }, [oppId])
   useEffect(() => saveAttempts(youthId, oppId, attempts), [youthId, oppId, attempts])
   useEffect(() => () => { try { rec.current?.stop() } catch { /* already stopped */ } }, [])
@@ -83,7 +94,7 @@ export default function InterviewPractice({ youthId, oppId, lang, onClose }: Pro
     <div aria-live="polite">{err && <div className="callout bad" role="alert" data-testid="mi-error">{err}</div>}</div>
     {!data && !err && <p className="empty-state">{t.loading}</p>}
     {data && <>
-      <p className="small-caveat" data-testid="mi-basis" data-ai-source={data.ai_source ?? 'rules'}>{t.basedOn} · {data.generated_by === 'rules+ai' ? (data.ai_source === 'saved' ? t.aiSaved : t.ai) : t.rules} · {data.has_record ? t.yourRecord : t.noRecord}</p>
+      <p className="small-caveat" data-testid="mi-basis" data-ai-source={data.ai_source ?? 'rules'} data-ai-pending={qAi === 'pending'}>{t.basedOn} · {{ polishing: t.aiPolishing, ai: t.ai, aiSaved: t.aiSaved, rules: t.rules }[basisKind(data, qAi)]} · {data.has_record ? t.yourRecord : t.noRecord}</p>
       {data.ai_blocked && <p className="small-caveat" data-testid="mi-ai-blocked" data-code={data.ai_blocked.code}>{aiBlockedLabel(data.ai_blocked, lang)}</p>}
       <div className="mi-bar">
         <span className="mi-attempt" data-testid="mi-attempt">{t.attempt} {cur.n}</span>

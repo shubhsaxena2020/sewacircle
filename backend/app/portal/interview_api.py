@@ -21,6 +21,10 @@ class QuestionsReq(BaseModel):
     opportunity_id: str = Field(min_length=1, max_length=120)
 
 
+class OpenReq(QuestionsReq):
+    defer_ai: bool = False        # True: answer with the rules questions now (or the precomputed polished set) and let the browser ask POST /questions/ai
+
+
 class ScoreReq(QuestionsReq):
     question_id: str = Field(min_length=1, max_length=160)
     answer: str = Field(max_length=interview.MAX_ANSWER_CHARS)
@@ -47,16 +51,43 @@ def _blocked(on: bool) -> dict[str, Any]:
     return {"ai_blocked": dict(interview.AI_BLOCKED) if on else None}
 
 
-@router.post("/questions")
-def post_questions(req: QuestionsReq, demo_role: str = Depends(_require("practise_interview"))) -> dict[str, Any]:
-    """4-6 questions, each citing its posting field or verified-record fact. Rules always; the model may only reword the text."""
-    opp, prof, rec = _context(req)
-    blocked = interview.ai_blocked(prof)                  # under 18 and no guardian consent: the rules questions only, the model is never called
-    qs, ai_source = (interview.build_questions(opp, rec), "rules") if blocked else interview.polish_questions(opp, interview.build_questions(opp, rec))
-    return {**_blocked(blocked),"opportunity": {"id": opp.id, "type": opp.type, "title": opp.title}, "questions": [interview.public_question(q) for q in qs],
-            "has_record": bool(rec.entries), "generated_by": "rules+ai" if ai_source != "rules" else "rules", "ai_source": ai_source, "private": True,
+def _questions_body(opp: Opportunity, rec: VerifiedRecord, qs: list[dict[str, Any]], ai_source: str, blocked: bool, ai_pending: bool) -> dict[str, Any]:
+    return {**_blocked(blocked), "opportunity": {"id": opp.id, "type": opp.type, "title": opp.title}, "questions": [interview.public_question(q) for q in qs],
+            "has_record": bool(rec.entries), "generated_by": "rules+ai" if ai_source != "rules" else "rules", "ai_source": ai_source, "ai_pending": ai_pending, "private": True,
             "note": {"en": interview.NOTE_EN, "hi": interview.NOTE_HI},
             "rubric": [{"key": k, "max": m, "label": {"en": interview.DIM_LABEL[k][0], "hi": interview.DIM_LABEL[k][1]}} for k, m in interview.DIMS.items()]}
+
+
+@router.post("/questions")
+def post_questions(req: OpenReq, demo_role: str = Depends(_require("practise_interview"))) -> dict[str, Any]:
+    """4-6 questions, each citing its posting field or verified-record fact. Rules always; the model may only reword the text.
+    ``defer_ai``: phase 1 of 2. A polish already precomputed for this exact input is returned at once (``ai_source`` live/saved); otherwise the rules
+    questions with ``ai_pending`` true, and the browser asks POST /questions/ai for the polished set (same ids, only the text differs)."""
+    opp, prof, rec = _context(req)
+    blocked = interview.ai_blocked(prof)                  # under 18 and no guardian consent: the rules questions only, the model is never called
+    draft = interview.build_questions(opp, rec)
+    if blocked:
+        return _questions_body(opp, rec, draft, "rules", True, False)
+    if req.defer_ai:
+        hit = interview.peek_polished(opp, draft)
+        if hit is not None:
+            return _questions_body(opp, rec, hit[0], hit[1], False, False)
+        return _questions_body(opp, rec, draft, "rules", False, interview.ai_enabled())
+    qs, ai_source = interview.polish_questions(opp, draft)
+    return _questions_body(opp, rec, qs, ai_source, False, False)
+
+
+@router.post("/questions/ai")
+def post_questions_ai(req: QuestionsReq, demo_role: str = Depends(_require("practise_interview"))) -> dict[str, Any]:
+    """Phase 2 of 2: the model-polished set for the same input as phase 1 (the model call, or the precomputed answer, waiting for one still running).
+    ``ai_source`` is live/saved when the model reworded the text, "rules" when it did not (model off or failed): then these are the rules questions."""
+    opp, prof, rec = _context(req)
+    blocked = interview.ai_blocked(prof)
+    draft = interview.build_questions(opp, rec)
+    if blocked:
+        return _questions_body(opp, rec, draft, "rules", True, False)
+    qs, ai_source = interview.polish_questions(opp, draft)
+    return _questions_body(opp, rec, qs, ai_source, False, False)
 
 
 @router.post("/score")
