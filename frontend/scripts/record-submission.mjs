@@ -131,7 +131,7 @@ const selftest = {
   pay: { kind: 'salary', amount_min: 15000, amount_max: 15000, period: 'month' }, min_age: 18,
 }
 const variants = [
-  { ...selftest, title: 'Sample: Data entry helper (stage check)', summary: 'Easy data entry from home. To release your login and first batch, our desk asks for a small one-time starter-kit amount to be paid to the coordinator, and work begins the same day.' },
+  { ...selftest, title: 'Sample: Data entry helper (stage check)', summary: 'Easy data entry from home. To release your login and first batch, our desk asks for a modest one-time starter-kit fee to be paid to the coordinator, and work begins the same day.' },
   selftest,
 ]
 let posted = null
@@ -195,7 +195,7 @@ let evidenceMs = 0
 await step('1g evidence: draft contribution cards', async () => {
   const nav = page.getByRole('navigation', { name: 'Organiser console' })
   await nav.getByRole('button', { name: /Evidence/ }).click(); await wait(600)
-  await page.getByLabel('Host notes').fill('The team finished the water and hygiene setup by a quarter to twelve. One paper attendance entry needs review: 8 hours claimed, 5 recorded.')
+  await page.getByLabel('Host notes').fill('The team finished the water and hygiene setup by about a quarter before noon. One paper attendance entry needs review: 8 hours claimed, 5 recorded.')
   for (const f of await page.locator('.attendance-row input[type="number"]').all()) await f.fill('5')
   const s = performance.now()
   await page.getByRole('button', { name: 'Draft contribution cards' }).click(); await page.locator('.contribution-card').first().waitFor({ timeout: TAI })
@@ -227,8 +227,8 @@ await step('2a profile + resume', async () => {
   await page.getByTestId('facts').locator('li').first().waitFor({ timeout: TAI })
   await page.getByTestId('facts').scrollIntoViewIfNeeded(); await wait(800)
 })
-await say('Six kinds of opportunity, one explained match. The fellowship is locked: it needs 12 verified hours and the person has 0. Locked is never hidden.', { screen: '/pathway: six types, locked fellowship' })
-await step('2b pathway', async () => { await go('/pathway'); await page.locator('.pw-card').first().waitFor({ timeout: T }); await page.locator('.pw-card[data-type="fellowship"][data-locked="true"]').first().waitFor({ timeout: T }); await page.locator('.pw-card[data-type="fellowship"]').first().scrollIntoViewIfNeeded() })
+await say('Six kinds of opportunity, one explained match. The data internship is locked: it needs 8 verified hours and the person has 0. Locked is never hidden, and never traded against the score.', { screen: '/pathway: locked Community data internship (needs 8 verified hours)' })
+await step('2b pathway', async () => { await go('/pathway'); await page.locator('.pw-card').first().waitFor({ timeout: T }); const c = page.locator('.pw-card', { hasText: 'Community data internship' }).first(); await c.waitFor({ timeout: T }); if ((await c.getAttribute('data-locked')) !== 'true') throw new Error('data internship is not locked at 0 h'); await c.evaluate(el => el.scrollIntoView({ block: 'center' })); return await text(c.locator('.pw-locked')).catch(() => null) })
 if (KEEP.has('2c')) {
   await say('What if they learn one more skill? The same match engine is re-run on a copy and shows what opens up.', { screen: 'What-if panel: click the first skill chip' })
   await step('2c what-if', async () => { await page.getByTestId('whatif-panel').scrollIntoViewIfNeeded(); await page.getByTestId('whatif-chips').locator('button').first().click(); await page.getByTestId('whatif-headline').waitFor({ timeout: T }) })
@@ -244,10 +244,10 @@ await step('2d host confirms 14 h', async () => {
   await page.getByRole('button', { name: 'Confirm hours' }).click()
   await page.waitForFunction(() => document.querySelector('[data-testid=record-hours]')?.textContent === '14', null, { timeout: T }); await wait(800)
 })
-await step('2e fellowship unlocked', async () => {
+await step('2e internship unlocked', async () => {
   await setRole('organiser'); await go('/pathway')
-  await page.locator('.pw-card[data-type="fellowship"][data-locked="false"]').first().waitFor({ timeout: T })
-  if (KEEP.has('2e')) { await page.locator('.pw-card[data-type="fellowship"]').first().scrollIntoViewIfNeeded(); await say('The fellowship unlocked.', { screen: '/pathway as organiser' }); await wait(1500) }
+  const c = page.locator('.pw-card', { hasText: 'Community data internship' }).first(); await c.waitFor({ timeout: T }); if ((await c.getAttribute('data-locked')) !== 'false') throw new Error('data internship did not unlock after 14 h')
+  if (KEEP.has('2e')) { await c.evaluate(el => el.scrollIntoView({ block: 'center' })); await say('The internship unlocked.', { screen: '/pathway as organiser: Community data internship open' }); await wait(1500) }
 })
 
 // ======================= BEAT 3: scam shield =======================

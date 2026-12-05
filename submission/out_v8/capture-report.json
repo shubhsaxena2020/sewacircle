@@ -17,32 +17,32 @@
     "model": "cc/claude-sonnet-5-5",
     "ai_source": null
   },
-  "total_ms": 248313,
-  "cache_files_before": 209,
-  "cache_files_after": 210,
+  "total_ms": 250640,
+  "cache_files_before": 213,
+  "cache_files_after": 214,
   "evidence_new_model_call": true,
-  "evidence_ms": 6072,
+  "evidence_ms": 4996,
   "console_label": "AI DRAFT cc/claude-sonnet-5-5 · AI model answer (saved earlier)",
   "scam_badge": "rules + AI check · cc/claude-sonnet-5-5 · AI 93%",
   "scam_ai_source": "live",
   "ai_log": [
     {
-      "t": 36176,
+      "t": 35496,
       "path": "/api/extract-roles",
       "ai_source": "saved",
       "cached": true,
       "model": "cc/claude-sonnet-5-5"
     },
     {
-      "t": 78313,
+      "t": 77413,
       "path": "/api/extract-roles",
       "ai_source": "saved",
       "cached": true,
       "model": "cc/claude-sonnet-5-5"
     },
     {
-      "t": 196338,
-      "path": "/api/agent/tailored/TR-ecdebeef6b",
+      "t": 198680,
+      "path": "/api/agent/tailored/TR-cff73ff22a",
       "ai_source": "rules",
       "cached": null,
       "model": "rules"
@@ -51,152 +51,152 @@
   "steps": [
     {
       "name": "open / (Story)",
-      "at_ms": 36068,
-      "ms": 1806,
+      "at_ms": 35614,
+      "ms": 1392,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "1a brief: click a phrase",
-      "at_ms": 44477,
-      "ms": 5409,
+      "at_ms": 43698,
+      "ms": 4675,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "1b Plan the crew",
-      "at_ms": 52303,
-      "ms": 3225,
+      "at_ms": 52333,
+      "ms": 3301,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "1c verdict",
-      "at_ms": 58886,
-      "ms": 2591,
+      "at_ms": 58887,
+      "ms": 2646,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "1d gap + recruit request",
-      "at_ms": 64378,
-      "ms": 2456,
+      "at_ms": 64325,
+      "ms": 2475,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "1e dropout",
-      "at_ms": 73322,
-      "ms": 3370,
+      "at_ms": 72995,
+      "ms": 3130,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "1f console: Hindi sample, Extract roles, Build crew",
-      "at_ms": 80336,
-      "ms": 4776,
+      "at_ms": 79330,
+      "ms": 3849,
       "ok": true,
       "error": null,
       "info": "AI DRAFT cc/claude-sonnet-5-5 · AI model answer (saved earlier)"
     },
     {
       "name": "1g evidence: draft contribution cards",
-      "at_ms": 93966,
-      "ms": 8419,
+      "at_ms": 92432,
+      "ms": 7331,
       "ok": true,
       "error": null,
-      "info": "draft took 6072 ms; CONTRIBUTION CARD DRAFT"
+      "info": "draft took 4996 ms; CONTRIBUTION CARD DRAFT"
     },
     {
       "name": "1i ledger verify",
-      "at_ms": 101120,
-      "ms": 761,
+      "at_ms": 100679,
+      "ms": 754,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "2a profile + resume",
-      "at_ms": 110241,
-      "ms": 3070,
+      "at_ms": 109670,
+      "ms": 2927,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "2b pathway",
-      "at_ms": 122427,
-      "ms": 2440,
+      "at_ms": 121064,
+      "ms": 1505,
       "ok": true,
       "error": null,
-      "info": null
+      "info": "Locked: Needs 8 verified hours, you have 0. How to unlock"
     },
     {
       "name": "2d host confirms 14 h",
-      "at_ms": 133488,
-      "ms": 3481,
+      "at_ms": 135667,
+      "ms": 3302,
       "ok": true,
       "error": null,
       "info": null
     },
     {
-      "name": "2e fellowship unlocked",
-      "at_ms": 136720,
-      "ms": 3232,
+      "name": "2e internship unlocked",
+      "at_ms": 139076,
+      "ms": 3409,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "3a /trust held postings",
-      "at_ms": 139279,
-      "ms": 1562,
+      "at_ms": 141555,
+      "ms": 1481,
       "ok": true,
       "error": null,
       "info": "3 badges [rules-only check | rules-only check | rules + AI check · cc/claude-sonnet-5-5 · AI 93%]; shown: rules + AI check · cc/claude-sonnet-5-5 · AI 93%; ai_source=live"
     },
     {
       "name": "3b scroll to the posting a model read",
-      "at_ms": 146951,
-      "ms": 18,
+      "at_ms": 149304,
+      "ms": 17,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "4a issue passport",
-      "at_ms": 172965,
-      "ms": 2416,
+      "at_ms": 175267,
+      "ms": 2367,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "4b verify link -> Valid",
-      "at_ms": 181684,
-      "ms": 1917,
+      "at_ms": 184023,
+      "ms": 1910,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "5a/5b mandate + Run overnight",
-      "at_ms": 189526,
-      "ms": 2536,
+      "at_ms": 191769,
+      "ms": 2438,
       "ok": true,
       "error": null,
       "info": null
     },
     {
       "name": "5c tailored resume PASS",
-      "at_ms": 196853,
-      "ms": 653,
+      "at_ms": 199181,
+      "ms": 645,
       "ok": true,
       "error": null,
       "info": "Truth gate: PASS"
@@ -204,176 +204,176 @@
   ],
   "cues": [
     {
-      "start": 61,
-      "end": 4130,
+      "start": 66,
+      "end": 4128,
       "text": "A district organiser has willing young volunteers and a task.",
       "screen": "Title card"
     },
     {
-      "start": 4131,
-      "end": 13345,
+      "start": 4128,
+      "end": 13339,
       "text": "The hard part is turning them into a crew that can actually run, and later showing who really did what. That is SevaSetu.",
       "screen": "Title card"
     },
     {
-      "start": 13345,
-      "end": 17389,
+      "start": 13339,
+      "end": 17369,
       "text": "AI reads and drafts. A solver decides. A person approves.",
       "screen": "Title card"
     },
     {
-      "start": 17389,
-      "end": 25030,
+      "start": 17369,
+      "end": 24997,
       "text": "Deterministic engines decide: a CP-SAT solver picks the crew, rules check the evidence, a truth gate checks resume lines.",
       "screen": "Architecture diagram"
     },
     {
-      "start": 25030,
-      "end": 34250,
+      "start": 24997,
+      "end": 34215,
       "text": "The AI layer only reads and drafts. Personal details are masked before any model call, and every AI step has a rules fallback.",
       "screen": "Architecture diagram"
     },
     {
-      "start": 34250,
-      "end": 39062,
+      "start": 34215,
+      "end": 39021,
       "text": "State is in memory and there is no real authentication: stated limits.",
       "screen": "Architecture diagram"
     },
     {
-      "start": 39062,
-      "end": 49074,
+      "start": 39021,
+      "end": 49027,
       "text": "AI reads the Hindi brief and proposes roles. Each role points at the words it came from. This sample brief is a saved model answer.",
       "screen": "Story page, section \"brief\": click a highlighted phrase"
     },
     {
-      "start": 49074,
-      "end": 56284,
+      "start": 49027,
+      "end": 56235,
       "text": "A solver, not the AI, picks the crew from people who opted in. Every pick has a reason.",
       "screen": "Section \"crew\": click Plan the crew"
     },
     {
-      "start": 56284,
-      "end": 61907,
+      "start": 56235,
+      "end": 61841,
       "text": "READY means every essential role is filled and every critical role has a standby.",
       "screen": "Section \"verdict\""
     },
     {
-      "start": 61907,
-      "end": 69929,
+      "start": 61841,
+      "end": 69855,
       "text": "A drive that cannot run says NOT READY and writes the recruit request: who is missing, which skill, which slot.",
       "screen": "Section \"gap\" (task-05)"
     },
     {
-      "start": 69929,
-      "end": 75556,
+      "start": 69855,
+      "end": 75470,
       "text": "Someone drops out. The plan re-runs live and says honestly what is still missing.",
       "screen": "Section \"dropout\": click drop a volunteer"
     },
     {
-      "start": 75556,
-      "end": 80337,
+      "start": 75470,
+      "end": 79886,
       "text": "The same flow for real work. AI drafts, a person reviews.",
       "screen": "Console: Hindi sample, Extract roles, Build crew"
     },
     {
-      "start": 80337,
-      "end": 85543,
+      "start": 79886,
+      "end": 85097,
       "text": "The role draft on screen is a saved model answer, labelled as saved.",
       "screen": "Console role draft with its AI label"
     },
     {
-      "start": 85543,
-      "end": 95548,
+      "start": 85097,
+      "end": 95107,
       "text": "After the drive the AI drafts contribution cards. Rules check them against the attendance sheet and flag a claim of 8 hours against 5 recorded.",
       "screen": "Console, Evidence tab: type host notes, Draft contribution cards"
     },
     {
-      "start": 95548,
-      "end": 100355,
+      "start": 95107,
+      "end": 99922,
       "text": "This draft was a new model call, made live and then saved.",
       "screen": "Contribution cards (flag for 8 h claimed vs 5 recorded)"
     },
     {
-      "start": 100355,
-      "end": 107168,
+      "start": 99922,
+      "end": 106739,
       "text": "Every decision is in a hash-chained log. It shows edits, not truth. Truth comes from the host.",
       "screen": "Ledger tab: Verify hash chain"
     },
     {
-      "start": 107168,
-      "end": 119983,
+      "start": 106739,
+      "end": 119555,
       "text": "A young person uploads a resume. Contact details and names are masked before any model sees it. Each fact points at its source line. Here simple rules read it, no AI model.",
       "screen": "/profile: age 19, Education + Health, Sat morning, upload resume"
     },
     {
-      "start": 119983,
-      "end": 130003,
-      "text": "Six kinds of opportunity, one explained match. The fellowship is locked: it needs 12 verified hours and the person has 0. Locked is never hidden.",
-      "screen": "/pathway: six types, locked fellowship"
+      "start": 119555,
+      "end": 132363,
+      "text": "Six kinds of opportunity, one explained match. The data internship is locked: it needs 8 verified hours and the person has 0. Locked is never hidden, and never traded against the score.",
+      "screen": "/pathway: locked Community data internship (needs 8 verified hours)"
     },
     {
-      "start": 130003,
-      "end": 135207,
+      "start": 132363,
+      "end": 137566,
       "text": "A host confirms 14 hours. That, not a self-claim, builds the verified record.",
       "screen": "/profile as host: 14 h, Hygiene volunteer, Confirm hours"
     },
     {
-      "start": 135207,
-      "end": 137714,
-      "text": "The fellowship unlocked.",
-      "screen": "/pathway as organiser"
+      "start": 137566,
+      "end": 140070,
+      "text": "The internship unlocked.",
+      "screen": "/pathway as organiser: Community data internship open"
     },
     {
-      "start": 137714,
-      "end": 146930,
+      "start": 140070,
+      "end": 149282,
       "text": "Postings that look like fee or deposit scams are held for a person to check. A hold is a pause, not a verdict.",
       "screen": "/trust: postings held by the scam shield"
     },
     {
-      "start": 146930,
-      "end": 153737,
+      "start": 149282,
+      "end": 156091,
       "text": "The badge on this held posting reads \"rules + AI check · cc/claude-sonnet-5-5\", a live model answer.",
       "screen": "Badge on the held posting"
     },
     {
-      "start": 153737,
-      "end": 170547,
+      "start": 156091,
+      "end": 172897,
       "text": "On two blind sets of 30 synthetic postings, the rules plus AI hybrid held every scam; rules alone caught 40 and 80 percent. With no model we fall back to rules and say so. The sets were LLM-written, so intervals are wide.",
       "screen": "Trust page"
     },
     {
-      "start": 170547,
-      "end": 179763,
+      "start": 172897,
+      "end": 182110,
       "text": "The verified record becomes a signed passport with a QR. It carries only a pseudonymous label and the confirmed hours, never a name.",
       "screen": "/profile: Issue my passport"
     },
     {
-      "start": 179763,
-      "end": 186984,
+      "start": 182110,
+      "end": 189326,
       "text": "Opened here on the laptop: the server re-checks the signature and says Valid. No real phone scan yet.",
       "screen": "Passport verify page: Valid"
     },
     {
-      "start": 186984,
-      "end": 196197,
+      "start": 189326,
+      "end": 198533,
       "text": "A simulated night. The agent applies within a standing mandate, holds what it should not send, and queues the rest for one tap.",
       "screen": "/agent: consent, Save mandate, Run overnight"
     },
     {
-      "start": 196197,
-      "end": 210641,
+      "start": 198533,
+      "end": 212967,
       "text": "Every tailored line cites the facts it came from, and the gate checks it. This one passes. A line whose number, date, organisation or skill is not in the cited facts is held and never sent.",
       "screen": "Digest: View tailored resume, Truth gate: PASS, fact chip"
     },
     {
-      "start": 210641,
-      "end": 233491,
+      "start": 212967,
+      "end": 235814,
       "text": "A naive AI rewrite put an invented line in 32 percent of lines on dev and 37 percent on blind. The gate path had none in 157 and 80 lines. Zero means none in this sample: 12 plus 12 resumes, one model, synthetic. The gate also wrongly held 7 lines, and ATS keyword coverage did not improve.",
       "screen": "Backup slide: fabrication contrast with caveats"
     },
     {
-      "start": 233491,
-      "end": 247507,
+      "start": 235814,
+      "end": 249834,
       "text": "AI reads and drafts. A solver decides. A person approves. Nothing is called verified without a host. All data is synthetic and we are not affiliated with MY Bharat, the UP government or IIIT Lucknow.",
       "screen": "Closing card"
     }

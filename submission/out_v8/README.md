@@ -15,7 +15,7 @@ Files here:
 2. **Captions** (`make-captions.mjs`): writes the final `.srt` and `narration.md` from `raw/cues.json`, scaling cue times by video length / logged length (Playwright's screencast runs about 1 percent long).
 3. **Encode** (`encode.ps1`): h264_qsv, 1080p, 25 fps, 4 threads, BelowNormal priority.
 
-Cut list applied (from `DEMO-SCRIPT.md`): Beat 5 reduced to the run and 5c (truth gate), 2c (what-if) dropped, 1h (host confirm) dropped; the hash-chain line is kept. 2e (fellowship unlocked) is kept as a short cue.
+Cut list applied (from `DEMO-SCRIPT.md`): Beat 5 reduced to the run and 5c (truth gate), 2c (what-if) dropped, 1h (host confirm) dropped; the hash-chain line is kept. 2e (internship unlocked) is kept as a short cue.
 
 ## Regenerate
 
