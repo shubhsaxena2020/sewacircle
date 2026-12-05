@@ -215,15 +215,15 @@ def reason_text(reason: PickReason, lang: Lang) -> str:
         mentor = str(p.get("mentor_name", "") or "")
         if lang == "en":
             return f"Newcomer ({drives} past drives)" + (f", paired with {mentor}" if mentor else "")
-        return f"नए स्वयंसेवक ({drives} पिछली ड्राइव)" + (f", {mentor} के साथ जोड़ी" if mentor else "")
+        return f"नए स्वयंसेवक ({drives} पिछले अभियान)" + (f", {mentor} के साथ जोड़ी" if mentor else "")
     if code == "experienced_mentor":
         drives = p["past_drives"]
         return (f"Experienced ({drives} drives): can guide newcomers" if lang == "en"
-                else f"अनुभवी ({drives} ड्राइव): नए साथियों का मार्गदर्शन कर सकते हैं")
+                else f"अनुभवी ({drives} अभियान): नए साथियों का मार्गदर्शन कर सकते हैं")
     if code == "minor_guardian_consent":
         return "Under 18: guardian consent on file" if lang == "en" else "18 वर्ष से कम: अभिभावक की सहमति दर्ज है"
     if code == "promoted_from_standby":
-        return "Promoted from standby" if lang == "en" else "स्टैंडबाय से पदोन्नत"
+        return "Promoted from standby" if lang == "en" else "वैकल्पिक सदस्य से आगे लाए गए"
     raise ValueError(f"unknown pick reason code {code!r}")   # a new code must be rendered, not guessed
 
 
@@ -249,7 +249,7 @@ def _explanation(task: TaskSpec, roster: RosterResult, lang: Lang) -> list[str]:
         return list(roster.explanations)
     lines: list[str] = []
     if roster.ready:
-        return ["तैयार: हर ज़रूरी भूमिका भरी है और कोई भी एक साथी निकल जाए तो भी कोई ज़रूरी जगह खाली नहीं रहेगी।"]
+        return ["तैयार: हर ज़रूरी भूमिका भरी है और कोई भी एक साथी न आ पाए तो भी कोई ज़रूरी जगह खाली नहीं रहेगी।"]
     roles = {r.id: r for r in task.roles}
     if roster.unfilled_slots:
         slots = ", ".join(f"{role_label(roles[s.role_id].role, 'hi') if s.role_id in roles else s.role_id} "
@@ -261,9 +261,9 @@ def _explanation(task: TaskSpec, roster: RosterResult, lang: Lang) -> list[str]:
         lines.append(f"{len(roster.unfilled_role_ids)} भूमिका में ज़रूरी जगह खाली है: {names}।")
     if roster.assignments and roster.metrics.robustness < 1.0:   # same condition as the English line
         percent = f"{roster.metrics.robustness:.0%}"
-        lines.append(f"एक साथी के निकलने पर भरोसा {percent} है: हर भूमिका के लिए पर्याप्त स्टैंडबाय नहीं है।")
+        lines.append(f"एक साथी के न आने पर टीम सँभल पाने का अनुपात {percent} है: हर भूमिका के लिए पर्याप्त वैकल्पिक सदस्य नहीं हैं।")
     count = len(roster.recruit_requests)
-    lines.append(f"तैयार नहीं: इस ड्राइव को सुरक्षित चलाने के लिए {count} काम बाकी "
+    lines.append(f"तैयार नहीं: इस अभियान को सुरक्षित चलाने के लिए {count} काम बाकी "
                  + ("है।" if count == 1 else "हैं।"))
     return lines
 
@@ -287,7 +287,7 @@ def _recruit_text(request_kind: str, role: RoleSpec | None, needed: int, skills:
         who = ", ".join(str(n) for n in blocked_by)
         condition = f"अगर {who} न आ सकें" if who else "अगर ये साथी न आ सकें"
         return (f"एक ही व्यक्ति पर निर्भरता: {condition} तो {label} के लिए कोई योग्य व्यक्ति नहीं है। "
-                "एक स्टैंडबाय जोड़ें।")
+                "एक वैकल्पिक सदस्य जोड़ें।")
     return (f"{needed} जगह के लिए कोई योग्य स्वयंसेवक नहीं मिला: {skill_text} चाहिए{checked_text}, "
             f"{slot_label(slot, 'hi')} खाली, {area} से {travel_km:.0f} किमी के भीतर।")
 
@@ -334,7 +334,7 @@ GUARDIAN_TEXT: dict[str, tuple[str, str]] = {
     "mandate_hazardous": ("Risky or hazardous work is never shown to anyone under 18.",
                           "जोखिम भरा या खतरनाक काम 18 साल से कम उम्र वालों को कभी नहीं दिखाया जाता।"),
     "mandate_inside": ("The agent works only inside SevaSetu. It uses only true facts from the resume and the verified record.",
-                       "एजेंट सिर्फ सेवासेतु के अंदर काम करता है। वह सिर्फ बायोडेटा और सत्यापित रिकॉर्ड की सही बातें इस्तेमाल करता है।"),
+                       "एजेंट सिर्फ सेवासेतु के अंदर काम करता है। वह सिर्फ रिज़्यूमे और सत्यापित रिकॉर्ड की सही बातें इस्तेमाल करता है।"),
     "mandate_withdraw": ("Anything the agent did can be withdrawn at any time. Consent can be taken back at any time.",
                          "एजेंट का किया हुआ कोई भी काम कभी भी वापस लिया जा सकता है। सहमति भी कभी भी वापस ली जा सकती है।"),
     "consent_granted": ("Consent is given. The young person may send the suggestions below with one tap.",

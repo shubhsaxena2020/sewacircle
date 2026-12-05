@@ -37,8 +37,8 @@ NOTE_EN = ("This is a projection from the listings open today, not a promise of 
 NOTE_HI = ("यह आज खुले अवसरों के आधार पर अनुमान है, चयन का वादा नहीं। चयन संस्था तय करती है, और अवसर, सीटें और अंतिम तिथियाँ बदल सकती हैं।")
 RULE_EN = ("Opens up = a locked row that becomes open, plus an open row that rises to 60% or more. Scores come from the same match as the "
            "Pathway page; only added verified hours can unlock a row.")
-RULE_HI = ("खुलना = बंद पंक्ति का खुल जाना, और खुली पंक्ति का 60% या उससे ऊपर पहुँच जाना। अंक वही हैं जो पाथवे पेज पर दिखते हैं; "
-           "केवल जोड़े गए सत्यापित घंटे ही बंद पंक्ति खोल सकते हैं।")
+RULE_HI = ("खुलना = लॉक पंक्ति का खुल जाना, और खुली पंक्ति का 60% या उससे ऊपर पहुँच जाना। अंक वही हैं जो पाथवे पेज पर दिखते हैं; "
+           "केवल जोड़े गए सत्यापित घंटे ही लॉक पंक्ति खोल सकते हैं।")
 
 # Hindi names for the skills a youth is most likely to pick. Anything else keeps its English label (skills are mostly loan words).
 SKILL_HI = {

@@ -179,7 +179,7 @@ try {
   expect((await chips(page).first().innerText()).includes('अनुभव') || (await panel(page).innerText()).includes('कौशल'), 'chip kind labels are Hindi')
   const note2 = await panel(page).getByTestId('voice-note').innerText()
   expect(/AI मॉडल का पहले सहेजा गया उत्तर/.test(note2) && !/AI मॉडल ने पढ़ा/.test(note2), 'Hindi note says saved earlier: ' + note2)
-  expect(await panel(page).getByTestId('voice-confirm').innerText() === 'पक्का करें और प्रोफ़ाइल में जोड़ें', 'Hindi confirm button')
+  expect(await panel(page).getByTestId('voice-confirm').innerText() === 'पुष्टि करें और प्रोफ़ाइल में जोड़ें', 'Hindi confirm button')
   await panel(page).scrollIntoViewIfNeeded()
   await shot(page, '05-hindi'); step('7 Hindi labels and a Devanagari utterance: ' + hv.join(' | '))
   await page.locator('.lang-button').click()

@@ -56,7 +56,7 @@ EXPLAIN = {
 
 #: Shown to youth in place of the posting. Never the posting text.
 HOLD_REASON_EN = "On hold: SevaSetu is checking this posting. Never pay anyone to apply."
-HOLD_REASON_HI = "रोक पर: SevaSetu इस पोस्टिंग की जाँच कर रहा है। आवेदन के लिए किसी को पैसे न दें।"
+HOLD_REASON_HI = "रोक पर: सेवासेतु इस पोस्टिंग की जाँच कर रहा है। आवेदन के लिए किसी को पैसे न दें।"
 HOLD_TITLE_EN = "Posting on hold for review"
 HOLD_TITLE_HI = "जाँच के लिए रोकी गई पोस्टिंग"
 

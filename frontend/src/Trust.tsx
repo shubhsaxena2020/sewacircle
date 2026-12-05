@@ -7,14 +7,14 @@ import { modelLabel } from './modelLabel'
 import './trust.css'
 
 const CHECK_HI: Record<string, string> = { 'rules + AI check': 'नियम + AI जाँच', 'rules-only check': 'सिर्फ़ नियमों से जाँच' }
-const SAVED = { en: 'saved AI answer', hi: 'पहले सहेजा AI उत्तर' }
+const SAVED = { en: 'saved AI answer', hi: 'पहले सहेजा गया AI उत्तर' }
 
 const L = {
   en: { kicker: 'Organiser · trust', title: 'Reports and held drives.', sub: 'A report holds a drive at once so it stops appearing for young people. A hold is a pause for a person to check, not a verdict. Release it with a written resolution.', only: 'This screen is for the organiser role (demo role switch, not authentication).',
     held: 'Held drives', scam: 'Postings held by the scam shield', scamNone: 'No posting is held by the scam shield.', scamSub: 'Auto-held because the text matches common job and internship scams. Young people see only a lock. Check it, then release with a written note.', sample: 'synthetic sample', none: 'No drive is on hold.', reports: 'Reports', noReports: 'No reports yet.', resolution: 'Resolution note (required)', release: 'Release', releasing: 'Releasing…', since: 'held since', count: 'reports', releases: 'Released', synthetic: 'Synthetic demo data · not affiliated with MY Bharat or any government body',
     cat: { asks_money: 'Asks for money', fake_organiser: 'Fake organiser', unsafe: 'Unsafe', other: 'Something else' } as Record<string, string> },
-  hi: { kicker: 'आयोजक · विश्वास', title: 'शिकायतें और रोके गए अभियान।', sub: 'शिकायत मिलते ही अभियान रुक जाता है और युवाओं को दिखना बंद हो जाता है। रोक एक विराम है, फ़ैसला नहीं। लिखित निष्कर्ष के साथ रोक हटाएँ।', only: 'यह स्क्रीन आयोजक भूमिका के लिए है (डेमो भूमिका, प्रमाणीकरण नहीं)।',
-    held: 'रोके गए अभियान', scam: 'स्कैम-शील्ड द्वारा रोकी गई पोस्टिंग', scamNone: 'कोई पोस्टिंग स्कैम-शील्ड ने नहीं रोकी।', scamSub: 'पोस्टिंग का पाठ आम नौकरी और इंटर्नशिप ठगी जैसा दिखने से अपने-आप रोकी गई। युवाओं को सिर्फ़ ताला दिखता है। जाँचें, फिर लिखित टिप्पणी के साथ रोक हटाएँ।', sample: 'काल्पनिक नमूना', none: 'कोई अभियान रोक पर नहीं।', reports: 'शिकायतें', noReports: 'अभी कोई शिकायत नहीं।', resolution: 'निष्कर्ष (ज़रूरी)', release: 'रोक हटाएँ', releasing: 'हटा रहे हैं…', since: 'रोक की शुरुआत', count: 'शिकायतें', releases: 'हटाई गई रोकें', synthetic: 'काल्पनिक डेमो डेटा · MY Bharat या किसी सरकारी संस्था से संबद्ध नहीं',
+  hi: { kicker: 'आयोजक · विश्वास', title: 'शिकायतें और रोके गए अभियान।', sub: 'शिकायत मिलते ही अभियान रुक जाता है और युवाओं को दिखना बंद हो जाता है। रोक एक विराम है ताकि कोई व्यक्ति जाँच सके; यह फ़ैसला नहीं है। लिखित समाधान-टिप्पणी के साथ रोक हटाएँ।', only: 'यह स्क्रीन आयोजक भूमिका के लिए है (डेमो भूमिका, लॉगिन नहीं)।',
+    held: 'रोके गए अभियान', scam: 'स्कैम-शील्ड द्वारा रोकी गई पोस्टिंग', scamNone: 'कोई पोस्टिंग स्कैम-शील्ड ने नहीं रोकी।', scamSub: 'पोस्टिंग का टेक्स्ट नौकरी और इंटर्नशिप की आम ठगी से मिलता-जुलता है, इसलिए अपने-आप रोकी गई। युवाओं को सिर्फ़ ताला दिखता है। जाँचें, फिर लिखित टिप्पणी के साथ रोक हटाएँ।', sample: 'काल्पनिक नमूना', none: 'कोई अभियान रोक पर नहीं।', reports: 'शिकायतें', noReports: 'अभी कोई शिकायत नहीं।', resolution: 'समाधान की टिप्पणी (ज़रूरी)', release: 'रोक हटाएँ', releasing: 'हटा रहे हैं…', since: 'रोक कब से', count: 'शिकायतें', releases: 'हटाई गई रोकें', synthetic: 'काल्पनिक डेमो डेटा · माय भारत या किसी सरकारी संस्था से संबद्ध नहीं',
     cat: { asks_money: 'पैसे माँगता है', fake_organiser: 'फ़र्ज़ी आयोजक', unsafe: 'असुरक्षित', other: 'कुछ और' } as Record<string, string> },
 }
 
