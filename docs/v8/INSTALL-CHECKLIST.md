@@ -18,7 +18,7 @@ Do it at home on good Wi-Fi: the repo is about 400 MB. Windows 10/11 **x64** (th
 | Long paths | `(Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem).LongPathsEnabled` | `1` (if `0`: install may still work from `C:\sewa`; tell Shubh) |
 
 ## B. If a check fails
-- **Python missing, wrong version, or in WindowsApps:** install Python **3.13 x64** from python.org and tick **"Add python.exe to PATH"**. Then Settings -> Apps -> Advanced app settings -> App execution aliases: turn **off** `python.exe` and `python3.exe`. Open a NEW PowerShell and re-run the check. (Other versions are not tested; setup.ps1 does not check the version for you.)
+- **Python missing, wrong version, or in WindowsApps:** install Python **3.13 x64** from python.org and tick **"Add python.exe to PATH"**. Then Settings -> Apps -> Advanced app settings -> App execution aliases: turn **off** `python.exe` and `python3.exe`. Open a NEW PowerShell and re-run the check. (setup.ps1 now stops with a plain message if Python is not 3.11-3.13 x64 or Node is older than 20.19/22.12.)
 - **Node too old or missing:** install Node **22 LTS** from nodejs.org (Vite in the lock file needs 20.19+ or 22.12+). New PowerShell window afterwards.
 - **git missing:** install Git for Windows.
 - **Port busy:** close what holds it (`Get-NetTCPConnection -LocalPort 8010 | Select OwningProcess`, then `Get-Process -Id <n>`). If 5173 is busy, vite silently moves to 5174 and the printed phone URL is wrong.
