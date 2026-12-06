@@ -2,6 +2,10 @@
 
 **SevaSetu tells a district organiser whether a volunteer drive can run: READY or NOT READY. If it cannot, it says exactly who to recruit.** Then it turns the hours a host confirms into a record a young person can show.
 
+Demo video: link added on submission day.
+
+Prepared for and demoed at AI Kaushal 2026, IIIT Lucknow (8-9 Dec)
+
 Team Strangers, AI Kaushal Hackathon 2026 (InMobi, IIIT Lucknow). Use case **UC16: AI Youth Volunteer and Community Project Matcher**. The repo folder and some older docs still say "SewaCircle", the earlier working name.
 
 > **All data is synthetic. No real users. Not deployed publicly.** SevaSetu is not affiliated with MY Bharat, the Uttar Pradesh government, InMobi or IIIT Lucknow, and it connects to no government system.
