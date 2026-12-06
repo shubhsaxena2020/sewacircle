@@ -6,7 +6,7 @@
 // Honesty: AI labels in captions come from what the page / API actually reported in this run, never typed in.
 import { chromium } from 'playwright'
 import path from 'node:path'
-import { mkdir, writeFile, readdir } from 'node:fs/promises'
+import { mkdir, writeFile, readdir, readFile } from 'node:fs/promises'
 
 const base = process.env.BASE_URL ?? 'http://127.0.0.1:5343'
 const api = process.env.API_URL ?? 'http://127.0.0.1:8143'
@@ -30,7 +30,7 @@ await context.addInitScript(() => {
     const t = sessionStorage.getItem('demo-cap') || ''; cap.textContent = t; cap.style.opacity = t ? '1' : '0'
     const bd = document.createElement('div'); bd.id = 'demo-badge'
     bd.style.cssText = 'position:fixed;left:14px;bottom:10px;z-index:2147483647;padding:4px 12px;background:rgba(20,16,12,.78);color:#e9d9b8;font:500 16px system-ui,sans-serif;border-radius:6px;pointer-events:none'
-    bd.textContent = 'DRAFT · real backend · synthetic data'; bd.style.display = sessionStorage.getItem('demo-badge') === '1' ? 'block' : 'none'
+    bd.textContent = ''; bd.style.display = 'none'   // v9: the DRAFT badge is off for the submission take
     const cur = document.createElement('div'); cur.id = 'demo-cur'
     cur.style.cssText = 'position:fixed;left:-50px;top:-50px;width:22px;height:22px;margin:-3px 0 0 -3px;z-index:2147483647;pointer-events:none;border-radius:50%;background:rgba(255,196,80,.85);border:2px solid #3a2a10;transition:transform .12s'
     root.append(cap, bd, cur)
@@ -105,24 +105,24 @@ h1{font-size:112px;margin:0 0 10px;letter-spacing:1px;color:#ffd48a}h2{font-size
 .col.ai{border-color:#c8814a}.col.det{border-color:#6fae7a}.ar{display:flex;align-items:center;font-size:44px;color:#ffd48a}.note{margin-top:22px;font-size:24px;color:#d8c7a3;text-align:center}
 .cmp{display:flex;gap:40px;margin:6px 0 24px}.box{background:#2b231b;border:2px solid #5a4630;border-radius:14px;padding:22px 36px;text-align:center;min-width:560px}.box b{display:block;font-size:76px;line-height:1.05}.box span{font-size:26px;color:#d8c7a3}.bad b{color:#ff9d7a}.good b{color:#8fe0a0}
 ul.cv{font-size:25px;line-height:1.4;color:#e9d9b8;max-width:1500px;margin:0;padding-left:30px}`
-const titleCard = () => `<style>${css}</style><div class="foot"><span class="draft">DRAFT for team review</span> · Team Strangers · AI Kaushal Hackathon 2026 · UC16 · all data synthetic · not affiliated with InMobi, the Government of Uttar Pradesh, MY Bharat or IIIT Lucknow</div>
+const titleCard = () => `<style>${css}</style><div class="foot">Team Strangers · AI Kaushal Hackathon 2026 · UC16 · all data synthetic · not affiliated with InMobi, the Government of Uttar Pradesh, MY Bharat or IIIT Lucknow</div>
 <h1>SevaSetu</h1><p class="sub">From willing young volunteers to a crew that can actually run, and a record of who really did what</p>
 <div class="trio"><div>AI reads and drafts<small>Hindi / English briefs, evidence notes</small></div><div>A solver decides<small>OR-Tools CP-SAT, READY or NOT READY</small></div><div>A person approves<small>nothing is verified without a host</small></div></div>`
-const archCard = () => `<style>${css}</style><div class="foot"><span class="draft">DRAFT for team review</span> · architecture, from docs/v8/ARCHITECTURE.md</div><h2>Architecture</h2>
+const archCard = () => `<style>${css}</style><div class="foot">architecture, from docs/v8/ARCHITECTURE.md</div><h2>Architecture</h2>
 <div class="grid"><div class="col"><h3>React UI</h3><h4>Vite, react-router, English + Hindi</h4><ul><li>Story, Youth, Applicants</li><li>Console: roles, crew, evidence, ledger, eval</li><li>Pathway, Profile, Agent, Post, Trust, Passport verify</li><li>?mock=1: emergency fallback, no backend</li></ul></div><div class="ar">&rarr;</div>
 <div class="col"><h3>FastAPI</h3><h4>/api proxy</h4><ul><li>Core: tasks, extract-roles, roster, evidence, ledger, eval</li><li>Apply loop, trust (report and hold)</li><li>Portal and Agent routers</li><li>Public passport verify for a phone</li></ul></div><div class="ar">&rarr;</div>
 <div class="col det"><h3>Deterministic engines</h3><h4>these decide</h4><ul><li>CP-SAT solver + READY verdict</li><li>Evidence rules + hash-chained ledger</li><li>Explained % match + what-if</li><li>Truth gate for tailored resumes</li><li>Scam shield rules</li><li>HMAC-signed Seva Passport</li></ul></div><div class="ar">&harr;</div>
 <div class="col ai"><h3>LLM layer</h3><h4>this reads and drafts</h4><ul><li>Names, phone, email masked first</li><li>record / replay / live, answers cached on disk</li><li>Gateway model (cc/claude-sonnet-5-5) with fallbacks, or an OpenAI switch</li><li>Every AI step has a rules fallback</li></ul></div></div>
 <p class="note">State is in memory in one process. No real authentication, no database: stated limits, not hidden ones.</p>`
-const fabCard = () => `<style>${css}</style><div class="foot"><span class="draft">DRAFT for team review</span> · backend/eval/portal/results/tailor-2026-12-05.md</div><h2>Why the truth gate: lines with an invented fact</h2>
+const fabCard = () => `<style>${css}</style><div class="foot">backend/eval/portal/results/tailor-2026-12-05.md</div><h2>Why the truth gate: lines with an invented fact</h2>
 <div class="cmp"><div class="box bad"><span>Naive AI rewrite prompt</span><b>32.0% / 37.4%</b><span>of lines (57/178 dev, 64/171 blind); every resume (12/12, 12/12)</span></div><div class="box good"><span>Rules path with the truth gate</span><b>0 / 0</b><span>of 157 dev lines and 80 blind lines (48 + 21 resumes)</span></div></div>
 <ul class="cv"><li>Naive rewrite: 12 + 12 resume and posting pairs, one model (Claude Sonnet 5.5). Gate path: 48 + 21 pairs. Synthetic profiles. Zero means none in this sample, not none in general.</li><li>The naive rate is mostly generic-word embellishment; only a few invented numbers or names. The checker is rule-based and shares the notion of "claim" with the gate.</li><li>The gate also held 7 lines the checker finds traceable (false holds).</li><li>ATS keyword coverage did not improve on the synthetic set (0.139 to 0.139 dev). We do not claim an ATS gain.</li></ul>`
 // Figures copied from backend/eval/scam/BLIND3_RESULT.md + BLIND4_RESULT.md (raw: blind3/4_score_output.txt) and worded as the deck (docs/pitch/SOURCES.md row 8).
-const scamCard = () => `<style>${css}</style><div class="foot"><span class="draft">DRAFT for team review</span> · backend/eval/scam/BLIND3_RESULT.md, BLIND4_RESULT.md</div><h2>Scam shield: two blind test sets</h2>
+const scamCard = () => `<style>${css}</style><div class="foot">backend/eval/scam/BLIND3_RESULT.md, BLIND4_RESULT.md</div><h2>Scam shield: two blind test sets</h2>
 <div class="cmp"><div class="box bad"><span>Rules alone</span><b>40% / 80%</b><span>of scams caught (6/15 on set 3, 12/15 on set 4)</span></div><div class="box good"><span>Rules plus AI, as the app runs</span><b>15/15 / 15/15</b><span>scams held on both sets</span></div></div>
 <ul class="cv"><li>2 sets x 30 synthetic postings, 15 scams and 15 legitimate in each. Written by LLMs (set 3 by a Claude model, set 4 by a GPT-family model), judged by Claude, so probably optimistic.</li><li>Recall 1.0 means "at least about 0.80" at 95%. Both sets are spent.</li><li>1 false hold in 30 legit postings (1/15 on set 3, 0/15 on set 4): a government notice on set 3 with an exam fee. By design the AI cannot release a rules hold; a person does.</li><li>With no model reachable the app falls back to rules and says so.</li></ul>`
-const closeCard = () => `<style>${css}</style><div class="foot"><span class="draft">DRAFT for team review</span></div><h1>SevaSetu</h1><p class="sub">AI reads and drafts. A solver decides. A person approves.<br>Nothing is called verified without a host.</p>
-<p class="sub" style="font-size:30px;color:#bfae8a;max-width:1400px">Team Strangers · AI Kaushal Hackathon 2026 · UC16. All data is synthetic. Not affiliated with InMobi, the Government of Uttar Pradesh, MY Bharat or IIIT Lucknow.</p>`
+const closeCard = () => `<style>${css}</style><h1>SevaSetu</h1><p class="sub">AI reads and drafts. A solver decides. A person approves.<br>Nothing is called verified without a host.</p>
+<p class="sub" style="font-size:30px;color:#bfae8a;max-width:1400px">Team Strangers · AI Kaushal Hackathon 2026 · UC16. All data is synthetic; not affiliated with MY Bharat, the UP government or IIIT Lucknow.</p>`
 const showCard = async fn => { await settle(); cardHtml = fn(); await page.goto(`${base}/__card`, { waitUntil: 'load' }) }
 
 // ---- Setup, NOT recorded: clean state, then put one scam posting on the Trust page so its badge is real.
@@ -134,7 +134,9 @@ const selftest = {
   summary: 'Simple back-office work. Before your first assignment our team sends a starter bundle; send the bundle charge to the coordinator and work starts the same day.',
   pay: { kind: 'salary', amount_min: 15000, amount_max: 15000, period: 'month' }, min_age: 18,
 }
+const opsSelftest = process.env.SELFTEST_JSON ? JSON.parse(await readFile(process.env.SELFTEST_JSON, 'utf8')) : null   // v9: the posting ops/RUN_SHEET uses for the AI-check self-test (a saved answer exists for it in replay mode)
 const variants = [
+  ...(opsSelftest ? [opsSelftest] : []),
   { ...selftest, title: 'Sample: Data entry helper, work from home', summary: 'Easy data entry from home. To release your login and first batch, our desk asks for a modest one-time starter-kit fee to be paid to the coordinator, and work begins the same day.' },
   selftest,
 ]
@@ -144,7 +146,7 @@ for (const v of variants) {
   const j = await r.json().catch(() => ({}))
   posted = { title: v.title, status: r.status(), scam_check: j.scam_check ?? null, held: j.held ?? null, model: j.ai_review?.model ?? null, ai_source: j.ai_source ?? null }
   console.log('scam setup post', JSON.stringify(posted))
-  if (j.held) break
+  if (j.held && /AI/.test(String(j.scam_check ?? ''))) break   // keep trying variants until the AI check (live or saved) ran; every posting is a synthetic sample
 }
 
 const cacheBefore = await cacheCount()
@@ -165,7 +167,21 @@ await say('State is in memory and there is no real authentication: stated limits
 await say('')   // keep the card on screen while this line is read, then clear the caption and close the cue (audit: it used to play over the Story page; the .srt kept it until the next cue)
 
 // ======================= BEAT 1: V0 core =======================
-await badge(true)
+await badge(false)
+// ---- v9 N3: the AI-mode badge in the notice bar (shown on /pathway: the Story hero hides the bar). The caption quotes what the page itself says; in a replay capture it must never say "live".
+let aiModeText = null
+await step('N3 ai-mode badge', async () => {
+  await go('/pathway')
+  const b = page.getByTestId('ai-mode'); await b.waitFor({ timeout: T }); const raw = (await b.innerText()).replace(/\s+/g, ' ').trim()
+  const mode = await b.getAttribute('data-mode'); if (health.llm_mode === 'replay' || mode === 'replay') { if (/live/i.test(raw)) throw new Error('replay capture but badge says live: ' + raw) }
+  aiModeText = raw.replace(/^·\s*/, '').toLowerCase().replace(/^ai/, 'AI')
+  await page.evaluate(() => { scrollTo(0, 0); const n = document.querySelector('.notice'); if (n) { n.style.fontSize = '26px'; n.style.padding = '16px 48px'; n.style.outline = '3px solid #ffd48a'; n.style.outlineOffset = '-3px' } })   // zoom on the bar (about 2x), as V9-DELTA-PLAN N3 asks
+  const box = await b.boundingBox(); if (!box || box.y < 0 || box.y + box.height > 1080) throw new Error('AI-mode badge is not in view')
+  return `${raw} (data-mode=${mode})`
+})
+await say(`The bar says whether new inputs can reach the model right now. Here it reads "${aiModeText}".`, { screen: 'Notice bar (zoomed): AI-mode badge' })
+await settle()   // keep the zoomed bar on screen until the caption has been read
+await say('')   // close the cue here, so it does not play over the Story page
 await step('open / (Story)', async () => { await go('/'); await page.getByRole('heading', { level: 1 }).first().waitFor({ timeout: T }) })
 await wait(1500)
 await glide('#brief'); await wait(500)   // audit 5 Dec: the brief caption used to start over the 'Many said yes' section
@@ -234,6 +250,52 @@ await step('1i ledger verify', async () => {
   await page.getByRole('button', { name: 'Verify hash chain' }).click(); await page.getByText('Chain verified').first().waitFor({ timeout: T })
 })
 
+// ======================= v9 N1 + N2: crew gate and travel block (Applicants) =======================
+let gateSeed = null, gateIds = null
+await step('N1 seed applicants (API, not shown)', async () => {
+  const tasks = await (await page.request.get(`${api}/api/tasks`)).json()
+  const DEHAT = { lat: 26.43, lon: 79.95, district: 'Kanpur Dehat', available_slots: ['sat_morning', 'sun_morning'] }
+  const MINOR = { age: 16, skills: ['teaching_literacy'], interests: ['education'], ...DEHAT }, MEDIC = { age: 22, skills: ['first_aid'], interests: ['health'], ...DEHAT }
+  for (const t of tasks) {
+    const a = await page.request.post(`${api}/api/youth/apply`, { data: { youth_id: 'v9-minor', profile: MINOR, task_id: t.id, lang: 'en' } }); if (!a.ok()) continue
+    const b = await page.request.post(`${api}/api/youth/apply`, { data: { youth_id: 'v9-medic', profile: MEDIC, task_id: t.id, lang: 'en' } })
+    if (!b.ok()) { await page.request.post(`${api}/api/youth/applications/${(await a.json()).id}/withdraw`, { data: { youth_id: 'v9-minor' } }); continue }
+    const far = t, FAR = { age: 23, skills: ['teaching_literacy'], interests: ['education'], available_slots: [far.slot], lat: far.lat + 1.5 * far.max_travel_km / 111, lon: far.lon, district: far.district }
+    const fr = await page.request.post(`${api}/api/youth/apply`, { data: { youth_id: 'v9-far', profile: FAR, task_id: t.id, lang: 'en' } }); if (!fr.ok()) throw new Error('far applicant refused: ' + await fr.text())
+    gateSeed = t.id; gateIds = { minor: (await a.json()).id, medic: (await b.json()).id, far: (await fr.json()).id }; return t.id
+  }
+  throw new Error('no drive both synthetic applicants can apply to')
+})
+const guardRole = async name => { if (await page.getByTestId('role-denied').count()) problems.push(`${name}: role banner shown`); if (await page.getByTestId('not-found').count()) problems.push(`${name}: 404 page`) }
+const pointAt = async (loc, ms = 1500) => { await loc.scrollIntoViewIfNeeded(); await loc.hover(); await wait(ms) }
+await say('A 16-year-old without guardian consent cannot be seated. A first-aid skill that is only self-declared needs a host\'s check.', { screen: '/applicants: minor card blocked, adult card needs the host-check box' })
+await step('N1 crew gate', async () => {
+  await go('/applicants'); await page.getByRole('combobox', { name: 'Drive or opportunity' }).selectOption(gateSeed); await wait(1200); await guardRole('applicants')
+  const minorCard = page.locator(`[data-applicant="${gateIds.minor}"]`), medicCard = page.locator(`[data-applicant="${gateIds.medic}"]`)
+  await minorCard.waitFor({ timeout: T }); await medicCard.waitFor({ timeout: T })
+  const mBlock = minorCard.locator('[data-testid="crew-block"][data-code="needs_guardian_consent"]'); await mBlock.waitFor({ timeout: T })
+  await pointAt(minorCard, 1000); await pointAt(mBlock, 1800)
+  const mIn = minorCard.getByRole('button', { name: 'In crew', exact: true }); if (!(await mIn.isDisabled())) throw new Error('minor In crew is not disabled')
+  await pointAt(mIn, 1200)
+  const hBlock = medicCard.locator('[data-testid="crew-block"][data-code="needs_host_check"]'); await hBlock.waitFor({ timeout: T })
+  await pointAt(hBlock, 1800)
+  const inCrew = medicCard.getByRole('button', { name: 'In crew', exact: true }); if (!(await inCrew.isDisabled())) throw new Error('adult In crew not disabled before host check')
+  await medicCard.getByTestId('host-checked').hover(); await wait(700); await medicCard.getByTestId('host-checked').check(); await wait(1000)
+  if (await medicCard.getByTestId('travel-confirmed').count()) { await medicCard.getByTestId('travel-confirmed').check(); await wait(700) }
+  if (await inCrew.isDisabled()) throw new Error('adult In crew still disabled after host check')
+  await pointAt(inCrew, 1000); await inCrew.click()
+  await page.locator(`[data-applicant="${gateIds.medic}"][data-status="in_crew"]`).waitFor({ timeout: T }); await wait(1500); await guardRole('adult in crew')
+})
+await say('Someone far beyond the drive\'s travel limit is seated only after the organiser confirms the travel.', { screen: '/applicants: travel-limit block, tick travel confirmed, In crew enables' })
+await step('N2 travel block', async () => {
+  const farCard = page.locator(`[data-applicant="${gateIds.far}"]`); await farCard.waitFor({ timeout: T })
+  const farBlock = farCard.locator('[data-testid="crew-block"][data-code="beyond_travel_limit"]'); await farBlock.waitFor({ timeout: T })
+  await pointAt(farCard, 1000); await pointAt(farBlock, 1800)
+  const farIn = farCard.getByRole('button', { name: 'In crew', exact: true }); if (!(await farIn.isDisabled())) throw new Error('far In crew not disabled')
+  await farCard.getByTestId('travel-confirmed').hover(); await wait(700); await farCard.getByTestId('travel-confirmed').check(); await wait(1000)
+  if (await farIn.isDisabled()) throw new Error('In crew still disabled after travel confirmed')
+  await pointAt(farIn, 1500); await guardRole('travel confirmed')
+})
 // ======================= BEAT 2: pathway =======================
 await say('A young person uploads a resume. We list each fact we read from it.', { screen: '/profile: age 19, Education + Health, Sat morning, upload resume' })
 await step('2a profile + resume', async () => {
@@ -286,7 +348,7 @@ await step('3a /trust held postings', async () => {
 const hybrid = /rules \+ AI check/i.test(badgeText ?? '')
 // The scam eval card is measured offline (BLIND3/BLIND4), so it is shown whenever this capture's badge shows the AI check, live or saved.
 // Audit 5 Dec: the old live-only test fell through to "no model answered here" when the badge said "saved AI answer", which was false.
-await say(hybrid ? `The badge on this held posting reads "${(badgeText ?? '').split(' · ').slice(0, 2).join(' · ')}"${badgeSrc === 'live' ? ', a live model answer' : badgeSrc === 'saved' ? ', labelled as a saved answer' : ''}.` : 'The badge on this held posting reads rules-only check: no model answered here.', { screen: 'Badge on the held posting' })
+await say(hybrid ? `The badge on this held posting reads "${(badgeText ?? '').split(' · ').slice(0, 2).join(' · ')}"${badgeSrc === 'live' ? ', a model answer' : badgeSrc === 'saved' ? ', a model answer (saved earlier)' : ''}.` : 'The badge on this held posting reads rules-only check: no model answered here.', { screen: 'Badge on the held posting' })
 await step('3b scroll to the posting a model read', async () => { await page.getByTestId('scam-check').nth(pickIdx).evaluate(el => el.scrollIntoView({ block: 'center' })) })
 await say(hybrid
   ? 'The other held postings show rules-only check: rules alone held them, and each badge says which check ran.'
@@ -311,7 +373,7 @@ await step('4b verify link -> Valid', async () => {
 })
 
 // ======================= BEAT 5: agent (cut list: 5c only) =======================
-await say('A simulated night. The agent applies within a standing mandate, skips weak matches, and queues the rest for one tap.', { screen: '/agent: consent, Save mandate, Run overnight' })
+await say('A simulated night. The agent applies within a standing mandate, skips weak matches, and queues the rest for one tap. 18 and over only. Under 18 the agent only suggests.', { screen: '/agent: consent, Save mandate, Run overnight' })
 await step('5a/5b mandate + Run overnight', async () => {
   await go('/agent'); await page.getByTestId('consent').check(); await wait(400); await page.getByRole('button', { name: 'Save mandate' }).click(); await page.getByText('Mandate saved').waitFor({ timeout: T })
   await page.getByRole('button', { name: 'Run overnight' }).click(); await page.locator('.dg-applied').first().waitFor({ timeout: TAI }); await page.locator('.ag-digest').scrollIntoViewIfNeeded(); await wait(500)
@@ -329,7 +391,7 @@ await say('A naive AI rewrite put an invented line in 32 percent of lines on dev
 
 // ======================= CLOSE =======================
 await showCard(closeCard)
-await say('AI reads and drafts. A solver decides. A person approves. Nothing is called verified without a host. All data is synthetic and we are not affiliated with MY Bharat, the UP government or IIIT Lucknow.', { screen: 'Closing card' })
+await say('AI reads and drafts. A solver decides. A person approves. Nothing is called verified without a host. All data is synthetic; not affiliated with MY Bharat, the UP government or IIIT Lucknow.', { screen: 'Closing card' })
 await settle()
 await say('', {})
 await wait(800)
@@ -338,6 +400,7 @@ await page.screencast.stop()
 await context.close(); await browser.close()
 
 // ---- Captions: SRT + narration
+{ const bad = cues.filter(c => /\blive\b/i.test(c.text) && !/re-runs live/.test(c.text)); if ((health.llm_mode ?? 'replay') === 'replay' && bad.length) problems.push('replay capture but caption says live: ' + bad.map(c => c.text).join(' || ')) }
 const ts = ms => { const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000), x = ms % 1000; const p = (n, w = 2) => String(n).padStart(w, '0'); return `${p(h)}:${p(m)}:${p(s)},${p(x, 3)}` }
 const mmss = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms % 60000 / 1000)).padStart(2, '0')}`
 const OFFSET = Number(process.env.CAP_OFFSET_MS ?? 0)
