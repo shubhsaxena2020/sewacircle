@@ -13,7 +13,7 @@ Ports: backend **8010**, site **5173** (Docker often holds 8000). All data is sy
 | 20-25 | both | `ops\start.ps1` (or `bash ops/start.sh`) -> open http://localhost:5173. Stage laptop: `ops\start.ps1 -Stage` instead (next section) |
 | 25-30 | both | Smoke test (below). Shubh: stage laptop. Sugandhi: second laptop, `replay` mode, the backup and the QA machine |
 
-**Smoke test:** `curl http://127.0.0.1:8010/api/health` shows `"ok": true` plus the model and mode; the site loads and the drive list is not empty (a red banner means the site cannot reach the backend); in `backend/`, `..\.venv\Scripts\python -m pytest -q` is green (1559 passed, 1 skipped on `main` at d1b7db2, 6 Dec, about 60 s; the exact count grows as tests are added; no network). No backend? Open `http://localhost:5173/?mock=1`.
+**Smoke test:** `curl.exe http://127.0.0.1:8010/api/health` shows `"ok": true` plus the model and mode; the site loads and the drive list is not empty (a red banner means the site cannot reach the backend); in `backend/`, `..\.venv\Scripts\python -m pytest -q` is green (1559 passed, 1 skipped on `main` at d1b7db2, 6 Dec, about 60 s; the exact count grows as tests are added; no network). No backend? Open `http://localhost:5173/?mock=1`.
 
 ## Who owns what (two people)
 The modules planned for the day (apply loop, Hinglish profile reader, per-youth record, guardian consent gate, OpenAI switch) are already on `main` with tests. The build day is therefore about the organiser model, fixes on the stage path, rehearsal and submission, not new modules. **No new features after 18:00 Mon 7 Dec**; on the day only fixes, each with a test.
@@ -92,7 +92,7 @@ The scam shield has two layers. The **rules** always run. The **AI review** (an 
 On blind set 3, the hybrid scored P 0.938 / R 1.0, but **rules alone had recall 0.40**. So quote the hybrid number only if the AI layer is live on stage (caveats in `backend/eval/scam/BLIND3_RESULT.md`).
 
 1. A model must be reachable. Use `SEWA_LLM_MODE=record` (or `live`) in `.env` with OpenAI (`LLM_PROVIDER=openai` + key + model) or the gateway. **`replay` gives a rules-only check for every new posting**, because a new posting is never in the cache. Do not set `SEWA_SCAM_AI=off`.
-2. `curl http://127.0.0.1:8010/api/health`. Note `model` and `llm_mode`, which tell you which provider is live.
+2. `curl.exe http://127.0.0.1:8010/api/health`. Note `model` and `llm_mode`, which tell you which provider is live.
 3. Post the self-test posting. It is a synthetic scam the rules do NOT catch:
    `curl.exe -s -X POST http://127.0.0.1:8010/api/portal/opportunities -H "Content-Type: application/json" -d "@ops/scam-ai-selftest.json"`
    Pass: `"scam_check": "rules + AI check"`, `"held": true`, and an `ai_review` with a `model` and a `reason`.

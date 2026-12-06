@@ -30,7 +30,7 @@ powershell -ExecutionPolicy Bypass -File ops\setup.ps1 -Offline -Kit E:\sewa-kit
 powershell -ExecutionPolicy Bypass -File ops\start.ps1 -Stage   # internet + model
 powershell -ExecutionPolicy Bypass -File ops\start.ps1 -Lan     # internet down, Wi-Fi/hotspot still joined: set SEWA_LLM_MODE=replay in .env first
 powershell -ExecutionPolicy Bypass -File ops\start.ps1          # NO network joined at all: replay in .env; laptop-only, no phone scan (-Lan exits 1 without an adapter that is Up with a default gateway)
-curl http://127.0.0.1:8010/api/health                           # "ok": true, model, llm_mode
+curl.exe http://127.0.0.1:8010/api/health                           # "ok": true, model, llm_mode
 ```
 Site http://localhost:5173 (phone: the printed `Phone URL`). No backend at all: http://localhost:5173/?mock=1.
 First call with the organisers' key: `docs/v8/FIRST-LIVE-CALL.md` (5 min) before `-Stage`. **Saved AI answers are per model:** if the organisers' model differs from the one the cache was warmed on (for example an OpenAI key), `-Stage` must run its prewarm on that model, so allow the extra minutes (`docs/v8/TIMINGS-GPT.md`). `-Stage` must end all green. A red "live model probe" means no model: switch to `replay` and run `-Lan` (Wi-Fi/hotspot joined) or plain `ops\start.ps1` (no network joined), do not wait it out. To reset the demo by hand during a `-Lan`/`-Stage` run, restart `ops\start.ps1 -Stage`: it resets at the end. Do not click inside the `-Stage` window (Windows QuickEdit pauses it).

@@ -68,7 +68,7 @@ git clone https://github.com/shubhsaxena2020/sewacircle; cd sewacircle
 powershell -ExecutionPolicy Bypass -File ops\setup.ps1     # venv, backend + frontend deps, .env from .env.example
 powershell -ExecutionPolicy Bypass -File ops\start.ps1 -Stage   # with internet and a model; ends with a green/red checklist
 powershell -ExecutionPolicy Bypass -File ops\start.ps1 -Lan     # no internet: set SEWA_LLM_MODE=replay in .env first
-curl http://127.0.0.1:8010/api/health                           # "ok": true, model, llm_mode
+curl.exe http://127.0.0.1:8010/api/health                           # "ok": true, model, llm_mode
 ```
 
 Open http://localhost:5173. No backend at all: http://localhost:5173/?mock=1 (a few backend-only screens, such as the NOT READY gap, are not shown there).

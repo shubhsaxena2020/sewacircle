@@ -36,7 +36,7 @@ Do **not** use the gateway variables (`SEWA_LLM_BASE_URL`) for a Claude key: tha
 Restart: `powershell -ExecutionPolicy Bypass -File ops\start.ps1` (plain, not `-Stage` yet, so an error stays readable).
 
 ## 2. Health (10 s)
-`curl http://127.0.0.1:8010/api/health`
+`curl.exe http://127.0.0.1:8010/api/health`
 Expect: `"ok": true`, `"model": "<your OPENAI_MODEL>"`, `"llm_mode": "record"`. A different model name = `.env` not read: check the file and restart.
 
 ## 3. Extraction + interview + scam review, live (about 1 min)
