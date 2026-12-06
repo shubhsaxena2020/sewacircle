@@ -22,11 +22,11 @@ const MANDATE: GuardianSummary['mandate'] = {
     'Risky or hazardous work is never shown to anyone under 18.',
     'The agent works only inside SevaSetu. It uses only true facts from the resume and the verified record.',
     'Anything the agent did can be withdrawn at any time. Consent can be taken back at any time.'],
-  hi: ['एजेंट सिर्फ सुझाव देता है। 18 साल से कम उम्र के लिए वह अपने आप कभी आवेदन नहीं करता।',
+  hi: ['एजेंट सिर्फ़ सुझाव देता है। 18 साल से कम उम्र के लिए वह अपने आप कभी आवेदन नहीं करता।',
     'हर आवेदन के लिए युवा को एक टैप करना होता है, और अभिभावक की सहमति दर्ज होनी चाहिए।',
     'सहमति के बिना एजेंट हर अवसर छोड़ देता है। टैप के लिए कुछ भी तैयार नहीं होता।',
     'जोखिम भरा या खतरनाक काम 18 साल से कम उम्र वालों को कभी नहीं दिखाया जाता।',
-    'एजेंट सिर्फ सेवासेतु के अंदर काम करता है। वह सिर्फ रिज़्यूमे और सत्यापित रिकॉर्ड की सही बातें इस्तेमाल करता है।',
+    'एजेंट सिर्फ़ सेवासेतु के अंदर काम करता है। वह सिर्फ़ रिज़्यूमे और सत्यापित रिकॉर्ड की सही बातें इस्तेमाल करता है।',
     'एजेंट का किया हुआ कोई भी काम कभी भी वापस लिया जा सकता है। सहमति भी कभी भी वापस ली जा सकती है।'],
 }
 const CONSENT_TEXT: Record<GuardianConsentState, Bi> = {
@@ -88,7 +88,7 @@ export function mockGuardianSummary(profile: Profile, actions: AgentAction[], op
       when: o.start_date || o.slot || o.deadline ? both([o.start_date && `Starts ${o.start_date}`, o.slot && `Time slot: ${o.slot}`, o.deadline && `Apply by ${o.deadline}`].filter(Boolean).join('. '),
         [o.start_date && `शुरू: ${o.start_date}`, o.slot && `समय: ${o.slot}`, o.deadline && `आवेदन की आखिरी तारीख: ${o.deadline}`].filter(Boolean).join('। ')) : both('Dates: not stated', 'तारीख: नहीं लिखी'),
       hours: o.duration_weeks ? both(`Lasts ${o.duration_weeks} weeks`, `${o.duration_weeks} हफ्ते चलता है`) : both('Hours: not stated in the listing', 'घंटे: सूचना में नहीं लिखे'),
-      money: money(o), scam_check: { flagged: false, check: 'rules-only check', ...both('Scam check: no warning signs found (rules-only check).', 'धोखाधड़ी जाँच: कोई चेतावनी नहीं मिली (सिर्फ नियमों से जाँच)।') },
+      money: money(o), scam_check: { flagged: false, check: 'rules-only check', ...both('Scam check: no warning signs found (rules-only check).', 'धोखाधड़ी जाँच: कोई चेतावनी नहीं मिली (सिर्फ़ नियमों से जाँच)।') },
       in_person: mode, in_person_text: mode === 'yes' ? both('In person, at the place named.', 'आमने-सामने, बताई गई जगह पर।') : mode === 'partly' ? both('Partly in person, partly online.', 'कुछ आमने-सामने, कुछ ऑनलाइन।') : both('Online. No travel.', 'ऑनलाइन। कहीं जाना नहीं।'),
       what_you_do: both(`What the young person would do: ${ACTION[o.type].en}.${skills ? ` Skills asked for: ${skills}.` : ' No special skills are listed.'}`,
         `युवा क्या करेगा: ${ACTION[o.type].hi}।${skills ? ` माँगे गए हुनर: ${skills}।` : ' कोई खास हुनर नहीं लिखा है।'}`),

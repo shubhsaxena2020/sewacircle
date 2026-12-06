@@ -13,10 +13,10 @@ export function StoryVerdict({ roster, small, readyText, noText, t, pendingText 
 /** Public share page badge. `ready === null` without `undecided` still means "Not computed". */
 export function ShareVerdict({ summary, t }: { summary: { ready?: unknown; undecided?: unknown; stale?: unknown }; t: T }) {
   const undecided = summary.undecided === true
-  return <div className={`share-verdict ${undecided ? 'undecided' : summary.ready ? 'ready' : 'not-ready'}`}>{undecided ? t('verdictUndecided') : summary.ready ? 'READY' : summary.ready === false ? 'NOT READY' : 'Not computed'}<span>{summary.stale ? 'Stale plan · recompute before sharing' : 'Snapshot is current'}</span></div>
+  return <div className={`share-verdict ${undecided ? 'undecided' : summary.ready ? 'ready' : 'not-ready'}`}>{undecided ? t('verdictUndecided') : summary.ready ? t('verdictReady') : summary.ready === false ? t('verdictNo') : t('verdictNotComputed')}<span>{summary.stale ? t('shareStale') : t('shareCurrent')}</span></div>
 }
 
 /** District drive row verdict, shown separately from READY / NOT READY. */
 export function DriveVerdict({ status, t }: { status?: { ready: boolean | null; undecided?: boolean; stale: boolean }; t: T }) {
-  return <b>{status?.undecided === true ? t('verdictUndecided') : status?.ready == null ? 'Not computed' : status.ready ? 'READY' : 'NOT READY'}{status?.stale ? ' · stale' : ''}</b>
+  return <b>{status?.undecided === true ? t('verdictUndecided') : status?.ready == null ? t('verdictNotComputed') : status.ready ? t('verdictReady') : t('verdictNo')}{status?.stale ? ' · stale' : ''}</b>
 }

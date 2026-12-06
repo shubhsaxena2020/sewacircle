@@ -236,3 +236,27 @@ Twins changed without a separate row (same text, same reason): `backend/app/port
 - backend pytest (test_i18n, test_portal_guardian, test_scamshield, test_scam_ai, test_whatif): 146 passed.
 - e2e (own ports, under the shared lock): e2e-projector 80 screens passed; e2e-friendly-errors, e2e-friendly-offline, e2e-role-404 all checks passed; e2e-offline-drill passed (2 scenarios x 39 steps, 0 broken); e2e-voice-profile 10 steps; e2e-whatif 8 steps; e2e-scam-shield 6 steps; e2e-story-nowebgl 2 cases.
 - Not run: e2e-borrow-trust needs a manually started API + vite (BASE_URL) and cannot self-host; it asserts only the Hindi trust-strip text, which was not changed.
+
+## 6 Dec pass
+
+Branch `fix/hindi-copy-6dec`. String-only Hindi fixes, plus routing four English-only share/District verdict strings through i18n (new keys `verdictNotComputed`, `shareStale`, `shareCurrent`; English output byte-identical). Terms follow the glossary above (सॉल्वर for the solver, रुचि जताना, वैकल्पिक सदस्य, AI in Latin). **Shubh still has to do the native-speaker check on every string below.**
+
+| Where | Old | New |
+|---|---|---|
+| i18n.ts `cachedNow` | AI मॉडल का उत्तर (अभी कुछ देर पहले बना, दोबारा इस्तेमाल) | AI मॉडल का उत्तर (कुछ क्षण पहले बना, दोबारा इस्तेमाल हुआ) |
+| i18n.ts `verdictUndecidedText` | योजना को टीम ढूँढने से पहले समय खत्म हो गया। यह "तैयार नहीं" का फैसला नहीं है। स्वयंसेवकों का दायरा घटाएँ या फिर कोशिश करें। | सॉल्वर का समय टीम ढूँढने से पहले ही ख़त्म हो गया। यह "तैयार नहीं" का फ़ैसला नहीं है। स्वयंसेवकों का दायरा घटाएँ या दोबारा कोशिश करें। |
+| backend i18n.py undecided explanation | ...योजना समय-सीमा पर रुक गई और कोई टीम नहीं बना पाई। ... रुचि दिखाने वाले) या फिर कोशिश करें। | ...सॉल्वर समय-सीमा पर रुक गया और कोई टीम नहीं बना पाई। ... रुचि जताने वाले) या दोबारा कोशिश करें। (also फैसला to फ़ैसला) |
+| backend i18n.py `_TIER3_TIMEOUT_NOTE_HI` | योजना को मेल और निष्पक्षता सुधारने का समय नहीं मिला; यह समय में मिली सबसे अच्छी टीम है, सबसे उत्तम सिद्ध नहीं। | सॉल्वर को मेल और निष्पक्षता सुधारने का पूरा समय नहीं मिला; यह समय में मिली सबसे अच्छी टीम है, इष्टतम साबित नहीं हुई। |
+| i18n.ts `aiModeReplay` | AI: सिर्फ़ सहेजे उत्तर (रीप्ले मोड) | AI: सिर्फ़ सहेजे गए उत्तर (रीप्ले मोड) |
+| i18n.ts `aiModeLive` | AI: मॉडल जवाब दे तो लाइव | AI: मॉडल के उत्तर देने पर लाइव |
+| nukta: i18n.ts `principles`, Story.tsx `verdictK` and chapter name | फैसला | फ़ैसला |
+| nukta: Guardian.tsx, guardianLogic.ts (3), backend i18n.py (3: guardian mandate lines, `check_rules`) | सिर्फ | सिर्फ़ |
+| verdictView.tsx ShareVerdict/DriveVerdict (Hindi view only) | READY / NOT READY / Not computed / Stale plan · recompute before sharing / Snapshot is current | तैयार / तैयार नहीं / गणना नहीं हुई / पुरानी योजना · साझा करने से पहले दोबारा चलाएँ / स्नैपशॉट ताज़ा है |
+| Profile.tsx + PassportVerify.tsx `noHours` | होस्ट से पुष्ट घंटे अभी नहीं | अभी कोई होस्ट-पुष्ट घंटे नहीं |
+| interviewLogic.ts | एआई | AI |
+| schemes.json (3 strings) | जिला | ज़िला |
+| Applicants.tsx | छद्मनाम | छद्म नाम |
+| teamsLogic.ts | पक्की कर दी | पुष्ट कर दी |
+| impactStandby / impactWhy_standby | स्टैंडबाय | already वैकल्पिक सदस्य on main; no change needed |
+
+Tests updated: backend/tests/solver/test_solver_unknown.py (tier-3 note prefix), frontend/scripts/e2e-guardian-view.mjs (सिर्फ़ सुझाव देता है). New vitest cases in frontend/src/verdictView.test.tsx for the Hindi view and exact English output.

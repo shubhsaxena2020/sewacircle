@@ -114,7 +114,7 @@ try {
   const consentHi = await page.getByTestId('consent-state').innerText()
   expect(consentHi.includes('सहमति दी गई है'), 'HI consent text: ' + consentHi)
   const mandateHi = await page.getByTestId('guardian-mandate').innerText()
-  expect(mandateHi.includes('सिर्फ सुझाव देता है') && DEVANAGARI.test(mandateHi), 'HI mandate: ' + mandateHi)
+  expect(mandateHi.includes('सिर्फ़ सुझाव देता है') && DEVANAGARI.test(mandateHi), 'HI mandate: ' + mandateHi)
   const moneyHi = await page.getByTestId('item-money').allInnerTexts()
   expect(moneyHi.every(m => /कोई फीस|पैसे लगते हैं/.test(m)), 'HI money lines: ' + moneyHi.join(' | '))
   expect(DEVANAGARI.test(await page.getByTestId('guardian-item').first().innerText()), 'HI item text')
