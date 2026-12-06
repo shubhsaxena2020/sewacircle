@@ -225,12 +225,12 @@ def test_tier3_unknown_with_unfilled_must_slot_is_never_ready(monkeypatch):
 def test_tier3_timeout_note_is_in_hindi_only_on_the_fallback_path(monkeypatch, vols):
     normal = api.build_roster(T, vols)
     assert normal.metrics.solver_status == "OPTIMAL"
-    assert not any("योजना को मेल" in e for e in roster_display(T, normal, "hi").explanations)
+    assert not any("सॉल्वर को मेल" in e for e in roster_display(T, normal, "hi").explanations)
     _tier_status(monkeypatch, [cp_model.OPTIMAL, cp_model.OPTIMAL, cp_model.UNKNOWN])
     r = api.build_roster(T, vols)
     assert r.metrics.solver_status == "FEASIBLE"
     hi = roster_display(T, r, "hi").explanations
-    assert hi[-1].startswith("योजना को मेल और निष्पक्षता") and "टीम" in hi[-1]
+    assert hi[-1].startswith("सॉल्वर को मेल और निष्पक्षता") and "टीम" in hi[-1]
 
 
 def test_why_not_tier3_unknown_only_still_places_the_volunteer(monkeypatch):

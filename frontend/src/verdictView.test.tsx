@@ -57,3 +57,21 @@ describe('District drive row verdict', () => {
     expect(renderToStaticMarkup(<DriveVerdict t={en} />)).toBe('<b>Not computed</b>')
   })
 })
+
+describe('Hindi view of the share and District verdicts', () => {
+  it('ShareVerdict shows Hindi labels, never the English ones', () => {
+    const ready = renderToStaticMarkup(<ShareVerdict t={hi} summary={{ ready: true }} />)
+    expect(ready).toBe('<div class="share-verdict ready">तैयार<span>स्नैपशॉट ताज़ा है</span></div>')
+    expect(renderToStaticMarkup(<ShareVerdict t={hi} summary={{ ready: false, stale: true }} />)).toBe('<div class="share-verdict not-ready">तैयार नहीं<span>पुरानी योजना · साझा करने से पहले दोबारा चलाएँ</span></div>')
+    expect(renderToStaticMarkup(<ShareVerdict t={hi} summary={{ ready: null }} />)).toContain('गणना नहीं हुई')
+    expect(ready).not.toMatch(/READY|Snapshot|Not computed/)
+  })
+  it('DriveVerdict shows Hindi labels', () => {
+    expect(renderToStaticMarkup(<DriveVerdict t={hi} status={{ ready: true, stale: false }} />)).toBe('<b>तैयार</b>')
+    expect(renderToStaticMarkup(<DriveVerdict t={hi} status={{ ready: false, stale: false }} />)).toBe('<b>तैयार नहीं</b>')
+    expect(renderToStaticMarkup(<DriveVerdict t={hi} />)).toBe('<b>गणना नहीं हुई</b>')
+  })
+  it('English view still gives the exact old text, stale included', () => {
+    expect(renderToStaticMarkup(<ShareVerdict t={en} summary={{ ready: false, stale: true }} />)).toBe('<div class="share-verdict not-ready">NOT READY<span>Stale plan · recompute before sharing</span></div>')
+  })
+})

@@ -243,7 +243,7 @@ def assignment_reason_text(role_label_hi: str, slot: str, reason_codes: list[Pic
 # English note the solver appends when tier 3 times out and the tier-2 crew is kept (solver/cp_sat.py); its
 # presence in roster.explanations is the signal that the Hindi view shows the matching note below.
 TIER3_TIMEOUT_NOTE = "The planner ran out of time improving fit and fairness; this is the best crew found in time, not proven optimal."
-_TIER3_TIMEOUT_NOTE_HI = "योजना को मेल और निष्पक्षता सुधारने का समय नहीं मिला; यह समय में मिली सबसे अच्छी टीम है, सबसे उत्तम सिद्ध नहीं।"
+_TIER3_TIMEOUT_NOTE_HI = "सॉल्वर को मेल और निष्पक्षता सुधारने का पूरा समय नहीं मिला; यह समय में मिली सबसे अच्छी टीम है, इष्टतम साबित नहीं हुई।"
 
 
 def _explanation(task: TaskSpec, roster: RosterResult, lang: Lang) -> list[str]:
@@ -257,8 +257,8 @@ def _explanation(task: TaskSpec, roster: RosterResult, lang: Lang) -> list[str]:
         return list(roster.explanations)
     lines: list[str] = []
     if roster.undecided:
-        return ["समय में तय नहीं हो सका: योजना समय-सीमा पर रुक गई और कोई टीम नहीं बना पाई। यह \"तैयार नहीं\" का फ़ैसला नहीं है। "
-                "स्वयंसेवकों का दायरा घटाएँ (जैसे केवल रुचि दिखाने वाले) या फिर कोशिश करें।"]
+        return ["समय में तय नहीं हो सका: सॉल्वर समय-सीमा पर रुक गया और कोई टीम नहीं बना पाई। यह \"तैयार नहीं\" का फ़ैसला नहीं है। "
+                "स्वयंसेवकों का दायरा घटाएँ (जैसे केवल रुचि जताने वाले) या दोबारा कोशिश करें।"]
     late = [_TIER3_TIMEOUT_NOTE_HI] if TIER3_TIMEOUT_NOTE in roster.explanations else []
     if roster.ready:
         return ["तैयार: हर ज़रूरी भूमिका भरी है और कोई भी एक साथी न आ पाए तो भी कोई ज़रूरी जगह खाली नहीं रहेगी।"] + late
@@ -338,7 +338,7 @@ def roster_display(task: TaskSpec, roster: RosterResult, lang: Lang) -> RosterDi
 GUARDIAN_TEXT: dict[str, tuple[str, str]] = {
     # code: (English, Hindi)
     "mandate_suggest": ("The agent only suggests. It never applies for someone under 18 by itself.",
-                        "एजेंट सिर्फ सुझाव देता है। 18 साल से कम उम्र के लिए वह अपने आप कभी आवेदन नहीं करता।"),
+                        "एजेंट सिर्फ़ सुझाव देता है। 18 साल से कम उम्र के लिए वह अपने आप कभी आवेदन नहीं करता।"),
     "mandate_one_tap": ("Every application needs one tap from the young person, and the guardian's consent must be on file.",
                         "हर आवेदन के लिए युवा को एक टैप करना होता है, और अभिभावक की सहमति दर्ज होनी चाहिए।"),
     "mandate_no_consent": ("Without consent the agent skips every opportunity. Nothing is lined up for a tap.",
@@ -346,7 +346,7 @@ GUARDIAN_TEXT: dict[str, tuple[str, str]] = {
     "mandate_hazardous": ("Risky or hazardous work is never shown to anyone under 18.",
                           "जोखिम भरा या खतरनाक काम 18 साल से कम उम्र वालों को कभी नहीं दिखाया जाता।"),
     "mandate_inside": ("The agent works only inside SevaSetu. It uses only true facts from the resume and the verified record.",
-                       "एजेंट सिर्फ सेवासेतु के अंदर काम करता है। वह सिर्फ रिज़्यूमे और सत्यापित रिकॉर्ड की सही बातें इस्तेमाल करता है।"),
+                       "एजेंट सिर्फ़ सेवासेतु के अंदर काम करता है। वह सिर्फ़ रिज़्यूमे और सत्यापित रिकॉर्ड की सही बातें इस्तेमाल करता है।"),
     "mandate_withdraw": ("Anything the agent did can be withdrawn at any time. Consent can be taken back at any time.",
                          "एजेंट का किया हुआ कोई भी काम कभी भी वापस लिया जा सकता है। सहमति भी कभी भी वापस ली जा सकती है।"),
     "consent_granted": ("Consent is given. The young person may send the suggestions below with one tap.",
@@ -379,7 +379,7 @@ GUARDIAN_TEXT: dict[str, tuple[str, str]] = {
     "scam_clear": ("Scam check: no warning signs found ({check}).", "धोखाधड़ी जाँच: कोई चेतावनी नहीं मिली ({check})।"),
     "scam_flagged": ("Scam check: warning signs found. Do not pay anything. Ask a trusted adult.",
                      "धोखाधड़ी जाँच: चेतावनी के संकेत मिले। कुछ भी पैसा न दें। किसी भरोसेमंद बड़े से पूछें।"),
-    "check_rules": ("rules-only check", "सिर्फ नियमों से जाँच"),
+    "check_rules": ("rules-only check", "सिर्फ़ नियमों से जाँच"),
     "check_rules_ai": ("rules plus AI check", "नियम और AI से जाँच"),
     "in_person_yes": ("In person, at the place named.", "आमने-सामने, बताई गई जगह पर।"),
     "in_person_partly": ("Partly in person, partly online.", "कुछ आमने-सामने, कुछ ऑनलाइन।"),
