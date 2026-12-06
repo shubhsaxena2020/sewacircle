@@ -56,6 +56,7 @@ if ($Lan) {
   if (-not $env:SEWA_OPERATOR_TOKEN) { $env:SEWA_OPERATOR_TOKEN = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N') }
 }
 $py = Join-Path $root '.venv\Scripts\python.exe'
+if (-not (Test-Path $envFile) -and $env:SEWA_LLM_MODE -eq 'replay') { Write-Host 'No .env: running in replay mode (saved AI answers only)' }
 Write-Host "Loaded from .env: $($loaded -join ', ')"
 Write-Host "Backend :$($env:SEWA_API_PORT)  Site :5173  LLM provider: $(if ($env:LLM_PROVIDER) { $env:LLM_PROVIDER } else { 'gateway' })  mode: $($env:SEWA_LLM_MODE)"
 if ($Lan) {
@@ -66,6 +67,17 @@ if ($Lan) {
   Write-Host ''
 }
 foreach ($n in $stageNotes) { Write-Host "NOTE: $n" -ForegroundColor Yellow }
+function Test-PortsFree([bool]$dry) {
+  # 8010 (backend) and 5173 (vite, which runs with --strictPort) must both be free, in every mode.
+  foreach ($p in @([int]$env:SEWA_API_PORT, $sitePort)) {
+    $busy = $false
+    try { $busy = [bool](Get-NetTCPConnection -State Listen -LocalPort $p -ErrorAction SilentlyContinue) } catch { Write-Host "Could not check whether port $p is free ($($_.Exception.Message))."; if (-not $dry) { exit 1 } }
+    if ($busy) {
+      $msg = "Port $p is already in use. Free it, or pick another backend port with -ApiPort (the site port 5173 is fixed)."
+      if ($dry) { Write-Host "[dry-run] WOULD FAIL: $msg" } else { Write-Host $msg; exit 1 }
+    } elseif ($dry) { Write-Host "[dry-run] port $p is free" }
+  }
+}
 function Get-ModelProblem {
   # Is a model configured? Names only, a key value is never printed.
   if ($env:LLM_PROVIDER -eq 'openai') {
@@ -75,23 +87,20 @@ function Get-ModelProblem {
   return $null
 }
 if ($DryRun) {
-  Write-Host "[dry-run] would run: $py -m uvicorn app.main:app --port $($env:SEWA_API_PORT) (in backend), then npm run dev$(if ($Lan) { ' -- --host 0.0.0.0' })$(if ($Stage) { ' --strictPort' }) (in frontend)"
+  Write-Host "[dry-run] would run: $py -m uvicorn app.main:app --port $($env:SEWA_API_PORT) (in backend), then npm run dev -- $(if ($Lan) { '--host 0.0.0.0 ' })--strictPort (in frontend)"
+  Test-PortsFree $true
   if ($Stage) {
     $mp = Get-ModelProblem
     Write-Host "[dry-run] -Stage: LAN $(if ($lanIp) { $env:PUBLIC_BASE_URL } else { 'n/a' }), mode $($env:SEWA_LLM_MODE), portal LLM $($env:SEWA_PORTAL_LLM), model config: $(if ($mp) { 'RED - ' + $mp } else { 'present' })"
-    Write-Host '[dry-run] -Stage would then: check ports are free, wait for /api/health, scam-AI self-test, ops\prewarm.ps1 -LiveProbe, POST /api/demo/reset, print the checklist.'
+    Write-Host '[dry-run] -Stage would then: wait for /api/health, scam-AI self-test, ops\prewarm.ps1 -LiveProbe, POST /api/demo/reset, print the checklist.'
   }
   exit 0
 }
 if (-not (Test-Path $py)) { Write-Host 'No .venv - run ops\setup.ps1 first'; exit 1 }
-if ($Stage) {
-  foreach ($p in @([int]$env:SEWA_API_PORT, $sitePort)) {
-    if (Get-NetTCPConnection -State Listen -LocalPort $p -ErrorAction SilentlyContinue) { Write-Host "Port $p is already in use. Free it, or pick another backend port with -ApiPort (the site port 5173 is fixed)."; exit 1 }
-  }
-}
+Test-PortsFree $false
 $be = Start-Process -FilePath $py -ArgumentList '-m', 'uvicorn', 'app.main:app', '--port', $env:SEWA_API_PORT -WorkingDirectory (Join-Path $root 'backend') -PassThru -NoNewWindow
 if (-not $Stage) {
-  try { Push-Location (Join-Path $root 'frontend'); if ($Lan) { npm run dev -- --host 0.0.0.0 } else { npm run dev } } finally { Pop-Location; if ($be -and -not $be.HasExited) { Stop-Process -Id $be.Id -Force } }
+  try { Push-Location (Join-Path $root 'frontend'); if ($Lan) { npm run dev -- --host 0.0.0.0 --strictPort } else { npm run dev -- --strictPort } } finally { Pop-Location; if ($be -and -not $be.HasExited) { Stop-Process -Id $be.Id -Force } }
   exit 0
 }
 
