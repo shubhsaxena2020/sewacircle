@@ -103,3 +103,7 @@ On `main` at fd9dd5f (after the OpenAI-path branch), main laptop, BelowNormal pr
 - frontend vitest: all passed; `tsc -b --noEmit`: 0 errors
 
 After the solver fix, AI-label fix and solver UI (combo-3, `main` 5e20f69): backend **1548 passed, 1 skipped** in 62.5 s; vitest and tsc green; 12 e2e scripts green (verdict-markup, crew-gate, pathway-real, offline-drill A+B 0 broken, friendly-offline, scam-shield, projector 80 screens, phone-path 10, mock-interview, role-404, erase-export, voice-profile).
+
+After combo-4 (`main` 2c0e9d2: tier-3 fallback, 45 s client timeout, AI-offline wording): backend **1555 passed, 1 skipped**; vitest and tsc green; 12 e2e green (friendly-offline, friendly-errors, crew-gate 5, verdict-markup 3, pathway-real 16, offline-drill A+B 0 broken, voice 10, mock-interview 11, scam 6, projector 80, phone-path 10, role-404).
+
+After combo-5 (`main` d1b7db2: 2,000-char brief cap, zero-hours passport label): backend **1559 passed, 1 skipped**; vitest and tsc green; e2e green (phone-path 10, pathway-real 16, crew-gate 5, friendly-offline, friendly-errors, offline-drill A+B 0 broken, projector 80, verdict-markup 3, role-404). This is the count to quote.
