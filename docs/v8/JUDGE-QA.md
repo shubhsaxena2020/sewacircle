@@ -84,7 +84,7 @@ Not measured. The organisation reply histories are invented sample data, labelle
 ## C. Design and responsibility
 
 **Q: Is the AI deciding who gets chosen?**
-No. AI reads messy text (briefs, resumes, host notes) and drafts. A CP-SAT solver decides rosters. A host confirms contributions. Safety-critical roles (first aid, disaster response, driving) accept only host-checked skills. Source: `README.md`.
+No. AI reads messy text (briefs, resumes, host notes) and drafts. A CP-SAT solver decides rosters. A host confirms contributions. In plain words the solver first fills every must slot, then the should slots, then prefers giving newcomers a turn and avoiding people picked 3 or more times in the last 90 days; a standby keeps coverage if one person drops out (`backend/app/solver/cp_sat.py:8-14`, weights at `:35-46`, fairness window `:33`). Safety-critical roles (first aid, disaster response, driving) accept only host-checked skills. Source: `README.md`.
 
 **Q: What does the AI add over a careful organiser?**
 Not better crews. On 10 synthetic drives the planner is READY on 7, and so is a careful-organiser baseline that keeps one backup per role (7/10); nearest-skill gets 1/10 (`docs/EVAL_RESULTS.md`). Against the careful organiser it picks fewer heavily-used volunteers (repeat-pick share -0.20, interval -0.31 to -0.09) and has slightly lower exposure inequality (Gini -0.04); the harness also lists 7 misses, including drives where a random roster was marginally fairer. And the planner is a solver, not the AI. What the AI adds is the reading: a Hindi or Hinglish brief becomes editable roles, each tied to the phrase it came from, in about 4 s live (`docs/v8/TIMINGS-LIVE.md`, row 7: 4.3 s), with names and phone numbers masked first. The rest is automation a careful organiser does by hand: a reason for every pick, a standby for every critical role, the recruit request when a drive cannot run, and a re-plan when someone drops out. Time saved for a real organiser is **not measured**.
@@ -128,6 +128,8 @@ Same rules as above: short honest answers, every fact points at a file in this r
 
 ## F. Privacy and minors
 
+**Short answer:** Not yet compliant: consent is a ticked box, not a verified parent (`frontend/src/Profile.tsx:129`; `docs/v8/DPDP-MAPPING.md` is a design mapping, not a compliance claim). Under 18, no model call is made without consent on file and the agent only queues suggestions and never submits (`README.md:89`; `backend/app/portal/agent.py:229-232`).
+
 **Q: Is the guardian consent verifiable, the way the DPDP Act asks for children's data?**
 No. Consent is a checkbox the young person ticks themselves ("My guardian has agreed that I may use this pathway", `frontend/src/Profile.tsx:127`), and the guardian page is opened with the same browser-made `youth_id`, so anyone holding that id can grant or revoke (`backend/app/portal/guardian.py:6`). Nobody checks that the person pressing the button is an adult or a parent. What exists is the gate behind the checkbox: an under-18 profile without consent gets no queued applications, and `approve()` re-reads consent at the moment of the tap (`backend/app/portal/agent.py:546-547`). Details and the law's wording: `docs/v8/DPDP-MAPPING.md`.
 
@@ -168,6 +170,8 @@ Every match shows its reasons, and locked opportunities show why they are locked
 
 ## H. Cost per user
 
+**Short answer:** Rs 13.9 per full demo journey is Claude Sonnet 5.5 at Anthropic list price, median of 3 live runs (`docs/v8/COST.md:3`); Rs 1.4 to 1.6 on `gpt-5.6-luna` is an ESTIMATE, not a measured run (`docs/v8/COST-GPT.md`). Who pays is not decided (section O). Projected arithmetic only: 1,000 journeys a month would be Rs 13,890 on Claude Sonnet 5.5 and Rs 1,390 to 1,550 on `gpt-5.6-luna` (`docs/v8/SCALE.md:87`, `docs/v8/COST-GPT.md:55`).
+
 **Q: What does it cost to serve one young person?**
 About ₹13.9 per demo journey (median of n=3 live journeys on 5 Dec 2026: ₹13.58, ₹13.89, ₹13.96, each 12 model calls; `docs/v8/COST.md`. Anthropic list price for Claude Sonnet 5.5 as of 5 Dec 2026, $2 per million input and $10 per million output tokens; USD/INR 93.0431, RBI reference rate of 4 Dec 2026). That is 12 live model calls, 31,411 input and 8,308 output tokens, measured from the provider's own usage field on the first run of the demo path with every answer live; the per-flow split below is from that run. Per flow: resume parse and pathway match 0 calls; role extraction 2 calls ₹1.96; contribution-card draft 1 call ₹0.92; voice profile 1 call ₹0.65; mock interview 6 question calls ₹8.32 plus 1 scoring call ₹1.12; scam review 1 call ₹0.62. The three stage-path flows (extraction, card draft, scam review) are ₹3.49 of it. Caveats: n=3 runs of one scripted journey; this is list price, not what we pay (our gateway sits in front of a subscription); answers served from the saved cache cost nothing; the 6 interview-question calls are not repeats: 3 top cards are prepared after the resume upload, 1 more when the voice chips reorder the top 3, and up to 3 (2 in all three runs) after the host confirms hours, because the verified record is part of the question text (replayed offline in `backend/tests/test_interview_precompute_dedupe.py`; no card is prepared twice for the same record); the 2 extraction calls are the story page and the console reading the same sample brief, and only live mode, which skips the saved cache, pays twice (read from the code, not re-measured); the after-hours preparation is a tunable trade-off: dropping it saves ~half the interview cost (estimate) at the price of a ~6 s first open, and we keep it; a real user's journey will differ, and failed or retried calls are not counted.
 
@@ -178,6 +182,8 @@ Estimate, not a measured journey: about ₹1.4 to 1.6 per journey on `gpt-5.6-lu
 Repeated inputs are answered from an on-disk cache keyed on the exact prompt (`backend/app/llm/client.py:91-109`), each AI step has an off switch (`SEWA_VOICE_AI`, `SEWA_INTERVIEW_AI`, `SEWA_SCAM_AI`) and a rules fallback, and `replay` mode makes zero live calls. We have not built per-user quotas or rate limits, so an open public deployment would need them.
 
 ## I. Scale
+
+**Short answer:** On one laptop with synthetic data, 1,000 volunteers take about 0.6 s median for a drive of up to 10 roles; 5,000 volunteers take 6 to 100 s and the solver can say "Could not decide in time". 100 concurrent users was not run (`docs/v8/SCALE.md:46`, `:40`; details in the "Have you measured how it scales?" answer below).
 
 **Q: Will it work for a whole district, or all of Uttar Pradesh?**
 Not tested at district scale. Everything lives in one process in memory (`docs/v8/ARCHITECTURE.md`, "Data and state"), there is no database and no multi-worker setup; the one-laptop load numbers are in the next question and `docs/v8/SCALE.md`. Beyond that we have only run 80 synthetic volunteers over 10 drives and 24 synthetic profiles over 34 opportunities (`docs/EVAL_RESULTS.md`).
@@ -194,6 +200,8 @@ Profiles, applications, agent history, passports and trust holds are in memory a
 See also section W (hard questions) for the spoken versions of the hardest judge questions.
 
 ## J. Offline and low connectivity
+
+**Short answer:** It needs our server; with the model down every AI step falls back to rules and the page says so. We ran an emulated phone test (`docs/v8/low-end/LOW-END.md`: CPU x6, 3G-like network), which is emulation, not a real device, and no bundle size was measured (`LOW-END.md:6,11`).
 
 **Q: Does it work with poor internet in a village?**
 Partly, and we have not tested it on a real weak connection. If the model is unreachable every AI step falls back to rules (rules parser, rules tailoring, rules-only scam check; `docs/v8/ARCHITECTURE.md`, LLM section), and `replay` mode answers only from cached model answers, so a new posting is checked by rules alone with recall of 0.40 and 0.80 on our two scam sets (`docs/HACKDAY.md`, "Switching LLM providers" and "Offline stage"; `backend/eval/scam/BLIND3_RESULT.md`). The app itself still needs to reach our server; we found no service worker or offline-first mobile client in `frontend/`.
@@ -225,6 +233,8 @@ Only if the verifier calls our server. The passport is signed with HMAC and the 
 
 ## M. Bias and fairness
 
+**Short answer:** Not measured by gender, caste, district or language: the eval has no such labels. What we did measure is repeat-pick share 0.197 lower than a careful organiser's on 10 synthetic drives (`docs/EVAL_RESULTS.md`, answer below).
+
 **Q: Is the planner fair to first-timers and to people outside the usual circle?**
 It is designed to be. The quality score adds a bonus for newcomers (+12), penalises heavy recent picks (-40 at 3 or more in 90 days, -4 per recent pick) and softly caps newcomers at half the team (`backend/app/solver/cp_sat.py:34-46`). Measured on 10 synthetic drives, repeat-pick share was 0.197 lower than a careful organiser's [-0.310, -0.093] and exposure Gini 0.040 lower, with coverage and readiness tied (`docs/EVAL_RESULTS.md`).
 
@@ -253,6 +263,8 @@ Nothing is integrated today (`README.md` honest notice). It would need, at minim
 Not decided. The prototype runs on a laptop or a demo host; there is no cost model, no pricing, no sustainability plan and no letter of intent from any organisation in the repo. The honest options are a pilot with one DYO or NGO funded by that partner, or an open-source tool the department hosts; we have not chosen or tested either.
 
 ## P. Accessibility, Hindi, security
+
+**Short answer:** No native Hindi reader has reviewed the wording. The Hindi is built from the same structured facts as the English; there is no tested voice interface and no WCAG or screen-reader test. Security is a demo role switch, not login (`backend/app/capabilities.py:3-13`).
 
 **Q: Is the Hindi good enough for a district officer or a volunteer in Kanpur?**
 It is built from structured facts so the verdict, reasons and recruit requests stay consistent with the English (`backend/app/i18n.py:1-23`; tests assert Hindi never changes the English fields), but no native Hindi reader has reviewed the wording and we found no such review in the repo. Awadhi and Bhojpuri-type text is discussed only as a risk in `docs/research/R2-nlp-hindi.md`, and we measured Hindi extraction only on a small set (Hindi recall 0.87 for a local 7B model, `docs/LOCAL_MODEL_RESULTS.md`). There is no tested voice interface beyond typed or pasted words.
@@ -303,6 +315,7 @@ The 25 questions a sceptical judge is most likely to ask against the six criteri
 Count: 14 already covered well (4 and 9 to 21), 5 new (1, 2, 7, 22, 23), 6 thin and now given a spoken answer (3, 5, 6, 8, 24, 25).
 
 **W1. Any LLM does this. Why would anyone use your product over ChatGPT or Gemini?** (Shubh)
+**Short answer:** A chat assistant can read a Hindi brief; it cannot give an organiser a checkable decision, which is what our solver does: a crew, a standby on every critical role, and NOT READY with an exact recruit request. We did not test a chat assistant as a roster maker: not measured.
 A chat assistant can read a Hindi brief; we use one for that too. What it cannot give an organiser is a decision they can check: our solver picks the crew, puts a standby on every critical role, and says NOT READY with the exact recruit request when the drive cannot run (`docs/v8/ARCHITECTURE.md`, `ADR.md` ADR-003). On 10 synthetic drives the planner is READY on 7 and nearest-skill matching on 1 (`docs/EVAL_RESULTS.md`), and a plain LLM prompt invented a fact in 32.0 percent and 37.4 percent of resume lines where our gate path had 0 of 157 and 0 of 80 (`backend/eval/portal/results/tailor-2026-12-05.md`). We did not test a chat assistant as a roster maker on our 10 drives: not measured.
 
 **W2. Your website looks AI-generated.** (Sugandhi)
@@ -334,3 +347,23 @@ None in the field, and we will not estimate one. On synthetic drives, when volun
 
 **W11. Did you build this before the event?** (Shubh)
 Yes, a prototype, and the repo says so. Our own decision record says the organisers did not state whether prepared code is allowed, and we will follow whatever they say on the day (`ADR.md` ADR-001; section D). What is left for the build day is the organiser model, fixes on the stage path and the submission, not new modules (`docs/HACKDAY.md`, "Who owns what").
+
+## Q. What did you learn, and how did you use AI responsibly?
+
+A plain LLM prompt invented a fact in about a third of resume lines: 32.0 percent (57 of 178) on DEV and 37.4 percent (64 of 171) on BLIND, which is 57/178 = 32.02 and 64/171 = 37.43 when computed exactly. So a gate holds any resume line it cannot trace to the person's own facts, and our gate path had 0 of 157 and 0 of 80. The same lesson on the scam shield: rules alone caught only 0.40 on blind set 3, so the AI layer matters, and we say so. The rule we keep is: AI reads and drafts, a solver decides, a person approves.
+Sources: `backend/eval/portal/results/tailor-2026-12-05.md` (figures as cited in section B above); `backend/eval/scam/BLIND3_RESULT.md:29` (rules only recall 0.400); `README.md:87,90` (truth gate; a person has the last word); `docs/v8/DEMO-SCRIPT.md` Beat 6.
+
+## R. What did you build and what did you reuse?
+
+The code was prepared before the event (`README.md:7`: "Prepared for and demoed at AI Kaushal 2026"; the organisers' rule on prepared code is unconfirmed, `ADR.md` ADR-001). We reused libraries: Google OR-Tools CP-SAT for the solver (`backend/requirements.txt:5`), FastAPI for the backend (`:1`), React 19, Vite 8, three.js and react-three-fiber for the frontend (`frontend/package.json:22,23,32,36,48`). The model is reached through an OpenAI-compatible gateway, default Claude Sonnet 5.5, with an OpenAI switch that was tried on a GPT stand-in (`gpt-5.6-luna`), not on the organisers' key (`README.md:80`). Our part is the constraints and objective (`backend/app/solver/cp_sat.py:8-14`), safety gating for first aid, disaster response and driving (`README.md:88`), the standby rule (`cp_sat.py:14`), the resume truth gate (`README.md:87`), the hash-chained ledger (`docs/v8/ARCHITECTURE.md:26`) and the evals. The licence is MIT (`README.md:132`, `LICENSE:1`).
+Sources: as cited.
+
+## S. Who is on the team, and who did what?
+
+Team Strangers: Shubh Saxena (lead: AI, code, demo) and Sugandhi Agrawal (pitch, testing) (`README.md:130`). The run sheet gives the same split: Shubh is lead for AI, code, merges and driving the demo; Sugandhi is pitch, QA and timekeeping (`docs/v8/RUN_SHEET.md:3`). Nobody else is named here.
+Sources: `README.md:128-130`, `docs/v8/RUN_SHEET.md:3`, `docs/HACKDAY.md:3`.
+
+## T. What would you do in the next 30 days?
+
+There is no dated plan, and none of these steps is decided. In the order the repo lists them (`docs/v8/PATH-TO-PRODUCTION.md:33-36`): first durable storage for profiles, applications, holds, passports and the consent log (database and host not decided); second a guardian account with verified identity and age; third consent before any processing (half done: the model-call half is enforced on an unverified flag); fourth real authentication for every role in place of the demo role switch. Separately, we would measure a production build (`vite build` plus preview) of the frontend before changing `ops\start.ps1`, because the saving is inferred, not measured (`docs/v8/low-end/LOW-END.md`, "Proposed work"). No partner, pilot or date is implied.
+Sources: `docs/v8/PATH-TO-PRODUCTION.md` section 3; `docs/v8/low-end/LOW-END.md:69-70`.
