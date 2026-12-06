@@ -7,7 +7,7 @@ Ports: backend **8010**, site **5173** (Docker often holds 8000). All data is sy
 ## First 30 minutes
 | Min | Who | Do |
 |---|---|---|
-| 0-5 | both | `git clone <repo> && cd sewacircle && git checkout main` (needs Python 3.11+, Node 20+, git) |
+| 0-5 | both | `git clone <repo> && cd sewacircle && git checkout main` (needs Python 3.13 x64, Node 20.19+ or 22.12+, git; clean laptop? run the pre-check in `docs/v8/INSTALL-CHECKLIST.md` first) |
 | 5-15 | both | Windows: `powershell -ExecutionPolicy Bypass -File ops\setup.ps1` - bash: `bash ops/setup.sh`. Add `-DryRun` / `--dry-run` first to see the plan. Creates `.venv`, installs backend + frontend deps, copies `.env.example` to `.env` |
 | 15-20 | Shubh | Put the organiser OpenAI details in `.env` (see below). Share the key over a private channel, never in git or chat history |
 | 20-25 | both | `ops\start.ps1` (or `bash ops/start.sh`) -> open http://localhost:5173. Stage laptop: `ops\start.ps1 -Stage` instead (next section) |

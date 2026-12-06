@@ -5,7 +5,7 @@
 ## Times (IST)
 | When | What |
 |---|---|
-| Sun 6 / Mon 7 Dec, at home | **Install on both laptops** (Shubh's and Sugandhi's): clone + `setup.ps1` + one `-Stage` run in a visible window (click Allow on the Firewall prompt). After the 7 Dec 18:00 freeze, build the USB kit: `ops\make-kit.ps1` (40 s) and copy the folder to a USB stick. The kit bundles the **local `main` at build time** and `main` freezes again Wed 03:00, so Gate 3 re-checks it |
+| Sun 6 / Mon 7 Dec, at home | **Install on both laptops** (pre-check: `docs/v8/INSTALL-CHECKLIST.md`): clone + `setup.ps1` + one `-Stage` run in a visible window (click Allow on the Firewall prompt). After the 7 Dec 18:00 freeze, build the USB kit: `ops\make-kit.ps1` (40 s) and copy the folder to a USB stick. The kit bundles the **local `main` at build time** and `main` freezes again Wed 03:00, so Gate 3 re-checks it |
 | Tue 8 Dec 08:00 / 09:00 | Report / registration closes |
 | Tue 11:00 | Build starts. **No fresh clone at the venue** (the repo is about 400 MB; at the 26 KB/s measured on 5 Dec a clone takes hours). `git pull` only; if it fails, the USB kit (82 s offline, 5 Dec) |
 | Tue 15:00 | **Gate 1**: stage path green live on the stage laptop, `replay` green on the second |
