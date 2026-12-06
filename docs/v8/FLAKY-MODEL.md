@@ -60,17 +60,17 @@ The existing test `timeout.read == 120` still holds by default. With 30 s: extra
 | `curl.exe` for the scam self-test | add `--max-time 40` | no timeout by default |
 
 ## When to give up and switch to replay (one rule for the presenter)
-Count from the click. **15 s with no result on any AI beat = say "the model is slow, here is the saved answer", click Hindi sample / sample notes (saved) and carry on.** A second AI beat that takes over 15 s, or any red box, = stop using the live model: `-Lan` with `SEWA_LLM_MODE=replay` (RUN_SHEET), do not wait it out, and say "saved answer". Before that: the green `-Stage` live probe is the only thing that proves a model; the notice bar does not.
+Count from the click. **One action (same as RUN_SHEET): box, or spinner past 15 s: box = click Task (left list); spinner = F5 (Extract is disabled while busy, checked in `Console.tsx`). Then Hindi sample, Extract roles; say "saved earlier". Never wait for the 45 s box.** (After F5 on a Draft cards spinner the console state is gone: Plan the crew again, the solver needs no AI.) A second AI beat that takes over 15 s, or any red box, = stop using the live model: `-Lan` with `SEWA_LLM_MODE=replay` (RUN_SHEET), do not wait it out, and say "saved answer". Before that: the green `-Stage` live probe is the only thing that proves a model; the notice bar does not.
 
 ## Presenter script per case
 | What you see | Click | Say |
 |---|---|---|
 | Result in 3 to 15 s with "live" tag | nothing | "This one is live, it can take a few seconds." (5 to 12 s is normal: measured 11-12 s for roles) |
-| Spinner past 15 s on Extract roles / Draft cards | click the **Hindi sample** again (saved: 1 s) and Extract | "The venue network is slow, so here is the answer we saved earlier." Never call it live |
-| Friendly "AI is offline right now" box | **Hindi sample** or enter roles by hand | "Saved earlier. The crew builder and the solver need no AI." |
+| Spinner past 15 s on Extract roles / Draft cards | **F5** (Extract is disabled while busy), then **Hindi sample**, Extract roles (saved: 1 s) | "The venue network is slow, so here is the answer we saved earlier." Never call it live |
+| Friendly "AI is offline right now" box | Click **Task** (left list), then **Hindi sample**, Extract roles; or enter roles by hand | "Saved earlier. The crew builder and the solver need no AI." |
 | Voice or scam shows "simple rules" / "rules-only check" | nothing | "No model answered, so these are the fixed rules; the AI check adds recall (0.40 rules-only on set 3)" |
 | Interview shows rules questions, no coach comment | nothing | "Questions come from the posting; the AI coach comment is optional" |
-| Box after 45 s (the fix) | click **Task** (left list), then **Hindi sample**, Extract roles (saved, 1 s) | "The venue network is slow, so here is the answer we saved earlier." Scam posting is not timed: it falls back to rules by itself |
+| Box after 45 s (the fix; never wait for it, use the 15 s action above) | click **Task** (left list), then **Hindi sample**, Extract roles (saved, 1 s) | "The venue network is slow, so here is the answer we saved earlier." Scam posting is not timed: it falls back to rules by itself |
 
 ## To finish the measurement (needs the shared lock)
 Start the proxy (`python ops\chaos\fault_proxy.py`), then `powershell -File ops\chaos\run-all.ps1 -Modes latency5,latency30,fail50,fail100,hang100,outage -CapMs 60000`. It waits for the lock (and 90 s of it free so queued gates go first), checks CPU under 55% before each run, and kills its servers by PID. Compare with the code column above and fix this page.

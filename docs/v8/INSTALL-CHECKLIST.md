@@ -29,7 +29,7 @@ Do it at home on good Wi-Fi: the repo is about 400 MB. Windows 10/11 **x64** (th
 2. Preview: `powershell -ExecutionPolicy Bypass -File ops\setup.ps1 -DryRun` (changes nothing; read for "MISSING").
 3. Real run (a few minutes): `powershell -ExecutionPolicy Bypass -File ops\setup.ps1`
 4. No model key? Keep `SEWA_LLM_MODE=replay` in `.env` (the default in `.env.example`). Do NOT use `-Stage`: it goes red without a key.
-5. Start: `powershell -ExecutionPolicy Bypass -File ops\start.ps1` (or `-Lan` for the phone)
+5. Start: `powershell -ExecutionPolicy Bypass -File ops\start.ps1` (or `-Lan` for the phone; needs a joined Wi-Fi/hotspot)
 6. Click **Allow** on the Windows Firewall prompt, **Private networks** (node.exe, and python.exe if asked). Missed it? Windows Security -> Firewall -> Allow an app.
 7. Health, in a second window: `curl.exe http://127.0.0.1:8010/api/health`
 8. Open http://localhost:5173

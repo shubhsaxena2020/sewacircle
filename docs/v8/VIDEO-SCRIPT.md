@@ -6,7 +6,7 @@
 - `git show origin/video/submission-v8:submission/out_v8/V9-DELTA-PLAN.md` (what changed since v8, new beats N1-N4; v9 is about 4:41)
 - `git show origin/video/submission-v8:submission/out_v8/README.md` (how the capture, captions and encode are made)
 
-Shubh and Sugandhi record the voice and decide on the final cut. The agent only wrote this page; no video was recorded or uploaded. The beats come from `docs/v8/DEMO-SCRIPT.md` and `docs/pitch/script-3min.md`.
+Sugandhi writes the script and Shubh records the voice; both decide on the final cut. If `origin/video/submission-v8` is gone, ask Shubh for the narration. The agent only wrote this page; no video was recorded or uploaded. The beats come from `docs/v8/DEMO-SCRIPT.md` and `docs/pitch/script-3min.md`.
 
 ## Where the required beats sit in the v8 narration (v8 timestamps)
 

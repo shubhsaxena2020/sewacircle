@@ -6,7 +6,11 @@ Total budget: **5:00 for the full path** (the upper limit). The cut list at the 
 
 **Mode key.** OFFLINE = works with `SEWA_LLM_MODE=replay` or `?mock=1`, no model needed. LIVE = needs a reachable model (OpenAI or the gateway) to show what is claimed. Stage setup is in `docs/HACKDAY.md`.
 
-**Recommended stage setup:** real backend on port 8010, site on 5173, `SEWA_LLM_MODE=record` with the organiser's OpenAI details (or the gateway), `ops\start.ps1 -Lan` if the QR will be scanned on a phone. Run `POST /api/demo/reset` once before going on stage, but **before** issuing the passport to be scanned (reset clears issued passports). On a `-Lan`/`-Stage` run reset is locked: `ops\start.ps1 -Stage` already resets at the end, and restarting it is the way to reset by hand.
+**Recommended stage setup:** real backend on port 8010, site on 5173, `SEWA_LLM_MODE=record` with the organiser's OpenAI details (or the gateway), `ops\start.ps1 -Lan` if the QR will be scanned on a phone. Reset once before going on stage, but **before** issuing the passport to be scanned, using the one reset rule (the same four lines as in `docs/v8/RUN_SHEET.md`):
+- Plain run: `curl.exe -s -X POST http://127.0.0.1:8010/api/demo/reset` (no token needed).
+- `-Stage` run: restart `ops\start.ps1 -Stage` (it resets at the end; red with no model, it forces record mode).
+- `-Lan` run: reset is token-locked and a restart alone keeps saved cards: Ctrl+C, plain `ops\start.ps1`, the curl above, Ctrl+C, `-Lan` again.
+- Never reset after issuing the passport a judge will scan (reset and restarts lose passports).
 
 **Time check from the dry run (mock mode, GPU browser):** every click/navigation in the path below answered in under 3 s; the slowest mock step was 2.1 s. The real backend adds solver and model time that mock mode does not have; see `TIMINGS.md`.
 
@@ -61,7 +65,7 @@ The pitch word is "pathway", never "portal".
 | 3a | `/trust` as organiser, panel "Postings held by the scam shield" | Open it | "Postings that look like fee or deposit scams are held for a person to check. A hold is a pause, not a verdict." | 10 s | Rules hold is OFFLINE. |
 | 3b | Same panel, the badge on a held posting | Point at it | "The badge says whether a model also read it: 'rules + AI check'. With no model it says 'rules-only check'." | 15 s | **LIVE.** The "rules + AI check" badge only appears when a model answered a freshly posted opportunity. **Not shown in mock mode** (the dry run found no badge). |
 
-**Before going on stage (LIVE only):** run the self-test from `docs/HACKDAY.md` ("Scam shield: confirm the AI layer is live"): post `ops/scam-ai-selftest.json`, expect `"scam_check": "rules + AI check"`, `"held": true`. Then reset (plain run: `POST /api/demo/reset`; `-Lan`/`-Stage` run: restart `ops\start.ps1 -Stage`).
+**Before going on stage (LIVE only):** run the self-test from `docs/HACKDAY.md` ("Scam shield: confirm the AI layer is live"): post `ops/scam-ai-selftest.json`, expect `"scam_check": "rules + AI check"`, `"held": true`. Then reset with the one reset rule above (plain: curl.exe POST; `-Stage`: restart `-Stage`; `-Lan`: plain start, curl, back to `-Lan`).
 
 **What to say about numbers (all of it, not just the good half):** "On two blind sets of 30 synthetic postings each, the rules plus AI hybrid held every scam. Rules alone caught 40 percent on blind set 3 and 80 percent on blind set 4. So the AI layer matters, and when no model is reachable we fall back to rules and say so." If the AI layer was not confirmed live, quote only the rules-only row.
 
