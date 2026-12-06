@@ -13,13 +13,13 @@ Team Strangers, AI Kaushal, 8-9 Dec 2026 (Tue-Wed). All data is synthetic. Every
 | 5 | Scam shield hybrid **recall 1.0** on both blind sets of 30 | "Held every scam on both sets. n = 30, wide range, LLM-written." | `backend/eval/scam/BLIND3_RESULT.md`, `BLIND4_RESULT.md` |
 | 6 | Scam hybrid precision **0.938** (set 3) / **1.0** (set 4) | "One false hold: a real government notice with a small exam fee. A person releases it." | same two files |
 | 7 | Rules-only scam recall **0.40** (set 3) / **0.80** (set 4) | "With no model the rules alone catch 40 to 80 percent. The AI layer matters, and we say so." | same two files |
-| 8 | **Rs 13.9** per demo journey (median of 3 live runs: 13.58, 13.89, 13.96; 12 model calls) | "About 14 rupees of model use for a full journey at list price. Not a deployment quote." | `docs/v8/COST.md` |
+| 8 | **Rs 13.9** per demo journey on Claude Sonnet 5.5 (median of 3 live runs: 13.58, 13.89, 13.96; 12 model calls) | "About 14 rupees of model use (Claude Sonnet 5.5) for a full journey at list price. Not a deployment quote." | `docs/v8/COST.md` |
 | 9 | **1559** backend tests passed, 1 skipped (full run, combo-5 gate) | "About fifteen hundred backend tests, run with no network." | `docs/v8/REHEARSAL.md`, "Full test run, 6 Dec" |
 | 10 | Fresh clone to green stage check about **4 min** (235 s) cold | "From a fresh clone to a green check in about four minutes on one laptop." | `docs/v8/REHEARSAL.md` |
 | 11 | Role extraction from 30 briefs: recall **1.00**, precision **1.00** | "Perfect on an easy, team-written set. Not a claim about real briefs." | `PROJECT_REPORT.md` line 53, `docs/extraction_claude_sonnet_5_5.json` |
-| 12 | Hindi brief to editable roles in **4.3 s** live | "A Hindi brief becomes roles in about four seconds, each tied to the words it came from." | `docs/v8/TIMINGS-LIVE.md` row 7 (Claude). GPT stand-in: 3.95 s median per call, 9.0 s on a cold stage walk (`OPENAI-PATH.md`, `TIMINGS-GPT.md`) |
+| 12 | Hindi brief to editable roles in **4.3 s** live | "A Hindi brief becomes roles in about four seconds, each tied to the words it came from. No native Hindi review yet." | `docs/v8/TIMINGS-LIVE.md` row 7 (Claude). GPT stand-in: 3.95 s median per call, 9.0 s on a cold stage walk (`OPENAI-PATH.md`, `TIMINGS-GPT.md`) |
 
-Also ready if asked: on a GPT model (`cx/gpt-5.6-luna`, 6 Dec) the same checks gave extraction 1.0/1.0, scam hybrid recall 1.0 on both sets, truth gate 0/162 DEV and 0/80 BLIND, naive prompt 38.9%/43.9% fabricated (`docs/v8/OPENAI-PATH.md`; the real api.openai.com key is not tested; GPT cost is an estimate only, about Rs 1.4 to 1.6 per journey on `gpt-5.6-luna`, `docs/v8/COST-GPT.md`, not a measured journey); nDCG@10 0.9632 / 0.9594 (`docs/EVAL_RESULTS.md`); Plan the crew 0.5 s live (`TIMINGS-LIVE.md` row 2); local 7B model recall 0.932, Hindi 0.87 (`docs/LOCAL_MODEL_RESULTS.md`).
+Also ready if asked: on a GPT model (`cx/gpt-5.6-luna`, 6 Dec) the same checks gave extraction 1.0/1.0, scam hybrid recall 1.0 on both sets, truth gate 0/162 DEV and 0/80 BLIND, naive prompt 38.9%/43.9% fabricated (`docs/v8/OPENAI-PATH.md`; the real api.openai.com key is not tested; GPT cost is an estimate only, about Rs 1.4 to 1.6 per journey on `gpt-5.6-luna`, an ESTIMATE, `docs/v8/COST-GPT.md`, not a measured journey); nDCG@10 0.9632 / 0.9594 (`docs/EVAL_RESULTS.md`); Plan the crew 0.5 s live (`TIMINGS-LIVE.md` row 2); local 7B model recall 0.932, Hindi 0.87 (`docs/LOCAL_MODEL_RESULTS.md`).
 
 ## Flags: where a number needed care (6 Dec)
 
@@ -38,6 +38,18 @@ Also ready if asked: on a GPT model (`cx/gpt-5.6-luna`, 6 Dec) the same checks g
 
 Never cut (DEMO-SCRIPT cut list): READY / NOT READY, drop a volunteer, "synthetic", the scam-shield caveat.
 
+## Say plainly
+
+- DPDP: not yet; a tick box, no verified parent.
+- Who pays: not decided.
+- MY Bharat: no integration, not affiliated.
+- Hindi: no native review yet.
+- Offline: needs our server; rules fallback when the model is down.
+- Bias: not measured by group (gender, caste, district, language).
+- What is real: the code, solver, ledger, evals and live model calls. The data is synthetic.
+
 ## If you do not know
 
 Say "not measured". Not measured: real users, field impact, time saved for an organiser, real-world scam recall, a non-Claude judge, the fabrication rate on the organisers' actual OpenAI model (only the stand-in `gpt-5.6-luna` was run), anything at district scale (`JUDGE-QA.md` section E).
+
+Not built: real login, a verified guardian, a durable database, a real phone QR scan (`README.md:96-99`, `docs/v8/ONE-PAGER.md:37`).
