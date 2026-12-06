@@ -24,6 +24,9 @@ Total budget: **5:00 for the full path** (the upper limit). The cut list at the 
 |---|---|---|---|---|---|
 | 1a | Story page, section "brief" with the Hindi brief | Scroll to the brief. Click one highlighted phrase | "AI reads the Hindi brief and proposes roles. Each role points at the words it came from." | 15 s | LIVE for a new brief; OFFLINE for the cached sample brief |
 | 1b | Section "crew" | Click **Plan the crew** | "A solver, not the AI, picks the crew from people who opted in. Every pick has a reason." | 15 s | OFFLINE (solver is deterministic) |
+
+Note on Plan the crew: there is a third crew state, "Could not decide in time" (not READY, not NOT READY). It is rare, appears only for very large pools (`SCALE.md`), and means the planner ran out of time. The demo drive is small, so it should not appear. If it does, say it is a time-out, not a verdict, and rebuild the crew.
+
 | 1c | Section "verdict" | Scroll to it | "READY means every essential role is filled and every critical role has a standby." | 10 s | OFFLINE |
 | 1d | Section "gap" (task-05) | Scroll to it | "A drive that cannot run says NOT READY and writes the recruit request: who is missing, which skill, which slot." | 15 s | OFFLINE on the real backend. **Not shown in mock mode** (the mock drive list has no task-05; the section stays empty) |
 | 1e | Section "dropout" | Click the **drop a volunteer** button in the section | "Someone drops out. The plan re-runs live and says honestly what is still missing." | 15 s | OFFLINE (real backend) |

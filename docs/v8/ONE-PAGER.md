@@ -13,7 +13,7 @@ Platforms already help young people find volunteering. A district organiser stil
 ## What it does
 1. **READY / NOT READY verdict** from a deterministic solver (OR-Tools CP-SAT): every must slot filled, a standby for every critical slot. NOT READY comes with the exact recruit request (who, which skill, which slot, how far).
 2. **AI reads, a solver decides, a human approves.** The model turns a Hindi/English brief into roles and drafts contribution cards; phone, email and ID numbers are masked before any model call, and names too on the organiser-side brief and host-notes path (not on the youth-side calls; JUDGE-QA.md section F). Safety-critical roles accept only host-checked skills.
-3. **Drop a volunteer:** the plan heals live from standbys and says what is still missing.
+3. **Drop a volunteer:** the plan heals live from standbys and says what is still missing. If the planner runs out of time on a very large pool, the screen says "Could not decide in time", which is not a NOT READY verdict.
 4. **Evidence ledger:** rule checks flag claims against the attendance sheet; a host confirms; a hash-chained log records every step (it shows edits, not truth).
 5. **Pathway:** the host-verified record unlocks other opportunity types through one explained % match; locked opportunities show why. A what-if view shows what one more skill or some verified hours would open.
 6. **Seva Passport:** a signed, QR-verifiable summary of confirmed hours with only a pseudonymous label, no name.
