@@ -151,6 +151,8 @@ All inputs live in `ops/demo-inputs.json`; the demo script and this script use t
 - [ ] Pitch rehearsed twice with a timer; laptop charged; offline `replay` demo works with no network joined (plain `ops\start.ps1`, laptop only)
 
 ## Run-day detail (moved from RUN_SHEET so that sheet fits one page)
+
+**Not yet rehearsed, try once at Gate 1 or Gate 2:** the stuck-AI recovery in RUN_SHEET / FLAKY-MODEL (spinner past 15 s: F5, then Task, Hindi sample, Extract roles). It is derived from the code (Extract is disabled while busy), not tried by hand. Note whether F5 loses anything you need for the next beat; on a Draft-cards spinner it loses the console state, so the crew must be planned again.
 **Reset rule (the same four lines are in RUN_SHEET and DEMO-SCRIPT)**
 - Plain run: `curl.exe -s -X POST http://127.0.0.1:8010/api/demo/reset` (no token needed).
 - `-Stage` run: restart `ops\start.ps1 -Stage` (it resets at the end; red with no model, it forces record mode).
